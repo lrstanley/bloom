@@ -37,7 +37,7 @@ func render(sb *strings.Builder, p part, base lipgloss.Style) {
 		base = style.Onto(*p.over, base)
 	}
 	if p.pad {
-		base = base.Underline(false)
+		base = base.Underline(false).Strikethrough(false)
 	}
 	sb.WriteString(base.Render(p.s))
 }
