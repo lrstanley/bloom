@@ -491,6 +491,25 @@ func TestStrings(t *testing.T) {
 	}
 }
 
+// Help lists each of the open menu's keys once.
+func TestBindings(t *testing.T) {
+	t.Parallel()
+
+	r := newRig(New(fileItems()...), 60, 20).openAt(2, 2)
+	r.keys("s", "right") // opens a submenu
+	n := map[string]int{}
+	for _, scope := range r.ui.Bindings() {
+		for _, b := range scope.Bindings {
+			n[b.Label]++
+		}
+	}
+	for _, label := range []string{"up", "down", "pick", "close"} {
+		if n[label] != 1 {
+			t.Errorf("%q is listed %d times, want once: %v", label, n[label], n)
+		}
+	}
+}
+
 // TestReason checks that an item that can't be picked says why, in the
 // program's words or the status's.
 func TestReason(t *testing.T) {

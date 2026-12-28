@@ -111,8 +111,8 @@ func (m *Model) handlers() []key.Handler {
 			return nil
 		}),
 		key.Do(km.Back, func() tea.Cmd { m.back(); return nil }),
-		// The float closes itself, so that its message says it was by a key.
-		key.Show(km.Close),
+		// The float closes itself, so that its message says it was by a key. It
+		// has the Close binding too, from km, which help lists.
 		key.Func(func(k tea.KeyPressMsg) (tea.Cmd, bool) {
 			if km.Close.Matches(k) && m.back() {
 				return nil, true
