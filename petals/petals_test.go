@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/control/dropdown"
+	"bloomfx.dev/petals/control/toolbar"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/feedback/toast"
 	"bloomfx.dev/petals/help"
@@ -85,6 +86,16 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return control.NewChoice(control.Option[int]{Label: "one"}).
 					Styles(control.ChoiceStylesFor(sc, control.Cards, style.Info))
+			},
+		},
+		"toolbar": {
+			func() bloom.Child {
+				return toolbar.New(toolbar.Item{Label: "one", Kind: menu.Radio, On: true}, toolbar.Item{Label: "two"}).
+					Look(toolbar.Icons).Tone(style.Success)
+			},
+			func(sc style.Scope) bloom.Child {
+				return toolbar.New(toolbar.Item{Label: "one", Kind: menu.Radio, On: true}, toolbar.Item{Label: "two"}).
+					Styles(toolbar.StylesFor(sc, toolbar.Icons, style.Success))
 			},
 		},
 		"tabs": {

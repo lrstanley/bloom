@@ -139,7 +139,7 @@ func (m *Model) base() bloom.ID { return m.id.Sub("base") }
 // open, with the highlight on the same row.
 func (m *Model) SetItems(items ...Item) *Model {
 	m.itemsFn = nil
-	m.items = cloned(items)
+	m.items = Clone(items)
 	m.relevel()
 	return m
 }
@@ -151,7 +151,7 @@ func (m *Model) ItemsFunc(fn func() []Item) *Model { m.itemsFn = fn; return m }
 
 // Items returns the items as they are now, with the [Check] and [Radio] items
 // as the user left them.
-func (m *Model) Items() []Item { return cloned(m.items) }
+func (m *Model) Items() []Item { return Clone(m.items) }
 
 // StayOpen sets whether the menu stays open when a [Check] or [Radio] item is
 // picked, so that several can be switched at once. By default, every pick
@@ -350,7 +350,7 @@ func (m *Model) keyOpens() bool {
 // item is highlighted.
 func (m *Model) open(lit bool) tea.Cmd {
 	if m.itemsFn != nil {
-		m.items = cloned(m.itemsFn())
+		m.items = Clone(m.itemsFn())
 	}
 	if len(m.items) == 0 {
 		return nil
@@ -467,7 +467,7 @@ func (m *Model) refresh() tea.Cmd {
 	if m.itemsFn == nil || !m.IsOpen() {
 		return nil
 	}
-	m.items = cloned(m.itemsFn())
+	m.items = Clone(m.itemsFn())
 	return m.relevel()
 }
 
@@ -512,7 +512,7 @@ func (m *Model) pick(i, j int, byKey bool) tea.Cmd {
 		return nil
 	}
 	m.cancel()
-	switched(l.items, j)
+	Switch(l.items, j)
 	it := l.items[j]
 	var closed tea.Cmd
 	if !m.stayOpen || it.Kind == Action {

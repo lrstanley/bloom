@@ -1,0 +1,4 @@
+\x1b[1;3;7m Day \x1b[44;22;23m▐\x1b[34;49;1m Week \x1b[39;44;22m▌\x1b[49;1m Month \x1b[m                                           
+\x1b[1;7m Day \x1b[44;22m▐\x1b[34;49;1;3m Week \x1b[39;44;22;23m▌\x1b[49;1m Month \x1b[m                                           
+\x1b[34;1;7m Merge \x1b[22m│\x1b[1m ▾ \x1b[22m│\x1b[1m More ▾ \x1b[m \x1b[34;1;7m Copy \x1b[41;22;27m▌\x1b[31;49;1;7m Delete \x1b[22;27m▌\x1b[90m ⊘ Lock \x1b[m                  
+\x1b[34;1;7m B Bold \x1b[39;44;22m▌\x1b[49;1;3m I Italic \x1b[22;23m│\x1b[1;3m U Underline \x1b[m \x1b[34;1;7m ◧ Align left \x1b[39;44;22m▌\x1b[49;1m ◫ Center \x1b[44;22m▐\x1b[34;49;1m » \x1b[m

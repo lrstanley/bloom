@@ -53,6 +53,7 @@ type Button struct {
 	glyph    string
 	tip      string
 	tipOpts  []bloom.TipOption
+	tipOpen  bool
 	styles   styled.Styles[ButtonStyles]
 	tone     style.Tone
 	variant  style.Variant
@@ -154,6 +155,10 @@ func (b *Button) Tooltip(s string, opts ...bloom.TipOption) *Button {
 	b.tip, b.tipOpts = s, opts
 	return b
 }
+
+// TooltipOpen keeps the button's tooltip open, wherever the pointer is, for
+// example on a button that a petal around it draws as focused.
+func (b *Button) TooltipOpen(open bool) *Button { b.tipOpen = open; return b }
 
 // Tone sets the button's tone. Use [style.Primary] for the main action of a
 // dialog, for example, or [style.Danger] for an action that can't be undone.

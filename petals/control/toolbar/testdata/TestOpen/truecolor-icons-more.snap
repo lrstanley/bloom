@@ -1,0 +1,10 @@
+\x1b[34;48;2;64;74;103;1m B \x1b[38;2;192;202;245;49;22;3m I \x1b[38;2;58;60;78;23m │ \x1b[38;2;192;202;245;48;2;52;54;70;7m » \x1b[m                                                
+         \x1b[90m╭─────────────────────────╮\x1b[m                        
+         \x1b[90m│\x1b[34m▎\x1b[39;7m   \x1b[2mU\x1b[22m Underline   \x1b[2mctrl+u\x1b[22m \x1b[90;27m│\x1b[m                        
+         \x1b[90m│─────────────────────────│\x1b[m                        
+         \x1b[90m│\x1b[m  \x1b[34m?\x1b[m \x1b[2m◧\x1b[m Align left         \x1b[90m│\x1b[m                        
+         \x1b[90m│\x1b[m  \x1b[34m○\x1b[m \x1b[2m◫\x1b[m Center             \x1b[90m│\x1b[m                        
+         \x1b[90m│─────────────────────────│\x1b[m                        
+         \x1b[90m│\x1b[m    \x1b[2m⌘\x1b[m Insert    \x1b[2mctrl+k\x1b[m \x1b[2m▸\x1b[m \x1b[90m│\x1b[m                        
+         \x1b[90m╰─────────────────────────╯\x1b[m                        
+                                                            

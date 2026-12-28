@@ -66,7 +66,7 @@ func (b *Button) Layout(ctx bloom.Context) bloom.Child {
 	if b.disabled {
 		return bloom.Row(bloom.Auto(node))
 	}
-	node = node.TooltipOpen(b.pinned() && tip != "").On(
+	node = node.TooltipOpen((b.tipOpen || b.pinned()) && tip != "").On(
 		on.Hover(func(over bool) tea.Cmd {
 			b.hovered = over
 			if !over {

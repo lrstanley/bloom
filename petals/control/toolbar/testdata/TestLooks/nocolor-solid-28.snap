@@ -1,0 +1,4 @@
+\x1b[1m \x1b[4mDay\x1b[24m \x1b[m▐\x1b[1;7m Week \x1b[m▌\x1b[1m Month \x1b[m    
+\x1b[1m Day \x1b[m▐\x1b[1;3;7m Week \x1b[m▌\x1b[1m Month \x1b[m    
+\x1b[1;7m Merge \x1b[22m│\x1b[1m ▾ \x1b[22m│\x1b[1m More ▾ \x1b[22m│\x1b[1m » \x1b[m
+\x1b[1;7m B Bold \x1b[m▌\x1b[1;3m I Italic \x1b[m▐\x1b[1;3;7m » \x1b[m 

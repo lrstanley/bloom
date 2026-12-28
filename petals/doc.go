@@ -23,6 +23,8 @@
 //     radio buttons, checkboxes and switches.
 //   - [bloomfx.dev/petals/control/dropdown] holds fields that open a menu of
 //     options, such as a select or a combobox.
+//   - [bloomfx.dev/petals/control/toolbar] joins buttons into a group or a
+//     toolbar, with toggles, split buttons, and a menu of what doesn't fit.
 //   - [bloomfx.dev/petals/nav] is for moving around a program with tabs, and
 //     for showing its state in a status bar.
 //   - [bloomfx.dev/petals/nav/menu] is a menu of actions, for a right click

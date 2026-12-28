@@ -114,18 +114,20 @@ type PickMsg struct {
 	Item Item
 }
 
-// cloned returns a copy of items and their submenus, so that switching an
-// item changes only the menu's own copy.
-func cloned(items []Item) []Item {
+// Clone returns a copy of items and their submenus. A menu has its own copy of
+// its items, so switching one doesn't change those the program gave it.
+func Clone(items []Item) []Item {
 	items = slices.Clone(items)
 	for i := range items {
-		items[i].Items = cloned(items[i].Items)
+		items[i].Items = Clone(items[i].Items)
 	}
 	return items
 }
 
-// switched switches item i of items, as picking it does.
-func switched(items []Item, i int) {
+// Switch switches item i of items as picking it does: a [Check] item turns on
+// or off, and a [Radio] item turns on, and the others of its group off. Use it
+// for a petal that shows a menu's items in another way.
+func Switch(items []Item, i int) {
 	switch items[i].Kind {
 	case Action:
 	case Check:
