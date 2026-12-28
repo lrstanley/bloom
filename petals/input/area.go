@@ -27,7 +27,8 @@ const (
 type Area struct {
 	field
 
-	keys key.Keys[AreaKeyMap]
+	keys   key.Keys[AreaKeyMap]
+	styles styled.Styles[Styles]
 
 	minRows, maxRows int
 	wrap             bloom.WrapMode
@@ -51,6 +52,11 @@ func NewArea() *Area {
 	m.ed.KeyMap(m.keys.Get().Edit)
 	return m
 }
+
+// TextID returns the ID of the viewport inside the field that the text is
+// drawn in. Use it, for example, for a [bloom.ScrollbarOf] drawn outside the
+// input.
+func (m *Area) TextID() bloom.ID { return m.textID() }
 
 // SetID sets the area's ID, replacing the one [NewArea] made. Use it to give
 // the area an ID that the program can focus with [bloom.Focus].

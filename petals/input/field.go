@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"bloomfx.dev/petals/input/textedit"
-	"bloomfx.dev/petals/internal/styled"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
@@ -37,15 +36,14 @@ type SubmitMsg struct {
 	Value string
 }
 
-// field is what [Text] and [Area] share: the text being edited, its look,
-// label, placeholder and counter, its validation, and its focus. Both embed
-// it, and wrap it in methods of their own that return their own type for
+// field is what [Text], [Area] and [PIN] share: the text being edited, its
+// look, label, placeholder and counter, its validation, and its focus. Each
+// embeds it, and wraps it in methods of its own that return its own type for
 // chaining.
 type field struct {
-	id     bloom.ID
-	ed     *textedit.Model
-	styles styled.Styles[Styles]
-	look   Look
+	id   bloom.ID
+	ed   *textedit.Model
+	look Look
 
 	label, placeholder string
 	counter            bool
@@ -83,11 +81,6 @@ func newField(prefix string, ed *textedit.Model) field {
 // frame. The node takes the focus. Anchor floats to it, for example a list
 // of completions.
 func (m *field) ID() bloom.ID { return m.id }
-
-// TextID returns the ID of the viewport inside the field that the text is
-// drawn in. Use it, for example, for a [bloom.ScrollbarOf] drawn outside the
-// input.
-func (m *field) TextID() bloom.ID { return m.id.Sub("text") }
 
 // Value returns the text in the input.
 func (m *field) Value() string { return m.ed.Value() }
@@ -199,13 +192,17 @@ func (m *field) Focused() bool {
 	return m.focused
 }
 
+// textID returns the ID of the viewport that a [Text] or an [Area] draws its
+// text in.
+func (m *field) textID() bloom.ID { return m.id.Sub("text") }
+
 // scroll scrolls the text to keep the caret in sight. f is the frame the
 // input was last drawn in.
 func (m *field) scroll(f *bloom.Frame) {
 	if f == nil {
 		return
 	}
-	if v, ok := f.Viewport(m.TextID()); ok {
+	if v, ok := f.Viewport(m.textID()); ok {
 		m.pos = v.Show(m.ed.Range())
 	}
 }

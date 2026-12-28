@@ -21,7 +21,8 @@ import (
 type Text struct {
 	field
 
-	keys key.Keys[TextKeyMap]
+	keys   key.Keys[TextKeyMap]
+	styles styled.Styles[Styles]
 
 	prefix, suffix string
 	clearable      bool
@@ -41,6 +42,11 @@ func NewText() *Text {
 	m.ed.KeyMap(m.keys.Get().Edit)
 	return m
 }
+
+// TextID returns the ID of the viewport inside the field that the text is
+// drawn in. Use it, for example, for a [bloom.ScrollbarOf] drawn outside the
+// input.
+func (m *Text) TextID() bloom.ID { return m.textID() }
 
 // SetID sets the input's ID, replacing the one [NewText] made. Use it to
 // give the input an ID that the program can focus with [bloom.Focus].

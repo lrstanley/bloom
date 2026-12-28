@@ -136,3 +136,28 @@ func ExampleArea_LineNumbers() {
 	//  2 > mouse equal: anything that
 	//    > looks clickable is.
 }
+
+// A code goes in a cell for each digit. Pasting fills them all at once, which
+// submits the code. One that's wrong is turned away.
+func ExamplePIN() {
+	var code *input.PIN
+	code = input.NewPIN(6).Look(input.Boxed).Group(3).
+		OnSubmit(func(msg input.SubmitMsg) tea.Cmd {
+			fmt.Println("submitted", msg.Value)
+			return code.Reject(errors.New("wrong code"))
+		})
+
+	code.HandleKey(tea.KeyPressMsg{Code: '4', Text: "4"})
+	fmt.Println(show(code, 40, 3))
+	code.Update(tea.PasteMsg{Content: "482-917"})
+	fmt.Println(show(code, 40, 4))
+	// Output:
+	// ╭─╮ ╭─╮ ╭─╮   ╭─╮ ╭─╮ ╭─╮
+	// │4│ │ │ │ │ – │ │ │ │ │ │
+	// ╰─╯ ╰─╯ ╰─╯   ╰─╯ ╰─╯ ╰─╯
+	// submitted 482917
+	// ╭─╮ ╭─╮ ╭─╮   ╭─╮ ╭─╮ ╭─╮
+	// │4│ │8│ │2│ – │9│ │1│ │7│ ✗
+	// ╰─╯ ╰─╯ ╰─╯   ╰─╯ ╰─╯ ╰─╯
+	// wrong code
+}

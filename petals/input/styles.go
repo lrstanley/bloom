@@ -122,7 +122,7 @@ func (s *FieldStyles) State(focused, invalid, disabled bool) (box, ink, label li
 	}
 	ink = lipgloss.NewStyle().Foreground(box.GetForeground()).Background(box.GetBackground()).
 		Bold(box.GetBold()).Italic(box.GetItalic()).Faint(box.GetFaint()).
-		Underline(box.GetUnderline()).Reverse(box.GetReverse())
+		Underline(box.GetUnderline()).UnderlineColor(box.GetUnderlineColor()).Reverse(box.GetReverse())
 	return box, ink, label
 }
 

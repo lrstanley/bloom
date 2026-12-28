@@ -61,3 +61,30 @@ func DefaultAreaKeyMap() AreaKeyMap {
 
 // Registering the keys lets a [key.Map] recognize the area's IDs.
 var _ = key.Register(DefaultAreaKeyMap())
+
+// PINKeyMap holds the keys that a [PIN] handles.
+type PINKeyMap struct {
+	// Edit holds the keys that move between the cells and delete (see
+	// [textedit.DefaultKeyMap]). A PIN has no selection, so the default
+	// turns off its Select keys and Cut.
+	Edit textedit.KeyMap
+	// Submit checks the code, and sends a [SubmitMsg] if it's whole and valid.
+	Submit key.Binding
+}
+
+// DefaultPINKeyMap returns the default editing keys, with those that select,
+// cut or move by words turned off, and enter to submit.
+func DefaultPINKeyMap() PINKeyMap {
+	k := textedit.DefaultKeyMap()
+	for _, b := range []*key.Binding{
+		&k.WordLeft, &k.WordRight,
+		&k.SelectLeft, &k.SelectRight, &k.SelectWordLeft, &k.SelectWordRight,
+		&k.SelectLineStart, &k.SelectLineEnd, &k.SelectAll, &k.Cut,
+	} {
+		*b = b.WithDisabled(true)
+	}
+	return PINKeyMap{Edit: k, Submit: key.New("pin.submit", "submit", "enter")}
+}
+
+// Registering the keys lets a [key.Map] recognize the PIN's IDs.
+var _ = key.Register(DefaultPINKeyMap())

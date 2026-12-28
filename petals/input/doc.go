@@ -2,17 +2,19 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-// Package input holds the text-entry petals. [Text] is a one-line field, and
-// [Area] is a multi-line field that grows with what's typed. Both share one
-// editing core, [bloomfx.dev/petals/input/textedit].
+// Package input holds the text-entry petals. [Text] is a one-line field,
+// [Area] is a multi-line field that grows with what's typed, and [PIN] is
+// a row of cells for a code. They share one editing core,
+// [bloomfx.dev/petals/input/textedit].
 //
 //	port := input.NewText().Label("Port").Restrict(unicode.IsDigit).Limit(5).Counter(true).
 //		Validate(checkPort).FocusFrom(&m.focus)
 //	msg := input.NewArea().Label("Commit message").Rows(4, 10).Limit(500).Counter(true).
 //		FocusFrom(&m.focus)
+//	code := input.NewPIN(6).Group(3).OnSubmit(m.verify).FocusFrom(&m.focus)
 //
-// Most of what follows describes a Text. It holds for an Area too, except
-// where the Text areas section says otherwise.
+// Most of what follows describes a Text. It holds for an Area and a PIN too,
+// except where the Text areas and Codes sections say otherwise.
 //
 // # Editing
 //
@@ -67,6 +69,34 @@
 // its counter below it, or both go on the field's top border if it has one.
 // An Area has no prefix, suffix, suggestions or clear button.
 //
+// # Codes
+//
+// A [PIN] has a cell for each character of a code. Typing fills the current
+// cell and moves to the next one, and backspace steps back. Typing in a cell
+// that's already filled replaces its character. A click on a cell moves to
+// it. The filled cells always come first, with no empty ones between them.
+//
+// A paste is spread across the cells, and a paste of a whole code replaces
+// whatever was there. A PIN takes digits, or the characters set with
+// [PIN.Restrict], such as [IsAlphanumeric]. The rest are dropped, so a code
+// of digits can be pasted along with the words around it.
+//
+// Filling the last cell submits the code, as enter does, and sends
+// a [SubmitMsg]. If the code turns out to be wrong, call [PIN.Reject]. The
+// cells shake and clear, and the error shows until the next code is started:
+//
+//	case verifiedMsg:
+//		if msg.err != nil {
+//			return m, m.code.Reject(msg.err)
+//		}
+//
+// A code that [PIN.Validate] turns away does the same by itself.
+//
+// [PIN.Mask] hides the characters, [PIN.Group] splits the cells into groups,
+// and [PIN.Placeholder] marks the empty ones. In a narrow space, the gaps
+// between the cells close up first. A PIN has no selection, prefix, suffix,
+// counter or clear button.
+//
 // # Validation
 //
 // [Text.Validate] and [Text.Required] check the value as it changes. The
@@ -120,6 +150,11 @@
 // textedit.newline to shift+enter. The area checks area.submit before the
 // editing core's keys.
 //
+// This is a PIN's binding in [DefaultPINKeyMap]. It also has the editing
+// core's bindings, apart from those that select, cut, or move by words:
+//
+//	pin.submit    enter  check the code, and send it once it's whole and valid
+//
 // # Styles
 //
 // [Text.Look] sets how the field is set apart from what's around it:
@@ -132,7 +167,9 @@
 // For anything else, pass a [Styles] to [Text.Styles], or a function that
 // returns one to [Text.StylesFunc]. Make it from a [style.Scope] with
 // [DefaultStyles], or with [StylesFor] for a [Look]. A Text and an Area use
-// the same type of styles, and each uses the fields that apply to it.
+// the same type of styles, and each uses the fields that apply to it. A PIN
+// frames each of its cells in the look, and has a [PINStyles] of its own, made
+// with [PINStylesFor].
 //
 // [style.Scope]: https://pkg.go.dev/bloomfx.dev/bloom/style#Scope
 // [bloom.Root.Update]: https://pkg.go.dev/bloomfx.dev/bloom#Root.Update

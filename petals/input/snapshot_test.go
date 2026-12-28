@@ -161,3 +161,62 @@ func TestAreaNoColor(t *testing.T) {
 		}
 	}
 }
+
+// pinStates builds a PIN in each state worth drawing, with the styles of a
+// look.
+var pinStates = []struct {
+	name  string
+	build func(st PINStyles) *PIN
+}{
+	{"typing", func(st PINStyles) *PIN {
+		return NewPIN(6).Styles(st).Label("Code").SetValue("482")
+	}},
+	{"blurred", func(st PINStyles) *PIN {
+		in := NewPIN(6).Styles(st).Label("Code").SetValue("482")
+		in.Blur()
+		return in
+	}},
+	{"grouped", func(st PINStyles) *PIN {
+		return NewPIN(6).Styles(st).Group(3).Mask(true).Placeholder("·").SetValue("4829")
+	}},
+	{"invalid", func(st PINStyles) *PIN {
+		in := NewPIN(6).Styles(st).Label("Code").SetValue("482")
+		in.Check()
+		return in
+	}},
+	{"disabled", func(st PINStyles) *PIN {
+		return NewPIN(6).Styles(st).Label("Code").SetValue("482917").Disabled(true)
+	}},
+}
+
+func TestPINLooks(t *testing.T) {
+	t.Parallel()
+
+	sc := style.Default().Scope // the terminal's own 16 colors
+	for _, look := range looks {
+		for _, size := range [][2]int{{36, 6}, {18, 6}} {
+			for _, state := range pinStates {
+				t.Run(fmt.Sprintf("%s-%s-%dx%d", look.name, state.name, size[0], size[1]), func(t *testing.T) {
+					t.Parallel()
+					in := state.build(PINStylesFor(sc, look.look))
+					snapshot.RequireEqual(t, bloom.New().Render(size[0], size[1], in))
+				})
+			}
+		}
+	}
+}
+
+func TestPINNoColor(t *testing.T) {
+	t.Parallel()
+
+	sc := style.New(style.Derive(style.Colors{}, style.DepthNone)).Scope
+	for _, look := range looks {
+		for _, state := range pinStates {
+			t.Run(look.name+"-"+state.name, func(t *testing.T) {
+				t.Parallel()
+				in := state.build(PINStylesFor(sc, look.look))
+				snapshot.RequireEqual(t, bloom.New().Render(36, 6, in))
+			})
+		}
+	}
+}
