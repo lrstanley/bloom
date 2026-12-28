@@ -28,7 +28,7 @@ import (
 //
 // Layout doesn't change the button. The handlers it makes do, when they run.
 func (b *Button) Layout(ctx bloom.Context) bloom.Child {
-	st := b.styles.In(ctx)
+	st := b.styles.Ref(ctx)
 	sk := b.shortcut.Get()
 	m := b.mnemonicAt(sk)
 	k := ""
@@ -36,14 +36,14 @@ func (b *Button) Layout(ctx bloom.Context) bloom.Child {
 		k = plainKeys.Binding(*sk)
 	}
 	focused := drawfocus.Visible(ctx, b.Focused(), b.focus)
-	dim := b.dimmed(&st)
+	dim := b.dimmed(st)
 	lk := st.look(dim, b.pressing(), focused, b.hovered)
 
 	var sb strings.Builder
 	if st.Open != "" {
 		sb.WriteString(lk.Bracket.Render(st.Open))
 	}
-	b.face(&sb, &st, lk, m, k)
+	b.face(&sb, st, lk, m, k)
 	if st.Close != "" {
 		sb.WriteString(lk.Bracket.Render(st.Close))
 	}

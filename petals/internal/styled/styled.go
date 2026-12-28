@@ -20,7 +20,7 @@ type Styles[S any] struct {
 	finish func(S, style.Scope) S // applies options that change either's styles, or nil
 
 	sc     style.Scope      // the theme and layer the petal was last drawn on
-	s      S                // the program's styles if fixed is set, the petal's own if ok is
+	s      S                // the program's styles if fixed is set, the petal's own if ok is, or custom's last
 	fixed  bool             // s is what Set was given, before finish
 	ok     bool             // s is the petal's own styles, made for sc and motion
 	motion anim.MotionLevel // the motion level s was made for, which transitions follow
@@ -54,6 +54,15 @@ func (s *Styles[S]) Refresh() { s.ok = false }
 // In returns the styles for drawing in ctx.
 func (s *Styles[S]) In(ctx bloom.Context) S { return s.On(ctx.Theme()) }
 
+// Ref returns the styles for drawing in ctx, as In does, but without copying
+// them, unless they are the program's and Finish changes them. Use it for
+// styles so large that a copy for each frame costs. The styles are only for
+// reading, and they change with the next call of a method of s.
+func (s *Styles[S]) Ref(ctx bloom.Context) *S {
+	s.move(ctx.Theme())
+	return s.ref()
+}
+
 // Beside returns the styles for a part of the petal that the layout of ctx
 // places apart from the rest of it, such as a scrollbar on the border of a
 // box around the petal. They use the theme of ctx, for the layer the petal
@@ -68,10 +77,11 @@ func (s *Styles[S]) Beside(ctx bloom.Context) S {
 
 // On returns the styles for drawing on sc, and remembers sc
 // for [Styles.Get].
-func (s *Styles[S]) On(sc style.Scope) S {
+func (s *Styles[S]) On(sc style.Scope) S { s.move(sc); return s.Get() }
+
+func (s *Styles[S]) move(sc style.Scope) {
 	s.ok = s.ok && sc == s.sc
 	s.sc = sc
-	return s.Get()
 }
 
 // Get returns the styles for the theme and layer the petal was last drawn
@@ -81,16 +91,28 @@ func (s *Styles[S]) Get() S {
 	if s.sc.Theme() == nil {
 		s.sc = style.Default().Scope
 	}
+	if s.fixed {
+		return s.finished(s.s) // ref would allocate a copy for finish
+	}
+	return *s.ref()
+}
+
+// ref returns the styles that Get does, for the scope of s.
+func (s *Styles[S]) ref() *S {
 	switch {
+	case s.fixed && s.finish == nil:
+		return &s.s
 	case s.fixed:
-		return s.finished(s.s)
+		st := s.finish(s.s, s.sc) // s.s stays as the program set it
+		return &st
 	case s.custom != nil:
-		return s.finished(s.custom(s.sc))
+		s.s = s.finished(s.custom(s.sc))
+		return &s.s
 	}
 	if m := anim.Motion(); !s.ok || s.motion != m {
 		s.s, s.ok, s.motion = s.finished(s.own(s.sc)), true, m
 	}
-	return s.s
+	return &s.s
 }
 
 func (s *Styles[S]) finished(st S) S {
