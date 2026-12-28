@@ -6,6 +6,7 @@ package fx
 
 import (
 	"image"
+	"math"
 	"testing"
 
 	"bloomfx.dev/bloom/canvas"
@@ -61,6 +62,7 @@ func TestBorderEffectsChangeOnlyTheEdge(t *testing.T) {
 		"chase": Chase{From: red, To: blue},
 		"pulse": Pulse{Color: red},
 		"comet": Comet{Color: red},
+		"lead":  Comet{Color: red, Lead: 3},
 		"march": March{},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -123,6 +125,51 @@ func TestComet(t *testing.T) {
 	}
 	if got := rgba(s.Fg(s.Cell(5, 0))); got != rgba(white) {
 		t.Fatalf("ahead of the head is %v, want the cell's own white", got)
+	}
+}
+
+func TestCometLead(t *testing.T) {
+	t.Parallel()
+
+	// The head is at cell 4 of the top row. The cell after it is lit too, but
+	// the one two ahead is where the lead ends.
+	s := boxSurface()
+	Comet{Color: red, Length: 3, Lead: 2}.Apply(s, 0.25)
+	if got := rgba(s.Fg(s.Cell(4, 0))); got != rgba(red) {
+		t.Fatalf("head is %v, want red", got)
+	}
+	if got := rgba(s.Fg(s.Cell(5, 0))); got == rgba(red) || got == rgba(white) {
+		t.Fatalf("ahead of the head is %v, want a mix of red and white", got)
+	}
+	if got := rgba(s.Fg(s.Cell(5, 1))); got != rgba(white) {
+		t.Fatalf("past the lead is %v, want the cell's own white", got)
+	}
+
+	// The head moves a tenth of a cell each step, so no cell's color jumps,
+	// even when the tail and the lead are longer than the edge.
+	for _, e := range []Comet{
+		{Color: red, Length: 6, Lead: 2},
+		{Color: red, Length: 100, Lead: 100},
+	} {
+		const steps = 160
+		prev := boxSurface()
+		e.Apply(prev, 0)
+		for i := 1; i <= steps; i++ {
+			next := boxSurface()
+			e.Apply(next, float64(i)/steps)
+			perimeter(next, func(c *uv.Cell, j, _ int) {
+				perimeter(prev, func(p *uv.Cell, k, _ int) {
+					if j != k {
+						return
+					}
+					a, b := rgba(prev.Fg(p)), rgba(next.Fg(c))
+					if d := math.Abs(float64(a.G) - float64(b.G)); d > 32 {
+						t.Fatalf("%+v: cell %d jumps from %v to %v at step %d", e, j, a, b, i)
+					}
+				})
+			})
+			prev = next
+		}
 	}
 }
 

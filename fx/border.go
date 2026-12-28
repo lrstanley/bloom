@@ -116,6 +116,10 @@ type Comet struct {
 	// Length is how many cells the tail fades over, including the head. Zero
 	// means 8.
 	Length int
+	// Lead is how many cells ahead of the head brighten as it nears them. Zero
+	// means none, so the head moves a whole cell at a time. With 1 or more, it
+	// glides from cell to cell, which looks smoother at low frame rates.
+	Lead int
 }
 
 // Apply implements [Effect].
@@ -129,7 +133,12 @@ func (e Comet) Apply(s *canvas.Surface, t float64) {
 	}
 	perimeter(s, func(c *uv.Cell, i, n int) {
 		behind := math.Mod(at*float64(n)-float64(i)+float64(n), float64(n))
-		if k := 1 - behind/float64(min(length, n)); k > 0 {
+		k := 1 - behind/float64(min(length, n))
+		if e.Lead > 0 {
+			ahead := float64(n) - behind
+			k = max(k, 1-ahead/float64(min(e.Lead, n)))
+		}
+		if k > 0 {
 			c.Style.Fg = s.Mix(s.Fg(c), to, smoothstep(k))
 		}
 	})
