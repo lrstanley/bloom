@@ -1,0 +1,9 @@
+\x1b[34m╭─\x1b[39;1m Activity \x1b[34;22m─\x1b[90m acme/payments \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m╷\x1b[m  \x1b[1;2mToday\x1b[m                  \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m  \x1b[34;4m◆\x1b[m  \x1b[1;4mana\x1b[22m \x1b[2mmerged\x1b[m \x1b[36;4m#412\x1b[m \x1b[2;4m2m\x1b[22m \x1b[2mago\x1b[m \x1b[34m┃\x1b[m
+\x1b[34m│▎\x1b[39;7m \x1b[1m●\x1b[22m  \x1b[1mci\x1b[22;2m failed…\x1b[22m main \x1b[2m5m ago\x1b[22m \x1b[34;27m│\x1b[m
+\x1b[34m│▎\x1b[39;7m \x1b[2m│\x1b[22m  \x1b[2m▾\x1b[22m \x1b[2mTestRefund timed out\x1b[22m \x1b[34;27m│\x1b[m
+\x1b[34m│▎\x1b[39;7m \x1b[2m│\x1b[22m    \x1b[2mafter 30s\x1b[22m            \x1b[34;27m│\x1b[m
+\x1b[34m│▎\x1b[39;7m \x1b[2m│\x1b[22m    \x1b[2mretry 2 of 3 ·\x1b[22m       \x1b[34;27m│\x1b[m
+\x1b[34m│▎\x1b[39;7m \x1b[2m│\x1b[22m    \x1b[2mrunner-eu-4\x1b[22m          \x1b[34;27m│\x1b[m
+\x1b[34m╰────────────────────────────╯\x1b[m

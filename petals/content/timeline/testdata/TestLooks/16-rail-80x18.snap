@@ -1,0 +1,18 @@
+\x1b[34m╭─\x1b[39;1m Activity \x1b[34;22m───────────────────────────────────────────────────\x1b[90m acme/payments \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[m  \x1b[1;2mToday\x1b[m      \x1b[90m╷\x1b[m                                                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[2;4m2m\x1b[22m \x1b[2mago\x1b[m     \x1b[34;4m◆\x1b[m  \x1b[1;4mana\x1b[22m \x1b[2mmerged\x1b[m \x1b[36;4m#412\x1b[39m \x1b[2mretry\x1b[22m \x1b[2mon\x1b[22m \x1b[2m5xx\x1b[m                                  \x1b[34m│\x1b[m
+\x1b[34m│▎\x1b[39;7m \x1b[2m5m ago\x1b[22m     \x1b[1m●\x1b[22m  \x1b[1mci\x1b[22;2m failed on\x1b[22m main                                             \x1b[34;27m│\x1b[m
+\x1b[34m│▎\x1b[39;7m            \x1b[2m│\x1b[22m  \x1b[2m▾\x1b[22m \x1b[2mTestRefund timed out after 30s\x1b[22m                              \x1b[34;27m│\x1b[m
+\x1b[34m│▎\x1b[39;7m            \x1b[2m│\x1b[22m    \x1b[2mretry 2 of 3 · runner-eu-4\x1b[22m                                  \x1b[34;27m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[2m1h ago\x1b[m     \x1b[33m▲\x1b[m  \x1b[1mdeploy\x1b[22;2m rolled back\x1b[m \x1b[36mapi v1.13.1\x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m             \x1b[90m│\x1b[m  \x1b[90m \x1b[m \x1b[2merror rate over 2%\x1b[m                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[2m3h ago\x1b[m     \x1b[32m●\x1b[m  \x1b[1mdeploy\x1b[22;2m finished\x1b[m \x1b[36mapi v1.14.0\x1b[m                                   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[1;2mYesterday\x1b[m  \x1b[90m│\x1b[m                                                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[2m1d ago\x1b[m     \x1b[2m○\x1b[m  \x1b[1mana\x1b[22;2m assigned\x1b[m \x1b[36m#409\x1b[39;2m to marek\x1b[m                                    \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[2m1d ago\x1b[m     \x1b[36m●\x1b[m  \x1b[1mmarek\x1b[22;2m commented on\x1b[m \x1b[36m#405\x1b[m                                       \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m             \x1b[90m│\x1b[m  \x1b[90m▸\x1b[m \x1b[2mThis holds the lock while it calls the provider, so one sl…\x1b[m \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[1;2m23 Jun\x1b[m     \x1b[90m│\x1b[m                                                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[2m3w ago\x1b[m     \x1b[32m●\x1b[m  \x1b[1mmarek\x1b[22;2m opened\x1b[m \x1b[36m#405\x1b[39;2m queue refunds\x1b[m                               \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m             \x1b[34m↓\x1b[m  \x1b[34mload 20 more\x1b[m                                                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                              \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────────────────────────────────────────╯\x1b[m

@@ -138,7 +138,13 @@ func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focu
 	r := m.rowAt(j)
 	it := r.src.Item(r.i)
 	if r.has(rowInert) {
-		node := m.inert(st, &it)
+		var node bloom.Child
+		if m.inertFn != nil {
+			node = m.inertFn(m.describe(j, &r, it))
+		}
+		if node == nil {
+			node = m.inert(st, &it)
+		}
 		if lit == 0 {
 			return node
 		}

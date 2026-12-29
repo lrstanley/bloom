@@ -57,6 +57,7 @@ type Model struct {
 	render    func(r Row) bloom.Child
 	arrowFn   func(r Row) bloom.Child
 	underFn   func(r Row) bloom.Child
+	inertFn   func(r Row) bloom.Child
 	styles    styled.Styles[Styles]
 	keys      key.Keys[KeyMap]
 	matcher   Matcher
@@ -185,6 +186,13 @@ func (m *Model) RenderUnder(fn func(r Row) bloom.Child) *Model { m.underFn = fn;
 // drawn. A click on what fn draws still expands or collapses the branch. It
 // gets the same width as the usual arrows.
 func (m *Model) RenderArrow(fn func(r Row) bloom.Child) *Model { m.arrowFn = fn; return m }
+
+// RenderInert sets fn to draw the inert rows, which are headings and
+// separators (see [Item.Inert]), in place of the collection's own. What fn draws
+// covers the whole row, with no space left for the cursor's lead or [Styles]
+// Pad, and is as tall as it asks to be. When fn returns nil, the row is drawn as
+// usual.
+func (m *Model) RenderInert(fn func(r Row) bloom.Child) *Model { m.inertFn = fn; return m }
 
 // Styles sets how the collection looks, in place of [DefaultStyles]. The
 // styles stay the same whatever the theme is.

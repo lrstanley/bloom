@@ -1,0 +1,15 @@
+  \x1b[1;2mToday\x1b[m      ╷                                    
+\x1b[2;3;4m▎\x1b[m \x1b[2;4m2m\x1b[22m \x1b[2mago\x1b[m     \x1b[1;4m◆\x1b[m  \x1b[1;4mana\x1b[22m \x1b[2mmerged\x1b[m \x1b[4m#412 \x1b[2mretry\x1b[22m \x1b[2mon\x1b[22m \x1b[2m5xx\x1b[m      
+  \x1b[2m5m ago\x1b[m     \x1b[1;3m✗\x1b[m  \x1b[1mci\x1b[22;2m failed on\x1b[m main                 
+             │  \x1b[2;3m▸\x1b[m \x1b[2mTestRefund timed out after 30s\x1b[m  
+  \x1b[2m1h ago\x1b[m     \x1b[1m▲\x1b[m  \x1b[1mdeploy\x1b[22;2m rolled back\x1b[m api v1.13.1    
+             │  \x1b[2;3m \x1b[m \x1b[2merror rate over 2%\x1b[m              
+  \x1b[2m3h ago\x1b[m     ●  \x1b[1mdeploy\x1b[22;2m finished\x1b[m api v1.14.0       
+  \x1b[1;2mYesterday\x1b[m  │                                    
+  \x1b[2m1d ago\x1b[m     \x1b[2m○\x1b[m  \x1b[1mana\x1b[22;2m assigned\x1b[m #409\x1b[2m to marek\x1b[m        
+  \x1b[2m1d ago\x1b[m     •  \x1b[1mmarek\x1b[22;2m commented on\x1b[m #405           
+             │  \x1b[2;3m▸\x1b[m \x1b[2mThis holds the lock while it …\x1b[m  
+  \x1b[1;2m23 Jun\x1b[m     │                                    
+  \x1b[2m3w ago\x1b[m     ●  \x1b[1mmarek\x1b[22;2m opened\x1b[m #405\x1b[2m queue refunds\x1b[m   
+             \x1b[1;3m✗\x1b[m  \x1b[1;3mconnection refused · try again\x1b[m    
+                                                  

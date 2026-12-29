@@ -897,6 +897,28 @@ func TestRenderUnder(t *testing.T) {
 	}
 }
 
+// TestRenderInert checks that a program can draw the headings, from the edge of
+// the row, and leave the separators to the collection.
+func TestRenderInert(t *testing.T) {
+	t.Parallel()
+
+	m := New(Items{{Text: "one", Inert: true}, {Text: "a"}, {Key: "line", Inert: true}, {Text: "b"}}).
+		HideScrollbar(true).
+		RenderInert(func(r Row) bloom.Child {
+			if r.Item.Text == "" {
+				return nil
+			}
+			return bloom.Text("# " + r.Item.Text + "\n#")
+		})
+	got := strings.Split(ansi.Strip(bloom.Render(6, 5, m)), "\n")
+	for i := range got {
+		got[i] = strings.TrimRight(got[i], " ")
+	}
+	if want := []string{"# one", "#", "▎ a", "──────", "  b"}; !slices.Equal(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
 // TestCursorRect checks where the cursor's row is said to be, with a gap
 // between rows, and that it's nowhere once it's scrolled out of sight.
 func TestCursorRect(t *testing.T) {

@@ -1,0 +1,26 @@
+ ╭─ Activity ───────────────────────────────────────────────────── acme/payments ─╮ 
+ │                                 Today  ╷                                       ┃ 
+ │▎            ci started on main run 81  ●  now                                  ┃ 
+ │                                2m ago  ◆  ana merged #412 retry on 5xx         ┃ 
+ │                                        │  ▾ +42 −7  refunds/client.go          ┃ 
+ │                                        │    +61 −0  refunds/client_test.go     ┃ 
+ │                     ci failed on main  ●  9m ago                               ┃ 
+ │      TestRefund timed out after 30s ▾  │                                       ┃ 
+ │          retry 2 of 3 · runner-eu-4    │                                       ┃ 
+ │                                1h ago  ▲  deploy rolled back api v1.13.1       ┃ 
+ │                                        │  ▸ error rate over 2% for five minut… ┃ 
+ │           deploy finished api v1.14.0  ●  3h ago                               ┃ 
+ │                             Yesterday  │                                       ┃ 
+ │                                1d ago  ○  ana assigned #409 to marek           ┃ 
+ │               marek commented on #405  ●  1d ago                               ┃ 
+ │  This holds the lock while it call… ▸  │                                       ┃ 
+ │                                Sunday  │                                       ┃ 
+ │                                3d ago  ◆  priya released v1.13.0               ┃ 
+ │                                        │  ▸ Partial refunds, and webhooks tha… ┃ 
+ │                              Saturday  │                                       ┃ 
+ │             ci passed on release-1.13  ●  4d ago                               │ 
+ │                                 3 Jul  │                                       │ 
+ │                                1w ago  ●  marek opened #405 queue refunds      │ 
+ ╰────────────────────────────────────────────────────────────────────────────────╯ 
+   opened api v1.13.1                                                               
+ ↑↓ move · enter open · / filter · o open target · t times · n new event · …        

@@ -20,6 +20,7 @@ import (
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/content/data"
+	"bloomfx.dev/petals/content/timeline"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/control/datetime"
 	"bloomfx.dev/petals/control/dropdown"
@@ -389,6 +390,16 @@ func looks() map[string]look {
 			},
 			func(sc style.Scope) bloom.Child {
 				return data.New(data.Node{Kind: data.Bool, Value: "true"}).Styles(data.StylesFor(sc, data.Inverted, false))
+			},
+		},
+		"timeline": {
+			func() bloom.Child {
+				return timeline.New(timeline.Event{Actor: "ana", Action: "merged", Body: "one\ntwo"}).
+					Look(timeline.Brief).Density(timeline.Comfortable)
+			},
+			func(sc style.Scope) bloom.Child {
+				return timeline.New(timeline.Event{Actor: "ana", Action: "merged", Body: "one\ntwo"}).
+					Styles(timeline.StylesFor(sc, timeline.Brief, timeline.Comfortable))
 			},
 		},
 		"files": {
