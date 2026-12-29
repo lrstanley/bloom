@@ -39,7 +39,7 @@ func TestMasked(t *testing.T) {
 
 	// An octet that's too big is an error at once. Stepping it brings it back
 	// into its range.
-	h.Key("tab").Type("10.0.300.12", typed).Wait("octet must be 0–255")
+	h.Key("tab").Type("10.0.300.12", typed).Wait("octet must be 0–255").Wait(`Address is "10.0.300.12"`)
 	beat(700)
 	h.AssertSnapshot(snapshot.WithSuffix("invalid"))
 	h.Key("left").Key("up").WaitNot("octet must be").Wait(`Address is "10.0.255.12"`)
