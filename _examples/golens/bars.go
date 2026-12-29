@@ -6,43 +6,49 @@ package main
 
 import (
 	"slices"
-	"strings"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/help"
-	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
+	"bloomfx.dev/petals/nav"
+	tea "charm.land/bubbletea/v2"
 )
 
-// topbar shows the path to the selected function, and the project's module.
-func (m *model) topbar() bloom.Child {
-	right := m.st.muted.Render(m.prog.module) + "  " + m.st.accent.Render("Go Lens")
-	room := m.ui.Size().W - lipgloss.Width(right) - 3
-	sep := m.st.faint.Render(" › ")
-
-	var parts []string
-	width := 0
-	for k := m.depth(); k >= 0; k-- {
-		name := m.nodeAt(k).name
-		w := ansi.StringWidth(name) + 3
-		if width+w > room && len(parts) > 0 {
-			parts = append(parts, m.st.faint.Render("…"))
-			break
+// newCrumbs returns the path of a top bar. A click on a function in it goes back
+// to that function, and its menu lists the others called from the same place.
+func (m *model) newCrumbs() *nav.Breadcrumbs[*fn] {
+	return nav.NewBreadcrumbs[*fn]().OnGo(func(msg nav.CrumbMsg[*fn]) tea.Cmd {
+		path := append(slices.Clone(m.path[:msg.Index]), slices.Index(m.level(msg.Index), msg.Value))
+		if m.code.Visible() {
+			return m.walk(path, bloom.Left)
 		}
-		width += w
-		if k == m.depth() {
-			parts = append(parts, m.st.bright.Render(name))
-		} else {
-			parts = append(parts, m.st.muted.Render(name))
+		return m.selectPath(path)
+	})
+}
+
+// topbar shows the path to the selected function, in crumbs, and the project's
+// module.
+func (m *model) topbar(crumbs *nav.Breadcrumbs[*fn]) bloom.Child {
+	path := make([]nav.Crumb[*fn], len(m.path))
+	for k := range path {
+		path[k] = crumb(m.nodeAt(k))
+		if len(m.level(k)) > 1 {
+			path[k].Siblings = func() []nav.Crumb[*fn] {
+				var out []nav.Crumb[*fn]
+				for _, f := range m.level(k) {
+					out = append(out, crumb(f))
+				}
+				return out
+			}
 		}
 	}
-	slices.Reverse(parts)
 	return bloom.Row(
-		bloom.Fill(bloom.Text(" "+strings.Join(parts, sep)).Truncate()),
-		bloom.Text(right+" "),
+		bloom.Fill(crumbs.SetCrumbs(path...)),
+		bloom.Text(m.st.muted.Render(m.prog.module)+"  "+m.st.accent.Render("Go Lens")+" "),
 	)
 }
+
+func crumb(f *fn) nav.Crumb[*fn] { return nav.Crumb[*fn]{Value: f, Label: f.name} }
 
 // barStyles returns the footers' styles, which separate hints with faint
 // dots.

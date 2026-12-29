@@ -7,7 +7,9 @@
 // points, which are the functions that nothing else in the project calls.
 // Each step to the right shows what the selected function calls. The columns
 // before it stay for context, and siblings glide out of the way as a branch
-// opens. The sidebar shows the selected function's signature and doc comment.
+// opens. The path to the selected function is at the top, in the breadcrumbs
+// petal, which go back to any function on it, or to another called beside it.
+// The sidebar shows the selected function's signature and doc comment.
 //
 // Enter opens the function's code between the functions that call it and
 // those it calls, with each call site of the selected callee marked. Pressing
@@ -48,6 +50,7 @@ import (
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
@@ -90,10 +93,11 @@ type model struct {
 	swapFrom  bloom.Direction // the side new code slides in from
 
 	search  anim.Presence
-	query   *input.Text       // the search input, made with the results
-	bars    [2]*help.Bar      // the footers, under the tree and under the code
-	help    *help.Overlay     // lists every key, opened with ?
-	results *collection.Model // the search results, made when search first opens
+	query   *input.Text              // the search input, made with the results
+	bars    [2]*help.Bar             // the footers, under the tree and under the code
+	crumbs  [2]*nav.Breadcrumbs[*fn] // the path at the top, over the tree and over the code
+	help    *help.Overlay            // lists every key, opened with ?
+	results *collection.Model        // the search results, made when search first opens
 }
 
 func newModel(dir string, patterns ...string) *model {
@@ -116,6 +120,7 @@ func newModel(dir string, patterns ...string) *model {
 	m.ui = bloom.New(bloom.WithTheme(m.st.theme))
 	for i := range m.bars {
 		m.bars[i] = help.NewBar(m.ui).Annotate(m.annotate).StylesFunc(m.barStyles)
+		m.crumbs[i] = m.newCrumbs()
 	}
 	m.help = help.NewOverlay(m.ui)
 	return m
@@ -131,6 +136,10 @@ func (m *model) Init() tea.Cmd {
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmds := []tea.Cmd{m.ui.Update(msg)}
+	for _, c := range m.crumbs {
+		cmd, _ := c.Update(msg, m.ui.Frame())
+		cmds = append(cmds, cmd)
+	}
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.follow()
@@ -193,7 +202,7 @@ func (m *model) layout() bloom.Child {
 	}
 
 	base := bloom.Column(
-		bloom.Fixed(1, m.topbar()),
+		bloom.Fixed(1, m.topbar(m.crumbs[0])),
 		bloom.Fill(bloom.Row(
 			bloom.Fixed(sidebarW, sidebar{st: &m.st, f: m.cur()}).Collapsible(1),
 			bloom.Fill(m.graph()).Min(minGraph),

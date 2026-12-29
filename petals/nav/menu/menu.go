@@ -277,6 +277,22 @@ func (m *Model) Open() tea.Cmd {
 	return m.open(true)
 }
 
+// Highlight moves the highlight of the open menu to item i of its items, and
+// scrolls the menu to it. Call it after [Model.Open], for example to start on
+// the value in effect in a menu of choices. It closes any open submenu. It
+// does nothing if the menu is closed, or if item i is a [Heading], a
+// [Separator] or out of range.
+func (m *Model) Highlight(i int) *Model {
+	if !m.IsOpen() || i < 0 || i >= len(m.items) || m.items[i].inert {
+		return m
+	}
+	m.cancel()
+	m.keep(1)
+	// A heading at the top is the menu's title, not one of its rows.
+	m.light(0, i-(len(m.items)-len(m.levels[0].items)))
+	return m
+}
+
 // OpenAt opens the menu with its corner at p, a cell on screen such as
 // [bloomfx.dev/bloom/on.Event.Screen], and moves it there if it's open. No
 // item is highlighted until the pointer or a key moves onto one. Near an edge

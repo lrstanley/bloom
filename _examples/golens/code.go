@@ -207,7 +207,7 @@ func (m *model) codeView() bloom.Child {
 	))
 
 	return bloom.Box(m.st.screen, bloom.Column(
-		bloom.Fixed(1, m.topbar()),
+		bloom.Fixed(1, m.topbar(m.crumbs[1])),
 		bloom.Fill(bloom.Row(
 			bloom.Fixed(26, m.calls("Called by", f.callers, paneCallers, m.callerSel)).Collapsible(1),
 			bloom.Fill(code).Min(40),

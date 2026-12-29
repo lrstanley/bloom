@@ -1,0 +1,20 @@
+\x1b[2m acme \x1b[3m›\x1b[23m payments \x1b[3m›\x1b[23m production \x1b[3m▾ ›\x1b[22;23;1m api-gateway \x1b[2;3m▾ \x1b[m    
+\x1b[2m acme \x1b[3m›\x1b[m \x1b[4mpayments\x1b[m \x1b[2;3m›\x1b[23m production \x1b[3m▾ ›\x1b[22;23;1m api-gateway \x1b[2;3m▾ \x1b[m    
+\x1b[2m acme \x1b[3m›\x1b[23m payments \x1b[3m›\x1b[23m production \x1b[1m▾ \x1b[22;2;3m›\x1b[22;23;1m api-gateway \x1b[2;3m▾ \x1b[m    
+\x1b[2m acme \x1b[3m›\x1b[23m payments \x1b[3m›\x1b[23m production \x1b[3m▾ ›\x1b[22;23;1m \x1b[4mapi-gateway\x1b[24m ▾ \x1b[m    
+\x1b[2m acme \x1b[3m›\x1b[23m payments \x1b[3m›\x1b[22;23;1m \x1b[4mproduction\x1b[24m \x1b[2;3m▾ \x1b[22;2m›\x1b[22;23;1m api-gateway \x1b[2;3m▾ \x1b[m    
+\x1b[2m acme \x1b[3m›\x1b[23m payments \x1b[3m›\x1b[23m production \x1b[3m▾ ›\x1b[22;23;1m \x1b[4mapi-gateway\x1b[24m \x1b[2;3m▾ \x1b[m    
+\x1b[2m acme \x1b[3m› payments ›\x1b[23m production \x1b[3m▾ ›\x1b[22;23;1m api-gateway \x1b[2;3m▾ \x1b[m    
+\x1b[2m acme \x1b[3m›\x1b[22;23;1m … \x1b[22;2;3m›\x1b[22;23;1m api-gateway \x1b[2;3m▾ \x1b[m                          
+\x1b[2m acme \x1b[3m›\x1b[22;23;1m \x1b[4m…\x1b[24m \x1b[22;2;3m›\x1b[22;23;1m api-gateway \x1b[2;3m▾ \x1b[m                          
+\x1b[1m … \x1b[22;2;3m›\x1b[22;23;1m api-gatew… \x1b[2;3m▾ \x1b[m                                  
+\x1b[2m acme \x1b[3m›\x1b[23m payments \x1b[3m›\x1b[22;23;1m \x1b[4mproduction\x1b[24m ▾ \x1b[22;2;3m›\x1b[22;23;1m api-gateway \x1b[2;3m▾ \x1b[m    
+                  ╭───────────────────────────╮     
+                  │    staging                │     
+                  │\x1b[1m▎\x1b[22;7m ✓ production             \x1b[m│     
+                  │    canary                 │     
+                  │    \x1b[2;3m∅ sandbox  needs admin\x1b[m │     
+                  ╰───────────────────────────╯     
+                                                    
+                                                    
+                                                    

@@ -127,6 +127,50 @@ func ExampleTabs_OnClose() {
 	//  go.mod ●  README.md ×
 }
 
+// The path to a service. As it gets narrower, the crumbs in the middle fold into
+// a "…".
+func ExampleBreadcrumbs() {
+	path := nav.NewBreadcrumbs(
+		nav.Crumb[string]{Value: "acme"},
+		nav.Crumb[string]{Value: "payments"},
+		nav.Crumb[string]{Value: "production"},
+		nav.Crumb[string]{Value: "gw", Label: "api-gateway"},
+	).OnGo(func(msg nav.CrumbMsg[string]) tea.Cmd {
+		fmt.Println("going to", msg.Value, "on level", msg.Index)
+		return nil
+	})
+	for _, w := range []int{50, 40, 30} {
+		fmt.Println(show(path, w, 1))
+	}
+	path.Up()
+	// Output:
+	//  acme › payments › production › api-gateway
+	//  acme › … › production › api-gateway
+	//  acme › … › api-gateway
+	// going to production on level 2
+}
+
+// A crumb whose siblings can be switched to, from the menu that its "▾" opens.
+func ExampleCrumb_siblings() {
+	environments := func() []nav.Crumb[string] {
+		return []nav.Crumb[string]{{Value: "staging"}, {Value: "production"}, {Value: "canary"}}
+	}
+	path := nav.NewBreadcrumbs(
+		nav.Crumb[string]{Value: "acme"},
+		nav.Crumb[string]{Value: "production", Siblings: environments},
+	)
+	path.Focus()
+	path.HandleKey(tea.KeyPressMsg{Code: tea.KeyDown}, nil)
+	fmt.Println(show(path, 30, 7))
+	// Output:
+	//  acme › production ▾
+	//        ╭───────────────╮
+	//        │    staging    │
+	//        │▎ ✓ production │
+	//        │    canary     │
+	//        ╰───────────────╯
+}
+
 // An editor's status bar. As it gets narrower, its segments are shortened,
 // and those with the lowest weight are left out.
 func ExampleStatusBar() {

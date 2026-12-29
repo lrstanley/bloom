@@ -120,6 +120,15 @@ func looks() map[string]look {
 				return nav.NewTabs(nav.Tab[int]{Label: "one"}, nav.Tab[int]{Label: "two"}).Styles(nav.TabsStylesFor(sc, nav.Pill, style.Secondary))
 			},
 		},
+		"breadcrumbs": {
+			func() bloom.Child {
+				return nav.NewBreadcrumbs(nav.Crumb[int]{Label: "one"}, nav.Crumb[int]{Label: "two"}).Look(nav.CrumbSlash).Tone(style.Info)
+			},
+			func(sc style.Scope) bloom.Child {
+				return nav.NewBreadcrumbs(nav.Crumb[int]{Label: "one"}, nav.Crumb[int]{Label: "two"}).
+					Styles(nav.BreadcrumbsStylesFor(sc, nav.CrumbSlash, style.Info))
+			},
+		},
 		"status bar": {
 			func() bloom.Child {
 				return nav.NewStatusBar().Look(nav.StatusPills).Left(nav.Segment{Text: "one"}, nav.Segment{Text: "two", Badge: true})

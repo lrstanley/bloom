@@ -81,3 +81,43 @@ func (km TabsKeyMap) FocusedOnly() TabsKeyMap {
 
 // Registered so that a [key.Map] knows the tabs' IDs.
 var _ = key.Register(DefaultTabsKeyMap())
+
+// BreadcrumbsKeyMap is the keys of [Breadcrumbs], which work while they have
+// focus. For the breadcrumbs to take the model's focus, use
+// [Breadcrumbs.FocusFrom].
+type BreadcrumbsKeyMap struct {
+	// Left and Right move to the crumb before or after. They stop at the "…",
+	// and skip crumbs that do nothing. At either end, they leave the key to the
+	// nodes around the breadcrumbs.
+	Left, Right key.Binding
+	// First and Last move to the first or last crumb.
+	First, Last key.Binding
+	// Go goes to the crumb. On the "…" and on the current place, it opens
+	// the menu.
+	Go key.Binding
+	// Menu opens the menu of the crumb's siblings, or of the "…". On a crumb
+	// without siblings, it leaves the key to the nodes around the breadcrumbs.
+	Menu key.Binding
+	// Up goes up a level from the current place. See [Breadcrumbs.Up] for a
+	// key that does so wherever the focus is.
+	Up key.Binding
+}
+
+// DefaultBreadcrumbsKeyMap returns the default keys of [Breadcrumbs]: left and
+// right, or h and l, to move, home and end for the first and last crumb, enter
+// and space to go to one, down to open its siblings, and backspace to go up
+// a level.
+func DefaultBreadcrumbsKeyMap() BreadcrumbsKeyMap {
+	return BreadcrumbsKeyMap{
+		Left:  key.New("breadcrumbs.left", "previous crumb", "left", "h").WithHelp("←/h").WithGroup("move").WithOrder(-1),
+		Right: key.New("breadcrumbs.right", "next crumb", "right", "l").WithHelp("→/l").WithGroup("move").WithOrder(-1),
+		First: key.New("breadcrumbs.first", "first crumb", "home").WithSecondary(),
+		Last:  key.New("breadcrumbs.last", "last crumb", "end").WithSecondary(),
+		Go:    key.New("breadcrumbs.go", "go", "enter", "space"),
+		Menu:  key.New("breadcrumbs.menu", "open menu", "down").WithHelp("↓"),
+		Up:    key.New("breadcrumbs.up", "up a level", "backspace"),
+	}
+}
+
+// Registered so that a [key.Map] knows the breadcrumbs' IDs.
+var _ = key.Register(DefaultBreadcrumbsKeyMap())

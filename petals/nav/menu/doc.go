@@ -49,6 +49,9 @@
 //	...
 //	return m.menu.Attach(m.more)
 //
+// The first item is highlighted then. To start on another, such as the choice
+// in effect, call [Model.Highlight] after [Model.Open].
+//
 // To open it anywhere else, attach it to what it opens over, and call
 // [Model.OpenAt]. One menu can then serve several places, each with items of
 // its own. For example, a table says where its menu goes:

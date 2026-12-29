@@ -252,6 +252,52 @@ func TestSetItemsWhileOpen(t *testing.T) {
 	}
 }
 
+// TestHighlight checks that a menu can start on any of its items, in sight.
+func TestHighlight(t *testing.T) {
+	t.Parallel()
+
+	items := []Item{Heading("Region")}
+	for i := range 30 {
+		items = append(items, Item{ID: strconv.Itoa(i), Label: "region " + strconv.Itoa(i)})
+	}
+	items = append(items, Separator(), Item{Label: "Off", Status: feedback.Unavailable})
+	r := newRig(New(items...), 40, 10)
+
+	r.m.Highlight(5)
+	if r.m.IsOpen() {
+		t.Fatal("opened the menu")
+	}
+	// In the same update as Open, before the menu is drawn.
+	r.run(r.m.Open())
+	r.m.Highlight(25)
+	if got := r.draw(); r.lit() != "region 24" || !strings.Contains(got, "region 24") {
+		t.Fatalf("lit %q, want region 24 in sight:\n%s", r.lit(), got)
+	}
+	for _, i := range []int{-1, 0, 31, 33} {
+		r.m.Highlight(i)
+		if r.lit() != "region 24" {
+			t.Errorf("Highlight(%d) lit %q", i, r.lit())
+		}
+	}
+	r.m.Highlight(32)
+	if r.lit() != "Off" {
+		t.Errorf("lit %q, want the item that can't be picked", r.lit())
+	}
+	r.m.Highlight(25)
+	r.draw()
+	r.keys("down", "enter")
+	if !slices.Equal(r.picked, []string{"25"}) {
+		t.Errorf("picked %q, want the item after", r.picked)
+	}
+
+	// It leaves an open submenu.
+	r = newRig(New(fileItems()...), 64, 16).openAt(2, 1).keys("s", "right")
+	r.m.Highlight(2)
+	if r.lit() != "Copy path" || strings.Contains(r.draw(), "Modified") {
+		t.Errorf("lit %q, want Copy path and no submenu:\n%s", r.lit(), r.draw())
+	}
+}
+
 // TestHover checks what the pointer does to the highlight at once, and to the
 // submenus once it rests.
 func TestHover(t *testing.T) {

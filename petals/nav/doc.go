@@ -3,8 +3,8 @@
 // the LICENSE file.
 
 // Package nav holds the petals for finding the way around a program: [Tabs],
-// which switch between views, and a [StatusBar], which shows the program's
-// state on one line.
+// which switch between views, [Breadcrumbs], which show where the user is in a
+// hierarchy, and a [StatusBar], which shows the program's state on one line.
 //
 // The look of tabs marks the active tab with an underline, a pill, a folder's
 // tab, a powerline, brackets on a box's border, or a bar down a sidebar:
@@ -140,6 +140,64 @@
 // indicator, the brackets, a folder's frame, or a fill in reverse video. The
 // focus is shown by an underline.
 //
+// # Breadcrumbs
+//
+// [Breadcrumbs] are one row with a [Crumb] for each level of a hierarchy, from
+// the root to where the user is. A click on a crumb goes up to it. The last one
+// is where the user is, so it's bold, and not a link:
+//
+//	m.path = nav.NewBreadcrumbs(
+//		nav.Crumb[string]{Value: "acme"},
+//		nav.Crumb[string]{Value: "payments"},
+//		nav.Crumb[string]{Value: "production", Siblings: m.environments},
+//		nav.Crumb[string]{Value: "gw", Label: "api-gateway"},
+//	).OnGo(func(msg nav.CrumbMsg[string]) tea.Cmd {
+//		return m.open(msg.Index, msg.Value)
+//	})
+//
+// A crumb with [Crumb.Siblings] has a "▾" after it. A click on that lists the
+// places at its level, starting on the crumb itself, to switch to another. On
+// the last crumb, a click on the label does too.
+//
+// [Breadcrumbs.Look] picks what goes between the crumbs. By default, that's
+// [CrumbChevron]:
+//
+//	chevron   acme › payments › production ▾ › api-gateway
+//	slash     acme / payments / production ▾ / api-gateway
+//	angle     acme ❯ payments ❯ production ▾ ❯ api-gateway
+//	folded    acme › … › api-gateway
+//
+// If the crumbs don't all fit, those after the first fold into a "…", as many
+// as it takes. A click on it lists them, and its tooltip names them. With less
+// room still, the first one folds too, and then the last one is cut.
+//
+// When the user picks a crumb or a sibling, the breadcrumbs run
+// [Breadcrumbs.OnGo], or send a [CrumbMsg] without it. Both say which level to
+// go to, and the value there. The breadcrumbs never change the path themselves.
+// The program does, with [Breadcrumbs.SetCrumbs], which it can call each time in
+// View. [Breadcrumbs.Up] goes up a level, for a key of the program's own.
+//
+// The breadcrumbs have a menu. Pass them every message, with the frame on
+// screen, so that it closes when it should:
+//
+//	cmd, _ := m.path.Update(msg, m.ui.Frame())
+//
+// With [Breadcrumbs.FocusFrom], the tab key stops at the breadcrumbs. These are
+// the bindings of [DefaultBreadcrumbsKeyMap], by ID, which work while the
+// breadcrumbs have focus:
+//
+//	breadcrumbs.left, .right    ←/h, →/l      the crumb before or after
+//	breadcrumbs.first, .last    home, end     the first or last crumb
+//	breadcrumbs.go              enter, space  go to the crumb
+//	breadcrumbs.menu            down          list the crumb's siblings
+//	breadcrumbs.up              backspace     go up a level
+//
+// On the "…" and on the last crumb, enter opens the menu, whose keys are those
+// of [menu.KeyMap]. [Breadcrumbs.Menu] returns the menu, to change its look.
+//
+// [BreadcrumbsStyles] is for looks that [Breadcrumbs.Look] and
+// [Breadcrumbs.Tone] don't give. Make one with [BreadcrumbsStylesFor].
+//
 // # The status bar
 //
 // A [StatusBar] is one row of [Segment]s, at the left, in the center and at
@@ -197,6 +255,7 @@
 // [bloom.Root.Update]: https://pkg.go.dev/bloomfx.dev/bloom#Root.Update
 // [bloom.BoxNode.Edge]: https://pkg.go.dev/bloomfx.dev/bloom#BoxNode.Edge
 // [bloom.TooltipSink]: https://pkg.go.dev/bloomfx.dev/bloom#TooltipSink
+// [menu.KeyMap]: https://pkg.go.dev/bloomfx.dev/petals/nav/menu#KeyMap
 // [help.Bar]: https://pkg.go.dev/bloomfx.dev/petals/help#Bar
 // [feedback.Spinner]: https://pkg.go.dev/bloomfx.dev/petals/feedback#Spinner
 package nav
