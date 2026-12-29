@@ -330,8 +330,11 @@ func (m *Model) row(l *level, r collection.Row) bloom.Child {
 		typed, _ = match.PrefixFold(it.Label, m.typed.Prefix(m.now()))
 	}
 	label := base.Render(it.Label[typed:])
-	if typed > 0 {
+	switch {
+	case typed > 0:
 		label = r.Ink.Match.Render(it.Label[:typed]) + label
+	case l.marks != nil && it.usable():
+		label = l.marks[r.Index].render(it.Label, base, style.Onto(st.Mnemonic, base))
 	}
 	if mk := st.Marks.Mark(it.Status); mk.Prefix != "" {
 		label = style.Onto(mk.PrefixStyle, fill).Render(mk.Prefix) + label

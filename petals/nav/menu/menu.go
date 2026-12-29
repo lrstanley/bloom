@@ -48,6 +48,8 @@ type Model struct {
 	side     bloom.Direction
 	align    bloom.Align
 	stayOpen bool
+	letters  bool     // mnemonics are on
+	bar      *MenuBar // the bar whose menus it shows, or nil
 	decorate func(bloom.LayerNode) bloom.LayerNode
 	keyRect  func(*bloom.Frame) (image.Rectangle, bool)
 	onPick   func(PickMsg) tea.Cmd
@@ -69,6 +71,7 @@ type Model struct {
 type level struct {
 	title string
 	items []Item  // without the title
+	marks []mark  // where the letters of the items are, with mnemonics
 	from  int     // the item of the level before that opened it
 	cols  columns // as of the last layout
 	rows  *collection.Model
@@ -157,6 +160,15 @@ func (m *Model) Items() []Item { return Clone(m.items) }
 // picked, so that several can be switched at once. By default, every pick
 // closes the menu.
 func (m *Model) StayOpen(on bool) *Model { m.stayOpen = on; return m }
+
+// Mnemonics sets whether one letter of each label is underlined, and picks the
+// item when typed. Typing then doesn't find items by their first letters. It's
+// off by default, except in a [MenuBar]. [Item.Mnemonic] sets the letter.
+func (m *Model) Mnemonics(on bool) *Model {
+	m.letters = on
+	m.relevel()
+	return m
+}
 
 // OnPick sets fn to run when an item without [Item.Run] is picked. Without
 // it, the menu sends a [PickMsg].
@@ -368,6 +380,11 @@ func (m *Model) open(lit bool) tea.Cmd {
 	if m.itemsFn != nil {
 		m.items = Clone(m.itemsFn())
 	}
+	return m.show(lit)
+}
+
+// show opens the menu with the items it has, or has the open menu show them.
+func (m *Model) show(lit bool) tea.Cmd {
 	if len(m.items) == 0 {
 		return nil
 	}
@@ -391,7 +408,7 @@ func (m *Model) Close() tea.Cmd { return m.float.Close() }
 // newLevel returns a level of items, opened by item from of the level before.
 func (m *Model) newLevel(items []Item, from int, float *overlay.Float) *level {
 	l := &level{from: from, float: float}
-	l.title, l.items = titled(items)
+	m.fill(l, items)
 	l.rows = collection.New(source{m, l}).SetID(float.ID().Sub("rows")).
 		HideScrollbar(true).Wrap(true).Free(true).Drag(false).
 		KeyMap(collection.KeyMap{}). // the menu handles the keys
@@ -400,6 +417,15 @@ func (m *Model) newLevel(items []Item, from int, float *overlay.Float) *level {
 		OnMove(func(collection.Event) tea.Cmd { return nil }).
 		OnActivate(func(e collection.Event) tea.Cmd { return m.pick(slices.Index(m.levels, l), e.Index, false) })
 	return l
+}
+
+// fill gives l its items.
+func (m *Model) fill(l *level, items []Item) {
+	l.title, l.items = titled(items)
+	l.marks = nil
+	if m.letters {
+		l.marks = marksOf(l.items)
+	}
 }
 
 // row returns the ID of the row of item j.
@@ -471,7 +497,7 @@ func (m *Model) relevel() tea.Cmd {
 			}
 			items = items[l.from].Items
 		}
-		l.title, l.items = titled(items)
+		m.fill(l, items)
 		items = l.items
 		l.rows.SetSource(source{m, l})
 	}
@@ -533,21 +559,32 @@ func (m *Model) pick(i, j int, byKey bool) tea.Cmd {
 	var closed tea.Cmd
 	if !m.stayOpen || it.Kind == Action {
 		closed = m.float.Close()
+		if m.bar != nil {
+			m.bar.on = false
+		}
 	}
-	var ran tea.Cmd
-	switch msg := (PickMsg{ID: m.id, Item: it}); {
-	case it.Run != nil:
-		ran = it.Run()
-	case m.onPick != nil:
-		ran = m.onPick(msg)
-	default:
+	ran, sent := m.run(it)
+	if sent {
 		// Update reads the items again, once the program has the message.
-		return tea.Batch(closed, func() tea.Msg { return msg })
+		return tea.Batch(closed, ran)
 	}
 	if m.stayOpen && it.Kind != Action {
 		closed = m.refresh()
 	}
 	return tea.Batch(closed, ran)
+}
+
+// run does what picking it does. sent is whether that is only to send a
+// [PickMsg].
+func (m *Model) run(it Item) (cmd tea.Cmd, sent bool) {
+	msg := PickMsg{ID: m.id, Item: it}
+	switch {
+	case it.Run != nil:
+		return it.Run(), false
+	case m.onPick != nil:
+		return m.onPick(msg), false
+	}
+	return func() tea.Msg { return msg }, true
 }
 
 // hovered highlights item j of l, which the pointer moved onto. If that

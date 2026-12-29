@@ -104,6 +104,10 @@ type Styles struct {
 	CheckOn, CheckOff, RadioOn, RadioOff string
 	Mark, Icon                           lipgloss.Style
 
+	// Mnemonic is drawn onto the letter that picks an item, with
+	// [Model.Mnemonics].
+	Mnemonic lipgloss.Style
+
 	// Marks draws the items' shortcuts, and the mark of an item's
 	// [feedback.Status] before its label. Why draws the reason that an item
 	// can't be picked, after its label.
@@ -170,6 +174,7 @@ func StylesFor(sc style.Scope, look Look, frame Frame, density Density) Styles {
 		RadioOff:     "○",
 		Mark:         sc.ToneText(style.Primary),
 		Icon:         sc.Muted(),
+		Mnemonic:     lipgloss.NewStyle().Underline(true),
 		Marks:        marks,
 		Why:          sc.Subtle().Italic(true),
 		Submenu:      "▸",

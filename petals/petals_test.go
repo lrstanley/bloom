@@ -168,6 +168,15 @@ func looks() map[string]look {
 					Left(nav.Segment{Text: "one"}, nav.Segment{Text: "two", Badge: true})
 			},
 		},
+		"menu bar": {
+			func() bloom.Child {
+				return menu.NewMenuBar(menu.Item{Label: "File"}).End("a.go").Look(menu.MenuBarInverted)
+			},
+			func(sc style.Scope) bloom.Child {
+				return menu.NewMenuBar(menu.Item{Label: "File"}).End("a.go").
+					Styles(menu.MenuBarStylesFor(sc, menu.MenuBarInverted))
+			},
+		},
 		"menu": {
 			func() bloom.Child {
 				return openMenu().Look(menu.Inverted).Frame(menu.Bordered).Density(menu.Spacious).Attach(bloom.Text("page"))

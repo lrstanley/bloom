@@ -101,3 +101,36 @@ func ExampleModel_Attach() {
 	//                 ╰─────────────╯
 	// picked Modified
 }
+
+// A menu bar, whose View menu is opened with alt+v. Its letter then picks
+// Sidebar.
+func ExampleMenuBar() {
+	bar := menu.NewMenuBar(
+		menu.Item{Label: "File", Items: []menu.Item{
+			{Label: "New", Binding: key.New("file.new", "new", "ctrl+n")},
+			{Label: "Quit"},
+		}},
+		menu.Item{Label: "View", Items: []menu.Item{
+			{Label: "Sidebar", Kind: menu.Check, On: true, Binding: key.New("view.sidebar", "sidebar", "ctrl+b")},
+			{Label: "Status bar", Kind: menu.Check},
+		}},
+	).End("notes.md")
+	bar.Menu().OnPick(func(msg menu.PickMsg) tea.Cmd {
+		fmt.Println(msg.Item.Label, msg.Item.On)
+		return nil
+	})
+
+	ui := root()
+	page := bloom.Column(bloom.Auto(bar), bloom.Fill(nil))
+	ui.Render(40, 6, page)
+	ui.Key(tea.KeyPressMsg{Code: 'v', Mod: tea.ModAlt})
+	fmt.Println(show(ui.Render(40, 6, page)))
+	ui.Key(tea.KeyPressMsg{Code: 's', Text: "s"})
+	// Output:
+	// File  View                    notes.md
+	//       ╭─────────────────────╮
+	//       │▎ ✓ Sidebar   ctrl+b │
+	//       │    Status bar       │
+	//       ╰─────────────────────╯
+	// Sidebar false
+}

@@ -49,6 +49,10 @@ type Item struct {
 	// Icon goes before the label, for example a glyph of an icon font. If any
 	// item has one, the labels of the others line up with it.
 	Icon string
+	// Mnemonic is the letter of the label that picks the item where mnemonics
+	// are on, as in a [MenuBar] (see [Model.Mnemonics]). Without it, the item
+	// gets the first letter of its label, or another if that's taken.
+	Mnemonic string
 	// Binding is the item's shortcut, which shows at the right edge. The
 	// program binds it as well, so that it works while the menu is closed.
 	// While the menu is open, the menu takes the key and picks the item,

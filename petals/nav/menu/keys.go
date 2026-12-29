@@ -104,13 +104,25 @@ func (m *Model) handlers() []key.Handler {
 			return m.pick(i, m.levels[i].cursor(), true)
 		}),
 		key.Do(km.Submenu, func() tea.Cmd {
+			i := m.active()
+			l, j := m.levels[i], -1
 			if m.lit > 0 {
-				i := m.active()
-				m.openSub(i, m.levels[i].cursor(), true)
+				j = l.cursor()
+			}
+			if m.bar != nil && (j < 0 || !l.items[j].opens()) {
+				return m.bar.beside(1)
+			}
+			if j >= 0 {
+				m.openSub(i, j, true)
 			}
 			return nil
 		}),
-		key.Do(km.Back, func() tea.Cmd { m.back(); return nil }),
+		key.Do(km.Back, func() tea.Cmd {
+			if !m.back() && m.bar != nil {
+				return m.bar.beside(-1)
+			}
+			return nil
+		}),
 		// The float closes itself, so that its message says it was by a key. It
 		// has the Close binding too, from km, which help lists.
 		key.Func(func(k tea.KeyPressMsg) (tea.Cmd, bool) {
@@ -120,10 +132,13 @@ func (m *Model) handlers() []key.Handler {
 			return m.float.HandleKey(k, m.screen())
 		}),
 		key.Func(func(k tea.KeyPressMsg) (tea.Cmd, bool) {
-			if key.IsText(k) {
-				return m.find(k.Text), true
+			switch {
+			case !key.IsText(k):
+				return m.shortcut(k)
+			case m.letters:
+				return m.letter(k.Text), true
 			}
-			return m.shortcut(k)
+			return m.find(k.Text), true
 		}),
 	}
 }
@@ -163,6 +178,21 @@ func (m *Model) find(s string) tea.Cmd {
 	}
 	// Draw again once the letters no longer count, to stop showing them.
 	return m.after(typeahead.Timeout+redrawSlack, redraw.Msg{})
+}
+
+// letter picks the item whose mnemonic is s, in the menu that the highlight is
+// in. If the item can't be picked, it's highlighted, so that its reason is
+// seen.
+func (m *Model) letter(s string) tea.Cmd {
+	i := m.active()
+	j := markFor(m.levels[i].marks, s)
+	if j < 0 {
+		return nil
+	}
+	m.cancel()
+	m.keep(i + 1)
+	m.light(i, j)
+	return m.pick(i, j, true)
 }
 
 // shortcut picks the item in an open level whose shortcut k presses. If the

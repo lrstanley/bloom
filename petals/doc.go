@@ -44,7 +44,7 @@
 //   - [bloomfx.dev/petals/nav] is for moving around a program with tabs,
 //     breadcrumbs and steps, and for showing its state in a status bar.
 //   - [bloomfx.dev/petals/nav/menu] is a menu of actions, for a right click
-//     or a button, with submenus.
+//     or a button, with submenus, and a menu bar.
 //   - [bloomfx.dev/petals/nav/palette] is a command palette, which searches
 //     every action from one box.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
