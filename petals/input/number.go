@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"bloomfx.dev/petals/input/textedit"
+	"bloomfx.dev/petals/internal/decimal"
 	"bloomfx.dev/petals/internal/styled"
 
 	"bloomfx.dev/bloom"
@@ -213,8 +214,7 @@ func (m *Number) Step(by float64) *Number {
 		if by = math.Abs(by); by > 0 && by <= maxWhole {
 			m.by = by
 			if !m.exact {
-				_, frac, _ := strings.Cut(strconv.FormatFloat(by, 'f', -1, 64), ".")
-				m.places = min(len(frac), 15)
+				m.places = decimal.Places(by)
 			}
 		}
 	})
@@ -229,7 +229,7 @@ func (m *Number) BigStep(by float64) *Number { m.big = math.Abs(by); return m }
 // many as [Number.Step] has, so a step of 0.05 makes it 2. The bounds shouldn't
 // have more digits than that, because a number at a bound isn't rounded.
 func (m *Number) Precision(digits int) *Number {
-	return m.with(func() { m.places, m.exact = min(max(digits, 0), 15), true })
+	return m.with(func() { m.places, m.exact = decimal.Limit(digits), true })
 }
 
 // with runs set, which changes what the value is fitted to, and then shows
@@ -319,18 +319,12 @@ func (m *Number) SetValue(v float64) *Number {
 
 // fit rounds v to the precision and brings it within the bounds.
 func (m *Number) fit(v float64) float64 {
-	v = max(min(v, m.hi), m.lo)
-	if m.places == 0 {
-		return max(min(math.Round(v), m.hi), m.lo) + 0 // adding 0 turns -0 into 0
-	}
-	// Round in decimal, as the number is shown. Multiplying by a power of ten
-	// would add an error of its own.
-	r, _ := strconv.ParseFloat(m.text(v), 64) // text always makes a number
-	return max(min(r, m.hi), m.lo) + 0
+	v = decimal.Round(max(min(v, m.hi), m.lo), m.places)
+	return max(min(v, m.hi), m.lo)
 }
 
 // text returns v as it's typed, without separators.
-func (m *Number) text(v float64) string { return strconv.FormatFloat(v, 'f', m.places, 64) }
+func (m *Number) text(v float64) string { return decimal.Text(v, m.places) }
 
 // grouped returns s, which text made, with separators between its thousands.
 func (m *Number) grouped(s string) string {

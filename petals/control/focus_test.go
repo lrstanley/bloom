@@ -47,6 +47,10 @@ func TestOwnFocusInPane(t *testing.T) {
 			"checkbox", func() bloom.Child { return NewCheckbox("Email me") },
 			func(c bloom.Child) { c.(*Toggle).Focus() }, func(c bloom.Child) { c.(*Toggle).Blur() },
 		},
+		{
+			"slider", func() bloom.Child { return NewSlider().Label("Volume") },
+			func(c bloom.Child) { c.(*Slider).Focus() }, func(c bloom.Child) { c.(*Slider).Blur() },
+		},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()

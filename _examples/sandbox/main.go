@@ -15,9 +15,10 @@
 // second Drawable graphs the frame times.
 //
 // Keys: 1-5 pick a material, [ and ] or the wheel size the brush, r makes it
-// rain, c clears, space pauses, q quits. Drag over the world to pour. The
-// styles are made from a bloom/style theme in styles.go, and the key bindings
-// are in keys.go. The materials keep their own colors, which are in draw.go.
+// rain, c clears, space pauses, q quits. Drag over the world to pour, or drag
+// the slider in the sidebar to size the brush. The styles are made from
+// a bloom/style theme in styles.go, and the key bindings are in keys.go. The
+// materials keep their own colors, which are in draw.go.
 package main
 
 import (
@@ -32,6 +33,7 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -73,12 +75,12 @@ type model struct {
 
 	world   *world
 	clock   anim.Ticker
-	steps   int // steps taken so far, stepRate for each second of the clock
-	tool    int // index into tools
-	radius  int
-	pointer brush  // the pointer over the world, in pixels
-	pouring stroke // the left button, which pours the picked material
-	erasing stroke // the right button, which erases
+	steps   int             // steps taken so far, stepRate for each second of the clock
+	tool    int             // index into tools
+	brush   *control.Slider // the brush's radius, in pixels
+	pointer brush           // the pointer over the world, in pixels
+	pouring stroke          // the left button, which pours the picked material
+	erasing stroke          // the right button, which erases
 	raining bool
 	poured  int // steps spent pouring, which advance sand's hue
 
@@ -88,11 +90,12 @@ type model struct {
 
 func newModel() *model {
 	m := &model{
-		st:     newStyles(theme.New(tint.TintRosePine, colorprofile.TrueColor)),
-		keys:   defaultKeys(),
-		world:  newWorld(1),
-		clock:  anim.NewTicker(anim.FPS(fps)),
-		radius: 3,
+		st:    newStyles(theme.New(tint.TintRosePine, colorprofile.TrueColor)),
+		keys:  defaultKeys(),
+		world: newWorld(1),
+		clock: anim.NewTicker(anim.FPS(fps)),
+		brush: control.NewSlider().Min(1).Max(12).SetValue(3).ShowValue(true).
+			Format(func(v float64) string { return fmt.Sprintf("%.0f px", v) }),
 	}
 	m.ui = bloom.New(bloom.WithTheme(m.st.theme))
 	m.bar = help.NewBar(m.ui)
@@ -103,7 +106,8 @@ func (m *model) Init() tea.Cmd { return tea.Batch(m.ui.Init(), m.clock.Start()) 
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmds := []tea.Cmd{m.ui.Update(msg)}
-	cmds = append(cmds, anim.Update(msg, &m.clock))
+	glide, _ := m.brush.Update(msg)
+	cmds = append(cmds, anim.Update(msg, &m.clock), glide)
 	m.fit()
 	m.advance()
 	return m, tea.Batch(cmds...)
@@ -173,14 +177,14 @@ func (s *stroke) to(p image.Point) image.Point {
 func (m *model) pour(a, b image.Point, mat material) {
 	d := b.Sub(a)
 	steps := max(abs(d.X), abs(d.Y), 1)
-	for s := 0; s <= steps; s += max(m.radius/2, 1) {
-		m.world.paint(a.X+d.X*s/steps, a.Y+d.Y*s/steps, m.radius, mat, m.hue())
+	for s := 0; s <= steps; s += max(m.radius()/2, 1) {
+		m.world.paint(a.X+d.X*s/steps, a.Y+d.Y*s/steps, m.radius(), mat, m.hue())
 	}
-	m.world.paint(b.X, b.Y, m.radius, mat, m.hue())
+	m.world.paint(b.X, b.Y, m.radius(), mat, m.hue())
 }
 
-// resize changes the brush's radius by d.
-func (m *model) resize(d int) { m.radius = min(max(m.radius+d, 1), 12) }
+// radius returns the brush's radius, in pixels.
+func (m *model) radius() int { return int(m.brush.Value()) }
 
 func (m *model) View() tea.View {
 	start := time.Now()
@@ -203,8 +207,8 @@ func (m *model) handlers() []key.Handler {
 		km.Pause.Label = "play (paused)"
 	}
 	hs := []key.Handler{
-		key.Do(km.Smaller, func() tea.Cmd { m.resize(-1); return nil }),
-		key.Do(km.Bigger, func() tea.Cmd { m.resize(1); return nil }),
+		key.Do(km.Smaller, func() tea.Cmd { return m.brush.StepBy(-1) }),
+		key.Do(km.Bigger, func() tea.Cmd { return m.brush.StepBy(1) }),
 		key.Do(km.Rain, func() tea.Cmd { m.raining = !m.raining; return nil }),
 		key.Do(km.Clear, func() tea.Cmd { m.world.clear(); return nil }),
 		key.Do(km.Pause, m.clock.Toggle),
@@ -236,7 +240,7 @@ func (m *model) layout() bloom.Child {
 // pointer is taken to be on the top pixel of its cell.
 func (m *model) worldNode() bloom.Child {
 	b := m.pointer
-	b.r = m.radius
+	b.r = m.radius()
 	view := worldView{w: m.world, brush: b, ghost: m.st.ghost, took: &m.perf.drew}
 	at := func(e on.Event) image.Point { return image.Pt(e.X, 2*e.Y) }
 	return bloom.Drawable(view).ID(worldID).On(
@@ -282,10 +286,7 @@ func (m *model) worldNode() bloom.Child {
 			}
 			return nil
 		}),
-		on.Scroll(func(_, dy int) tea.Cmd {
-			m.resize(-dy)
-			return nil
-		}),
+		on.Scroll(func(_, dy int) tea.Cmd { return m.brush.StepBy(-dy) }),
 	)
 }
 
@@ -321,7 +322,7 @@ func (m *model) sidebar() bloom.Child {
 	m.times = m.perf.frame.samples(m.times[:0])
 	rows = append(rows,
 		bloom.Text("Brush").Style(st.heading),
-		meter("radius", fmt.Sprintf("%d px", m.radius)),
+		m.brush,
 		bloom.Text("Performance").Style(st.heading),
 		meter("world", fmt.Sprintf("%d×%d px", wd.w, wd.h)),
 		meter("cells", fmt.Sprintf("%d×%d = %d", wd.w, wd.h/2, wd.w*(wd.h/2))),

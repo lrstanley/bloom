@@ -350,7 +350,7 @@ func drawBar(pt *painter, st *ProgressStyles, shown float64, w int, text string,
 			g := chars[x-from]
 			if x < full {
 				c := colorAt(fx + 0.5)
-				pt.put(ink{kind: runInsideFill, fg: c}, onFill(st.InsideFill, c), g)
+				pt.put(ink{kind: runInsideFill, fg: c}, blend.OnFill(st.InsideFill, c), g)
 			} else {
 				in := ink{kind: runInsideTrack, bg: track}
 				pt.put(in, paint(st.InsideTrack, in), g)
@@ -381,22 +381,6 @@ func drawBar(pt *painter, st *ProgressStyles, shown float64, w int, text string,
 		}
 		x++
 	}
-}
-
-// onFill returns in, the style of text drawn on a fill, changed so that the
-// fill has color c. c becomes the background of in, if it has one. If in
-// uses reverse video, as with the terminal's 16 colors, c becomes the
-// foreground instead, because reverse video draws that as the fill.
-func onFill(in lipgloss.Style, c color.Color) lipgloss.Style {
-	switch {
-	case !style.HasColor(c):
-		return in
-	case in.GetReverse():
-		return in.Foreground(c)
-	case style.HasColor(in.GetBackground()):
-		return in.Background(c)
-	}
-	return in
 }
 
 // segmentsIn returns how many segments to draw in w cells, gap cells apart.

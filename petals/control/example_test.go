@@ -243,6 +243,64 @@ func ExampleToggleStylesFor() {
 	// (  ●) On  (●  ) Off
 }
 
+// A volume with ticks, which a program can set and the keys can step. A click
+// on a tick sets the slider to it.
+func ExampleNewSlider() {
+	volume := control.NewSlider().Label("Volume").ShowValue(true).
+		Format(func(v float64) string { return fmt.Sprintf("%.0f%%", v) }).
+		TickEvery(50).SetValue(50).
+		OnChange(func(msg control.SliderMsg) tea.Cmd {
+			fmt.Println("volume is", msg.Value)
+			return nil
+		})
+	fmt.Println(show(volume, 34, 3))
+	volume.StepBy(5)
+	// Output:
+	// Volume ━━━━━━━━━━━●──────────  50%
+	//        ╵          ╵         ╵
+	//        0%        50%     100%
+	// volume is 55
+}
+
+// A range has a thumb at each end. Tab goes from the first to the second.
+func ExampleNewRange() {
+	ports := control.NewRange().Label("Ports").ShowValue(true).
+		Min(8000).Max(9000).Step(10).SetRange(8200, 8700)
+	fmt.Println(show(ports, 38, 1))
+	fmt.Println(ports.Range())
+	// Output:
+	// Ports ────●━━━━━━━━━━●────── 8200–8700
+	// 8200 8700
+}
+
+// The faders of a mixer, which go up the screen.
+func ExampleSlider_Vertical() {
+	fader := func(name string, value float64) *control.Slider {
+		return control.NewSlider().Label(name).Vertical(true).SetValue(value)
+	}
+	mixer := bloom.Row(fader("L", 75), fader("R", 50), fader("S", 0)).Gap(2)
+	fmt.Println(show(mixer, 20, 6))
+	// Output:
+	// │  │  │
+	// ●  │  │
+	// ┃  ●  │
+	// ┃  ┃  │
+	// ┃  ┃  ●
+	// L  R  S
+}
+
+// Every look of a slider.
+func ExampleSliderStylesFor() {
+	sc := style.Default().Scope
+	for _, look := range control.SliderLooks() {
+		s := control.NewSlider().Styles(control.SliderStylesFor(sc, look, style.Primary)).SetValue(40)
+		fmt.Println(show(s, 21, 1))
+	}
+	// Output:
+	// ━━━━━━━━●────────────
+	// ████████┃░░░░░░░░░░░░
+}
+
 // A group under a select-all, which is mixed while only some of its items
 // are checked. Flipping it checks every item that can be changed. Billing
 // can't be changed, so the select-all stays mixed.

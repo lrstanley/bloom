@@ -78,3 +78,44 @@ func DefaultToggleKeyMap() ToggleKeyMap {
 
 // Registered so that a [key.Map] knows the toggle's IDs.
 var _ = key.Register(DefaultToggleKeyMap())
+
+// SliderKeyMap holds the keys a [Slider] handles while it has focus.
+type SliderKeyMap struct {
+	// Left and Right step a slider down and up. A [Slider.Vertical] one takes
+	// Down and Up instead. The other two are left to the nodes around the
+	// slider, for example a list of settings or the channels of a mixer.
+	Left, Right, Down, Up key.Binding
+	// BigLess and BigMore take a big step down or up (see [Slider.BigStep]).
+	BigLess, BigMore key.Binding
+	// Min and Max go to the smallest and the largest value.
+	Min, Max key.Binding
+	// Next goes on from the start of a range to its end, and Prev goes back.
+	// The keys above then move that thumb. At other times, the keys of Next
+	// and Prev are left to the program, where tab moves the focus.
+	Next, Prev key.Binding
+}
+
+// DefaultSliderKeyMap returns the arrows, and h, j, k and l, to step, pgup
+// and pgdown for a big step, and home and end to go to the ends. The arrows
+// with shift are a big step too. Tab and shift+tab move between the thumbs
+// of a range.
+func DefaultSliderKeyMap() SliderKeyMap {
+	step := func(id, label string, keys ...string) key.Binding {
+		return key.New(id, label, keys...).WithGroup("step").WithOrder(-1)
+	}
+	return SliderKeyMap{
+		Left:    step("slider.left", "less", "left", "h"),
+		Right:   step("slider.right", "more", "right", "l"),
+		Down:    step("slider.down", "less", "down", "j"),
+		Up:      step("slider.up", "more", "up", "k"),
+		BigLess: step("slider.big-less", "a lot less", "pgdown", "shift+left", "shift+down").WithSecondary(),
+		BigMore: step("slider.big-more", "a lot more", "pgup", "shift+right", "shift+up").WithSecondary(),
+		Min:     key.New("slider.min", "smallest", "home").WithSecondary(),
+		Max:     key.New("slider.max", "largest", "end").WithSecondary(),
+		Next:    key.New("slider.next", "end of the range", "tab"),
+		Prev:    key.New("slider.prev", "start of the range", "shift+tab"),
+	}
+}
+
+// Registered so that a [key.Map] knows the slider's IDs.
+var _ = key.Register(DefaultSliderKeyMap())

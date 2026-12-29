@@ -3,7 +3,7 @@
 // the LICENSE file.
 
 // Package control holds the petals for choices and forms: buttons, choices,
-// checkboxes and switches.
+// checkboxes, switches and sliders.
 //
 //   - [Button] is a clickable action that shows its key. It comes in the
 //     variants and tones every petal shares.
@@ -11,6 +11,7 @@
 //     cards or a cycle.
 //   - [Toggle] is a checkbox or a switch, used alone or in a [Group] under
 //     a select-all.
+//   - [Slider] picks a number, or a range of them, along a track.
 //
 // For example:
 //
@@ -23,6 +24,8 @@
 //	).FocusFrom(&m.focus).Look(control.Cards)
 //
 //	wrap := control.NewSwitch("Wrap lines").FocusFrom(&m.focus).OnChange(m.setWrap)
+//
+//	volume := control.NewSlider().Label("Volume").FocusFrom(&m.focus).OnChange(m.setVolume)
 //
 // # Button looks
 //
@@ -311,6 +314,86 @@
 //	        when one fails or is promoted
 //	    [ ] Incidents
 //	    [x] ⊘ Billing
+//
+// # Slider looks
+//
+// [Slider.Look] draws the track of a slider as one of two [SliderLook]s,
+// which [Slider.Tone] colors. With more than one tone, the track is
+// a gradient of them, for example from cold to hot. [Slider.Vertical] turns
+// the track to go up the screen, for example for the channels of a mixer.
+//
+//	line   Volume ━━━━━━━━●────────────  40%
+//	block  Volume ████████▌░░░░░░░░░░░░  40%
+//
+// The thumb of a [BlockTrack] moves in eighths of a cell, which needs colors
+// that can be mixed. With 16 colors or fewer, it moves in whole cells. So
+// does the thumb of a [LineTrack], at any color depth.
+//
+// [Slider.Label] and [Slider.ShowValue] put the label and the value at the
+// ends of the track. When there's no room for them, the value is dropped
+// first, then the label. The track fills the room that's left, unless
+// [Slider.Length] sets how long it is. To line up the tracks of a list of
+// sliders, give their labels the same [Slider.LabelWidth].
+//
+// [Slider.Ticks] and [Slider.TickEvery] put labelled ticks beside the track.
+// [Slider.Format] writes the values, for example as "40%".
+//
+// # Sliding
+//
+// A slider goes from [Slider.Min] to [Slider.Max] in steps of [Slider.Step],
+// counted from Min. Every value is on a step, except that Max can always be
+// reached. Without them, it goes from 0 to 100 in steps of 1.
+//
+// A press on the track moves the thumb there, and a drag takes it along,
+// with its value in a bubble beside it. A press in the cell of the thumb
+// doesn't change the value. A click on a tick sets the slider to it. The wheel steps
+// the slider while it has focus, so that scrolling a page past it changes
+// nothing. A thumb glides to a value set by a key or by a click on a tick,
+// using the [style.MotionChange] transition.
+//
+// [NewRange] makes a slider with a thumb at each end of a range. The thumbs
+// can meet, but not pass each other. The mouse moves the one nearest to it.
+// The keys move the start of the range, until tab goes on to its end.
+// Another tab leaves the slider.
+//
+// When the user changes a slider, it runs [Slider.OnChange], or sends
+// a [SliderMsg] if OnChange isn't set. A drag sends one for each value along
+// the way, and one more with [SliderMsg.Done] set when it ends. Wait for
+// Done if the work is too slow to do for each value. A program sets the
+// slider with [Slider.SetValue] and [Slider.SetRange], which send nothing.
+//
+// The slider's bindings work while it has focus. They are in
+// [DefaultSliderKeyMap], with these IDs:
+//
+//	slider.left      left, h                          a step less, across
+//	slider.right     right, l                         a step more, across
+//	slider.down      down, j                          a step less, if vertical
+//	slider.up        up, k                            a step more, if vertical
+//	slider.big-less  pgdown, shift+left, shift+down   a big step less
+//	slider.big-more  pgup, shift+right, shift+up      a big step more
+//	slider.min       home                             the smallest value
+//	slider.max       end                              the largest value
+//	slider.next      tab                              the end of a range
+//	slider.prev      shift+tab                        the start of a range
+//
+// A slider leaves the arrows it doesn't use to the nodes around it, for
+// example to a mixer that moves between its channels with left and right.
+// [Slider.BigStep] sets the big step, which is a tenth of the way from Min
+// to Max if it isn't set. Pass the slider every message, for the frames of
+// a thumb as it glides:
+//
+//	cmd, _ := m.volume.Update(msg)
+//
+// # Slider styles
+//
+// [SliderStyles] holds the characters of the track, how each part looks in
+// each state, and how a thumb glides. Make it with [SliderStylesFor] a look
+// and tones, and set it with [Slider.Styles] or [Slider.StylesFunc]. Its
+// Color can be any [feedback.ColorFunc], for example
+// a [feedback.Thresholds] that turns the whole fill red past a limit.
+//
+// Where colors can't show, the characters still tell the fill, the thumb and
+// the rest of the track apart.
 //
 // [style.Scope]: https://pkg.go.dev/bloomfx.dev/bloom/style#Scope
 // [style.Tone]: https://pkg.go.dev/bloomfx.dev/bloom/style#Tone

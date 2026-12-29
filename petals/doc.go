@@ -20,7 +20,7 @@
 //     a program.
 //   - [bloomfx.dev/petals/input] is for entering text and numbers.
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
-//     radio buttons, checkboxes and switches.
+//     radio buttons, checkboxes, switches and sliders.
 //   - [bloomfx.dev/petals/control/dropdown] holds fields that open a menu of
 //     options, such as a select or a combobox.
 //   - [bloomfx.dev/petals/control/toolbar] joins buttons into a group or a

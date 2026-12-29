@@ -104,6 +104,22 @@ func FillOf(st lipgloss.Style) color.Color {
 	return st.GetBackground()
 }
 
+// OnFill returns in, the style of text drawn on a fill, changed so that the
+// fill has color c. c becomes the background of in, if it has one. If in
+// uses reverse video, as with the terminal's 16 colors, c becomes the
+// foreground instead, because reverse video draws that as the fill.
+func OnFill(in lipgloss.Style, c color.Color) lipgloss.Style {
+	switch {
+	case !style.HasColor(c):
+		return in
+	case in.GetReverse():
+		return in.Foreground(c)
+	case style.HasColor(in.GetBackground()):
+		return in.Background(c)
+	}
+	return in
+}
+
 // Mix returns the color that's t of the way from a to b. If either has no
 // color, for example where colors aren't drawn, it returns b.
 //

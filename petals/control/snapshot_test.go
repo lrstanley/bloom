@@ -6,6 +6,7 @@ package control
 
 import (
 	"fmt"
+	"image/color"
 	"testing"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"charm.land/lipgloss/v2"
 	"getsteep.dev/steep/snapshot"
 )
 
@@ -231,6 +233,64 @@ func TestToggleMidSlide(t *testing.T) {
 				at = at.Add(time.Second / 2)
 				snapshot.RequireEqual(t, bloom.New().Render(20, 1, tg))
 			})
+		}
+	}
+}
+
+// sliders draws sliders in look, on sc, in each state worth drawing: at
+// rest, focused, dragged, a range with its end focused, a gradient, and
+// disabled.
+func sliders(sc style.Scope, look SliderLook, vertical bool) bloom.Child {
+	mk := func(s *Slider, tones ...style.Tone) *Slider {
+		return s.Styles(SliderStylesFor(sc, look, tones...)).Vertical(vertical).ShowValue(true)
+	}
+	focused := mk(NewSlider()).Label("Focused").SetValue(33)
+	focused.Focus()
+	dragged := mk(NewSlider()).Label("Dragged").SetValue(71)
+	dragged.grab.on = true
+	span := mk(NewRange()).Label("Range").SetRange(21, 64)
+	span.Focus()
+	span.activate(thumbTo)
+	all := []bloom.Child{
+		mk(NewSlider()).Label("Idle").SetValue(50).TickEvery(25), focused, dragged, span,
+		mk(NewSlider(), style.Info, style.Warning, style.Danger).Label("Heat").SetValue(86),
+		mk(NewSlider()).Label("Off").SetValue(40).Disabled(true),
+	}
+	if vertical {
+		return bloom.Row(all...).Gap(1)
+	}
+	return bloom.Column(all...).Gap(1)
+}
+
+func TestSliderLooks(t *testing.T) {
+	t.Parallel()
+
+	scopes := depths()
+	// The bar's thumb moves in eighths only in colors that can be mixed, which
+	// the others don't have.
+	scopes["mixed"] = style.New(style.Derive(style.Colors{
+		Bg: lipgloss.Color("#1a1b26"), Fg: lipgloss.Color("#c0caf5"), Paint: true,
+		ANSI: [16]color.Color{
+			lipgloss.Color("#15161e"), lipgloss.Color("#f7768e"), lipgloss.Color("#9ece6a"), lipgloss.Color("#e0af68"),
+			lipgloss.Color("#7aa2f7"), lipgloss.Color("#bb9af7"), lipgloss.Color("#7dcfff"), lipgloss.Color("#a9b1d6"),
+			lipgloss.Color("#414868"), lipgloss.Color("#f7768e"), lipgloss.Color("#9ece6a"), lipgloss.Color("#e0af68"),
+			lipgloss.Color("#7aa2f7"), lipgloss.Color("#bb9af7"), lipgloss.Color("#7dcfff"), lipgloss.Color("#c0caf5"),
+		},
+	}, style.DepthTrue)).Scope
+	for depth, sc := range scopes {
+		for _, look := range SliderLooks() {
+			for _, size := range []bloom.Size{{W: 48, H: 14}, {W: 22, H: 14}} {
+				t.Run(fmt.Sprintf("%s-%s-across-%d", depth, look, size.W), func(t *testing.T) {
+					t.Parallel()
+					snapshot.RequireEqual(t, bloom.New().Render(size.W, size.H, sliders(sc, look, false)))
+				})
+			}
+			for _, size := range []bloom.Size{{W: 56, H: 14}, {W: 56, H: 6}} {
+				t.Run(fmt.Sprintf("%s-%s-down-%d", depth, look, size.H), func(t *testing.T) {
+					t.Parallel()
+					snapshot.RequireEqual(t, bloom.New().Render(size.W, size.H, sliders(sc, look, true)))
+				})
+			}
 		}
 	}
 }
