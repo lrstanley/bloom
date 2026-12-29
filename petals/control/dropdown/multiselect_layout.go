@@ -619,13 +619,7 @@ func (m *MultiSelect[T]) head() bloom.Child {
 // rule returns the line between the search and the options.
 func (m *MultiSelect[T]) rule() bloom.Child {
 	rs := &m.drawn.List.Rows
-	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		w := ansi.StringWidth(rs.SeparatorChar)
-		if w == 0 {
-			return nil
-		}
-		return bloom.Text(strings.Repeat(rs.SeparatorChar, max(ctx.Width()/w, 0))).Style(rs.Separator).NoWrap()
-	})
+	return bloom.Rule(lipgloss.Border{Top: rs.SeparatorChar}).Style(rs.Separator)
 }
 
 // hint returns the key that picks an option, or takes it away. That's the key that

@@ -1,6 +1,6 @@
 ---
 title: Boxes and borders
-description: Draw Lip Gloss borders around nodes, put titles, tabs, and buttons on them, join lines to them, and animate them.
+description: Draw Lip Gloss borders around nodes, and lines between them. Put titles, tabs, and buttons on both, join lines to them, and animate them.
 ---
 
 [`bloom.Box`](https://pkg.go.dev/bloomfx.dev/bloom#Box) draws a Lip Gloss frame around a node and gives the node the
@@ -116,6 +116,61 @@ was. Edge children are drawn in the order you add them, so add the junctions fir
 it. A child gets the room from its cell to the end of the side, and a cell past the end, or a side with no
 border, shows nothing.
 
+## Draw a line
+
+[`bloom.Rule(border)`](https://pkg.go.dev/bloomfx.dev/bloom#Rule) draws a line across the space it's given, with the
+top of a Lip Gloss border. `Style` sets its colors. As on a box's border, you can put children on it, with
+`Place(align, child)`:
+
+```go
+bloom.Column(
+	bloom.Rule(lipgloss.NormalBorder()).Style(line).
+		Place(bloom.Start, bloom.Text(" jobs ").Style(title)).
+		Place(bloom.End, bloom.Text(" 3/12 ")),
+	bloom.Fill(m.jobs),
+)
+```
+
+```
+─ jobs ────────── 3/12 ─
+deploy web-api
+migrate db
+```
+
+`Place` follows the same rules as [`Edge`](#put-titles-and-more-on-a-border): children stay a cell away from the ends
+of the line and from each other. `Inset(n)` sets how many cells they stay away from the ends, so with `0` they go right
+up to them, such as for a heading that starts the line:
+
+```go
+bloom.Rule(lipgloss.NormalBorder()).Inset(0).
+	Place(bloom.Start, bloom.Text("Network ").Style(title)).
+	Place(bloom.End, bloom.Text(" healthy").Style(ok)) // Network ──────── healthy
+```
+
+`PlaceAt(at, child)` puts a child at an exact cell, as `EdgeAt` does, such as a `┬` where another line meets this one.
+
+`Vertical` makes the line run down, with the left of the border, and a `Text` on it runs down too. A row stretches it
+to full height. With a [drag handler](/input/mouse) and a hover style, it's a divider that resizes the panes beside it:
+
+```go
+bloom.Row(
+	bloom.Fixed(m.split, sidebar),
+	bloom.Rule(lipgloss.ThickBorder()).Vertical().Style(line).HoverStyle(bright).On(on.Drag(m.resize)),
+	bloom.Fill(page),
+)
+```
+
+A rule has no length of its own, so it's as long as the space it gets. In a row, put one that runs across in `Fill`.
+
+`Ends(start, end)` sets the glyphs at the two ends, to join the line to others:
+
+```go
+b := lipgloss.RoundedBorder()
+bloom.Rule(b).Ends(b.MiddleLeft, b.MiddleRight).Place(bloom.Center, bloom.Text(" or ")) // ├──── or ────┤
+```
+
+For a line that no border has, set the glyph yourself, as in `lipgloss.Border{Top: "╌"}`.
+
 ## Animate a border
 
 `BorderFx(t, effects...)` applies [effects](/reference/effects#borders) to a box's frame, its border, padding, and
@@ -145,5 +200,7 @@ gradient that moves, which would otherwise mean rendering the whole frame again 
 - [`BoxNode`](https://pkg.go.dev/bloomfx.dev/bloom#BoxNode) API reference, including
   [`Edge`](https://pkg.go.dev/bloomfx.dev/bloom#BoxNode.Edge), [`EdgeAt`](https://pkg.go.dev/bloomfx.dev/bloom#BoxNode.EdgeAt), and
   [`BorderFx`](https://pkg.go.dev/bloomfx.dev/bloom#BoxNode.BorderFx)
+- [`RuleNode`](https://pkg.go.dev/bloomfx.dev/bloom#RuleNode) API reference, including
+  [`Place`](https://pkg.go.dev/bloomfx.dev/bloom#RuleNode.Place) and [`Ends`](https://pkg.go.dev/bloomfx.dev/bloom#RuleNode.Ends)
 - [Border effects](/reference/effects#borders)
 - [Lip Gloss](https://github.com/charmbracelet/lipgloss), for the styles themselves

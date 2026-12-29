@@ -313,18 +313,28 @@ func (e *engine) build(c Child, parent, slot int) int {
 		}
 		e.stack = append(e.stack, e.build(k, i, j))
 	}
-	if n, ok := c.(BoxNode); ok {
-		// The children on the box's edges follow its content. They are built
-		// here because gathering them into kids would allocate on every
-		// frame.
-		for j, edge := range n.edges {
-			e.stack = append(e.stack, e.build(edge.child, i, 1+j))
-		}
-	}
+	e.buildOnLines(i, c)
 	e.boxes[i].kidsOff, e.boxes[i].kidsLen = len(e.kids), len(e.stack)-start
 	e.kids = append(e.kids, e.stack[start:]...)
 	e.stack = e.stack[:start]
 	return i
+}
+
+// buildOnLines adds the boxes of the children on the edges of c, box i, or on
+// its line if c is a rule, to the stack. Those of a box follow its content.
+// They are not gathered into the other children of c first, because that would
+// allocate on every frame.
+func (e *engine) buildOnLines(i int, c Child) {
+	switch n := c.(type) {
+	case BoxNode:
+		for j, edge := range n.edges {
+			e.stack = append(e.stack, e.build(edge.child, i, 1+j))
+		}
+	case RuleNode:
+		for j, p := range n.placed {
+			e.stack = append(e.stack, e.build(n.onLine(p.child), i, j))
+		}
+	}
 }
 
 // childPath returns the path of the child at index slot of a box whose path
@@ -475,6 +485,11 @@ func (e *engine) measureChild(i int, avail Size) Size {
 			return Size{H: 1}
 		}
 		return Size{W: 1}
+	case RuleNode:
+		if n.vertical {
+			return Size{W: 1}
+		}
+		return Size{H: 1}
 	case ScrollNode:
 		return e.measure(e.firstKid(i), n.content(avail.W))
 	case SlotNode, TransitionNode, CenterNode, OverlayNode, LayerNode:
@@ -677,6 +692,10 @@ func (e *engine) arrange(i int, r image.Rectangle) {
 			Max: image.Pt(max(r.Max.X-f.r, minX), max(r.Max.Y-f.b, minY)),
 		})
 		e.arrangeEdges(i, n, r)
+	case RuleNode:
+		r = n.trim(r)
+		e.boxes[i].rect = r
+		e.arrangePlaced(i, n, r)
 	case ScrollNode:
 		// The child is laid out whole and moved by the offsets. It is
 		// clipped to r when painted.
@@ -870,7 +889,7 @@ func (e *engine) arrangeEdges(i int, n BoxNode, r image.Rectangle) {
 	kids, ring, f := e.boxEdges(i, n), n.bordered(r), e.frameOf(i, n.style)
 	for _, side := range [...]Direction{Top, Bottom, Left, Right} {
 		if l, ok := f.edgeLine(side, ring); ok && !e.boxes[i].cramped {
-			e.arrangeEdge(n, kids, side, l)
+			e.arrangeEdge(n.edges, kids, side, l)
 			continue
 		}
 		for j, edge := range n.edges {
@@ -881,7 +900,8 @@ func (e *engine) arrangeEdges(i int, n BoxNode, r image.Rectangle) {
 	}
 }
 
-// edgeLine is the row or column of a side of a box's border.
+// edgeLine is the row or column of a side of a box's border, or of a
+// [RuleNode].
 type edgeLine struct {
 	vertical   bool
 	at         int // the row or column of the side
@@ -920,12 +940,12 @@ func (f frame) edgeLine(side Direction, ring image.Rectangle) (edgeLine, bool) {
 	return edgeLine{}, false
 }
 
-// arrangeEdge places the children of box node n that are on side. l is the
-// line of that side, and kids are the boxes of all the node's edge children.
-func (e *engine) arrangeEdge(n BoxNode, kids []int, side Direction, l edgeLine) {
+// arrangeEdge places those of edges that are on side, along line l. kids are
+// the boxes of all the edges, in order.
+func (e *engine) arrangeEdge(edges []boxEdge, kids []int, side Direction, l edgeLine) {
 	// The children at the ends are placed first, in order, from the corners
 	// inward. Children placed at an exact cell take no room from the others.
-	for j, edge := range n.edges {
+	for j, edge := range edges {
 		if edge.side != side {
 			continue
 		}
@@ -966,7 +986,7 @@ func (e *engine) arrangeEdge(n BoxNode, kids []int, side Direction, l edgeLine) 
 	// They are centered on the side as far as the ends allow. Each is
 	// measured twice in the same space, which costs nothing the second time.
 	total := -1
-	for j, edge := range n.edges {
+	for j, edge := range edges {
 		if edge.side == side && !edge.exact && edge.align == Center {
 			if s := e.edgeSize(kids[j], l, l.hi-l.lo-total-1); s > 0 {
 				total += s + 1
@@ -974,7 +994,7 @@ func (e *engine) arrangeEdge(n BoxNode, kids []int, side Direction, l edgeLine) 
 		}
 	}
 	at, used := min(max(l.mid-total/2, l.lo), l.hi-total), -1
-	for j, edge := range n.edges {
+	for j, edge := range edges {
 		if edge.side == side && !edge.exact && edge.align == Center {
 			s := e.edgeSize(kids[j], l, l.hi-l.lo-used-1)
 			if e.placeEdge(kids[j], l, at, s) {

@@ -180,12 +180,11 @@ func (m *Model) labels(w int) int {
 // heading draws the title of a group, and the rule after it.
 func (m *Model) heading(d *drawing, title string, w int) bloom.Child {
 	text := bloom.Text(d.st.Heading.Render(title)).Truncate()
-	rest := w - ansi.StringWidth(title) - 1
-	if w >= unbounded || d.st.Rule == "" || rest <= 0 {
+	if w >= unbounded || d.st.Rule == "" || w <= ansi.StringWidth(title)+1 {
 		return bloom.Fixed(1, text)
 	}
-	rule := strings.Repeat(d.st.Rule, rest/max(ansi.StringWidth(d.st.Rule), 1))
-	return bloom.Fixed(1, bloom.Row(text, bloom.Text(" "+d.st.RuleStyle.Render(rule)).NoWrap()))
+	rule := bloom.Rule(lipgloss.Border{Top: d.st.Rule}).Style(d.st.RuleStyle)
+	return bloom.Fixed(1, bloom.Row(text, bloom.Fill(rule)).Gap(1))
 }
 
 // row draws item i in w cells: its label, its value, and what goes after that.

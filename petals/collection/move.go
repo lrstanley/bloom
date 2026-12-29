@@ -319,9 +319,7 @@ func (m *Model) marker(st *Styles, cols columns, t dropTarget, depth int) bloom.
 	if lipgloss.Width(ch) == 0 {
 		ch = "─"
 	}
-	line := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		return bloom.Text(strings.Repeat(ch, max(ctx.Width()/lipgloss.Width(ch), 0))).Style(st.Drop)
-	})
+	line := bloom.Rule(lipgloss.Border{Top: ch}).Style(st.Drop)
 	row := bloom.Row(bloom.Fixed(cols.lead+st.Pad+cols.indent*depth, nil), bloom.Fill(line))
 	return bloom.Fixed(1, bloom.Box(lipgloss.NewStyle(), row).ID(m.markID(t)))
 }

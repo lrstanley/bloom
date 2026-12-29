@@ -18,6 +18,7 @@ is on [pkg.go.dev](https://pkg.go.dev/bloomfx.dev/bloom).
 | [`Marquee(s, phase)`](https://pkg.go.dev/bloomfx.dev/bloom#Marquee) | one line that scrolls, or is cut short, when it doesn't fit |
 | [`Skeleton(lines...)`](https://pkg.go.dev/bloomfx.dev/bloom#Skeleton) | placeholder bars for content still loading, a line for each width, 0 for a blank line |
 | [`Box(style, child)`](https://pkg.go.dev/bloomfx.dev/bloom#Box) | a Lip Gloss frame around a child |
+| [`Rule(border)`](https://pkg.go.dev/bloomfx.dev/bloom#Rule) | a line across, or down with `.Vertical()`, that [other nodes can be placed on](/content/borders#draw-a-line) |
 | [`Centered(child)`](https://pkg.go.dev/bloomfx.dev/bloom#Centered) | a child at its natural size in the middle of its space |
 | [`MinSize(w, h, child)`](https://pkg.go.dev/bloomfx.dev/bloom#MinSize) | a child, or a note that the window is too small below `w`×`h` |
 | [`Scroll(child, offset)`](https://pkg.go.dev/bloomfx.dev/bloom#Scroll) | a child shown from row `offset`; `.X(offset)` scrolls it sideways too |
@@ -58,6 +59,19 @@ can also be a child.
 | `Override(o)` | changes part of the theme for the components in the box; see [Change part of the theme](/bubble-tea/writing-components#change-part-of-the-theme) |
 | `BorderFx(t, effects...)` | applies effects to the frame only, such as the looping [border effects](/reference/effects#borders) |
 | `Opaque()` | covers what's beneath a `Transparent()` layer, blank cells too; see [Show what's beneath](/layers/dialogs#show-whats-beneath-a-layers-blank-cells) |
+
+## Rule options
+
+See [Draw a line](/content/borders#draw-a-line).
+
+| Method | Does |
+| --- | --- |
+| `Vertical()` | runs down, one column wide, drawn with the left of the border and not the top |
+| `Style(style)`, `HoverStyle(style)` | colors and attributes of the line, and those while the pointer is over it |
+| `Ends(start, end)` | glyphs for the first and last cell, to join the line to others |
+| `Place(align, child)` | draws a child over the line, by the same rules as `Edge` |
+| `Inset(n)` | cells of line that children given to `Place` leave free at each end: 1 by default, or 0 to go right up to them |
+| `PlaceAt(at, child)` | draws a child from cell `at`, counting back from the far end when negative |
 
 ## Scrollbar options
 

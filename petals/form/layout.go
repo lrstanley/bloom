@@ -154,7 +154,7 @@ func (m *Form) parts(sc style.Scope, st *Styles, g grid) []part {
 					continue
 				}
 				if it != m.page.group { // the page's own title is in the steps
-					add(part{child: heading(st, g, it), heading: true})
+					add(part{child: heading(st, it), heading: true})
 				}
 				walk(it.items)
 			case *block:
@@ -174,12 +174,11 @@ func (m *Form) parts(sc style.Scope, st *Styles, g grid) []part {
 }
 
 // heading returns a section's title with the rule after it, and its help.
-func heading(st *Styles, g grid, s *Group) bloom.Child {
+func heading(st *Styles, s *Group) bloom.Child {
 	title := bloom.Auto(bloom.Text(s.title).Style(st.Section).Truncate())
 	line := bloom.Child(title)
 	if st.RuleChar != "" {
-		n := max(g.width-ansi.StringWidth(s.title)-1, 0) / max(ansi.StringWidth(st.RuleChar), 1)
-		line = bloom.Row(title, bloom.Fill(bloom.Text(strings.Repeat(st.RuleChar, n)).Style(st.Rule).NoWrap())).Gap(1)
+		line = bloom.Row(title, bloom.Fill(bloom.Rule(lipgloss.Border{Top: st.RuleChar}).Style(st.Rule))).Gap(1)
 	}
 	if s.help == "" {
 		return line

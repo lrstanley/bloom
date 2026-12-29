@@ -261,7 +261,8 @@ type BoxNode struct {
 	opaque   bool
 }
 
-// boxEdge is a child drawn over one side of a box's border. The child goes
+// boxEdge is a child drawn over one side of a box's border, or over a
+// [RuleNode], which has no sides and leaves side zero. The child goes
 // at an end or in the middle as align says, or when exact is set, at cell at
 // along the side.
 type boxEdge struct {
@@ -358,15 +359,30 @@ func (n BoxNode) EdgeAt(side Direction, at int, child Child) BoxNode {
 // edge adds e to the box's edges. It turns a Text on the left or right side
 // so that it runs down the side.
 func (n BoxNode) edge(e boxEdge) BoxNode {
-	if e.child == nil || absent(e.child) {
-		return n
+	if e.side == Left || e.side == Right {
+		e.child = stacked(e.child)
 	}
-	if t, ok := e.child.(TextNode); ok && (e.side == Left || e.side == Right) {
-		t.s, t.truncate = textfit.Stack(t.s), false
-		e.child = t
-	}
-	n.edges = append(slices.Clip(n.edges), e)
+	n.edges = withEdge(n.edges, e)
 	return n
+}
+
+// withEdge returns edges with e added, unless it has no child. The children
+// of edges are not changed.
+func withEdge(edges []boxEdge, e boxEdge) []boxEdge {
+	if e.child == nil || absent(e.child) {
+		return edges
+	}
+	return append(slices.Clip(edges), e)
+}
+
+// stacked returns c for a line that runs down. A [Text] then has one
+// character to a row.
+func stacked(c Child) Child {
+	if t, ok := c.(TextNode); ok {
+		t.s, t.truncate = textfit.Stack(t.s), false
+		return t
+	}
+	return c
 }
 
 // BorderFx applies effects to the box's frame for progress t. The frame is

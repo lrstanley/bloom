@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/input"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // openSearch opens the search dialog. The last query is still in it.
@@ -113,13 +114,9 @@ func (m *model) resultRow(r collection.Row) bloom.Child {
 // searchView is the search dialog: a query and the functions matching it.
 func (m *model) searchView() bloom.Child {
 	rows := min(max(m.results.Len(), 1), 12)
-	w := min(72, m.ui.Size().W-4) // the same width as the layer
 	return bloom.Box(m.st.dialog, bloom.Column(
 		bloom.Fixed(1, m.query),
-		// A terminal narrower than the dialog's frame has no room for the
-		// rule. Without the max, the count would be negative, and Repeat
-		// would panic.
-		bloom.Fixed(1, bloom.Text(strings.Repeat("─", max(w-m.st.dialog.GetHorizontalFrameSize(), 0))).Style(m.st.faint)),
+		bloom.Rule(lipgloss.NormalBorder()).Style(m.st.faint),
 		bloom.Fixed(rows, m.results),
 	))
 }

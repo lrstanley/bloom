@@ -452,13 +452,7 @@ func (m *Model) inert(st *Styles, it *Item) bloom.Child {
 		pad := strings.Repeat(" ", st.Pad+lipgloss.Width(st.Lead))
 		return bloom.Text(pad + it.Text).Style(st.Heading).Truncate()
 	}
-	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		w := lipgloss.Width(st.SeparatorChar)
-		if w == 0 {
-			return nil
-		}
-		return bloom.Text(strings.Repeat(st.SeparatorChar, max(ctx.Width()/w, 0))).Style(st.Separator)
-	})
+	return bloom.Rule(lipgloss.Border{Top: st.SeparatorChar}).Style(st.Separator)
 }
 
 // check returns the selection's check on row j, which toggles the item when

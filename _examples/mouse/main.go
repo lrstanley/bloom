@@ -34,6 +34,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
 )
@@ -137,8 +138,7 @@ func (m *model) fileList() bloom.Child {
 // divider returns the line between the panes. Dragging it sets the
 // sidebar's width.
 func (m *model) divider() bloom.Child {
-	line := strings.TrimSuffix(strings.Repeat("┃\n", max(m.ui.Size().H, 1)), "\n")
-	return bloom.Text(line).Style(m.st.divider).HoverStyle(m.st.grabbed).On(on.Drag(func(e on.Event) tea.Cmd {
+	return bloom.Rule(lipgloss.ThickBorder()).Vertical().Style(m.st.divider).HoverStyle(m.st.grabbed).On(on.Drag(func(e on.Event) tea.Cmd {
 		m.split = min(max(e.Screen.X, 12), max(m.ui.Size().W-20, 12))
 		m.status = fmt.Sprintf("dragging: the sidebar is %d cells", m.split)
 		if e.Done {

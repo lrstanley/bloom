@@ -177,9 +177,7 @@ func (m *Model) commands(ctx bloom.Context) bloom.Child {
 // rule returns a line across the palette.
 func (m *Model) rule() bloom.Child {
 	st := &m.drawn
-	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		return bloom.Text(strings.Repeat(st.RuleChar, ctx.Width())).Style(st.Rule).NoWrap()
-	})
+	return bloom.Rule(lipgloss.Border{Top: st.RuleChar}).Style(st.Rule)
 }
 
 // titleRow returns the title of a [Dialog]'s top page, after the titles of

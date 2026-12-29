@@ -926,6 +926,7 @@ func TestEveryNodeTakesHandlers(t *testing.T) {
 		{"skeleton", Skeleton(3).ID("skeleton").On(click("skeleton"))},
 		{"minsize", MinSize(1, 1, Text("n")).ID("minsize").On(click("minsize"))},
 		{"scrollbar", Scrollbar(10, 2, 0).ID("scrollbar").On(click("scrollbar"))},
+		{"rule", Rule(lipgloss.NormalBorder()).ID("rule").On(click("rule"))},
 	}
 	slots := make([]Child, len(nodes))
 	names := make([]string, len(nodes))

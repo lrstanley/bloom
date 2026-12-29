@@ -5,8 +5,6 @@
 package wm
 
 import (
-	"strings"
-
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/fx"
@@ -54,7 +52,7 @@ func (m *Manager) window(w *Window, focused bool) bloom.LayerNode {
 	// box, and wouldn't take the drag.
 	bar := bloom.Row(
 		bloom.Auto(bloom.Text(" "+w.Glyph+" "+w.Title+" ").Style(ti).Truncate()),
-		bloom.Fill(bloom.Text(strings.Repeat("─", max(r.Dx(), 0))).Style(gr)),
+		bloom.Fill(bloom.Rule(lipgloss.NormalBorder()).Style(gr)),
 	).On(m.mover(w), on.DoubleClick(func() tea.Cmd { m.ToggleMax(w); return nil }))
 
 	box := bloom.Box(st, w.Content).

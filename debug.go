@@ -172,6 +172,11 @@ func debugNode(c Child) (kind string, attrs []string) {
 		return "Wrap", debugGap(n.gapX, n.gapY)
 	case BoxNode:
 		return "Box", nil
+	case RuleNode:
+		if n.vertical {
+			attrs = append(attrs, "vertical")
+		}
+		return "Rule", attrs
 	case TransitionNode:
 		return "Transition", []string{fmt.Sprintf("t=%.2f", n.t), debugEffects(n.effects)}
 	case CenterNode:

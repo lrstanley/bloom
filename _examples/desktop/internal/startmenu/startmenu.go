@@ -9,7 +9,6 @@
 package startmenu
 
 import (
-	"strings"
 	"time"
 
 	"bloomfx.dev/bloom"
@@ -19,6 +18,7 @@ import (
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/on"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // LogoutMsg asks the desktop to log out, which shuts it down.
@@ -93,7 +93,7 @@ func (m *Menu) panel() bloom.Child {
 		rows = append(rows, m.item(a.Glyph()+"  "+a.Name(), apps.LaunchMsg{App: a}))
 	}
 	rows = append(rows,
-		bloom.Text(strings.Repeat("─", theme.MenuWidth)).Style(m.st.MenuRule),
+		bloom.Rule(lipgloss.NormalBorder()).Style(m.st.MenuRule),
 		m.item("⏻  Log out", LogoutMsg{}),
 		blank,
 	)

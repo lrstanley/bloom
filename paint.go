@@ -96,6 +96,7 @@ type renderer struct {
 	styled   memo.Table[styledMemo]     // by box index, from the last frame
 	stretch  memo.Map[int, stretchMemo] // by box index, from the last frame; few boxes have one, so it is a map
 	columns  memo.Table[columnMemo]     // for scrollbars, by twice the box index
+	rules    memo.Map[int, ruleMemo]    // by box index, from the last frame; a map for the same reason
 	drag     scrollbarDrag              // the scrollbar being dragged, if any
 	vpMarks  []linebuf.Overlay          // scratch for the marks of a viewport's line, in cells
 	vpSpans  []linebuf.Overlay          // scratch for the same marks as they were given, in bytes
@@ -355,6 +356,7 @@ func (r *renderer) paintTree(w, h int, c Child) int {
 	r.styled.Retire()
 	r.stretch.Retire()
 	r.columns.Retire()
+	r.rules.Retire()
 	return root
 }
 
@@ -652,6 +654,8 @@ func (r *renderer) paintBox(i int, clip image.Rectangle, parent int) {
 		if n.opaque {
 			r.paintSolid(n.bordered(b.rect).Intersect(vis), clip, mark)
 		}
+	case RuleNode:
+		r.paintRule(i, n, vis, parent)
 	case TransitionNode:
 		if len(n.effects) > 0 {
 			// The transition's own entry, if any, moves with its cells.

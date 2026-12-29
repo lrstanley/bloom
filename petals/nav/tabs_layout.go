@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -391,10 +392,7 @@ func (t *Tabs[T]) marker(st *TabsStyles, s string, from, dir int) bloom.Child {
 // decorate lays out pieces for the look of st: on a rule, as folders, on a
 // bar, or as they are. It gives each tab its events and its tooltip.
 func (t *Tabs[T]) decorate(st *TabsStyles, pieces []piece) bloom.Child {
-	rule := func(n int) bloom.Child {
-		return bloom.Text(st.Rule.Render(strings.Repeat(st.RuleChar, n))).NoWrap()
-	}
-	ruleFill := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return rule(ctx.Width()) })
+	rule := bloom.Rule(lipgloss.Border{Top: st.RuleChar}).Style(st.Rule)
 	glide := glides(st) && st.Look == Underline
 	var at *piece // the active tab's piece, if it's laid out
 
@@ -408,16 +406,16 @@ func (t *Tabs[T]) decorate(st *TabsStyles, pieces []piece) bloom.Child {
 		var col bloom.Child
 		switch st.Look {
 		case Underline:
-			under := rule(p.w)
+			under := bloom.Child(rule)
 			if active && !glide {
 				under = indicator(st, p.w)
 			}
 			col = bloom.Column(bloom.Fixed(1, p.node), bloom.Fixed(1, under))
 		case Folder:
-			top, bottom := bloom.Child(nil), rule(p.w)
+			top, bottom := bloom.Child(nil), bloom.Child(rule)
 			if active {
 				b := st.Border
-				top = bloom.Text(st.Frame.Render(b.TopLeft + strings.Repeat(b.Top, max(p.w-2, 0)) + b.TopRight)).NoWrap()
+				top = bloom.Rule(b).Ends(b.TopLeft, b.TopRight).Style(st.Frame)
 				bottom = bloom.Text(st.Frame.Render(b.BottomRight) + strings.Repeat(" ", max(p.w-2, 0)) + st.Frame.Render(b.BottomLeft)).NoWrap()
 			}
 			col = bloom.Column(bloom.Fixed(1, top), bloom.Fixed(1, p.node), bloom.Fixed(1, bottom))
@@ -434,10 +432,10 @@ func (t *Tabs[T]) decorate(st *TabsStyles, pieces []piece) bloom.Child {
 	var row bloom.Child
 	switch st.Look {
 	case Underline:
-		cols = append(cols, bloom.Fill(bloom.Column(bloom.Fixed(1, nil), bloom.Fixed(1, ruleFill))))
+		cols = append(cols, bloom.Fill(bloom.Column(bloom.Fixed(1, nil), bloom.Fixed(1, rule))))
 		row = bloom.Row(cols...)
 	case Folder:
-		cols = append(cols, bloom.Fill(bloom.Column(bloom.Fixed(2, nil), bloom.Fixed(1, ruleFill))))
+		cols = append(cols, bloom.Fill(bloom.Column(bloom.Fixed(2, nil), bloom.Fixed(1, rule))))
 		row = bloom.Row(cols...)
 	case Powerline:
 		row = bloom.Box(st.Bar, bloom.Row(append(cols, bloom.Fill(nil))...))

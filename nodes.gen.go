@@ -30,6 +30,8 @@ func nodeMeta(c Child, to *meta) (node, own bool) {
 		*to = n.meta
 	case BoxNode:
 		*to = n.meta
+	case RuleNode:
+		*to = n.meta
 	case CenterNode:
 		*to = n.meta
 	case ScrollNode:
@@ -88,6 +90,10 @@ func (n WrapNode) Layout(Context) Child { return n }
 // Layout implements [Child] and returns the box itself. bloom lays the node
 // out without calling Layout.
 func (n BoxNode) Layout(Context) Child { return n }
+
+// Layout implements [Child] and returns the rule itself. bloom lays the node
+// out without calling Layout.
+func (n RuleNode) Layout(Context) Child { return n }
 
 // Layout implements [Child] and returns the node itself. bloom lays the node
 // out without calling Layout.
@@ -681,6 +687,95 @@ func (n BoxNode) TooltipOpen(open bool) BoxNode {
 // style, and change only how the frame looks. See [on.Hover] for when the
 // pointer is followed.
 func (n BoxNode) HoverStyle(style lipgloss.Style) BoxNode {
+	n.hover = &style
+	return n
+}
+
+// ID sets the ID that focus and [Frame.Rect] use to find the rule.
+func (n RuleNode) ID(id ID) RuleNode {
+	n.id = id
+	return n
+}
+
+// On adds mouse handlers to the rule. Make them with package [on].
+func (n RuleNode) On(handlers ...on.Handler) RuleNode {
+	n.handlers = with(n.handlers, handlers)
+	return n
+}
+
+// Keys adds key handlers to the rule. Make them with package [key].
+// [Root.Key] gives them keys while the rule or a node inside it has focus,
+// starting with the innermost node. [Root.Bindings] lists their bindings.
+//
+// If the rule can't take focus, and isn't inside a node that can, its
+// handlers take keys wherever the focus is.
+func (n RuleNode) Keys(handlers ...key.Handler) RuleNode {
+	n.keys = with(n.keys, handlers)
+	return n
+}
+
+// Focusable lets [Focus] move to the rule.
+func (n RuleNode) Focusable() RuleNode {
+	n.focusable = true
+	return n
+}
+
+// Selectable lets the user select the text placed on the rule by dragging
+// over it with the left button. The line itself is never selected. See
+// [Root.Selection] for the text selected.
+func (n RuleNode) Selectable() RuleNode {
+	n.selectable = true
+	return n
+}
+
+// Tooltip gives the rule a tooltip showing text. A [Root] with tooltips on
+// (see [WithTooltips]) draws it beside the rule once the pointer has rested
+// on the rule, or once a key press has moved the focus onto it. With tooltips
+// off, it does nothing. Empty text gives the rule no tooltip.
+//
+// A node without a tooltip of its own shows that of the nearest node it is
+// inside that has one. On a [TextNode.Truncate] node, the tooltip shows in
+// place of the full text the node was cut from. The text is drawn without the
+// escape sequences that [TextNode.Trusted] keeps.
+func (n RuleNode) Tooltip(text string, opts ...TipOption) RuleNode {
+	n.tip = newTooltip(text, opts)
+	return n
+}
+
+// NoTooltip stops the [TextNode.Truncate] nodes inside the rule from showing
+// their full text as a tooltip when they are cut to fit. Use it, for example,
+// where the app shows the full text some other way.
+//
+// A tooltip given with Tooltip still shows, on the rule or on a node inside
+// it. So does the full text of a node pinned open with TooltipOpen.
+func (n RuleNode) NoTooltip() RuleNode {
+	n.noTip = true
+	return n
+}
+
+// TooltipOpen pins the rule's tooltip open while open is true. Use it, for
+// example, to show the full text of a row the app has selected, which bloom
+// does not know about.
+//
+// A [Root] with tooltips on (see [WithTooltips]) shows the tooltip at once,
+// without the pointer or the focus. Keys and the pointer do not close it. It
+// is the tooltip given with Tooltip, or without one, the full text of a
+// [TextNode.Truncate] node that was cut to fit. The full text shows even
+// inside a node with NoTooltip, because the app asked for it. Text that fits,
+// and a rule without a tooltip, show nothing.
+//
+// Several tooltips can be pinned at once. Each is placed where it covers none
+// of the others or their nodes, and one that fits nowhere is left out of the
+// frame.
+func (n RuleNode) TooltipOpen(open bool) RuleNode {
+	n.tipOpen = open
+	return n
+}
+
+// HoverStyle draws the line with style instead of its own while the pointer
+// is over it, for example on one that is dragged to resize what is beside it.
+// See [on.Hover] for when the pointer is followed.
+func (n RuleNode) HoverStyle(style lipgloss.Style) RuleNode {
 	n.hover = &style
 	return n
 }

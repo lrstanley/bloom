@@ -20,6 +20,7 @@ var nodes = []node{
 	{Type: "GridNode", Noun: "grid"},
 	{Type: "WrapNode", Noun: "flow"},
 	{Type: "BoxNode", Noun: "box"},
+	{Type: "RuleNode", Noun: "rule"},
 	{Type: "CenterNode", Noun: "node"},
 	{Type: "ScrollNode", Noun: "scroll"},
 	{Type: "TransitionNode", Noun: "transition"},
@@ -122,6 +123,8 @@ var builders = []builder{
 				"selected.\n\n" +
 				"The innermost selectable node under the pointer takes the drag, unless a node inside it has an [on.Drag] " +
 				"handler.",
+			"RuleNode": "Selectable lets the user select the text placed on the rule by dragging over it with the left button. " +
+				"The line itself is never selected. See [Root.Selection] for the text selected.",
 			"ListNode": "Selectable lets the user select text in the list by dragging over it with the left button. It works as in " +
 				"a terminal, but the selection is kept inside the list. Holding alt as the drag starts selects a rectangle " +
 				"of cells instead. See [Root.Selection] for the text selected.\n\n" +
@@ -190,7 +193,7 @@ var builders = []builder{
 		Body:    "n.hover = &style",
 		Imports: []string{"charm.land/lipgloss/v2"},
 		// Only these types draw themselves with a style of their own.
-		Only: []string{"TextNode", "BoxNode"},
+		Only: []string{"TextNode", "BoxNode", "RuleNode"},
 		Docs: map[string]string{
 			"TextNode": "HoverStyle draws the text with style instead of its own while the pointer is over it. It needs no state in " +
 				"the model. style should take the same space as the node's own style, and change only how the text looks. " +
@@ -198,6 +201,8 @@ var builders = []builder{
 			"BoxNode": "HoverStyle draws the box's frame with style instead of its own while the pointer is over the box. style " +
 				"should take the same space as the box's own style, and change only how the frame looks. See [on.Hover] for " +
 				"when the pointer is followed.",
+			"RuleNode": "HoverStyle draws the line with style instead of its own while the pointer is over it, for example on one " +
+				"that is dragged to resize what is beside it. See [on.Hover] for when the pointer is followed.",
 		},
 	},
 	{

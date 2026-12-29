@@ -450,7 +450,8 @@ func (r *renderer) noteLeaves(i int, clip image.Rectangle, path uint64) {
 // Those out of sight, for example scrolled away, are included, so that a
 // selection takes them too.
 //
-// What a [BoxNode] draws on its edges is decoration and is left out. The
+// What a [BoxNode] draws on its edges is decoration and is left out, and so
+// is the line of a [RuleNode], but not what is placed on it. The
 // layout of a TextSource draws cells that are not text of their own, which
 // inner marks. A [List] has only the items it built, so it is recorded with
 // marks around them that stand for the items it did not build.
@@ -509,7 +510,7 @@ func (r *renderer) collectLeaves(i int, clip image.Rectangle, path uint64, inner
 		kid(r.boxContent(i, n), inner)
 	case ListNode:
 		r.noteList(i, n, path, inner, kid)
-	case SlotNode, FlexNode, GridNode, WrapNode, ScrollNode, OverlayNode, LayerNode, CenterNode, TransitionNode:
+	case SlotNode, FlexNode, GridNode, WrapNode, ScrollNode, OverlayNode, LayerNode, CenterNode, TransitionNode, RuleNode:
 		for _, k := range r.kidsOf(i) {
 			kid(k, inner)
 		}

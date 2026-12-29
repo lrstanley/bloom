@@ -58,23 +58,10 @@ func (s *Styles) place(w int) place {
 	}
 }
 
-// rail draws the line between the dots. It's as tall as the space it's given, and
-// asks for no height of its own, so that it's only as tall as what is beside it.
-type rail struct {
-	line string
-	ls   lipgloss.Style
-}
-
-// Measure implements [bloom.Measurer]. It returns the width, and no height.
-func (l rail) Measure(bloom.Size) bloom.Size { return bloom.Size{W: 1} }
-
-// Layout implements [bloom.Child].
-func (l rail) Layout(ctx bloom.Context) bloom.Child {
-	h := ctx.Height()
-	if h <= 0 {
-		return nil
-	}
-	return bloom.Text(strings.TrimSuffix(strings.Repeat(l.line+"\n", h), "\n")).Style(l.ls).NoWrap()
+// rail returns the line between the dots, in ls. Its natural height is zero, so
+// that it's only as tall as what is beside it.
+func (s *Styles) rail(ls lipgloss.Style) bloom.Child {
+	return bloom.Rule(lipgloss.Border{Left: s.Line}).Vertical().Style(ls)
 }
 
 // last reports whether r is the last of the rows shown, where the rail ends.
@@ -126,7 +113,7 @@ func (m *Model) gap(r collection.Row) bloom.Child {
 		return nil
 	}
 	return bloom.Column(bloom.Fixed(st.Rows.Gap, bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		return bloom.Row(bloom.Fixed(st.place(ctx.Width()).rail, nil), bloom.Auto(rail{st.Line, st.LineStyle}))
+		return bloom.Row(bloom.Fixed(st.place(ctx.Width()).rail, nil), bloom.Auto(st.rail(st.LineStyle)))
 	})))
 }
 
@@ -171,7 +158,7 @@ func (m *Model) content(r collection.Row) bloom.Child {
 		}
 		cells := []bloom.Child{bloom.Fixed(1, bloom.Text(dot.Glyph).Style(style.Onto(dot.Style, r.Fill)).NoWrap())}
 		if !m.last(&r) {
-			cells = append(cells, bloom.Fill(rail{st.Line, p.line}))
+			cells = append(cells, bloom.Fill(st.rail(p.line)))
 		}
 		line := bloom.Fixed(railW, bloom.Column(cells...))
 
