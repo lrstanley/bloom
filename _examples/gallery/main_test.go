@@ -11,7 +11,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
-	"slices"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -28,6 +28,7 @@ import (
 func TestGallery(t *testing.T) {
 	t.Parallel()
 
+	paintings()
 	fetch, opts := painted, demo.Options("gallery", 116, 34, effects.Mouse())
 	if demo.Recording() {
 		fetch = downloadOrPaint
@@ -145,6 +146,7 @@ func TestGalleryImages(t *testing.T) {
 func TestGalleryOffline(t *testing.T) {
 	t.Parallel()
 
+	paintings()
 	var online atomic.Bool
 	var fetched atomic.Int32
 	h := steep.NewHarness(t, newModel(func(ctx context.Context, url string) ([]byte, error) {
@@ -177,14 +179,27 @@ func downloadOrPaint(ctx context.Context, url string) ([]byte, error) {
 
 // painted stands in for the web, with a picture as large as the real one.
 func painted(_ context.Context, url string) ([]byte, error) {
-	i := slices.IndexFunc(works, func(w work) bool { return w.url == url })
-	if i < 0 {
+	b, ok := paintings()[url]
+	if !ok {
 		return nil, errors.New("not found")
 	}
-	var b bytes.Buffer
-	err := (&png.Encoder{CompressionLevel: png.BestSpeed}).Encode(&b, painting(i))
-	return b.Bytes(), err
+	return b, nil
 }
+
+// paintings returns the files that painted serves, by their URLs. Painting them all
+// takes a while with the race detector, and the loader gives up on a picture after
+// 10 seconds, so the tests call it before the program starts.
+var paintings = sync.OnceValue(func() map[string][]byte {
+	files := make(map[string][]byte, len(works))
+	for i, w := range works {
+		var b bytes.Buffer
+		if err := (&png.Encoder{CompressionLevel: png.BestSpeed}).Encode(&b, painting(i)); err != nil {
+			panic(err)
+		}
+		files[w.url] = b.Bytes()
+	}
+	return files
+})
 
 // painting is a sky over a field, in colors of its own for each of the works.
 func painting(i int) image.Image {
