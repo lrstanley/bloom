@@ -1263,6 +1263,110 @@ func TestKeyBindingsShadowText(t *testing.T) {
 	}
 }
 
+// TestKeyTextBesideButton checks that a field that's typed into without having
+// the focus itself, such as the open filter of a focused list, takes letters
+// before the keys of a button drawn after it, and that the button's key is
+// listed as shadowed. Chords still go to the button, and a button that has the
+// focus is pressed by its own letter.
+func TestKeyTextBesideButton(t *testing.T) {
+	t.Parallel()
+	h := newKeyHarness(t)
+	open := true
+	h.layout = func() Child {
+		return Column(
+			Text("filter").Keys(key.Captures(key.CaptureText).When(func() bool { return open }), h.log.typed("type")),
+			Text("focused").ID("focused").Focusable().Keys(h.log.do(key.New("test.press", "press", "space"), "press")),
+			Text("clear").Keys(
+				h.log.do(key.New("test.clear", "clear", "x"), "clear"),
+				h.log.do(key.New("test.clear-all", "clear all", "ctrl+x"), "clear all"),
+			),
+		).ID("list").Focusable().Keys(h.log.do(kbQuit, "quit"))
+	}
+	listed := func(id string) bool {
+		h.draw()
+		for _, s := range h.r.Bindings() {
+			for _, b := range s.Bindings {
+				if b.ID == id {
+					return !b.Shadowed
+				}
+			}
+		}
+		return false
+	}
+
+	h.focus.Set("list")
+	if listed("test.clear") {
+		t.Error("the button's letter is listed while it's typed")
+	}
+	h.key("x", "q", "ctrl+x")
+	h.want("type:x", "type:q", "clear all")
+
+	h.focus.Set("focused")
+	if !listed("test.press") {
+		t.Error("the focused button's key is listed as shadowed")
+	}
+	h.key("space", "x")
+	h.want("press", "type:x")
+
+	h.focus.Set("list")
+	open = false
+	if !listed("test.clear") {
+		t.Error("the button's letter isn't listed with the filter closed")
+	}
+	h.key("x")
+	h.want("clear")
+}
+
+// TestKeyBindingsTextOrder checks that a letter bound more than once is listed
+// for the binding that runs, while a node captures text.
+func TestKeyBindingsTextOrder(t *testing.T) {
+	t.Parallel()
+	bind := func(h *keyHarness, id string) key.Handler { return h.log.do(key.New(id, id, "x"), id) }
+	typing := key.Captures(key.CaptureText)
+	for name, tt := range map[string]struct {
+		layout func(h *keyHarness) Child
+		runs   string // what x does
+		listed []string
+	}{
+		"the field's own": {
+			func(h *keyHarness) Child {
+				return Column(Text("field").Keys(typing, bind(h, "t.field")), Text("button").Keys(bind(h, "t.button"))).ID("in").Focusable()
+			},
+			"t.field",
+			[]string{"t.field"},
+		},
+		"a menu with a field": {
+			func(h *keyHarness) Child {
+				return Column(
+					Text("focused").ID("in").Focusable().Keys(bind(h, "t.focused")),
+					Column(Text("field").Keys(typing, h.log.typed("type"))).Keys(key.Captures(key.CaptureAll)),
+				)
+			},
+			"type:x", nil,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			h := newKeyHarness(t)
+			h.layout = func() Child { return tt.layout(h) }
+			h.focus.Set("in")
+			h.key("x")
+			h.want(tt.runs)
+			var listed []string
+			for _, s := range h.r.Bindings() {
+				for _, b := range s.Bindings {
+					if slices.Equal(b.Keys, []string{"x"}) && !b.Shadowed {
+						listed = append(listed, b.ID)
+					}
+				}
+			}
+			if !slices.Equal(listed, tt.listed) {
+				t.Errorf("x is listed for %q, want %q", listed, tt.listed)
+			}
+		})
+	}
+}
+
 // TestKeyBindingsSwallow checks that a key.Swallow takes the keys of the
 // bindings after it, in the order keys go, and that those are listed as
 // shadowed. Priority bindings come before it and still work.

@@ -174,7 +174,9 @@ type keyHintMsg struct {
 //     ([key.CaptureText]) takes text before these bindings, but not chords.
 //  3. Every node then takes its turn, innermost first. Each runs its
 //     handlers in the order they were given. The focused node is pressed by
-//     [FocusKeyMap.Press] after its own handlers.
+//     [FocusKeyMap.Press] after its own handlers. Of the nodes that join the
+//     path at the same place, one that captures text takes text first, so an
+//     open filter gets the letters that a button beside it is bound to.
 //  4. The focus keys that move the focus come last, as in [Focus.HandleKey].
 //
 // A handler can leave a key to the next handler. One made by [key.Do] does
@@ -392,7 +394,7 @@ func (r *Root) bindings() []KeyScope {
 	kr := r.keyRoute(f)
 	steps := r.keySteps(&kr, false)
 
-	rows := keyRows(steps, kr.types)
+	rows := keyRows(steps, kr.typed())
 
 	// The focus keys that move the focus go at the end of the home node's
 	// bindings, or in a scope of their own when there is no home node.
@@ -511,7 +513,9 @@ func keyRows(steps []keyStep, typed func(entry int) bool) []KeyBinding {
 				if !taken && (!text || !key.TypesText(k)) {
 					reach = append(reach, k)
 				}
-				if _, ok := seen[norm]; !ok && !st.h.Shows() {
+				// A key that's typed before it gets here is left for the
+				// bindings that do get it, which can come later in steps.
+				if _, ok := seen[norm]; !ok && !st.h.Shows() && (!text || !key.TypesText(k)) {
 					seen[norm] = st.turn
 				}
 			}
@@ -586,6 +590,11 @@ type keyRoute struct {
 	// all is the index in path of the innermost node that captures every key,
 	// or -1. text is that of the innermost one that captures text.
 	all, text int
+	// typing is path in the order it's offered text while a node captures text.
+	// A node that captures every key goes first, with those inside it. Of the
+	// nodes that joined the path at the same place, so does the one that captures
+	// text.
+	typing []int
 	// focus is the entry of the focused node, or -1 when that node isn't on
 	// the path.
 	focus int
@@ -596,21 +605,57 @@ type keyRoute struct {
 	joined []int
 }
 
-// types reports whether a node that captures text takes text before the
-// bindings of entry do. Those on plain text then never run from the keyboard.
-// It does so for the nodes outside it, except for a node that captures every
-// key, such as an open menu, and the nodes inside that.
-func (kr *keyRoute) types(entry int) bool {
-	if kr.text < 0 || entry < 0 {
-		return kr.text >= 0
+// typed returns a function that reports whether a node that captures text takes
+// text before the bindings of entry do. Those on plain text then never run from
+// the keyboard. The focus keys, whose entry is -1, come after every node.
+func (kr *keyRoute) typed() func(entry int) bool {
+	if kr.text < 0 {
+		return func(int) bool { return false }
 	}
-	text := kr.path[kr.text]
-	if kr.all >= 0 {
-		if all := kr.path[kr.all]; kr.f.within(entry, all) && !kr.f.within(text, all) {
-			return false
+	ahead := make([]bool, len(kr.f.entries))
+	for _, i := range kr.typing {
+		ahead[i] = true
+		if i == kr.path[kr.text] {
+			break
 		}
 	}
-	return !kr.f.within(entry, text)
+	return func(entry int) bool { return entry < 0 || !ahead[entry] }
+}
+
+// typingOrder returns the order of [keyRoute.typing]. inner is the focus path, up
+// to a modal layer.
+func (kr *keyRoute) typingOrder(inner []int) []int {
+	if kr.text < 0 {
+		return kr.path
+	}
+	// The nodes that joined at the same place as the one that captures text are
+	// next to it, up to the nearest node of the focus path.
+	from := kr.text
+	for from > 0 && !slices.Contains(inner, kr.path[from-1]) {
+		from--
+	}
+	order := slices.Clone(kr.path)
+	kr.f.first(order[from:kr.text+1], kr.path[kr.text])
+	if kr.all >= 0 {
+		kr.f.first(order[:kr.stop], kr.path[kr.all])
+	}
+	return order
+}
+
+// first moves the entries of path that are node or inside it to its front, and
+// keeps the order otherwise.
+func (f *Frame) first(path []int, node int) {
+	var rest []int
+	n := 0
+	for _, i := range path {
+		if f.within(i, node) {
+			path[n] = i
+			n++
+		} else {
+			rest = append(rest, i)
+		}
+	}
+	copy(path[n:], rest)
 }
 
 func (r *Root) keyRoute(f *Frame) keyRoute {
@@ -686,6 +731,7 @@ func (r *Root) keyRoute(f *Frame) keyRoute {
 			kr.text = n
 		}
 	}
+	kr.typing = kr.typingOrder(inner)
 	return kr
 }
 
@@ -745,14 +791,18 @@ type keyStep struct {
 //     captures text;
 //  3. every node's handlers, innermost first, without the priority bindings
 //     that already had their turn, and with the focused node's press after
-//     its own handlers;
+//     its own handlers. For text, they are in the order of [keyRoute.typing];
 //  4. the focus keys that move the focus.
 func (r *Root) keySteps(kr *keyRoute, text bool) []keyStep {
 	f, fo, fk := kr.f, r.r.focus, r.FocusKeys()
+	path := kr.path
+	if text {
+		path = kr.typing
+	}
 	var out []keyStep
 	turn := 0
 	add := func(n int, onlyPriority, skipPriority bool) {
-		i := kr.path[n]
+		i := path[n]
 		hs := f.keys[i]
 		for j, h := range hs {
 			b, ok := h.Binding()
@@ -779,10 +829,10 @@ func (r *Root) keySteps(kr *keyRoute, text bool) []keyStep {
 
 	// A node that captures every key takes its turn first, with the nodes
 	// inside it.
-	early := make([]bool, len(kr.path))
+	early := make([]bool, len(path))
 	if kr.all >= 0 {
 		at := kr.path[kr.all]
-		for n, i := range kr.path[:kr.stop] {
+		for n, i := range path[:kr.stop] {
 			if f.within(i, at) {
 				early[n] = true
 				add(n, false, false)
@@ -791,13 +841,13 @@ func (r *Root) keySteps(kr *keyRoute, text bool) []keyStep {
 	}
 	priority := !text || kr.text < 0
 	if priority {
-		for n := range kr.path {
+		for n := range path {
 			if !early[n] {
 				add(n, true, false)
 			}
 		}
 	}
-	for n := range kr.path[:kr.stop] {
+	for n := range path[:kr.stop] {
 		if !early[n] {
 			add(n, false, priority)
 		}
