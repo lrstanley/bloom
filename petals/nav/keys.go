@@ -150,3 +150,50 @@ func DefaultStepperKeyMap() StepperKeyMap {
 
 // Registered so that a [key.Map] knows the stepper's IDs.
 var _ = key.Register(DefaultStepperKeyMap())
+
+// PaginatorKeyMap is the keys of a [Paginator]. Prev, Next and Jump are bound on the
+// node around the paginator, so they work wherever the focus is, unless something
+// else takes the key first, such as a text input typing a letter. The other keys
+// work only while the paginator has focus. For it to take the model's focus, use
+// [Paginator.FocusFrom].
+type PaginatorKeyMap struct {
+	// Prev and Next go to the page before or after the current one. Where there is
+	// none, they leave the key to the nodes around the paginator.
+	Prev, Next key.Binding
+	// Jump opens the field for the number of the page to go to, and Cancel closes
+	// it. Submit of [input.TextKeyMap] goes to the page.
+	Jump, Cancel key.Binding
+
+	// Left and Right go to the page before or after the current one, and First and
+	// Last to the first or last one, while the paginator has focus.
+	Left, Right, First, Last key.Binding
+}
+
+// DefaultPaginatorKeyMap returns the default keys of a [Paginator]. Wherever the
+// focus is, p and n go to the page before or after, and g asks for the number of
+// one. While the paginator has focus, the arrows, h and l, home and end turn the
+// pages too. Esc closes the field for the number.
+func DefaultPaginatorKeyMap() PaginatorKeyMap {
+	return PaginatorKeyMap{
+		Prev:   key.New("paginator.prev", "previous page", "p").WithGroup("turn page"),
+		Next:   key.New("paginator.next", "next page", "n").WithGroup("turn page"),
+		Jump:   key.New("paginator.jump", "go to page", "g"),
+		Cancel: key.New("paginator.cancel", "cancel", "esc"),
+
+		Left:  key.New("paginator.left", "previous page", "left", "h").WithHelp("←/h").WithGroup("turn page").WithOrder(-1),
+		Right: key.New("paginator.right", "next page", "right", "l").WithHelp("→/l").WithGroup("turn page").WithOrder(-1),
+		First: key.New("paginator.first", "first page", "home").WithSecondary(),
+		Last:  key.New("paginator.last", "last page", "end").WithSecondary(),
+	}
+}
+
+// FocusedOnly returns km with Prev, Next and Jump turned off, which are the keys
+// that work wherever the focus is. Use it for a paginator that should leave those
+// keys to others, for example one of two on the same page.
+func (km PaginatorKeyMap) FocusedOnly() PaginatorKeyMap {
+	km.Prev.Disabled, km.Next.Disabled, km.Jump.Disabled = true, true, true
+	return km
+}
+
+// Registered so that a [key.Map] knows the paginator's IDs.
+var _ = key.Register(DefaultPaginatorKeyMap())

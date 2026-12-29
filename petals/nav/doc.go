@@ -4,8 +4,9 @@
 
 // Package nav holds the petals for finding the way around a program: [Tabs],
 // which switch between views, [Breadcrumbs], which show where the user is in a
-// hierarchy, a [Stepper], which shows the steps of a flow, and a [StatusBar],
-// which shows the program's state on one line.
+// hierarchy, a [Stepper], which shows the steps of a flow, a [Paginator], which
+// goes through pages, and a [StatusBar], which shows the program's state on one
+// line.
 //
 // The look of tabs marks the active tab with an underline, a pill, a folder's
 // tab, a powerline, brackets on a box's border, or a bar down a sidebar:
@@ -263,6 +264,78 @@
 // [StepperStyles] is for looks that [Stepper.Look] and [Stepper.Tone] don't
 // give, such as other marks. Make one with [StepperStylesFor].
 //
+// # The paginator
+//
+// A [Paginator] shows which page of a list the user is on, and goes to others.
+// Tell it how many items there are, and how many a page has:
+//
+//	m.pages = nav.NewPaginator(len(m.rows)).SetSize(25)
+//
+// The program shows the items of the page, whose indexes [Paginator.Bounds]
+// returns:
+//
+//	from, to := m.pages.Bounds()
+//	return bloom.Column(bloom.Fill(m.table(m.rows[from:to])), m.pages)
+//
+// Without [Paginator.SetSize], a page has one item, as in a carousel. The total is
+// then the number of pages, and [Paginator.Index] says which one to show.
+//
+// [Paginator.Look] picks one of three [PaginatorLook]s, by default
+// [PaginatorNumbers], and [Paginator.Tone] sets the [style.Tone] of the current
+// page:
+//
+//	numbers    ‹ prev  1  …  5  6 [7] 8  9  …  12  next ›
+//	dots       ○ ○ ○ ● ○
+//	compact    ‹  7 / 12 ›
+//
+// Clicks go to a page, or to the one before or after. The buttons don't move when
+// the page changes, so the pointer can stay on one. Where there's little room, the
+// paginator drops the labels of the buttons, then the range below, then pages,
+// and then shows the compact look.
+//
+// [Paginator.Sizes] puts a select of how many items a page has before the pages,
+// and [Paginator.Range] puts text there that says which ones it shows, such as
+// that of [PageRange]:
+//
+//	m.pages.Sizes(10, 25, 50).Range(nav.PageRange)
+//
+//	Rows  25  ▾    101–125 of 288    ‹  5 / 12 ›
+//
+// Another size keeps the first item of the page in sight.
+//
+// A click on a "…" or on the "7 / 12" opens a field in place of the pages, to type
+// the number of the one to go to. So does [Paginator.Jump]. A number past the end
+// goes to the last page. [Paginator.Jumps] turns the field off:
+//
+//	Go to  7    of 12  ⏎
+//
+// When the user goes to another page or picks another size, the paginator runs
+// [Paginator.OnChange], or sends a [PageMsg] without it. [Paginator.Select],
+// [Paginator.SetSize] and [Paginator.SetTotal] send nothing.
+//
+// The select has a menu, and the field closes when the focus leaves it. Pass the
+// paginator every message, with the frame on screen:
+//
+//	cmd, _ := m.pages.Update(msg, m.ui.Frame())
+//
+// With [Paginator.FocusFrom], the tab key stops at the paginator. While it has
+// focus, the wheel turns the pages too. These are the bindings of
+// [DefaultPaginatorKeyMap], by ID. The first three work wherever the focus is,
+// unless something else takes the key first, such as a text input:
+//
+//	paginator.prev, .next      p, n       the page before or after
+//	paginator.jump             g          type the number of a page
+//	paginator.cancel           esc        in the field, close it
+//	paginator.left, .right     ←/h, →/l   with focus, the page before or after
+//	paginator.first, .last     home, end  with focus, the first or last page
+//
+// The field and the select also have the keys of [input.TextKeyMap] and
+// [dropdown.SelectKeyMap]. [PaginatorKeyMap.FocusedOnly] turns off the first
+// three, for a page with more than one paginator.
+//
+// [PaginatorStyles] is for looks that [Paginator.Look] and [Paginator.Tone] don't
+// give, such as other dots or labels. Make one with [PaginatorStylesFor].
+//
 // # The status bar
 //
 // A [StatusBar] is one row of [Segment]s, at the left, in the center and at
@@ -321,6 +394,8 @@
 // [bloom.BoxNode.Edge]: https://pkg.go.dev/bloomfx.dev/bloom#BoxNode.Edge
 // [bloom.TooltipSink]: https://pkg.go.dev/bloomfx.dev/bloom#TooltipSink
 // [menu.KeyMap]: https://pkg.go.dev/bloomfx.dev/petals/nav/menu#KeyMap
+// [input.TextKeyMap]: https://pkg.go.dev/bloomfx.dev/petals/input#TextKeyMap
+// [dropdown.SelectKeyMap]: https://pkg.go.dev/bloomfx.dev/petals/control/dropdown#SelectKeyMap
 // [help.Bar]: https://pkg.go.dev/bloomfx.dev/petals/help#Bar
 // [feedback.Spinner]: https://pkg.go.dev/bloomfx.dev/petals/feedback#Spinner
 package nav

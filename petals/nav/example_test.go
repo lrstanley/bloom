@@ -226,6 +226,56 @@ func ExampleStepperStylesFor() {
 	// ○ Secrets optional
 }
 
+// Pages of 25 items each. The program shows those of the current one.
+func ExamplePaginator() {
+	hosts := make([]string, 288)
+	for i := range hosts {
+		hosts[i] = fmt.Sprintf("host-%03d", i+1)
+	}
+	pages := nav.NewPaginator(len(hosts)).SetSize(25).OnChange(func(msg nav.PageMsg) tea.Cmd {
+		fmt.Println("from page", msg.From+1, "to", msg.Index+1)
+		return nil
+	})
+
+	pages.Next()
+	pages.Go(6)
+	from, to := pages.Bounds()
+	fmt.Println(hosts[from], "to", hosts[to-1])
+	fmt.Println(show(pages, 60, 1))
+	// Output:
+	// from page 1 to 2
+	// from page 2 to 7
+	// host-151 to host-175
+	//  ‹ prev  1  …  5  6  7  8   9   …  12  next ›
+}
+
+// The footer of a table, with how many rows a page has and which ones it shows.
+func ExamplePaginator_Sizes() {
+	pages := nav.NewPaginator(288).SetSize(25).Select(4).
+		Look(nav.PaginatorCompact).Sizes(10, 25, 50).Range(nav.PageRange)
+	fmt.Println(show(pages, 60, 1))
+
+	// The first row of the page stays in sight.
+	pages.SetSize(10)
+	fmt.Println(show(pages, 60, 1))
+	// Output:
+	// Rows  25 ▾    101–125 of 288    ‹  5 / 12 ›
+	// Rows  10 ▾    101–110 of 288    ‹ 11 / 29 ›
+}
+
+// Every look, on the third page of five.
+func ExamplePaginatorStylesFor() {
+	sc := style.Default().Scope
+	for _, look := range nav.PaginatorLooks() {
+		pages := nav.NewPaginator(5).Select(2).Styles(nav.PaginatorStylesFor(sc, look, style.Primary))
+		fmt.Println(show(pages, 60, 1))
+	}
+	// Output:
+	// ‹ prev  1  2  3  4  5  next ›
+	// ○ ○ ● ○ ○
+	//  ‹ 3 / 5 ›
+}
+
 // An editor's status bar. As it gets narrower, its segments are shortened,
 // and those with the lowest weight are left out.
 func ExampleStatusBar() {

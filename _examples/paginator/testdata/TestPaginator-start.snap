@@ -1,0 +1,24 @@
+                                                                                    
+  ╭──────────────────────────────────────────────────────────────────────────────╮  
+  │  Every deploy is kept                                              ? ○ ○ ○   │  
+  │  Turn the pages below to go back to the first.                               │  
+  ╰──────────────────────────────────────────────────────────────────────────────╯  
+  ╭─ Deploys ────────────────────────────────────────────────────────────────────╮  
+  │     #  SERVICE                                 VERSION    OWNER    RESULT    │  
+  │──────────────────────────────────────────────────────────────────────────────│  
+  │▎  288  auth-service                            v2.24.0    mara     ✗ failed  │  
+  │   287  web                                     v2.23.11   joel     ✓ live    │  
+  │   286  billing-worker                          v2.23.10   priya    ✓ live    │  
+  │   285  api-gateway                             v2.23.9    tomas    ✓ live    │  
+  │   284  search-index                            v2.23.8    mara     ✓ live    │  
+  │   283  auth-service                            v2.23.7    joel     ✓ live    │  
+  │   282  web                                     v2.23.6    priya    ✓ live    │  
+  │   281  billing-worker                          v2.23.5    tomas    ✓ live    │  
+  │   280  api-gateway                             v2.23.4    mara     ✓ live    │  
+  │   279  search-index                            v2.23.3    joel     ✗ failed  │  
+  │                                                                              │  
+  │                                                                              │  
+  ╰──────────────────────────────────────────────────────────────────────────────╯  
+  Rows  10 ▾    1–10 of 288       ‹  1  2   3   4   5   6   7   …  29  ›            
+                                                                                    
+ ↑↓ move · v look · n turn page · g go to page · tab next · q quit                  

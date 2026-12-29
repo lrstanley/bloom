@@ -160,6 +160,14 @@ func looks() map[string]look {
 					Styles(nav.StepperStylesFor(sc, nav.StepperInline, style.Info))
 			},
 		},
+		"paginator": {
+			func() bloom.Child {
+				return nav.NewPaginator(9).Sizes(1, 2).Look(nav.PaginatorCompact).Tone(style.Info)
+			},
+			func(sc style.Scope) bloom.Child {
+				return nav.NewPaginator(9).Sizes(1, 2).Styles(nav.PaginatorStylesFor(sc, nav.PaginatorCompact, style.Info))
+			},
+		},
 		"status bar": {
 			func() bloom.Child {
 				return nav.NewStatusBar().Look(nav.StatusPills).Left(nav.Segment{Text: "one"}, nav.Segment{Text: "two", Badge: true})

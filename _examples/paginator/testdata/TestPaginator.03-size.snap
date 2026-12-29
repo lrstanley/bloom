@@ -1,0 +1,24 @@
+                                                                                    
+  ╭──────────────────────────────────────────────────────────────────────────────╮  
+  │  Every deploy is kept                                              ? ○ ○ ○   │  
+  │  Turn the pages below to go back to the first.                               │  
+  ╰──────────────────────────────────────────────────────────────────────────────╯  
+  ╭─ Deploys ────────────────────────────────────────────────────────────────────╮  
+  │     #  SERVICE                                 VERSION    OWNER    RESULT    │  
+  │──────────────────────────────────────────────────────────────────────────────│  
+  │▎  163  auth-service                            v2.13.7    joel     ✓ live    ┃  
+  │   162  web                                     v2.13.6    priya    ✗ failed  ┃  
+  │   161  billing-worker                          v2.13.5    tomas    ✓ live    ┃  
+  │   160  api-gateway                             v2.13.4    mara     ✓ live    ┃  
+  │   159  search-index                            v2.13.3    joel     ✓ live    ┃  
+  │   158  auth-service                            v2.13.2    priya    ✓ live    ┃  
+  │   157  web                                     v2.13.1    tomas    ✓ live    │  
+  │   156  billing-worker                          v2.13.0    mara     ✓ live    │  
+  │   155  api-gateway                             v2.12.11   joel     ✓ live    │  
+  │   154  search-index                            v2.12.10   priya    ✓ live    │  
+  │   153  auth-service                            v2.12.9    tomas    ✗ failed  │  
+  │   152  web                                     v2.12.8    mara     ✓ live    │  
+  ╰──────────────────────────────────────────────────────────────────────────────╯  
+  Rows  25 ▾    126–150 of 288    ‹ prev  1  …  4  5  6  7   8   …  12  next ›      
+                                                                                    
+ enter open · p/n turn page · g go to page · v look · tab next · q quit             

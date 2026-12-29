@@ -1,0 +1,24 @@
+                                                                                    
+  ╭──────────────────────────────────────────────────────────────────────────────╮  
+  │  Every deploy is kept                                              ? ○ ○ ○   │  
+  │  Turn the pages below to go back to the first.                               │  
+  ╰──────────────────────────────────────────────────────────────────────────────╯  
+  ╭─ Deploys ────────────────────────────────────────────────────────────────────╮  
+  │     #  SERVICE                                 VERSION    OWNER    RESULT    │  
+  │──────────────────────────────────────────────────────────────────────────────│  
+  │▎  258  auth-service                            v2.21.6    priya    ✓ live    │  
+  │   257  web                                     v2.21.5    tomas    ✓ live    │  
+  │   256  billing-worker                          v2.21.4    mara     ✓ live    │  
+  │   255  api-gateway                             v2.21.3    joel     ✓ live    │  
+  │   254  search-index                            v2.21.2    priya    ✓ live    │  
+  │   253  auth-service                            v2.21.1    tomas    ✓ live    │  
+  │   252  web                                     v2.21.0    mara     ✗ failed  │  
+  │   251  billing-worker                          v2.20.11   joel     ✓ live    │  
+  │   250  api-gateway                             v2.20.10   priya    ✓ live    │  
+  │   249  search-index                            v2.20.9    tomas    ✓ live    │  
+  │                                                                              │  
+  │                                                                              │  
+  ╰──────────────────────────────────────────────────────────────────────────────╯  
+  Rows  10 ▾    31–40 of 288     Go to  4    of 29  ⏎                               
+                                                                                    
+ enter submit · esc cancel · tab next · ctrl+c quit                                 
