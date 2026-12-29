@@ -392,14 +392,7 @@ func (r *Root) bindings() []KeyScope {
 	kr := r.keyRoute(f)
 	steps := r.keySteps(&kr, false)
 
-	// A node that captures text types it before the nodes outside it see it.
-	// Their bindings on plain text therefore never run from the keyboard.
-	var typed func(entry int) bool
-	if kr.capture >= 0 && kr.level == key.CaptureText {
-		at := kr.path[kr.capture]
-		typed = func(entry int) bool { return entry < 0 || !f.within(entry, at) }
-	}
-	rows := keyRows(steps, typed)
+	rows := keyRows(steps, kr.types)
 
 	// The focus keys that move the focus go at the end of the home node's
 	// bindings, or in a scope of their own when there is no home node.
@@ -487,8 +480,8 @@ func (r *Root) bindings() []KeyScope {
 }
 
 // keyRows returns the bindings of steps as [Root.Bindings] lists them, one
-// per step. typed may be nil. Otherwise it reports whether a node that
-// captures text takes text keys before the bindings of entry do.
+// per step. typed reports whether a node that captures text takes text keys
+// before the bindings of entry do.
 func keyRows(steps []keyStep, typed func(entry int) bool) []KeyBinding {
 	// A key shadows a binding when an earlier step takes the key. A step of
 	// an earlier node also shadows a sequence when it takes the sequence's
@@ -505,7 +498,7 @@ func keyRows(steps []keyStep, typed func(entry int) bool) []KeyBinding {
 		case swallowed && kb.Active && !st.h.IsFunc():
 			kb.Shadowed = len(kb.Keys) > 0
 		case kb.Active && !st.h.IsFunc():
-			text := typed != nil && typed(st.entry)
+			text := typed(st.entry)
 			var reach []string // the keys that nothing earlier takes
 			for _, k := range kb.Keys {
 				strokes := strings.Fields(k)
@@ -590,10 +583,9 @@ type keyRoute struct {
 	// stop is how many entries of path ordinary bindings reach. It ends
 	// after the first modal layer, whose own bindings are reached too.
 	stop int
-	// capture is the index in path of the node that captures keys, or -1.
-	// level is how that node captures them.
-	capture int
-	level   key.Capture
+	// all is the index in path of the innermost node that captures every key,
+	// or -1. text is that of the innermost one that captures text.
+	all, text int
 	// focus is the entry of the focused node, or -1 when that node isn't on
 	// the path.
 	focus int
@@ -604,8 +596,25 @@ type keyRoute struct {
 	joined []int
 }
 
+// types reports whether a node that captures text takes text before the
+// bindings of entry do. Those on plain text then never run from the keyboard.
+// It does so for the nodes outside it, except for a node that captures every
+// key, such as an open menu, and the nodes inside that.
+func (kr *keyRoute) types(entry int) bool {
+	if kr.text < 0 || entry < 0 {
+		return kr.text >= 0
+	}
+	text := kr.path[kr.text]
+	if kr.all >= 0 {
+		if all := kr.path[kr.all]; kr.f.within(entry, all) && !kr.f.within(text, all) {
+			return false
+		}
+	}
+	return !kr.f.within(entry, text)
+}
+
 func (r *Root) keyRoute(f *Frame) keyRoute {
-	kr := keyRoute{f: f, capture: -1, focus: -1}
+	kr := keyRoute{f: f, all: -1, text: -1, focus: -1}
 	modal := -1
 	for i := len(f.entries) - 1; i >= 0; i-- {
 		if e := &f.entries[i]; e.modal && !e.leaving {
@@ -664,13 +673,17 @@ func (r *Root) keyRoute(f *Frame) keyRoute {
 	}
 
 	for n, i := range kr.path[:kr.stop] {
+		level := key.CaptureNone
 		for _, h := range f.keys[i] {
 			if c := h.Capture(); c != key.CaptureNone && h.Active() {
-				kr.capture, kr.level = n, c
+				level = c
 			}
 		}
-		if kr.capture >= 0 {
-			break
+		switch {
+		case level == key.CaptureAll && kr.all < 0:
+			kr.all = n
+		case level == key.CaptureText && kr.text < 0:
+			kr.text = n
 		}
 	}
 	return kr
@@ -728,8 +741,8 @@ type keyStep struct {
 // is whether the key, or the first key of a sequence, types text:
 //
 //  1. the node that captures every key and the nodes inside it;
-//  2. the priority bindings of every node, unless text is set and the
-//     capturing node captures text;
+//  2. the priority bindings of every node, unless text is set and a node
+//     captures text;
 //  3. every node's handlers, innermost first, without the priority bindings
 //     that already had their turn, and with the focused node's press after
 //     its own handlers;
@@ -767,8 +780,8 @@ func (r *Root) keySteps(kr *keyRoute, text bool) []keyStep {
 	// A node that captures every key takes its turn first, with the nodes
 	// inside it.
 	early := make([]bool, len(kr.path))
-	if kr.level == key.CaptureAll {
-		at := kr.path[kr.capture]
+	if kr.all >= 0 {
+		at := kr.path[kr.all]
 		for n, i := range kr.path[:kr.stop] {
 			if f.within(i, at) {
 				early[n] = true
@@ -776,7 +789,7 @@ func (r *Root) keySteps(kr *keyRoute, text bool) []keyStep {
 			}
 		}
 	}
-	priority := !text || kr.level != key.CaptureText
+	priority := !text || kr.text < 0
 	if priority {
 		for n := range kr.path {
 			if !early[n] {

@@ -1084,6 +1084,41 @@ func TestKeyUnfocusableOrder(t *testing.T) {
 	h.want("menu.close")
 }
 
+// TestKeyCaptureAllOverText checks that a popup that captures every key takes
+// text before the text input with the focus, which is beside it. What the popup
+// doesn't use is typed, rather than going to priority bindings.
+func TestKeyCaptureAllOverText(t *testing.T) {
+	t.Parallel()
+	h := newKeyHarness(t)
+	open := false
+	h.layout = func() Child {
+		input := Text("input").ID("input").Focusable().Keys(key.Captures(key.CaptureText), h.log.typed("input"))
+		var layers []LayerNode
+		if open {
+			layers = append(layers, Layer(Text("menu")).ID("menu").Keys(key.Captures(key.CaptureAll), h.log.do(kbQuit, "menu.quit")))
+		}
+		return Overlay(input, layers...).ID("app").Keys(h.log.do(kbHelp, "help"), h.log.do(kbSave, "save"))
+	}
+	h.focus.Set("input")
+	h.key("q")
+	h.want("input:q")
+
+	open = true
+	h.key("q", "?", "ctrl+s")
+	h.want("menu.quit", "input:?", "save")
+
+	// Help lists the same: q is the menu's, and ? is typed.
+	shadowed := map[string]bool{}
+	for _, s := range h.r.Bindings() {
+		for _, b := range s.Bindings {
+			shadowed[b.ID] = b.Shadowed
+		}
+	}
+	if shadowed[kbQuit.ID] || !shadowed[kbHelp.ID] {
+		t.Errorf("shadowed %v, want only help", shadowed)
+	}
+}
+
 // TestKeyRunMatchesRoot checks that key.Run gives a key to the handlers of
 // one node as Root.Key does. It covers priority bindings with and without a
 // capture, passed keys, inactive and shown bindings, and the commands of raw
