@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -526,5 +527,29 @@ func TestButtonHoldKey(t *testing.T) {
 	h.send(tea.KeyReleaseMsg{Code: tea.KeyEnter}, enter)
 	if !b.held() {
 		t.Fatal("a key down again doesn't hold it")
+	}
+}
+
+// A click on a button isn't one on what's around it, even if it does nothing.
+func TestButtonTakesClick(t *testing.T) {
+	t.Parallel()
+
+	pressed, row := 0, 0
+	b := NewButton("Go").OnPress(func() tea.Cmd { pressed++; return nil })
+	ui := bloom.New()
+	click := func(x int) {
+		ui.Render(20, 1, bloom.Row(b, bloom.Space()).On(on.Click(func() tea.Cmd { row++; return nil })))
+		ui.Update(down(x, 0))
+		ui.Update(up(x, 0))
+	}
+	click(1)
+	b.Disabled(true)
+	click(1)
+	if pressed != 1 || row != 0 {
+		t.Errorf("the button was pressed %d times, want 1, and the row clicked %d times, want 0", pressed, row)
+	}
+	click(15)
+	if row != 1 {
+		t.Error("a click beside the button didn't reach the row")
 	}
 }

@@ -602,3 +602,22 @@ func TestNumberAlign(t *testing.T) {
 		newNumberHarness(t, in, 40).want(tt.want)
 	}
 }
+
+// A click on a button or on the track isn't one on what's around the number.
+func TestNumberTakesClick(t *testing.T) {
+	in := NewNumber().Min(0).Max(20).SetValue(5).Track(5)
+	r, row := bloom.New(), 0
+	for i, part := range []string{"less", "more", "track", "less", "more", "track", "value"} {
+		in.Disabled(i >= 3)
+		r.ViewSize(40, 1, bloom.Row(in).On(on.Click(func() tea.Cmd { row++; return nil })))
+		at, ok := r.Frame().Rect(in.ID().Sub(part))
+		if !ok {
+			t.Fatalf("the %s isn't drawn", part)
+		}
+		r.ClickAt(at.Min.X, at.Min.Y)
+		if row != 0 {
+			t.Errorf("a click on the %s clicked the row", part)
+		}
+		row = 0
+	}
+}

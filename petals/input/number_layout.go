@@ -216,7 +216,10 @@ func (m *Number) number(st *NumberStyles, ink lipgloss.Style, shown string, p nu
 	parts = append(parts, blank(tail))
 
 	node := bloom.Row(parts...).ID(m.id.Sub("value"))
-	if m.disabled || drafting {
+	switch {
+	case m.disabled:
+		return node.On(on.Click(func() tea.Cmd { return nil })) // as its buttons do
+	case drafting:
 		return node
 	}
 	return node.On(on.Drag(m.scrub), on.ClickAt(func(e on.Event) tea.Cmd { m.edit(e.X - lead); return nil }))
@@ -228,7 +231,8 @@ func (m *Number) button(st *NumberStyles, fill lipgloss.Style, dir float64) bloo
 	if dir < 0 {
 		s, name = st.Less, "less"
 	}
-	node := bloom.Text(s).NoWrap().ID(m.id.Sub(name))
+	// The drag presses. This keeps the click from the nodes around.
+	node := bloom.Text(s).NoWrap().ID(m.id.Sub(name)).On(on.Click(func() tea.Cmd { return nil }))
 	if m.disabled {
 		return node.Style(style.Onto(st.ButtonDisabled, fill))
 	}
@@ -250,8 +254,10 @@ func (m *Number) trackNode(st *NumberStyles) bloom.Child {
 		done, rest, knob = st.LabelDisabled, st.LabelDisabled, st.LabelDisabled
 	}
 	at := int(math.Round((m.Value() - m.lo) / (m.hi - m.lo) * float64(m.track-1)))
+	// The drag slides. This keeps the click from the nodes around.
 	node := bloom.Text(done.Render(strings.Repeat(st.TrackDone, at)) + knob.Render(st.Knob) +
-		rest.Render(strings.Repeat(st.TrackRest, m.track-1-at))).NoWrap().ID(m.id.Sub("track"))
+		rest.Render(strings.Repeat(st.TrackRest, m.track-1-at))).NoWrap().ID(m.id.Sub("track")).
+		On(on.Click(func() tea.Cmd { return nil }))
 	if m.disabled {
 		return node
 	}

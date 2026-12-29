@@ -13,6 +13,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
+	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 )
@@ -449,5 +450,26 @@ func TestSliderLookNames(t *testing.T) {
 		if got := SliderLook(look).String(); got != want {
 			t.Errorf("look %d is %q, want %q", look, got, want)
 		}
+	}
+}
+
+// A click on the track isn't one on what's around the slider.
+func TestSliderTakesClick(t *testing.T) {
+	t.Parallel()
+
+	row := 0
+	hs := newSliderHarness(t, NewSlider(), 11, 1)
+	hs.view = bloom.Row(hs.s).On(on.Click(func() tea.Cmd { row++; return nil }))
+	hs.draw()
+	at, _ := hs.r.Frame().Rect(hs.s.ID().Sub("track"))
+	hs.send(down(at.Min.X+1, at.Min.Y), up(at.Min.X+1, at.Min.Y))
+	if len(hs.changes) == 0 || row != 0 {
+		t.Errorf("changed %q, and the row was clicked %d times, want 0", hs.changes, row)
+	}
+	hs.s.Disabled(true)
+	hs.draw()
+	hs.send(down(at.Min.X+1, at.Min.Y), up(at.Min.X+1, at.Min.Y))
+	if row != 0 {
+		t.Error("a click on the disabled slider clicked the row")
 	}
 }
