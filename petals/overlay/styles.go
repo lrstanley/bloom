@@ -5,6 +5,8 @@
 package overlay
 
 import (
+	"strconv"
+
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"charm.land/lipgloss/v2"
@@ -42,6 +44,67 @@ func DefaultStyles(t *style.Theme) Styles {
 		Open:   t.Motion(style.MotionPopup),
 		Close:  t.Motion(style.MotionClose),
 	}
+}
+
+// PopoverLook is how a [Popover] is set apart from what's under it.
+type PopoverLook uint8
+
+const (
+	// Bordered draws a line around the popover, with the arrow on it. Without
+	// an arrow, the line shows only where the shade can't set the popover apart.
+	Bordered PopoverLook = iota
+	// Borderless sets the popover apart by its shade, with more space around
+	// what it shows. The arrow is between it and its trigger. Where the shade
+	// can't show, as with 16 colors, the popover has a line around it after
+	// all.
+	Borderless
+)
+
+var popoverLookNames = [...]string{"bordered", "borderless"}
+
+// String returns the look's name, such as "borderless".
+func (l PopoverLook) String() string {
+	if int(l) < len(popoverLookNames) {
+		return popoverLookNames[l]
+	}
+	return "look(" + strconv.Itoa(int(l)) + ")"
+}
+
+// PopoverStyles is how a [Popover] is drawn, and how it appears and goes. Make
+// them from a scope with [DefaultPopoverStyles] or [PopoverStylesFor].
+type PopoverStyles struct {
+	// Box is the box around the content of a popover without an arrow, and
+	// Framed is that of a popover with one.
+	Box, Framed lipgloss.Style
+	// Arrow holds the glyphs of the arrow, which is drawn on the edge of
+	// Framed that faces the trigger, in the color of that edge. By default they
+	// are triangles. For tees that join a line instead, use [ArrowFor].
+	Arrow bloom.Arrow
+	// Open is how the popover appears, and Close is how it goes. The zero
+	// value of either is instant.
+	Open, Close style.Transition
+}
+
+// DefaultPopoverStyles returns the styles of a [Bordered] popover over sc.
+func DefaultPopoverStyles(sc style.Scope) PopoverStyles { return PopoverStylesFor(sc, Bordered) }
+
+// PopoverStylesFor returns the styles of a popover over sc with the given look.
+// It has a box on the [style.Overlay] layer, and only fades.
+func PopoverStylesFor(sc style.Scope, look PopoverLook) PopoverStyles {
+	st := PopoverStyles(DefaultStyles(sc.Theme()))
+	st.Arrow = bloom.Arrow{Up: "▲", Down: "▼", Left: "◀", Right: "▶"}
+	if look == Borderless {
+		over := sc.Theme().On(style.Overlay)
+		if over.Shaded() {
+			// The arrow takes the color of the border it points from.
+			st.Box = st.Box.BorderForeground(over.Fill().GetBackground())
+		}
+		st.Box = st.Box.Padding(0, 2)
+		st.Framed, st.Arrow.Outside = st.Box, true
+		return st
+	}
+	st.Box, st.Framed = st.Box.Padding(0, 1), st.Framed.Padding(0, 1)
+	return st
 }
 
 // ArrowFor returns the arrow that joins a box with border b. Its glyphs are

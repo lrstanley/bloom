@@ -532,6 +532,11 @@ func TestRootPetalsFollowTheTheme(t *testing.T) {
 			d.Open()
 			return func() string { return root.Render(40, 12, d.Attach(bloom.Text("page"))) }
 		},
+		"popover": func(root *bloom.Root) func() string {
+			p := overlay.NewPopover()
+			p.Open()
+			return func() string { return root.Render(40, 6, p.Attach(bloom.Text("Filter"), bloom.Text("by name"))) }
+		},
 		"dialog layer": func(root *bloom.Root) func() string {
 			d := overlay.NewDialog(root, "Quit?").Text("Nothing is lost.")
 			d.Open()

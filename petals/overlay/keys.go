@@ -6,7 +6,7 @@ package overlay
 
 import "bloomfx.dev/bloom/key"
 
-// KeyMap is the keys of a [Float]. They work while the float is open.
+// KeyMap is the keys of a [Float] or a [Popover]. They work while it is open.
 type KeyMap struct {
 	// Close closes the float, and gives the focus back to what had it when
 	// the float opened.

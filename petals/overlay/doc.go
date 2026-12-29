@@ -2,9 +2,47 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-// Package overlay holds what goes over the rest of the screen: a [Float],
-// which is placed next to something, and a [Dialog], which asks a question in
-// the middle of the screen.
+// Package overlay holds what goes over the rest of the screen:
+//
+//   - A [Popover] is a card beside a button or a link, which opens when that is
+//     pressed, or as a hover card, when the pointer rests on it.
+//   - A [Dialog] asks a question in the middle of the screen.
+//   - A [Float] is what popovers are made of, along with menus and dropdowns. It
+//     places anything next to something else.
+//
+// # Popovers
+//
+// Put a popover around the button that opens it, and have the button toggle it:
+//
+//	m.filter = overlay.NewPopover().Focus(&m.focus)
+//	m.button = control.NewButton("Filter").FocusFrom(&m.focus).OnPress(m.filter.Toggle)
+//
+//	layout := m.filter.Attach(m.button, fields) // fields show while it's open
+//
+// A popover from [NewHoverCard] is for the details of something, such as a
+// person's name. It also opens by itself, once the pointer or the keyboard's
+// focus has rested on what it's attached to:
+//
+//	m.card = overlay.NewHoverCard().Focus(&m.focus).OnOpen(m.loadProfile)
+//	m.name = control.NewButton("@ana").Variant(style.Link).FocusFrom(&m.focus).OnPress(m.card.Toggle)
+//
+// At the end of the model's Update, once the Root has had the message, update
+// each popover too:
+//
+//	cmd, _ := m.filter.Update(msg, m.ui.Frame())
+//
+// The popover has an arrow that points at the button. [Popover.Arrow] turns it
+// off. [Popover.Side] says where the popover goes, if there's room.
+// [Popover.Look] has a [Borderless] look, with more space around the content.
+//
+// For a list whose rows each open one, make one popover, and tell the rows apart
+// by a key. [Popover.For] returns the part of it for a key, which has the same
+// Attach, Open and Toggle:
+//
+//	owner := m.card.For(issue.ID)
+//	cell := owner.Attach(name, profile) // name calls owner.Toggle when pressed
+//
+// The popover is open for one row at a time, and [Popover.Key] tells which.
 //
 // # Floats
 //
@@ -87,9 +125,9 @@
 //
 // # Keys
 //
-// The float's bindings, in [DefaultKeyMap], by ID:
+// The bindings of a float and a popover, in [DefaultKeyMap], by ID:
 //
-//	overlay.close  esc  close the float
+//	overlay.close  esc  close the float or the popover
 //
 // The dialog's, in [DefaultDialogKeyMap]. The actions have keys of their own:
 //

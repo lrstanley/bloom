@@ -37,6 +37,12 @@ const (
 	// and what had the focus when the float opened. Tab can do that, as can
 	// a click on a field elsewhere.
 	FocusLeft
+	// PointerLeft means that the pointer moved off a hover card and what it's
+	// attached to. See [NewHoverCard].
+	PointerLeft
+	// Moved means that a popover closed to open for another of its triggers.
+	// See [Popover.For].
+	Moved
 )
 
 // String returns the reason's name, such as "escape".
@@ -52,6 +58,10 @@ func (r Reason) String() string {
 		return "anchor gone"
 	case FocusLeft:
 		return "focus left"
+	case PointerLeft:
+		return "pointer left"
+	case Moved:
+		return "moved"
 	}
 	return "unknown"
 }
@@ -105,6 +115,7 @@ type Float struct {
 	maxH   int
 
 	focus   *bloom.Focus
+	around  bloom.ID           // a scope where the focus counts as in the float, or ""
 	trigger bloom.ID           // what had the focus when the float opened
 	held    bloom.FocusSession // the focus when it was last found on trigger or in the float
 
@@ -118,6 +129,7 @@ type Float struct {
 	screen    func() *bloom.Frame
 	decorate  func(bloom.LayerNode) bloom.LayerNode
 	onDismiss func(Reason) bool
+	closed    func(Reason) // runs once the float has closed and given the focus back, if set
 
 	styles styled.Styles[Styles]
 	keys   key.Keys[KeyMap]
@@ -197,7 +209,8 @@ func (f *Float) Shift(cells int) *Float { f.shift = cells; return f }
 // Arrow sets whether an arrow on the float's edge points at its anchor. The
 // float is then drawn in its [Styles.Framed] box, whose line always shows.
 // If there is a [Float.Gap], the arrow's stem crosses it and joins the float
-// to its anchor.
+// to its anchor. An arrow that is drawn outside the box gets a gap of at least
+// one cell to go in.
 //
 // The arrow is drawn only if the float is against a side of its anchor, not
 // a corner. It looks best from the middle: Side(bloom.Bottom, bloom.Center).
@@ -216,9 +229,10 @@ func (f *Float) Max(w, h int) *Float {
 
 // OnDismiss sets fn to decide whether the float closes when the user asks it
 // to. The user can press its close key ([Escape]), click outside it
-// ([ClickOutside]), or move the focus out of it ([FocusLeft]). fn returns
-// false to keep the float open. For example, a popover with unsaved input
-// can ask first, and then call [Float.Close].
+// ([ClickOutside]), or move the focus out of it ([FocusLeft]). The pointer can
+// also leave a hover card ([PointerLeft]), and a popover can open for another
+// trigger ([Moved]). fn returns false to keep the float open. For example, a
+// popover with unsaved input can ask first, and then call [Float.Close].
 //
 // If fn keeps the float open:
 //
@@ -303,7 +317,8 @@ func (f *Float) focusLeft(frame *bloom.Frame) bool {
 		return false
 	}
 	cur := f.focus.Current()
-	if f.focus.Is(f.trigger) || f.focus.Within(frame, f.scope()) {
+	if f.focus.Is(f.trigger) || f.focus.Within(frame, f.scope()) ||
+		!f.around.IsZero() && f.focus.Within(frame, f.around) {
 		f.held = f.focus.Session()
 		return false
 	}
@@ -319,15 +334,28 @@ func (f *Float) Open() tea.Cmd {
 	if f.open {
 		return nil
 	}
-	f.open, f.seen, f.opened = true, false, nil
-	if f.screen != nil {
-		f.opened = f.screen()
-	}
+	f.open, f.seen, f.opened = true, false, f.frame()
 	f.trigger = ""
 	if f.focus != nil {
 		f.trigger, f.held = f.focus.Current(), f.focus.Session()
 	}
 	return nil
+}
+
+// retrigger has the open float give the focus back to what has it now, unless
+// that is in the float.
+func (f *Float) retrigger() {
+	if f.focus != nil && !f.focus.Within(f.frame(), f.scope()) {
+		f.trigger, f.held = f.focus.Current(), f.focus.Session()
+	}
+}
+
+// frame returns the frame on screen, or nil if the float hasn't been drawn.
+func (f *Float) frame() *bloom.Frame {
+	if f.screen == nil {
+		return nil
+	}
+	return f.screen()
 }
 
 // Toggle opens the float, or closes it with [Closed] if it is open.
@@ -343,11 +371,7 @@ func (f *Float) Toggle() tea.Cmd {
 // opened, unless something outside the float has the focus now. It does
 // nothing if the float is already closed.
 func (f *Float) Close() tea.Cmd {
-	var frame *bloom.Frame
-	if f.screen != nil {
-		frame = f.screen()
-	}
-	return f.dismiss(Closed, frame)
+	return f.dismiss(Closed, f.frame())
 }
 
 // dismiss closes the float for reason. If the user asked for it, OnDismiss
@@ -382,6 +406,9 @@ func (f *Float) dismiss(reason Reason, frame *bloom.Frame) tea.Cmd {
 		if back && cur != f.trigger {
 			fc.Set(f.trigger)
 		}
+	}
+	if f.closed != nil {
+		f.closed(reason)
 	}
 	id := f.id
 	return func() tea.Msg { return ClosedMsg{ID: id, Reason: reason} }
@@ -450,7 +477,17 @@ func (f *Float) Layer(content bloom.Child) bloom.LayerNode {
 // outside both trigger and the float closes the float, so a click on trigger
 // can toggle it.
 func (f *Float) Attach(trigger, content bloom.Child) bloom.Child {
+	return f.attach(trigger, content, true)
+}
+
+// attach is Attach for one of several triggers. With here unset, the float is
+// at another. The nodes are the same, so that what the trigger is doing, such as
+// a press, goes on when the float moves to it.
+func (f *Float) attach(trigger, content bloom.Child, here bool) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		if !here {
+			return bloom.Overlay(trigger)
+		}
 		var layers []bloom.LayerNode
 		if f.open {
 			layers = append(layers, f.layer(f.styles.In(ctx), content, false))
@@ -469,7 +506,11 @@ func (f *Float) layer(st Styles, content bloom.Child, outside bool) bloom.LayerN
 		box = st.Framed
 	}
 	dx, dy := f.side.Vector()
-	off := image.Pt(-dx*f.gap, -dy*f.gap)
+	gap := f.gap
+	if f.arrow && st.Arrow.Outside && (dx == 0 || dy == 0) {
+		gap = max(gap, 1) // a corner has no arrow
+	}
+	off := image.Pt(-dx*gap, -dy*gap)
 	if dx == 0 {
 		off.X = f.shift
 	} else if dy == 0 {
