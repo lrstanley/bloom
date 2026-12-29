@@ -65,7 +65,7 @@ func TestData(t *testing.T) {
 	typed(".services[] | select(.replicas")
 	h.Wait("not finished")
 	typed(" > 1)")
-	h.Wait("2 matches").WaitNot(`"ledger"`)
+	h.Wait("2 matches").WaitNot(`"ledger"`).WaitNot("✓ copied path")
 	h.AssertSnapshot(snapshot.WithSuffix("filtered"))
 	beat(900)
 	keys(300, "enter", "space")

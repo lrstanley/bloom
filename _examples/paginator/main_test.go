@@ -50,6 +50,7 @@ func TestPaginator(t *testing.T) {
 	h.Wait("50 ")
 	beat(700)
 	h.Key("down").Key("enter").Wait("126–150 of 288").WaitNot("▴")
+	h.WaitSettle() // until the menu has closed
 	h.AssertSnapshot(snapshot.WithSuffix("size"))
 	beat(900)
 

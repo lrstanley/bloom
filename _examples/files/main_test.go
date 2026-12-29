@@ -77,7 +77,7 @@ func TestFiles(t *testing.T) {
 	// A picker in a dialog.
 	h.Key("a").Wait("Attach an image").Wait("not an image")
 	beat(900)
-	h.Key("right").Wait("sunset.png")
+	h.Key("right").Wait("icon.png · 369 B")
 	h.Sleep(500 * time.Millisecond) // until it has stopped moving
 	h.AssertSnapshot(snapshot.WithSuffix("dialog"))
 	h.Key("enter").WaitNot("Attach an image").Wait("attached icon.png")

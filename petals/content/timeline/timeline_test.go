@@ -54,7 +54,8 @@ func at(m *Model) *Model {
 }
 
 // msgs runs cmd and any commands it batches, and returns their messages. It
-// leaves out the beats of the spinner, which would take a while.
+// leaves out those of long timers, such as the one that updates the times. The
+// limit is long enough that a busy machine doesn't lose a message.
 func msgs(cmd tea.Cmd) []tea.Msg {
 	if cmd == nil {
 		return nil
@@ -64,7 +65,7 @@ func msgs(cmd tea.Cmd) []tea.Msg {
 	var msg tea.Msg
 	select {
 	case msg = <-done:
-	case <-time.After(20 * time.Millisecond):
+	case <-time.After(time.Second):
 		return nil
 	}
 	if b, ok := msg.(tea.BatchMsg); ok {

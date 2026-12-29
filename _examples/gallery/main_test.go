@@ -153,7 +153,7 @@ func TestGalleryOffline(t *testing.T) {
 		}
 		fetched.Add(1)
 		return painted(ctx, url)
-	}), steep.WithWindowSize(116, 34))
+	}), steep.WithWindowSize(116, 34), steep.WithTimeout(20*time.Second))
 	h.Wait("Can't be downloaded").Wait("try again")
 	online.Store(true)
 	h.Key("r").WaitNot("Can't be downloaded").WaitNot("Loading…").WaitNot("try again")

@@ -19,6 +19,6 @@
 │                                                                                  │
 │                                                                                  │
 │                                                                                  │
-│  path .services[0]                                                 ✓ copied path │
+│  path .services[0]                                              y path · Y value │
 ╰──────────────────────────────────────────────────────────────────────────────────╯
  ↑↓ move · enter apply filter · esc clear filter · tab next file · ctrl+c quit      
