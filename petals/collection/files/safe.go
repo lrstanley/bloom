@@ -5,11 +5,10 @@
 package files
 
 import (
-	"fmt"
 	"path"
 	"strings"
-	"unicode"
-	"unicode/utf8"
+
+	"bloomfx.dev/petals/internal/safe"
 )
 
 // Clean returns s, which can come from anywhere, as text that is safe to show
@@ -19,67 +18,7 @@ import (
 // such as "<U+202E>". Bytes that aren't UTF-8 become "�".
 //
 // Line breaks and tabs become symbols too, so the result is always one line.
-func Clean(s string) string { return clean(s, false) }
-
-// clean is Clean, which with lines set leaves line breaks and tabs as they are.
-func clean(s string, lines bool) string {
-	if plain(s, lines) {
-		return s
-	}
-	var b strings.Builder
-	b.Grow(len(s) + 16)
-	for i, r := range s {
-		switch {
-		case lines && (r == '\n' || r == '\t'):
-			b.WriteRune(r)
-		case lines && r == '\r' && strings.HasPrefix(s[i+1:], "\n"):
-			// The end of a line of a file from Windows.
-		case r < 0x20:
-			b.WriteRune('\u2400' + r)
-		case r == 0x7f:
-			b.WriteRune('\u2421')
-		case deceives(r):
-			fmt.Fprintf(&b, "<U+%04X>", r)
-		default:
-			b.WriteRune(r) // utf8.RuneError for a byte that isn't UTF-8
-		}
-	}
-	return b.String()
-}
-
-// plain reports whether clean would leave s as it is. Nearly all text is.
-func plain(s string, lines bool) bool {
-	for i, r := range s {
-		switch {
-		case r >= 0x20 && r < 0x7f, lines && (r == '\n' || r == '\t'):
-		case r < 0xa0, deceives(r):
-			return false
-		case r == utf8.RuneError:
-			if _, n := utf8.DecodeRuneInString(s[i:]); n == 1 {
-				return false
-			}
-		}
-	}
-	return true
-}
-
-// deceives reports whether r makes text look like other text: a C1 control
-// character, which some terminals take as a command, one that changes the
-// direction of the text, or one that can't be seen. Those that join letters and
-// emoji are left alone, because ordinary text needs them.
-func deceives(r rune) bool {
-	switch {
-	case r < 0x80:
-		return false
-	case r < 0xa0,
-		r == 0x200b, r == 0xfeff, // spaces without a width
-		r == 0x2028, r == 0x2029, // breaks that only some programs make
-		r >= 0x2060 && r <= 0x2064,
-		r >= 0xe0000 && r <= 0xe007f: // tags, which can spell out hidden text
-		return true
-	}
-	return unicode.Is(unicode.Bidi_Control, r)
-}
+func Clean(s string) string { return safe.Line(s) }
 
 // Sensitive reports whether e is likely to hold a secret, going by its name: a
 // private key, a password store, a .env file, the credentials of a well-known

@@ -100,29 +100,6 @@ func FuzzClean(f *testing.F) {
 	})
 }
 
-func TestClean(t *testing.T) {
-	t.Parallel()
-	for in, want := range map[string]string{
-		"naïve 日本.txt":     "naïve 日本.txt",
-		"👩\u200d💻":         "👩\u200d💻",
-		"a\nb":             "a␊b",
-		"\x1b]0;x\x07":     "␛]0;x␇",
-		"x\u202egnp.exe":   "x<U+202E>gnp.exe",
-		"pay\u200bpal":     "pay<U+200B>pal",
-		"\u009b31m":        "<U+009B>31m",
-		"caf\xe9":          "caf\ufffd",
-		"\x7f":             "␡",
-		"a\U000e0041b.txt": "a<U+E0041>b.txt",
-	} {
-		if got := Clean(in); got != want {
-			t.Errorf("Clean(%q) = %q, want %q", in, got, want)
-		}
-	}
-	if got := clean("a\r\n\tb\rc", true); got != "a\n\tb␍c" {
-		t.Errorf("lines: %q", got)
-	}
-}
-
 func TestSensitive(t *testing.T) {
 	t.Parallel()
 	for p, want := range map[string]bool{

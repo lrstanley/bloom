@@ -11,7 +11,6 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
-	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/drawfocus"
@@ -130,8 +129,8 @@ func (m *Model) pane(ctx bloom.Context, st *Styles) bloom.Child {
 			})),
 		)
 		return m.under(st, view, p.note)
-	case p.img != nil && ctx.Theme().Theme().Depth() <= style.Depth256:
-		return m.under(st, bloom.Drawable(p.img), p.note)
+	case p.img != nil && (p.img.CanDraw(ctx) || p.note == ""):
+		return m.under(st, p.img, p.note)
 	case p.note != "":
 		return m.note(st, p.note, "")
 	}

@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/safe"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
 )
@@ -110,7 +111,7 @@ func (m *Model) received(msg dirMsg) tea.Cmd {
 	again := l.again
 	*l = listing{entries: msg.entries, read: true, seq: msg.seq, opened: l.opened}
 	if msg.err != nil {
-		l.err = reason(msg.err)
+		l.err = safe.Reason(msg.err)
 	}
 	if msg.orders != m.orders {
 		sorted(l.entries, m.order)

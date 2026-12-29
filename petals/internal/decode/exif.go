@@ -2,7 +2,7 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-package files
+package decode
 
 import (
 	"bytes"
@@ -92,7 +92,10 @@ func (t turned) Bounds() image.Rectangle {
 }
 
 // At implements [image.Image].
-func (t turned) At(x, y int) color.Color {
+func (t turned) At(x, y int) color.Color { return t.Image.At(t.source(x, y)) }
+
+// source returns where in the pixels of the file the pixel at x, y is.
+func (t turned) source(x, y int) (sx, sy int) {
 	b := t.Image.Bounds()
 	if t.turn.sideways() {
 		x, y = y, x
@@ -103,5 +106,10 @@ func (t turned) At(x, y int) color.Color {
 	if t.turn == 3 || t.turn == 4 || t.turn == 6 || t.turn == 7 {
 		y = b.Dy() - 1 - y
 	}
-	return t.Image.At(b.Min.X+x, b.Min.Y+y)
+	return b.Min.X + x, b.Min.Y + y
+}
+
+// RGBA64At implements [image.RGBA64Image], which is much faster to read.
+func (t turned) RGBA64At(x, y int) color.RGBA64 {
+	return reads(t.Image)(t.source(x, y))
 }

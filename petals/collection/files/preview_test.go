@@ -9,7 +9,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"hash/crc32"
-	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -20,8 +19,10 @@ import (
 	"testing/fstest"
 	"time"
 
+	"bloomfx.dev/petals/internal/decode/decodetest"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/colorprofile"
 )
 
 // spy records what is opened, and can stand in for some of the files.
@@ -65,7 +66,7 @@ func TestPreviewContents(t *testing.T) {
 	t.Parallel()
 	small := func(fsys fs.FS) *Model { return New(fsys).Limits(Limits{Text: 100, Image: 1000, Pixels: 5000}) }
 	bin := func(b string) *fstest.MapFile { return &fstest.MapFile{Data: []byte(b), Mode: 0o644} }
-	broken := picture(30, 30)
+	broken := decodetest.PNG(30, 30)
 	broken = broken[:len(broken)-40]
 	for name, tt := range map[string]struct {
 		name string
@@ -79,8 +80,8 @@ func TestPreviewContents(t *testing.T) {
 		"empty":          {"a.txt", file(""), "empty file"},
 		"binary":         {"a.txt", bin("a\x00b"), "binary file"},
 		"not utf-8":      {"a.txt", bin("caf\xe9 au lait"), "binary file"},
-		"image":          {"a.txt", bin(string(picture(30, 10))), "30 × 10 png"}, // whatever its name says
-		"too many":       {"a.png", bin(string(picture(100, 100))), "100 × 100 png, too large"},
+		"image":          {"a.txt", bin(string(decodetest.PNG(30, 10))), "30 × 10 png"}, // whatever its name says
+		"too many":       {"a.png", bin(string(decodetest.PNG(100, 100))), "100 × 100 png, too large"},
 		"bomb":           {"a.png", bin(string(bomb(60_000, 60_000))), "60000 × 60000 png, too large"},
 		"damaged":        {"a.png", bin(string(broken)), "damaged"},
 		"pipe":           {"p", &fstest.MapFile{Mode: fs.ModeNamedPipe}, "named pipe"},
@@ -270,13 +271,39 @@ func TestPreviewScrolls(t *testing.T) {
 // Images are drawn in half blocks, where there are colors for them.
 func TestPreviewImage(t *testing.T) {
 	t.Parallel()
-	fsys := fstest.MapFS{"a.png": {Data: picture(24, 12), Mode: 0o644}}
+	fsys := fstest.MapFS{"a.png": {Data: decodetest.PNG(24, 12), Mode: 0o644}}
 	browse(t, 80, 12, New(fsys), func(d *desk) {
+		d.send(tea.ColorProfileMsg{Profile: colorprofile.ANSI})
 		d.hides("▀")
 		d.shows("24 × 12 png")
 	})
 	browseIn(t, tinted(), 80, 12, New(fsys), func(d *desk) {
 		d.shows(strings.Repeat("▀", 24), "24 × 12 png")
+	})
+}
+
+// A photo taken with the camera on its side shows upright, however little text
+// is read of a file.
+func TestPreviewPhoto(t *testing.T) {
+	t.Parallel()
+	fsys := fstest.MapFS{"a.jpg": {Data: decodetest.Photo(24, 12, 60000, decodetest.EXIF(binary.BigEndian, 6)), Mode: 0o644}}
+	m := New(fsys).Limits(Limits{Text: 10, Image: 1 << 20, Pixels: 24 * 12})
+	browseIn(t, tinted(), 80, 20, m, func(d *desk) {
+		d.shows(strings.Repeat("▀", 12), "12 × 24 jpeg")
+		d.hides(strings.Repeat("▀", 13))
+	})
+}
+
+// A terminal that can draw images draws the preview.
+func TestPreviewDrawnByTerminal(t *testing.T) {
+	t.Parallel()
+	fsys := fstest.MapFS{"a.png": {Data: decodetest.PNG(400, 200), Mode: 0o644}}
+	browse(t, 80, 12, New(fsys), func(d *desk) {
+		d.send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolKitty, CellWidth: 10, CellHeight: 20})
+		imgs := d.ui.ViewSize(d.w, d.h, d.m).Images
+		if len(imgs) != 1 || imgs[0].Width < 30 || imgs[0].Image.Bounds().Dx() != 400 {
+			t.Errorf("it draws %+v", imgs)
+		}
 	})
 }
 
@@ -317,18 +344,5 @@ func TestConfined(t *testing.T) {
 	ld := loader{fsys: root.FS(), limits: DefaultLimits()}
 	if _, err = ld.builtin(t.Context(), Entry{Path: "leak"}); err == nil {
 		t.Error("it read a file outside the root")
-	}
-}
-
-func TestReaderStops(t *testing.T) {
-	t.Parallel()
-	ctx, cancel := context.WithCancel(t.Context())
-	r := reader{ctx, strings.NewReader("abc")}
-	if n, err := r.Read(make([]byte, 1)); n != 1 || err != nil {
-		t.Errorf("read %d, %v", n, err)
-	}
-	cancel()
-	if _, err := io.ReadAll(r); !errors.Is(err, context.Canceled) {
-		t.Errorf("read on: %v", err)
 	}
 }

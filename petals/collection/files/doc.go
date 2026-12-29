@@ -70,8 +70,9 @@
 // The browser previews directories, text, and PNG, JPEG and GIF images. Other
 // formats work if the program imports their decoder for the image package.
 // [Model.Previewer] adds previews of other files, and [Model.Highlight] styles
-// text by its syntax. Photos show the right way up. For now, images are drawn in
-// half blocks, and with 16 colors or fewer only their size shows.
+// text by its syntax. Photos show the right way up. A terminal that can draw
+// images does (see [bloom.Picture]). Others show them with half blocks, or with
+// 16 colors or fewer, only their size.
 //
 // # Safety
 //

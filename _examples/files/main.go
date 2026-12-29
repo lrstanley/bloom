@@ -7,8 +7,8 @@
 //
 //   - The columns are the parent directory, the current one, and a preview of
 //     what's under the cursor. Right goes into a directory, and left back out.
-//   - Go files are highlighted, and images drawn. A file that may hold a secret
-//     shows only after v.
+//   - Go files are highlighted, and images drawn, by the terminal if it can. A
+//     file that may hold a secret shows only after v.
 //   - Space marks files, in as many directories as you like. z finds a path
 //     anywhere below, / filters, and b lists the bookmarks.
 //   - t switches between columns and a tree, and a opens a picker in a dialog,
@@ -127,7 +127,9 @@ func newModel(fsys fs.FS, root, at string, nerd bool) *model {
 	return m
 }
 
-func (m *model) Init() tea.Cmd { return tea.Batch(m.ui.Init(), m.files.Init()) }
+func (m *model) Init() tea.Cmd {
+	return tea.Batch(m.ui.Init(), m.files.Init(), tea.RequestImageSupport)
+}
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmds := []tea.Cmd{m.ui.Update(msg)}

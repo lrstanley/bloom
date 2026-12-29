@@ -12,6 +12,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"bloomfx.dev/petals/internal/safe"
 )
 
 // Entry is a file or a directory of the filesystem.
@@ -146,7 +148,7 @@ func readEntry(fsys fs.FS, dir string, de fs.DirEntry) (Entry, bool) {
 	case errors.Is(err, fs.ErrNotExist):
 		return e, false
 	case err != nil:
-		e.Err = reason(err)
+		e.Err = safe.Reason(err)
 		return e, true
 	}
 	if e.Mode&fs.ModeSymlink != 0 {
@@ -154,28 +156,13 @@ func readEntry(fsys fs.FS, dir string, de fs.DirEntry) (Entry, bool) {
 		if info, err = fs.Stat(fsys, e.Path); err != nil {
 			e.Err = "broken link"
 			if !errors.Is(err, fs.ErrNotExist) {
-				e.Err = reason(err)
+				e.Err = safe.Reason(err)
 			}
 			return e, true
 		}
 	}
 	e.Mode, e.Size, e.ModTime = info.Mode(), info.Size(), info.ModTime()
 	return e, true
-}
-
-// reason returns err in a few words, without the path it's about, which the
-// screen already shows.
-func reason(err error) string {
-	switch {
-	case errors.Is(err, fs.ErrPermission):
-		return "permission denied"
-	case errors.Is(err, fs.ErrNotExist):
-		return "not found"
-	}
-	if pe, ok := errors.AsType[*fs.PathError](err); ok {
-		err = pe.Err
-	}
-	return Clean(err.Error())
 }
 
 // join returns the path of name in dir. It doesn't clean the name, so that a

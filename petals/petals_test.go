@@ -32,6 +32,7 @@ import (
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/fig"
+	"bloomfx.dev/petals/media/picture"
 	"bloomfx.dev/petals/nav"
 	"bloomfx.dev/petals/nav/menu"
 	"bloomfx.dev/petals/overlay"
@@ -318,6 +319,24 @@ func looks() map[string]look {
 			},
 			func(sc style.Scope) bloom.Child {
 				return fig.NewDisplay("12:48").Styles(fig.StylesFor(sc, fig.Segment, style.Success, style.Neutral))
+			},
+		},
+		"picture": {
+			func() bloom.Child { return picture.New(nil).Alt("one").Caption("two") },
+			func(sc style.Scope) bloom.Child {
+				return picture.New(nil).Alt("one").Caption("two").Styles(picture.DefaultStyles(sc))
+			},
+		},
+		"viewer": {
+			func() bloom.Child { return picture.NewViewer(picture.New(nil).Alt("one")) },
+			func(sc style.Scope) bloom.Child {
+				return picture.NewViewer(picture.New(nil).Alt("one")).Styles(picture.DefaultViewerStyles(sc))
+			},
+		},
+		"thumbnails": {
+			func() bloom.Child { return picture.NewThumbnails(picture.New(nil).Alt("one").Caption("two")) },
+			func(sc style.Scope) bloom.Child {
+				return picture.NewThumbnails(picture.New(nil).Alt("one").Caption("two")).Styles(picture.DefaultThumbnailsStyles(sc))
 			},
 		},
 		"checklist": {

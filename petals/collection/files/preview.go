@@ -10,9 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	_ "image/gif"  // for previews
-	_ "image/jpeg" // for previews
-	_ "image/png"  // for previews
 	"io"
 	"io/fs"
 	"strings"
@@ -21,6 +18,9 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/decode"
+	"bloomfx.dev/petals/internal/safe"
+	"bloomfx.dev/petals/media/picture"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -33,9 +33,10 @@ const (
 	// previewsAtOnce is how many files are read at once. A read that hangs, as
 	// on a network that's gone, can't be stopped, and holds on to one of them.
 	previewsAtOnce = 3
-	// headSize is how many bytes of a file are read, at least, to find out what
-	// it holds. The size of a photo comes after what the camera says about it.
-	headSize = 256 << 10
+	// imageMax is how many pixels of an image's longer side are enough. A wide
+	// pane has about as many. Images are only shrunk by powers of 2, so up to
+	// twice as many are kept.
+	imageMax = 2048
 	// longLine is how many characters of a line show. Files made by programs
 	// can be a single line.
 	longLine = 2000
@@ -64,7 +65,8 @@ type Preview struct {
 	// syntax highlighter. Other escape sequences are taken out. Text from the
 	// file itself should go through [Clean] first.
 	Text string
-	// Image is drawn as large as fits. How sharp it is can depend on the terminal.
+	// Image is drawn as large as fits, but a small one stays small. How sharp it
+	// is depends on the terminal (see [bloom.Picture]).
 	// Don't change it once it's returned.
 	Image image.Image
 	// Note is a line about the file, such as "12 files, 3 MB unpacked". It goes
@@ -86,7 +88,7 @@ type preview struct {
 	hidden bool // whether the contents are concealed
 	forced bool // whether the user asked to see them
 	note   string
-	img    *thumb
+	img    *picture.Picture
 	buf    *bloom.Buffer
 	pos    bloom.ViewportPos
 }
@@ -105,7 +107,7 @@ type (
 		id  bloom.ID
 		seq int
 		buf *bloom.Buffer
-		img *thumb
+		img image.Image
 		// note is what there is to say about the file, or why it has no preview.
 		note string
 	}
@@ -200,7 +202,10 @@ func (m *Model) preview() tea.Cmd {
 // previewed shows the preview that was read.
 func (m *Model) previewed(msg previewMsg) {
 	m.pv.slow, m.pv.stop = false, nil
-	m.pv.buf, m.pv.img, m.pv.note = msg.buf, msg.img, msg.note
+	m.pv.buf, m.pv.note = msg.buf, msg.note
+	if msg.img != nil {
+		m.pv.img = picture.New(msg.img)
+	}
 }
 
 // scrollPreview moves the preview half a pane down, or up if dir is negative.
@@ -228,37 +233,19 @@ type loader struct {
 // run makes the preview of e, in one of slots. When ctx ends, it returns even
 // if a read of the file doesn't. The read keeps its slot until it does.
 func (l *loader) run(ctx context.Context, slots chan struct{}, e Entry) previewMsg {
-	select {
-	case slots <- struct{}{}:
-	case <-ctx.Done():
-		return failed(ctx.Err())
+	msg, err := decode.Guard(ctx, slots, func() (previewMsg, error) { return l.make(ctx, e), nil })
+	if err != nil {
+		return failed(err)
 	}
-	done := make(chan previewMsg, 1)
-	go func() {
-		defer func() {
-			// The file can come from anywhere, and a decoder that it breaks
-			// must not take the program with it.
-			if r := recover(); r != nil {
-				done <- previewMsg{note: "can't be previewed"}
-			}
-			<-slots
-		}()
-		done <- l.make(ctx, e)
-	}()
-	select {
-	case msg := <-done:
-		return msg
-	case <-ctx.Done():
-		return failed(ctx.Err())
-	}
+	return msg
 }
 
 // failed returns a preview that says why there is none.
 func failed(err error) previewMsg {
-	if errors.Is(err, context.DeadlineExceeded) {
-		return previewMsg{note: "took too long to read"}
+	if errors.Is(err, decode.ErrPanicked) {
+		return previewMsg{note: "can't be previewed"}
 	}
-	return previewMsg{note: reason(err)}
+	return previewMsg{note: safe.Reason(err)}
 }
 
 func (l *loader) make(ctx context.Context, e Entry) previewMsg {
@@ -276,7 +263,8 @@ func (l *loader) make(ctx context.Context, e Entry) previewMsg {
 	msg := previewMsg{note: Clean(p.Note)}
 	switch {
 	case p.Image != nil:
-		msg.img = newThumb(p.Image)
+		// All of a photo would take a lot of memory.
+		msg.img = decode.Shrink(p.Image, decode.Factor(p.Image.Bounds().Size(), image.Pt(imageMax, imageMax), false))
 	case p.Text != "":
 		msg.buf = bloom.NewBuffer(p.Text)
 	}
@@ -299,13 +287,13 @@ func (l *loader) builtin(ctx context.Context, e Entry) (Preview, error) {
 		return Preview{Note: kind(info.Mode())}, nil
 	}
 
-	r := reader{ctx, f}
-	head, err := io.ReadAll(io.LimitReader(r, max(l.limits.Text+1, headSize)))
+	r := decode.NewReader(ctx, f)
+	head, err := io.ReadAll(io.LimitReader(r, max(l.limits.Text+1, decode.HeadSize)))
 	if err != nil {
 		return Preview{}, err
 	}
-	if cfg, format, cerr := image.DecodeConfig(bytes.NewReader(head)); cerr == nil {
-		return l.image(ctx, io.MultiReader(bytes.NewReader(head), r), info.Size(), cfg, format, turnOf(head))
+	if h, is := decode.HeaderOf(head); is {
+		return l.image(ctx, h, io.MultiReader(bytes.NewReader(head), r), info.Size())
 	}
 	var note string
 	if int64(len(head)) > l.limits.Text {
@@ -325,43 +313,19 @@ func (l *loader) builtin(ctx context.Context, e Entry) (Preview, error) {
 	return Preview{Text: text, Note: note}, nil
 }
 
-// image decodes an image, unless it's larger than the limits, and turns it the
-// right way up.
-func (l *loader) image(ctx context.Context, r io.Reader, size int64, cfg image.Config, format string, t turn) (Preview, error) {
-	if t.sideways() {
-		cfg.Width, cfg.Height = cfg.Height, cfg.Width
-	}
-	note := fmt.Sprintf("%d × %d %s", cfg.Width, cfg.Height, format)
-	w, h := int64(cfg.Width), int64(cfg.Height)
-	if size > l.limits.Image || w <= 0 || h <= 0 || w > l.limits.Pixels/h {
-		return Preview{Note: note + ", too large to preview"}, nil
-	}
-	// The size can be wrong, as it is for a file that is still being written.
-	img, _, err := image.Decode(io.LimitReader(r, l.limits.Image))
+// image decodes the image with header h, unless it's larger than the limits.
+func (l *loader) image(ctx context.Context, h decode.Header, r io.Reader, size int64) (Preview, error) {
+	note := fmt.Sprintf("%d × %d %s", h.Width, h.Height, h.Format)
+	img, err := h.Decode(ctx, r, size, decode.Limits{Bytes: l.limits.Image, Pixels: l.limits.Pixels})
 	switch {
-	case ctx.Err() != nil:
-		return Preview{}, ctx.Err()
+	case errors.Is(err, decode.ErrTooLarge):
+		return Preview{Note: note + ", too large to preview"}, nil
+	case errors.Is(err, decode.ErrDamaged):
+		return Preview{Note: note + ", damaged"}, nil
 	case err != nil:
-		return Preview{Note: note + ", damaged"}, nil //nolint:nilerr // the note says it
-	}
-	if t != upright {
-		img = turned{img, t}
+		return Preview{}, err
 	}
 	return Preview{Image: img, Note: note}, nil
-}
-
-// reader reads from r until ctx ends. A decoder that spends its time on a file
-// made to be slow stops at its next read.
-type reader struct {
-	ctx context.Context //nolint:containedctx // it's only for as long as the read
-	r   io.Reader
-}
-
-func (r reader) Read(p []byte) (int, error) {
-	if err := r.ctx.Err(); err != nil {
-		return 0, err
-	}
-	return r.r.Read(p)
 }
 
 // textOf returns b as text that is safe to show, and whether b is text at all.
@@ -379,7 +343,7 @@ func textOf(b []byte) (string, bool) {
 	if bytes.IndexByte(b, 0) >= 0 || !utf8.Valid(b) {
 		return "", false
 	}
-	text := strings.TrimSuffix(clean(string(b), true), "\n")
+	text := strings.TrimSuffix(safe.Lines(string(b)), "\n")
 	if longest(text) <= longLine {
 		return text, true
 	}

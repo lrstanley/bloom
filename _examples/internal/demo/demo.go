@@ -73,6 +73,11 @@ var (
 	}
 )
 
+// quality is how closely the .webp of a tour matches it, from 0 to 100, for
+// tours that show photos. The others are lossless, which is smaller for text,
+// but many times larger for photos.
+var quality = map[string]int{"gallery": 80}
+
 // Options returns the steep options for a w×h true color tour. When exporting
 // is turned on, the tour is recorded to name.webp in docs/public/demos, where
 // the docs pages load it from. The extra effects are drawn after the others,
@@ -149,6 +154,9 @@ func ResizeInBand(t *testing.T, h *steep.Harness) {
 // name.webp, and one for each extension in DEMO_FORMATS.
 func outputs(name string) []string {
 	out := []string{name + ".webp"}
+	if q, ok := quality[name]; ok {
+		out[0] += "?quality=" + strconv.Itoa(q)
+	}
 	for ext := range strings.SplitSeq(os.Getenv("DEMO_FORMATS"), ",") {
 		if ext = strings.TrimPrefix(strings.TrimSpace(ext), "."); ext != "" && ext != "webp" {
 			out = append(out, name+"."+ext)

@@ -49,6 +49,8 @@
 //     every action from one box.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
+//   - [bloomfx.dev/petals/media/picture] shows images, with captions, as
+//     thumbnails, or in a viewer to zoom into, and reads them from files.
 //   - [bloomfx.dev/petals/help] shows the keys that work now.
 //
 // Every petal is drawn from [bloomfx.dev/bloom/style] roles, never from

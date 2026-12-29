@@ -5,10 +5,6 @@
 package files
 
 import (
-	"bytes"
-	"image"
-	"image/color"
-	"image/png"
 	"slices"
 	"strings"
 	"testing"
@@ -20,6 +16,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/decode/decodetest"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -28,26 +25,6 @@ var modified = time.Date(2026, 3, 4, 15, 6, 0, 0, time.UTC)
 
 func file(text string) *fstest.MapFile {
 	return &fstest.MapFile{Data: []byte(text), Mode: 0o644, ModTime: modified}
-}
-
-// picture returns a PNG image of w×h pixels, red on the left and blue on the
-// right.
-func picture(w, h int) []byte {
-	img := image.NewNRGBA(image.Rect(0, 0, w, h))
-	for y := range h {
-		for x := range w {
-			c := color.NRGBA{R: 220, A: 255}
-			if x >= w/2 {
-				c = color.NRGBA{B: 220, A: 255}
-			}
-			img.SetNRGBA(x, y, c)
-		}
-	}
-	var b bytes.Buffer
-	if err := png.Encode(&b, img); err != nil {
-		panic(err)
-	}
-	return b.Bytes()
 }
 
 // project returns the files of a program.
@@ -61,7 +38,7 @@ func project() fstest.MapFS {
 		"code/bloom/.env":           file("TOKEN=hunter2\n"),
 		"code/bloom/go.mod":         file("module bloom\n"),
 		"code/bloom/README.md":      file("# Bloom\n\nLays out terminals.\n"),
-		"code/bloom/logo.png":       {Data: picture(24, 12), Mode: 0o644, ModTime: modified},
+		"code/bloom/logo.png":       {Data: decodetest.PNG(24, 12), Mode: 0o644, ModTime: modified},
 		"code/bloom/tool":           {Data: []byte("\x7fELF\x00\x01"), Mode: 0o755, ModTime: modified},
 		"code/steep/go.mod":         file("module steep\n"),
 		"notes.txt":                 file("one\ntwo\n"),
