@@ -5,12 +5,12 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"image"
 	"image/color"
-	"image/png"
+	"io"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -177,28 +177,45 @@ func downloadOrPaint(ctx context.Context, url string) ([]byte, error) {
 	return painted(ctx, url)
 }
 
-// painted stands in for the web, with a picture as large as the real one.
+// painted stands in for the web, with a picture as large as the real one. Its file
+// is only the number of a painting, in a format of the tests' own.
 func painted(_ context.Context, url string) ([]byte, error) {
-	b, ok := paintings()[url]
-	if !ok {
+	i := slices.IndexFunc(works, func(w work) bool { return w.url == url })
+	if i < 0 {
 		return nil, errors.New("not found")
 	}
-	return b, nil
+	return append([]byte(paintedMagic), byte(i)), nil
 }
 
-// paintings returns the files that painted serves, by their URLs. Painting them all
-// takes a while with the race detector, and the loader gives up on a picture after
-// 10 seconds, so the tests call it before the program starts.
-var paintings = sync.OnceValue(func() map[string][]byte {
-	files := make(map[string][]byte, len(works))
-	for i, w := range works {
-		var b bytes.Buffer
-		if err := (&png.Encoder{CompressionLevel: png.BestSpeed}).Encode(&b, painting(i)); err != nil {
-			panic(err)
+const paintedMagic = "painted:"
+
+// Decoding files this large takes so long with the race detector that, on a busy
+// machine, the loader gives up on them.
+func init() {
+	read := func(r io.Reader) (image.Image, error) {
+		b, err := io.ReadAll(r)
+		if err != nil {
+			return nil, err
 		}
-		files[w.url] = b.Bytes()
+		return paintings()[b[len(paintedMagic)]], nil
 	}
-	return files
+	image.RegisterFormat("painted", paintedMagic, read, func(r io.Reader) (image.Config, error) {
+		img, err := read(r)
+		if err != nil {
+			return image.Config{}, err
+		}
+		return image.Config{ColorModel: img.ColorModel(), Width: img.Bounds().Dx(), Height: img.Bounds().Dy()}, nil
+	})
+}
+
+// paintings returns the painting for each of the works. The tests call it before the
+// program starts, so that the loader doesn't wait for it.
+var paintings = sync.OnceValue(func() []image.Image {
+	imgs := make([]image.Image, len(works))
+	for i := range works {
+		imgs[i] = painting(i)
+	}
+	return imgs
 })
 
 // painting is a sky over a field, in colors of its own for each of the works.
