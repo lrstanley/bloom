@@ -1,0 +1,26 @@
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ~ › code › bloom                                                              ★ bookmarks  z jump  . hidden off  │
+│  ▸   󰉋 assets/  1 marked                          │ 1 package layer                                             ┃│
+│  ▸   󰉋 fx/                                        │ 2                                                           ┃│
+│  ▾   󰉋 layer/                                     │ 3 import "slices"                                           ┃│
+│▎ ├── ■  layer.go                          541 B  │ 4                                                           ┃│
+│  ├──    layer_test.go                      63 B  │ 5 // Layer is one sheet of cells, drawn over those below it.┃│
+│  └──    stack.go                          469 B  │ 6 type Layer struct {                                       ┃│
+│       go.mod                               34 B  │ 7     Name string                                           ┃│
+│      󰂺 README.md                           162 B  │ 8     Z    int                                              ┃│
+│       release.sh                           48 B  │ 9     Open bool                                             ┃│
+│                                                   │10 }                                                         ┃│
+│                                                   │11                                                           ┃│
+│                                                   │12 // Above reports whether l is drawn over o.               ┃│
+│                                                   │13 func (l Layer) Above(o Layer) bool { return l.Z > o.Z }   ┃│
+│                                                   │14                                                           ┃│
+│                                                   │15 // Top returns the open layer that is drawn last.         ┃│
+│                                                   │16 func Top(ls []Layer) (Layer, bool) {                      ┃│
+│                                                   │17     ls = slices.DeleteFunc(slices.Clone(ls), func(l Layer)┃│
+│                                                   │18     if len(ls) == 0 {                                     ┃│
+│                                                   │19         return Layer{}, false                             ┃│
+│                                                   │20     }                                                     ┃│
+│                                                   │21     return slices.MaxFunc(ls, func(a, b Layer) int { retur │
+│ 2 selected · 1.2 kB  layer.go · 541 B · 2026-03-04 08:06 · -rw-r--r-- · go                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ picked sunset.png, layer.go · ↑↓ move · backspace parent directory · enter open · →/l expand · ←/h collapse · …    

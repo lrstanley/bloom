@@ -56,6 +56,8 @@ github.com/lrstanley/bubbletint/roles/v2 v2.2.0-alpha.6 h1:rPYSO3jZK8un9ueH/gi/+
 github.com/lrstanley/bubbletint/roles/v2 v2.2.0-alpha.6/go.mod h1:zwnYHxa9jl2NN0ovXfHxjjZ29StoWkLlRZN33uztqSY=
 github.com/lrstanley/bubbletint/v2 v2.2.0-alpha.6 h1:zsTATO+UGH6gOSq4fnahaK+xkSxDKGLsIspFWwwBT8U=
 github.com/lrstanley/bubbletint/v2 v2.2.0-alpha.6/go.mod h1:HaBq3Yc6pcCrQDuW8huE+Bs1adVFUmg/O1B9Zu/kab4=
+github.com/lrstanley/go-nf v0.0.0-20261228131301-90fe6a87ab55 h1:+dF0lMnx24/CL08JJR+tetIjyPaQs5A6c44IyXCf8Co=
+github.com/lrstanley/go-nf v0.0.0-20261228131301-90fe6a87ab55/go.mod h1:MW7vmvMkwop4wD5DgTS5dzykKwN/r+3OWcxfzAANOrw=
 github.com/lucasb-eyer/go-colorful v1.4.1 h1:1EO+WB73+EH8EVbzlrG3KLAfEypQWVHIBqlTf+2hNss=
 github.com/lucasb-eyer/go-colorful v1.4.1/go.mod h1:R4dSotOR9KMtayYi1e77YzuveK+i7ruzyGqttikkLy0=
 github.com/mattn/go-runewidth v0.0.31 h1:1oCV4ReTlosDBc6rYRw5cL8S/4y8iv5oRl4SJ5IBgwo=

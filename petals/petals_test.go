@@ -7,12 +7,14 @@ package petals_test
 import (
 	"errors"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/collection/files"
 	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/collection/table"
@@ -351,6 +353,12 @@ func looks() map[string]look {
 			},
 			func(sc style.Scope) bloom.Child {
 				return data.New(data.Node{Kind: data.Bool, Value: "true"}).Styles(data.StylesFor(sc, data.Inverted, false))
+			},
+		},
+		"files": {
+			func() bloom.Child { return files.New(fstest.MapFS{}).Look(files.Tree) },
+			func(sc style.Scope) bloom.Child {
+				return files.New(fstest.MapFS{}).Look(files.Tree).Styles(files.StylesFor(sc, files.Tree))
 			},
 		},
 		"table": {

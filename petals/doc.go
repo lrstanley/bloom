@@ -14,6 +14,8 @@
 //     first column, whose branches total what's inside them.
 //   - [bloomfx.dev/petals/collection/tree] is a tree whose branches expand,
 //     and can read their children when first asked for them.
+//   - [bloomfx.dev/petals/collection/files] browses a filesystem in columns
+//     or as a tree, previews files, and picks them.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
 //     as the details of something. Values can be copied, and secrets revealed.
 //   - [bloomfx.dev/petals/content/data] explores structured data, such as a

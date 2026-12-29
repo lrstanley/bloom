@@ -76,8 +76,9 @@ type Model struct {
 	// Info goes at the other end of the title's line, where the count goes in
 	// a multiple selection.
 	Info string
-	// NoScrollbar leaves the scrollbar out of the layout.
-	NoScrollbar bool
+	// NoScrollbar leaves the scrollbar out of the layout, and NoCount how many
+	// items are selected.
+	NoScrollbar, NoCount bool
 
 	// adjust changes the rows' keys before the rows get them (see
 	// [Model.AdjustKeys]).
@@ -424,7 +425,7 @@ func (s *Model) Layout(ctx bloom.Context, st *Styles, k *Keys, hs []key.Handler,
 
 	parts := make([]bloom.Child, 0, 5)
 	lead := 0 // how many lines are above the head
-	if !edged && (title != "" || count != "" || s.mode == collection.SelectMultiple) {
+	if !edged && (title != "" || count != "" || s.mode == collection.SelectMultiple && !s.NoCount) {
 		parts = append(parts, bloom.Fixed(1, bloom.Row(
 			bloom.Fill(bloom.Text(title).Style(st.Title).Truncate()),
 			bloom.Auto(bloom.Text(count).Style(st.Count)),
@@ -632,9 +633,10 @@ func (s *Model) scrollbar(ctx bloom.Context, bars bloom.ScrollbarStyle, frame *l
 }
 
 // Count returns the text that says how many items are selected. It is empty
-// when none are. Outside a multiple selection, it is the shell's Info.
+// when none are. Outside a multiple selection, or with NoCount, it is the
+// shell's Info.
 func (s *Model) Count() string {
-	if s.mode != collection.SelectMultiple {
+	if s.NoCount || s.mode != collection.SelectMultiple {
 		return s.Info
 	}
 	n := s.Rows.SelectedLen()

@@ -25,6 +25,7 @@ require (
 	github.com/lrstanley/bubbletint/chromatint/v2 v2.2.0-alpha.6
 	github.com/lrstanley/bubbletint/roles/v2 v2.2.0-alpha.6
 	github.com/lrstanley/bubbletint/v2 v2.2.0-alpha.6
+	github.com/lrstanley/go-nf v0.0.0-20261228131301-90fe6a87ab55
 	golang.org/x/tools v0.53.0
 )
 

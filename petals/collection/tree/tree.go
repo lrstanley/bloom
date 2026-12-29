@@ -317,6 +317,11 @@ func (m *Model) WheelStep(rows int) *Model { m.rows.WheelStep(rows); return m }
 // [Styles] Frame), and otherwise in a column beside the rows.
 func (m *Model) HideScrollbar(hide bool) *Model { m.sh.NoScrollbar = hide; return m }
 
+// HideCount sets whether the count of selected items is left out, for a
+// program that shows it somewhere else. Without a title or a border to go on,
+// the count otherwise takes a line above the rows.
+func (m *Model) HideCount(hide bool) *Model { m.sh.NoCount = hide; return m }
+
 // Empty sets the text that shows when there are no items. hint shows under
 // it, and says what to do about it, for example "a adds one". An empty hint
 // shows nothing.

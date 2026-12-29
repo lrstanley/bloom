@@ -1,0 +1,12 @@
+\x1b[34m╭──────────────────────────────────────────────────────────────╮\x1b[m
+\x1b[34m│\x1b[39;2m / \x1b[90;22m›\x1b[39;2m code \x1b[90;22m›\x1b[39;1m bloom \x1b[m                       \x1b[2m★ bookmarks\x1b[m  \x1b[2mz jump\x1b[m  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[2m▾\x1b[m \x1b[90m \x1b[m \x1b[1mfx/\x1b[m                 \x1b[90m┃│1 \x1b[mpackage layer                   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m├──\x1b[m \x1b[90m \x1b[m \x1b[36m◆ \x1b[mfade.go  \x1b[2m  11 B\x1b[m \x1b[90m┃│2 \x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m└──\x1b[m \x1b[90m \x1b[m \x1b[36m◆ \x1b[mslide.go \x1b[2m  11 B\x1b[m \x1b[90m┃│3 \x1b[m// Layer is a layer.            \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[2m▾\x1b[m \x1b[90m \x1b[m \x1b[1mlayer/\x1b[m              \x1b[90m┃│4 \x1b[mtype Layer struct {             \x1b[34m│\x1b[m
+\x1b[34m│▎\x1b[39;7m \x1b[2m├──\x1b[22m \x1b[1m \x1b[22m \x1b[1m◆ \x1b[22mlayer.go \x1b[2m  65 B\x1b[22m \x1b[90;27m┃│5 \x1b[m    z int                       \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m└──\x1b[m \x1b[90m \x1b[m \x1b[36m◆ \x1b[mstack.go \x1b[2m  34 B\x1b[m \x1b[90m┃│6 \x1b[m}                               \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m    \x1b[90m \x1b[m \x1b[2m○ \x1b[mgo.mod     \x1b[2m  13 B\x1b[m  \x1b[90m│  \x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m    \x1b[90m \x1b[m \x1b[35m◇ \x1b[mlogo.png   \x1b[2m  87 B\x1b[m  \x1b[90m│  \x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[2mlayer.go · 65 B · 2026-03-04 15:06 · -rw-r--r-- · go\x1b[m         \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────────────────────────╯\x1b[m
