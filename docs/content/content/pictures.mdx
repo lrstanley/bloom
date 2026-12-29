@@ -1,0 +1,170 @@
+---
+title: Pictures
+description: Show images in a layout with Image, drawn by the terminal where it can and with half blocks elsewhere, with sizing, effects, and what a picture costs.
+---
+
+[`bloom.Image`](https://pkg.go.dev/bloomfx.dev/bloom#Image) shows an `image.Image`. A terminal with Kitty graphics,
+iTerm2 images, or Sixel draws it in full detail, through Bubble Tea's `tea.View.Images`. In any other terminal, bloom
+draws it with half blocks, two pixels to a cell. The layout is the same for both:
+
+```go
+bloom.Row(
+	bloom.Fixed(24, bloom.Image(m.photo)),
+	bloom.Fill(m.details),
+).Gap(2)
+```
+
+The [gallery example](https://github.com/lrstanley/bloom/tree/master/_examples/gallery) shows paintings and photos
+both ways:
+
+![The gallery example: a wall of paintings and photos drawn by the terminal, one opened over the dimmed wall, zoomed with the wheel and dragged around, the wall again with half blocks, then an article scrolled past its figures](/demos/gallery.webp)
+
+A picture follows the layout like any other node. A scroll or a small pane clips it, and a dialog, a dropdown, or a
+tooltip over it covers it. It takes an `ID`, mouse handlers with `On`, `Focusable`, and a `Tooltip` too.
+
+## Ask what the terminal can draw
+
+How a picture is drawn, and its size in cells, depend on the terminal. Bubble Tea asks the terminal once a view has
+an image in it. To know from the start, so that the layout doesn't move with the answer, ask in `Init`:
+
+```go
+func (m *model) Init() tea.Cmd {
+	return tea.Batch(m.ui.Init(), tea.RequestImageSupport)
+}
+```
+
+`m.ui.Update` records the answer. Nothing else is needed for pictures to use it.
+
+## Load the image
+
+Read and decode images in a command, since a large photo takes long enough to hold up the program, and keep the
+result in the model:
+
+```go
+import (
+	"image"
+	_ "image/jpeg" // the formats that image.Decode reads
+	_ "image/png"
+	"os"
+)
+
+type photoMsg struct {
+	img image.Image
+	err error
+}
+
+func load(path string) tea.Cmd {
+	return func() tea.Msg {
+		f, err := os.Open(path)
+		if err != nil {
+			return photoMsg{err: err}
+		}
+		defer f.Close()
+		img, _, err := image.Decode(f)
+		return photoMsg{img: img, err: err}
+	}
+}
+```
+
+bloom recognizes an image by its value, so use the same one in each frame. Changing its pixels in place doesn't
+change what's on screen: make a new image for that. If each layout makes a new value for the same picture, for
+example with `SubImage`, set the `Key` of a [`Picture`](https://pkg.go.dev/bloomfx.dev/bloom#Picture) to a string
+that names it. Otherwise it's sent to the terminal again every frame.
+
+```go
+// photo is an *image.RGBA, and part an image.Rectangle.
+bloom.Drawable(bloom.Picture{Image: m.photo.SubImage(m.part), Key: m.name + m.part.String()})
+```
+
+## Size it
+
+At its natural size, a pixel of the image is a pixel of the screen, or less if there's no room for that. In a slot
+of another size, the image is made as large as fits, in the middle. Set `Fit` on a `Picture` to fill the slot
+another way:
+
+| `Fit` | Shows |
+| --- | --- |
+| `tea.FitContain` (default) | all of the image, as large as fits |
+| `tea.FitCover` | an image that covers the slot, with what sticks out cut off |
+| `tea.FitStretch` | all of the image, stretched to the slot |
+
+```go
+bloom.Fixed(24, bloom.Drawable(bloom.Picture{Image: m.photo, Fit: tea.FitCover}))
+```
+
+For a slot with the shape of the image, ask
+[`ImageSupport`](https://pkg.go.dev/bloomfx.dev/bloom#ImageSupport) how many rows it needs at a width. A component
+has it from its `Context`, and `Update` from `m.ui.ImageSupport()`:
+
+```go
+func (c *card) Layout(ctx bloom.Context) bloom.Child {
+	size := ctx.ImageSupport().ImageSize(c.photo, ctx.Width(), 0)
+	return bloom.Column(
+		bloom.Fixed(size.H, bloom.Image(c.photo)),
+		bloom.Text(c.title),
+	)
+}
+```
+
+## Show text where there's no picture
+
+Half blocks need colors. In a terminal without any, a picture is blank unless the terminal draws it, so show what
+it's of instead:
+
+```go
+if !ctx.ImageSupport().CanDraw() {
+	return bloom.Text(c.alt)
+}
+return bloom.Image(c.photo)
+```
+
+With 16 colors, half blocks do show, but a photo is hard to recognize. `ImageSupport().Depth` has how many colors
+there are.
+
+## Pictures and effects
+
+Half blocks are ordinary cells, so effects change them as they do text. The pixels that a terminal draws are out of
+bloom's reach, which shows in a few places:
+
+- A picture moves with effects that move all of a box or layer, such as a slide, but doesn't change with those that change colors. It stays
+  bright beneath a dimmed backdrop, and an `fx.Fade` shows it from halfway on.
+- A picture disappears as soon as the layer it's in starts to leave.
+- While what covers a picture leaves many separate parts of it in sight, such as during a dissolve, it's drawn with
+  half blocks.
+
+Where the effect matters more than the detail, set `HalfBlocks` while it runs, or always:
+
+```go
+bloom.Drawable(bloom.Picture{Image: m.photo, HalfBlocks: m.dialog.Visible()})
+```
+
+## Pictures in a string
+
+A string can't hold the images a terminal draws. In a layout drawn with
+[`bloom.Render`](https://pkg.go.dev/bloomfx.dev/bloom#Render) or `Root.Render`, such as one placed in a Lip Gloss
+layout, pictures are always half blocks. Return the `tea.View` of `Root.View` from your model for the terminal to
+draw them.
+
+## What it costs
+
+The terminal gets an image's pixels when it's first shown, and again when its size changes. What moving it costs
+depends on how the terminal draws images:
+
+- With Kitty graphics, the terminal keeps the image, so moving or scrolling it costs little more than text does. In
+  the [gallery example](https://github.com/lrstanley/bloom/tree/master/_examples/gallery), a step of scrolling a page
+  with photos sends under 2KB.
+- With iTerm2 images and Sixel, a picture that moves, or has something drawn over it, is sent again.
+
+With any of them, showing another part of an image, as when zooming or panning, sends that part again: up to about a
+megabyte a step in the same example. Over a slow connection, drop some of the steps with
+[`bloom.ThrottleMouse`](/input/mouse), or use half blocks.
+
+An image takes four bytes of memory a pixel once decoded, 48MB for a photo of 12 megapixels. To show many of them,
+keep copies scaled to about the size they're shown at.
+
+## Related
+
+- [Drawing cells](/content/drawables), to paint cells or pixels yourself
+- [Dialogs](/layers/dialogs), for what's drawn over a picture
+- The [`gallery` example](https://github.com/lrstanley/bloom/tree/master/_examples/gallery), with a wall of pictures,
+  a viewer that zooms, and a page that scrolls

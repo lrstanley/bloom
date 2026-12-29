@@ -187,6 +187,10 @@ func debugNode(c Child) (kind string, attrs []string) {
 	case LayerNode:
 		return "Layer", debugLayer(n)
 	case DrawableNode:
+		if p, ok := n.d.(Picture); ok && p.Image != nil {
+			b := p.Image.Bounds()
+			return "Image", []string{fmt.Sprintf("pixels=%dx%d", b.Dx(), b.Dy())}
+		}
 		return fmt.Sprintf("Drawable(%T)", n.d), nil
 	case ScrollbarNode:
 		return "Scrollbar", nil

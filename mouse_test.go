@@ -283,6 +283,37 @@ func TestRightClickAt(t *testing.T) {
 	}
 }
 
+func TestScrollAt(t *testing.T) {
+	t.Parallel()
+
+	type step struct{ x, y, dx, dy int }
+	var got []step
+	pass := false
+	box := Text("map").On(on.ScrollAt(func(e on.Event, dx, dy int) tea.Cmd {
+		if pass {
+			return on.Pass
+		}
+		got = append(got, step{e.X, e.Y, dx, dy})
+		return nil
+	}))
+	outer := 0
+	r := New()
+	r.Render(30, 5, Row(Fixed(4, nil), Fixed(10, box)).On(on.Scroll(func(_, dy int) tea.Cmd { outer += dy; return nil })))
+
+	for i, b := range []tea.MouseButton{tea.MouseWheelUp, tea.MouseWheelDown, tea.MouseWheelLeft, tea.MouseWheelRight} {
+		r.Update(tea.MouseWheelMsg{X: 5 + i, Y: 0, Button: b})
+	}
+	want := []step{{1, 0, 0, -1}, {2, 0, 0, 1}, {3, 0, -1, 0}, {4, 0, 1, 0}}
+	if !slices.Equal(got, want) || outer != 0 {
+		t.Errorf("ScrollAt got %v, want %v, and the node around it %d", got, want, outer)
+	}
+	pass = true
+	r.Update(tea.MouseWheelMsg{X: 5, Y: 0, Button: tea.MouseWheelDown})
+	if outer != 1 {
+		t.Errorf("a step passed on moved the node around it by %d", outer)
+	}
+}
+
 func TestDoubleClick(t *testing.T) {
 	t.Parallel()
 

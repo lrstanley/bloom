@@ -676,6 +676,11 @@ func (r *renderer) paintLayer(i int, clip image.Rectangle, parent int) {
 	}
 	defer r.paintFloats(len(r.floats))
 	n, _ := b.child.(LayerNode)
+	if n.leaving {
+		// The terminal draws its pictures, which can't leave with it.
+		r.leaving++
+		defer func() { r.leaving-- }()
+	}
 	if len(n.backdrop) > 0 {
 		r.ops = append(r.ops, op{kind: opEffects, rect: clip, viewport: clip, t: n.t, effects: r.snapshot(n.backdrop)})
 	}
@@ -851,6 +856,7 @@ func (e cutout) Apply(s *canvas.Surface, _ float64) {
 				if e.unmark {
 					c.Link.Params = c.Link.Params[len(solidMark):]
 				}
+			case strings.HasPrefix(c.Link.Params, markPrefix): // a picture is there
 			case blankCell(c):
 				s.Hide(x, y)
 			}
@@ -1131,7 +1137,11 @@ func (k keepCells) Apply(s *canvas.Surface, _ float64) {
 	for y := range s.Height() {
 		for x := range s.Width() {
 			if c := s.Cell(x, y); c != nil && c.Width > 0 && s.Visible(x, y) {
-				k.kept.SetCell(x, y, c)
+				cell := *c
+				if _, ok := markedPicture(c); ok {
+					cell.Link = uv.Link{} // the picture itself isn't kept
+				}
+				k.kept.SetCell(x, y, &cell)
 			}
 		}
 	}

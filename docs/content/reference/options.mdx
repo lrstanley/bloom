@@ -29,6 +29,7 @@ is on [pkg.go.dev](https://pkg.go.dev/bloomfx.dev/bloom).
 | [`Layer(child)`](https://pkg.go.dev/bloomfx.dev/bloom#Layer) | a layer for an overlay, centered at its natural size |
 | [`Transition(t, child, effects...)`](https://pkg.go.dev/bloomfx.dev/bloom#Transition) | a child drawn with effects at progress `t` |
 | [`Present(p, child, effects...)`](https://pkg.go.dev/bloomfx.dev/bloom#Present) | a child shown only while a presence is visible |
+| [`Image(img)`](https://pkg.go.dev/bloomfx.dev/bloom#Image) | an `image.Image`, drawn [by the terminal or with half blocks](/content/pictures) |
 | [`Drawable(d)`](https://pkg.go.dev/bloomfx.dev/bloom#Drawable) | an Ultraviolet `Drawable`, [painting cells directly](/content/drawables) |
 | [`TooltipSink()`](https://pkg.go.dev/bloomfx.dev/bloom#TooltipSink) | a row showing the text of the [tooltip](/input/tooltips#show-tooltips-in-a-status-line) showing, for the kinds sent to it; `.Style(style)` |
 
@@ -281,6 +282,7 @@ From [`bloomfx.dev/bloom/on`](https://pkg.go.dev/bloomfx.dev/bloom/on), for `On(
 | `on.Press(fn)` | a left click, or enter or space while focused |
 | `on.ClickAt(fn)`, `on.RightClickAt(fn)` | a left or right click, with an `on.Event` holding where |
 | `on.Scroll(fn)` | the wheel, as `dx, dy` |
+| `on.ScrollAt(fn)` | the wheel, with an `on.Event` holding where, and `dx, dy` |
 | `on.Hover(fn)` | the pointer moving onto or off the node |
 | `on.Drag(fn)` | a left-button drag that starts on the node, until the button comes up |
 | `on.ClickOutside(fn)` | a button going down anywhere else; a modal layer's backdrop |

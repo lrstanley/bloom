@@ -67,6 +67,9 @@ func (m *Map[K, T]) At(k K) *Slot[T] {
 	return s
 }
 
+// Len returns how many keys have a slot.
+func (m *Map[K, T]) Len() int { return len(m.slots) }
+
 // Retire ends the frame, and drops the values it did not use.
 //
 // A Go map does not shrink as keys are deleted, and ranging over it costs as

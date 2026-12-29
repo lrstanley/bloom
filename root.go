@@ -84,7 +84,8 @@ import (
 // three kinds of message:
 //
 //   - mouse messages
-//   - the terminal's messages about its focus and colors
+//   - the terminal's messages about its focus, its colors, and its support
+//     for images
 //   - the messages sent by the Root's own commands, which have no exported
 //     types
 //
@@ -102,6 +103,7 @@ type Root struct {
 	mouse     mouse
 	tip       tipState
 	keys      keyState
+	images    ImageSupport // what the terminal reported
 	// drawSel is the selection of the frame on screen. Selection reports it
 	// while the next frame is laid out.
 	drawSel struct {
@@ -135,6 +137,9 @@ type Root struct {
 
 // layoutFrameMsg asks root for the next frame of a layout animation.
 type layoutFrameMsg struct{ root *Root }
+
+// QuietMsg implements [QuietMsg].
+func (layoutFrameMsg) QuietMsg() {}
 
 // Option configures a [Root].
 type Option func(*config)
@@ -250,6 +255,7 @@ func New(opts ...Option) *Root {
 	r.r.screen = r.handlerFrame
 	r.r.lastFrame = r.Frame
 	r.r.wheel = c.wheel
+	r.images = ImageSupport{CellWidth: defaultImageSupport.CellWidth, CellHeight: defaultImageSupport.CellHeight}
 	r.r.focus = c.focus
 	r.r.selPaint.Style = textsel.NewStyle(cellStyle(c.selStyle), c.selStyled)
 	r.r.rooted = true
@@ -343,9 +349,10 @@ func (r *Root) SetColors(fg, bg color.Color) {
 //     [Root.Key].
 //   - It records the window's size, for [Root.View].
 //   - It records what the terminal reports about its default colors (see
-//     [Root.SetColors]) and its focus.
+//     [Root.SetColors]), its focus, and how it draws images (see [Picture]).
 //   - It schedules frames while layout animations run, and fewer of them
-//     while the terminal is not focused (see [WithUnfocusedFPS]).
+//     while the terminal is not focused (see [WithUnfocusedFPS]). It also
+//     schedules one after each message that isn't a [QuietMsg].
 //   - It runs mouse handlers for mouse events that the OnMouse handler of
 //     [Root.View] did not see, for example because the view is built some
 //     other way. It returns the handlers' commands.
@@ -364,6 +371,14 @@ func (r *Root) Update(msg tea.Msg) tea.Cmd {
 		r.termBg = msg.Color
 	case tea.ForegroundColorMsg:
 		r.termFg = msg.Color
+	case tea.ImageSupportMsg:
+		s := &r.images
+		s.Protocol = msg.Protocol
+		if msg.CellWidth > 0 && msg.CellHeight > 0 {
+			s.CellWidth, s.CellHeight = msg.CellWidth, msg.CellHeight
+		}
+	case tea.ColorProfileMsg:
+		r.images.Depth = style.DepthOf(msg.Profile)
 	case tea.FocusMsg:
 		r.blurred = false
 	case tea.BlurMsg:
@@ -387,6 +402,17 @@ func (r *Root) update(msg tea.Msg) tea.Cmd {
 	)
 }
 
+// QuietMsg is a message that doesn't change what's on screen, such as the timer
+// of a component that only looks at the [Frame]. [Root.Update] schedules a frame
+// after any other message, because it can start an animation. A component that
+// sends a message after each one it gets would then keep an idle program busy.
+type QuietMsg interface {
+	tea.Msg
+
+	// QuietMsg does nothing. It marks the message.
+	QuietMsg()
+}
+
 // tick returns the command for the next layout animation frame, if one is
 // due.
 func (r *Root) tick(msg tea.Msg) tea.Cmd {
@@ -395,9 +421,10 @@ func (r *Root) tick(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		r.pending = false
-		if !r.r.motion.Running() && !r.r.presence.running {
-			return nil
-		}
+	}
+	// A quiet message doesn't start an animation, so it only keeps one going.
+	if _, quiet := msg.(QuietMsg); quiet && !r.r.motion.Running() && !r.r.presence.running {
+		return nil
 	}
 	// With motion off, boxes reach their targets as they are laid out, so no
 	// frames are needed. Otherwise, any message schedules a frame while a
@@ -423,9 +450,20 @@ func (r *Root) tick(msg tea.Msg) tea.Cmd {
 // show help. If the bindings changed with this frame, the layout is drawn a
 // second time, so that it lists this frame's bindings and not the previous
 // frame's.
+//
+// A string can't show the images that a terminal draws, so each [Picture] is
+// drawn with half blocks.
 func (r *Root) Render(w, h int, c Child) string {
+	images := r.images
+	images.Protocol = tea.ImageProtocolHalfBlocks
+	return r.render(w, h, c, images)
+}
+
+// render is Render with pictures drawn as images says.
+func (r *Root) render(w, h int, c Child, images ImageSupport) string {
 	r.keys.drawing, r.keys.read, r.keys.readOK = true, nil, false
 	defer func() { r.keys.drawing = false }()
+	r.r.images = images
 	out := r.draw(w, h, c)
 	if r.keys.readOK && !reflect.DeepEqual(r.keys.read, r.bindings()) {
 		r.keys.readOK = false
@@ -434,7 +472,7 @@ func (r *Root) Render(w, h int, c Child) string {
 	return out
 }
 
-// draw lays out and draws c once, for [Root.Render].
+// draw lays out and draws c once, for render.
 func (r *Root) draw(w, h int, c Child) string {
 	if w <= 0 {
 		c = nil
@@ -523,7 +561,8 @@ func (r *Root) View(c Child) tea.View {
 }
 
 // ViewSize lays out and draws c in a w×h frame, and returns a view showing
-// it. The view has the cursor of the [TextNode] that placed one.
+// it. The view has the cursor of the [TextNode] that placed one, and the
+// images of each [Picture] that the terminal draws.
 //
 // The view's OnMouse handler runs the mouse handlers of the nodes under the
 // pointer in this frame, which is the frame on screen when Bubble Tea calls
@@ -542,7 +581,7 @@ func (r *Root) View(c Child) tea.View {
 //
 // Set MouseMode on the returned view to ask for something else.
 func (r *Root) ViewSize(w, h int, c Child) tea.View {
-	content := r.Render(w, h, c)
+	content := r.render(w, h, c, r.images)
 	f := r.r.frame
 	v := tea.NewView(content)
 	v.OnMouse = func(msg tea.MouseMsg) tea.Cmd {
@@ -557,6 +596,7 @@ func (r *Root) ViewSize(w, h int, c Child) tea.View {
 		return r.mouseEvent(f, msg)
 	}
 	v.Cursor = f.cursor
+	v.Images = slices.Clip(r.r.shown)
 	v.MouseMode = f.mouseMode(r.r.focus != nil)
 	return v
 }
@@ -681,6 +721,7 @@ func Solve(w, h int, c Child) *Frame {
 	r.paintTree(w, h, c)
 	r.placeEntries()
 	r.cache.EndFrame(w * h)
+	r.blocks.Retire() // or the pool would keep every picture
 	return &Frame{
 		entries: slices.Clone(r.entries), handlers: slices.Clone(r.handlers), keys: slices.Clone(r.keys), keyed: keyedOf(r.keys),
 		cursor: r.cursor,

@@ -32,6 +32,7 @@ const (
 	opStretch               // copy src into rect, stretching the column and row at mid to fill it
 	opClear                 // blank rect's glyphs, keeping backgrounds
 	opDraw                  // draw a uv.Drawable into rect
+	opPicture               // draw a Picture into rect
 	opEffects               // apply effects to the cells already drawn in rect
 	opPush                  // start drawing into separate cells, for effects
 	opPop                   // apply effects to the cells since the opPush and composite them
@@ -57,6 +58,7 @@ type op struct {
 	held     int             // for opSelect of a range kept outside the Root: its index in helds plus one
 	rev      uint64          // for opSelect: the revisions of the buffers that sel's positions are in
 	buf      *Buffer         // for opSelect of a range kept outside the Root: its buffer
+	pic      int             // for opPicture: its index in pics plus one, -1 in a layer that is leaving; 0 for half blocks
 
 	// For opPop. push is the index of its opPush, and entries is the span of
 	// frame entries drawn since then. offset is how far the effects moved
@@ -67,9 +69,14 @@ type op struct {
 }
 
 func (o *op) equal(p *op) bool {
-	if o.kind != p.kind || o.kind == opDraw || o.src != p.src || o.rect != p.rect ||
+	if o.kind != p.kind || o.kind == opDraw || o.pic != p.pic || o.src != p.src || o.rect != p.rect ||
 		o.clip != p.clip || o.viewport != p.viewport || o.sub != p.sub || o.mid != p.mid || o.t != p.t || o.from != p.from || o.sel != p.sel || o.held != p.held || o.rev != p.rev || o.buf != p.buf || len(o.effects) != len(p.effects) {
 		return false
+	}
+	if o.kind == opPicture {
+		a, _ := o.draw.(Picture)
+		b, _ := p.draw.(Picture)
+		return a.same(b)
 	}
 	for i := range o.effects {
 		if !same.Effect(o.effects[i], p.effects[i]) {
@@ -114,6 +121,17 @@ type renderer struct {
 	hovered  []mouseTarget   // the hoverable nodes under the pointer, set by Root
 
 	scrolls int // how many scrolls the box being painted is inside
+
+	// pics are the pictures of the frame that the terminal draws, and prevPics
+	// those of the last one. shown lists them for the view. leaving is how many
+	// layers that are leaving the box being painted is in. blocks are the
+	// pictures scaled for half blocks.
+	pics        []placedPicture
+	prevPics    []placedPicture
+	shown       []tea.Image
+	leaving     int
+	blocks      memo.Map[blockKey, *image.NRGBA]
+	drawnImages ImageSupport // how pictures were drawn in the last composited frame
 
 	dragged  *mouseTarget   // the node being dragged, if any, set by Root
 	cursor   *tea.Cursor    // the cursor shown, picked from placed
@@ -206,12 +224,13 @@ func (r *renderer) render(w, h int, c Child) string {
 	// exception is a cursor inside an effect pass that was placed elsewhere,
 	// because the effects must run again to find whether they hide it.
 	samePlaced := slices.EqualFunc(r.placed, r.prev, func(a, b placedCursor) bool { return a.c.Position == b.c.Position && a.op == b.op })
-	kept := r.drawn == image.Pt(w, h) && r.drawnEnv.Equal(r.env) && r.sameOps() &&
+	kept := r.drawn == image.Pt(w, h) && r.drawnEnv.Equal(r.env) && r.drawnImages == r.images && r.sameOps() &&
 		(samePlaced || !r.inPass(r.placed) && !r.inPass(r.prev))
 	if kept {
 		for i := range r.ops {
 			r.ops[i].offset = r.prevOps[i].offset
 		}
+		r.samePictures()
 		if samePlaced {
 			for i := range r.placed {
 				r.placed[i].hidden = r.prev[i].hidden
@@ -226,17 +245,21 @@ func (r *renderer) render(w, h int, c Child) string {
 		kept = r.paintTop(w, h, kept)
 	}
 	if !kept {
+		r.placePictures()
 		// When the bytes are the same, the old string is kept. Comparing it
 		// with the string of a drawn view then takes no byte comparison.
 		if out := r.canvas.Render(); out != r.out {
 			r.out = out
 		}
-		r.drawn, r.drawnEnv = image.Pt(w, h), r.env
+		r.drawn, r.drawnEnv, r.drawnImages = image.Pt(w, h), r.env, r.images
 	}
 	r.cache.EndFrame(w * h)
+	r.blocks.Retire()
 
 	clear(r.prevOps)
 	clear(r.prevFxs)
+	clear(r.prevPics)
+	r.pics, r.prevPics = r.prevPics[:0], r.pics
 	r.ops, r.prevOps = r.prevOps[:0], r.ops
 	r.fxs, r.prevFxs = r.prevFxs[:0], r.fxs
 	r.placed, r.prev = r.prev[:0], r.placed
@@ -311,8 +334,8 @@ func (r *renderer) paintTree(w, h int, c Child) int {
 	clear(r.keys)
 	clear(r.tips)
 	r.ops, r.entries, r.handlers, r.keys, r.fxs, r.cursor = r.ops[:0], r.entries[:0], r.handlers[:0], r.keys[:0], r.fxs[:0], nil
-	r.scrolls = 0
-	r.placed = r.placed[:0]
+	r.scrolls, r.leaving = 0, 0
+	r.placed, r.pics = r.placed[:0], r.pics[:0]
 	r.tips, r.sinks = r.tips[:0], r.sinks[:0]
 	r.floats, r.open = r.floats[:0], 0
 	clear(r.leaves)
@@ -649,7 +672,7 @@ func (r *renderer) paintBox(i int, clip image.Rectangle, parent int) {
 			}
 		}
 	case DrawableNode:
-		r.ops = append(r.ops, op{kind: opDraw, draw: n.d, rect: b.rect, clip: vis})
+		r.paintDrawable(i, n.d, vis)
 	case TooltipSinkNode:
 		r.paintSink(i, vis)
 	case ViewportNode:
@@ -1090,6 +1113,8 @@ func (r *renderer) execute(again bool) {
 		case opDraw:
 			scr := t.c.Screen(o.rect.Min.Sub(t.origin), o.rect.Size(), o.clip.Sub(t.origin))
 			o.draw.Draw(scr, scr.Bounds())
+		case opPicture:
+			r.executePicture(o, t)
 		case opEffects:
 			s := t.c.Region(o.rect.Sub(t.origin), r.env, &r.mixer)
 			s.Viewport = o.viewport.Sub(t.origin)
@@ -1124,4 +1149,5 @@ func (r *renderer) execute(again bool) {
 			}
 		}
 	}
+	r.findPictures()
 }

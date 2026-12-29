@@ -76,7 +76,7 @@ const (
 	KindRightClick // [RightClick] and [RightClickAt]
 	KindMiddleClick
 	KindDoubleClick
-	KindScroll
+	KindScroll // [Scroll] and [ScrollAt]
 	KindHover
 	KindDrag
 	KindClickOutside
@@ -146,7 +146,7 @@ func (h Handler) Handle(e Event) (tea.Cmd, bool) {
 //
 // Pass works for the events that go to one node: those of [Click],
 // [ClickAt], [RightClick], [RightClickAt], [MiddleClick], [DoubleClick],
-// [Press], [Scroll], and [Mouse]. A left click goes to the next [Click],
+// [Press], [Scroll], [ScrollAt], and [Mouse]. A left click goes to the next [Click],
 // [ClickAt], or [Press] handler, whichever comes first. When a key ran a
 // [Press] handler, Pass leaves the key to the program, as described in
 // [bloom.Root.Key].
@@ -214,17 +214,23 @@ func Press(fn func() tea.Cmd) Handler { return simple(KindPress, fn) }
 // less than a whole step. Each step is handled on its own, even within a
 // quick turn of the wheel.
 func Scroll(fn func(dx, dy int) tea.Cmd) Handler {
+	return ScrollAt(func(_ Event, dx, dy int) tea.Cmd { return fn(dx, dy) })
+}
+
+// ScrollAt is like [Scroll], and also passes fn the event with where the
+// pointer is. Use it, for example, to zoom around the pointer.
+func ScrollAt(fn func(e Event, dx, dy int) tea.Cmd) Handler {
 	return Handler{kind: KindScroll, fn: func(e Event) tea.Cmd {
 		w, _ := e.Msg.(tea.MouseWheelMsg)
 		switch w.Button { //nolint:exhaustive // Only the wheel scrolls.
 		case tea.MouseWheelUp:
-			return fn(0, -1)
+			return fn(e, 0, -1)
 		case tea.MouseWheelDown:
-			return fn(0, 1)
+			return fn(e, 0, 1)
 		case tea.MouseWheelLeft:
-			return fn(-1, 0)
+			return fn(e, -1, 0)
 		case tea.MouseWheelRight:
-			return fn(1, 0)
+			return fn(e, 1, 0)
 		}
 		return Pass
 	}}

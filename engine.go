@@ -118,6 +118,7 @@ type engine struct {
 	wheel      int               // rows scrolled by one step of the mouse wheel; 0 means DefaultWheelStep
 	focus      *Focus            // the Root's focus, set by WithFocus; nil without one
 	theme      style.Scope       // the Root's theme; zero outside a Root
+	images     ImageSupport      // how the terminal draws pictures; zero outside a Root
 	// seeds counts the boxes that this layout looked up in the last frame,
 	// to start their animations from where they were drawn then. Once more
 	// than scanSeeds are looked up, seedAt indexes where the last frame drew
@@ -383,7 +384,7 @@ func (e *engine) expand(i int, c Child, avail Size) int {
 	s := new(laidSpace)
 	s.w.Store(int64(avail.W))
 	s.h.Store(int64(avail.H))
-	ctx := Context{space: s, wc: e.method == ansi.WcWidth, screen: e.screen, side: e.side, wheel: e.wheel, theme: cmp.Or(e.boxes[i].meta.theme, e.theme)}
+	ctx := Context{space: s, wc: e.method == ansi.WcWidth, screen: e.screen, side: e.side, wheel: e.wheel, theme: cmp.Or(e.boxes[i].meta.theme, e.theme), images: e.images}
 	ctx.focused, ctx.focusOK = e.focusAt(i)
 	child := c.Layout(ctx)
 	root := -1
@@ -487,6 +488,9 @@ func (e *engine) measureChild(i int, avail Size) Size {
 	case ViewportNode:
 		return e.measureViewport(n, avail)
 	case DrawableNode:
+		if p, ok := n.d.(Picture); ok {
+			return p.measure(avail, Context{images: e.images}.ImageSupport())
+		}
 		if m, ok := n.d.(Measurer); ok {
 			return m.Measure(avail)
 		}

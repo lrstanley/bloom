@@ -346,6 +346,32 @@ func TestLayoutAnimationUnfocusedFPS(t *testing.T) {
 	}
 }
 
+type lookedMsg struct{}
+
+func (lookedMsg) QuietMsg() {}
+
+// A message that changes nothing schedules no frame, unless something moves.
+func TestQuietMsg(t *testing.T) {
+	t.Parallel()
+
+	r := New()
+	tree := func(x int) Child {
+		return Row(Fixed(x, nil), Fixed(5, Text("x")).ID("x").Animate(anim.Duration(time.Hour)))
+	}
+	r.ViewSize(80, 10, tree(0))
+	if r.Update(lookedMsg{}) != nil {
+		t.Error("a quiet message schedules a frame")
+	}
+	if r.Update(struct{}{}) == nil {
+		t.Error("another message schedules none")
+	}
+	r.ViewSize(80, 10, tree(20))
+	r.pending = false
+	if r.Update(lookedMsg{}) == nil {
+		t.Error("the animation stopped at a quiet message")
+	}
+}
+
 func TestMoveWith(t *testing.T) {
 	t.Parallel()
 

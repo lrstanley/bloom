@@ -152,6 +152,7 @@ type Context struct {
 	side   Direction     // the side of its node that the component's layer is on; see Side
 	wheel  int           // rows scrolled by one step of the mouse wheel; see WheelStep
 	theme  style.Scope   // the styles the component draws with; see Theme
+	images ImageSupport  // how the terminal draws pictures; see ImageSupport
 
 	focused, focusOK bool // how the focus reaches the component; see Focus
 }

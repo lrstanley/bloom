@@ -66,6 +66,7 @@ slots to boxes, rows, columns, layers, lists, and viewports.
 | `on.Press(fn)` | a left click, or <kbd>enter</kbd> or <kbd>space</kbd> while the node has [focus](/input/focus#press-buttons-with-the-keyboard), through `m.ui.Update` |
 | `on.ClickAt(fn)`, `on.RightClickAt(fn)` | a left or right click, with where the button came up |
 | `on.Scroll(fn)` | the wheel, as `dx, dy` steps |
+| `on.ScrollAt(fn)` | the wheel, with where the pointer is, such as to zoom around it |
 | `on.Hover(fn)` | the pointer moving onto the node (`true`) or off it (`false`) |
 | `on.Drag(fn)` | the button going down on the node, the pointer moving while it's held, and it coming up |
 | `on.ClickOutside(fn)` | a button going down anywhere but on the node |
@@ -148,8 +149,8 @@ The handler that takes the event gets it relative to its own node, as though it 
 `on.Pass` only when the handler changed nothing, since the handlers around it act on the event too.
 
 `on.Pass` works for the handlers that send an event to one node: `Click`, `ClickAt`, `RightClick`, `RightClickAt`,
-`MiddleClick`, `DoubleClick`, `Press`, `Scroll`, and `Mouse`. A `Press` run by <kbd>enter</kbd> or <kbd>space</kbd>
-that passes leaves the key unused, as [`m.ui.Key`](https://pkg.go.dev/bloomfx.dev/bloom#Root.Key) reports it. A left click goes to the next
+`MiddleClick`, `DoubleClick`, `Press`, `Scroll`, `ScrollAt`, and `Mouse`. A `Press` run by <kbd>enter</kbd> or
+<kbd>space</kbd> that passes leaves the key unused, as [`m.ui.Key`](https://pkg.go.dev/bloomfx.dev/bloom#Root.Key) reports it. A left click goes to the next
 `Click`, `ClickAt`, or `Press`, whichever it is. `Hover`, `Down`, and `ClickOutside` already run for every node
 they're on, and a drag stays with the node it started on: they take `on.Pass` as `nil`. Events never pass out of a
 [modal layer](/layers/dialogs).

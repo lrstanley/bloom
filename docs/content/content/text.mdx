@@ -67,6 +67,9 @@ bloom.Text(picture).Trusted()
 bloom.Viewport(buf).Trusted()
 ```
 
+For an image of your own, use [`bloom.Image`](/content/pictures) rather than a trusted string. It's clipped to its
+pane, and what's drawn over it covers it.
+
 A component's view is drawn as it is, commands included, since that's how a component shows an image. If a
 component shows text from outside your program, clean the text first with
 [`canvas.Sanitize`](https://pkg.go.dev/bloomfx.dev/bloom/canvas#Sanitize), or show it in a `Text` or
