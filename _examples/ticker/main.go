@@ -78,7 +78,6 @@ func newModel() *model {
 	m.ui = bloom.New(bloom.WithTheme(m.st.theme))
 	m.live = feedback.NewDot("live").Styles(m.st.live)
 	m.banner = newBanner()
-	m.banner.setStyles(m.st)
 	m.bar = help.NewBar(m.ui).Styles(m.st.keys)
 	return m
 }
@@ -173,7 +172,7 @@ func (m *model) layout() bloom.Child {
 		m.bar,
 	)
 
-	return bloom.Overlay(base, m.banner.Layer(stocks[m.selected].name)).Keys(m.handlers()...)
+	return bloom.Overlay(base, m.banner.Layer(m.st.theme, stocks[m.selected].name)).Keys(m.handlers()...)
 }
 
 func main() {

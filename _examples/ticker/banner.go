@@ -12,7 +12,10 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback/alert"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // bannerKeys are the banner's bindings. The banner's layer isn't in the
@@ -31,29 +34,23 @@ var _ = key.Register(defaultBannerKeys())
 // banner is an alert that slides in at the top right, holds, and slides out
 // again.
 type banner struct {
-	st       styles
 	keys     bannerKeys
 	presence anim.Presence // shows the banner for a while
-	alerts   int           // how many alerts have been shown
+	alert    *alert.Alert
+	alerts   int // how many alerts have been shown
 }
 
 // newBanner returns the banner, hidden.
 func newBanner() banner {
 	return banner{
-		keys: defaultBannerKeys(),
+		keys:  defaultBannerKeys(),
+		alert: alert.New("").Tone(style.Warning).Look(alert.Bordered).Glyph("◆"),
 		presence: anim.NewPresence(
 			anim.Duration(400*time.Millisecond),
 			anim.Ease(anim.OutCubic),
 			anim.FPS(60),
 		),
 	}
-}
-
-// setStyles sets the styles the banner is drawn with. The banner keeps
-// a copy.
-func (b *banner) setStyles(st styles) *banner {
-	b.st = st
-	return b
 }
 
 // show shows the next alert for 2.4 seconds.
@@ -69,10 +66,10 @@ func (b *banner) handlers() []key.Handler {
 }
 
 // Layer returns the banner's layer, with an alert about the stock with the
-// given name.
-func (b *banner) Layer(name string) bloom.LayerNode {
-	alert := fmt.Sprintf("◆ Alert %d: %s", b.alerts, name)
-	return bloom.Layer(bloom.Box(b.st.banner, bloom.Text(alert).Style(b.st.alert))).
+// given name, in theme t.
+func (b *banner) Layer(t *style.Theme, name string) bloom.LayerNode {
+	b.alert.Title(fmt.Sprintf("Alert %d: %s", b.alerts, name))
+	return bloom.Layer(bloom.Box(lipgloss.NewStyle(), b.alert).Theme(t.On(style.Raised))).
 		Anchor(bloom.End, bloom.Start).
 		Offset(0, 3).
 		Margin(1).

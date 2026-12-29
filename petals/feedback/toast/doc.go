@@ -5,7 +5,8 @@
 // Package toast shows results and events briefly in a corner of the screen,
 // without taking the focus. A [Stack] holds the toasts, with the newest
 // nearest the edge. Each toast has a tone and a glyph. It slides in, counts
-// down, and goes away on its own.
+// down, and goes away on its own. For a message that stays in the page, see
+// [bloomfx.dev/petals/feedback/alert].
 //
 //	╭──────────────────────────────╮
 //	│ ✓ Deployed web-api           │

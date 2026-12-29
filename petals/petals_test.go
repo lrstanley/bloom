@@ -23,6 +23,7 @@ import (
 	"bloomfx.dev/petals/control/dropdown"
 	"bloomfx.dev/petals/control/toolbar"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/feedback/alert"
 	"bloomfx.dev/petals/feedback/toast"
 	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/help"
@@ -137,6 +138,14 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return nav.NewBreadcrumbs(nav.Crumb[int]{Label: "one"}, nav.Crumb[int]{Label: "two"}).
 					Styles(nav.BreadcrumbsStylesFor(sc, nav.CrumbSlash, style.Info))
+			},
+		},
+		"alert": {
+			func() bloom.Child {
+				return alert.New("one").Text("two").Look(alert.Bordered).Density(alert.Comfortable).Tone(style.Danger)
+			},
+			func(sc style.Scope) bloom.Child {
+				return alert.New("one").Text("two").Styles(alert.StylesFor(sc, alert.Bordered, alert.Comfortable, style.Danger))
 			},
 		},
 		"stepper": {

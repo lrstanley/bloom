@@ -1,0 +1,28 @@
+▌ \x1b[1;2m•\x1b[m \x1b[1mneutral\x1b[m                           × 
+▌   \x1b[2mwhat it says\x1b[m                        
+▌ \x1b[1m◆\x1b[m \x1b[1mprimary\x1b[m                           × 
+▌   \x1b[2mwhat it says\x1b[m                        
+▌ \x1b[1;3m◇\x1b[m \x1b[1msecondary\x1b[m                         × 
+▌   \x1b[2mwhat it says\x1b[m                        
+▌ \x1b[1mi\x1b[m \x1b[1minfo\x1b[m                              × 
+▌   \x1b[2mwhat it says\x1b[m                        
+▌ \x1b[1m✓\x1b[m \x1b[1msuccess\x1b[m                           × 
+▌   \x1b[2mwhat it says\x1b[m                        
+▌ \x1b[1m!\x1b[m \x1b[1mwarning\x1b[m                           × 
+▌   \x1b[2mwhat it says\x1b[m                        
+▌ \x1b[1;3m✗\x1b[m \x1b[1mdanger\x1b[m                            × 
+▌   \x1b[2mwhat it says\x1b[m                        
+ \x1b[1m•\x1b[m \x1b[1mneutral\x1b[m · what it says            \x1b[1m × \x1b[m
+\x1b[7m \x1b[1m◆\x1b[22m \x1b[1mprimary\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[7m \x1b[1m◇\x1b[22m \x1b[1msecondary\x1b[22m · what it says          \x1b[1m × \x1b[m
+\x1b[7m \x1b[1mi\x1b[22m \x1b[1minfo\x1b[22m · what it says               \x1b[1m × \x1b[m
+\x1b[7m \x1b[1m✓\x1b[22m \x1b[1msuccess\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[7m \x1b[1m!\x1b[22m \x1b[1mwarning\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[7m \x1b[1m✗\x1b[22m \x1b[1mdanger\x1b[22m · what it says             \x1b[1m × \x1b[m
+\x1b[1;2m•\x1b[m \x1b[1mneutral\x1b[22;2;3m · \x1b[23mwhat it says\x1b[m ×              
+\x1b[1m◆\x1b[m \x1b[1mprimary\x1b[22;2;3m · \x1b[23mwhat it says\x1b[m ×              
+\x1b[1;3m◇\x1b[m \x1b[1msecondary\x1b[22;2;3m · \x1b[23mwhat it says\x1b[m ×            
+\x1b[1mi\x1b[m \x1b[1minfo\x1b[22;2;3m · \x1b[23mwhat it says\x1b[m ×                 
+\x1b[1m✓\x1b[m \x1b[1msuccess\x1b[22;2;3m · \x1b[23mwhat it says\x1b[m ×              
+\x1b[1m!\x1b[m \x1b[1mwarning\x1b[22;2;3m · \x1b[23mwhat it says\x1b[m ×              
+\x1b[1;3m✗\x1b[m \x1b[1mdanger\x1b[22;2;3m · \x1b[23mwhat it says\x1b[m ×               

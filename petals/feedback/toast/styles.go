@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/tones"
 	"charm.land/lipgloss/v2"
 )
 
@@ -145,21 +146,10 @@ func StylesFor(t *style.Theme, v Variant) Styles {
 	return s
 }
 
-// glyphs holds the glyph of each tone.
-var glyphs = map[style.Tone]string{
-	style.Neutral:   "•",
-	style.Primary:   "◆",
-	style.Secondary: "◇",
-	style.Info:      "i",
-	style.Success:   "✓",
-	style.Warning:   "!",
-	style.Danger:    "✗",
-}
-
 // lookFor returns the look of a toast in tone, drawn as v on sc.
 func lookFor(t *style.Theme, sc style.Scope, v Variant, tone style.Tone) Look {
 	l := Look{
-		Glyph:     glyphs[tone],
+		Glyph:     tones.Glyph(tone),
 		Mark:      sc.ToneText(tone).Bold(true),
 		Title:     sc.Text().Bold(true),
 		Detail:    sc.Muted(),

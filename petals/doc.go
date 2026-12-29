@@ -26,6 +26,8 @@
 //     whether an action can run, and has badges, tags and avatars.
 //   - [bloomfx.dev/petals/feedback/toast] shows brief messages over
 //     a program.
+//   - [bloomfx.dev/petals/feedback/alert] shows messages in the page, such as
+//     a callout or a banner, with buttons to do something about them.
 //   - [bloomfx.dev/petals/input] is for entering text and numbers.
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
 //     radio buttons, checkboxes, switches, sliders and ratings.

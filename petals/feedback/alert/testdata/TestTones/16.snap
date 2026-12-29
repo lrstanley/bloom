@@ -1,0 +1,28 @@
+▌ \x1b[1;2m•\x1b[m \x1b[1mneutral\x1b[m                           × 
+▌   \x1b[2mwhat it says\x1b[m                        
+\x1b[34m▌\x1b[m \x1b[34;1m◆\x1b[m \x1b[1mprimary\x1b[m                           × 
+\x1b[34m▌\x1b[m   \x1b[2mwhat it says\x1b[m                        
+\x1b[35m▌\x1b[m \x1b[35;1m◇\x1b[m \x1b[1msecondary\x1b[m                         × 
+\x1b[35m▌\x1b[m   \x1b[2mwhat it says\x1b[m                        
+\x1b[36m▌\x1b[m \x1b[36;1mi\x1b[m \x1b[1minfo\x1b[m                              × 
+\x1b[36m▌\x1b[m   \x1b[2mwhat it says\x1b[m                        
+\x1b[32m▌\x1b[m \x1b[32;1m✓\x1b[m \x1b[1msuccess\x1b[m                           × 
+\x1b[32m▌\x1b[m   \x1b[2mwhat it says\x1b[m                        
+\x1b[33m▌\x1b[m \x1b[33;1m!\x1b[m \x1b[1mwarning\x1b[m                           × 
+\x1b[33m▌\x1b[m   \x1b[2mwhat it says\x1b[m                        
+\x1b[31m▌\x1b[m \x1b[31;1m✗\x1b[m \x1b[1mdanger\x1b[m                            × 
+\x1b[31m▌\x1b[m   \x1b[2mwhat it says\x1b[m                        
+\x1b[7m \x1b[1m•\x1b[22m \x1b[1mneutral\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[34;7m \x1b[1m◆\x1b[22m \x1b[1mprimary\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[35;7m \x1b[1m◇\x1b[22m \x1b[1msecondary\x1b[22m · what it says          \x1b[1m × \x1b[m
+\x1b[36;7m \x1b[1mi\x1b[22m \x1b[1minfo\x1b[22m · what it says               \x1b[1m × \x1b[m
+\x1b[32;7m \x1b[1m✓\x1b[22m \x1b[1msuccess\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[33;7m \x1b[1m!\x1b[22m \x1b[1mwarning\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[31;7m \x1b[1m✗\x1b[22m \x1b[1mdanger\x1b[22m · what it says             \x1b[1m × \x1b[m
+\x1b[1;2m•\x1b[m \x1b[1mneutral\x1b[90;22m · \x1b[39;2mwhat it says\x1b[m ×              
+\x1b[34;1m◆\x1b[m \x1b[1mprimary\x1b[90;22m · \x1b[39;2mwhat it says\x1b[m ×              
+\x1b[35;1m◇\x1b[m \x1b[1msecondary\x1b[90;22m · \x1b[39;2mwhat it says\x1b[m ×            
+\x1b[36;1mi\x1b[m \x1b[1minfo\x1b[90;22m · \x1b[39;2mwhat it says\x1b[m ×                 
+\x1b[32;1m✓\x1b[m \x1b[1msuccess\x1b[90;22m · \x1b[39;2mwhat it says\x1b[m ×              
+\x1b[33;1m!\x1b[m \x1b[1mwarning\x1b[90;22m · \x1b[39;2mwhat it says\x1b[m ×              
+\x1b[31;1m✗\x1b[m \x1b[1mdanger\x1b[90;22m · \x1b[39;2mwhat it says\x1b[m ×               

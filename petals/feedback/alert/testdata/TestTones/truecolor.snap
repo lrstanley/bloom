@@ -1,0 +1,28 @@
+\x1b[38;2;127;133;164;48;2;41;43;57m▌\x1b[39m \x1b[38;2;127;133;164;1m•\x1b[39;22m \x1b[38;2;192;202;245;1mneutral\x1b[39;22m                          \x1b[38;2;192;202;245m × \x1b[m
+\x1b[38;2;127;133;164;48;2;41;43;57m▌\x1b[39m   \x1b[38;2;192;202;245mwhat it says\x1b[39m                        \x1b[m
+\x1b[34;48;2;36;45;70m▌\x1b[39m \x1b[34;1m◆\x1b[39;22m \x1b[38;2;192;202;245;1mprimary\x1b[39;22m                          \x1b[38;2;192;202;245m × \x1b[m
+\x1b[34;48;2;36;45;70m▌\x1b[39m   \x1b[38;2;192;202;245mwhat it says\x1b[39m                        \x1b[m
+\x1b[35;48;2;53;41;67m▌\x1b[39m \x1b[35;1m◇\x1b[39;22m \x1b[38;2;192;202;245;1msecondary\x1b[39;22m                        \x1b[38;2;192;202;245m × \x1b[m
+\x1b[35;48;2;53;41;67m▌\x1b[39m   \x1b[38;2;192;202;245mwhat it says\x1b[39m                        \x1b[m
+\x1b[36;48;2;35;48;60m▌\x1b[39m \x1b[36;1mi\x1b[39;22m \x1b[38;2;192;202;245;1minfo\x1b[39;22m                             \x1b[38;2;192;202;245m × \x1b[m
+\x1b[36;48;2;35;48;60m▌\x1b[39m   \x1b[38;2;192;202;245mwhat it says\x1b[39m                        \x1b[m
+\x1b[32;48;2;37;49;49m▌\x1b[39m \x1b[32;1m✓\x1b[39;22m \x1b[38;2;192;202;245;1msuccess\x1b[39;22m                          \x1b[38;2;192;202;245m × \x1b[m
+\x1b[32;48;2;37;49;49m▌\x1b[39m   \x1b[38;2;192;202;245mwhat it says\x1b[39m                        \x1b[m
+\x1b[33;48;2;53;49;47m▌\x1b[39m \x1b[33;1m!\x1b[39;22m \x1b[38;2;192;202;245;1mwarning\x1b[39;22m                          \x1b[38;2;192;202;245m × \x1b[m
+\x1b[33;48;2;53;49;47m▌\x1b[39m   \x1b[38;2;192;202;245mwhat it says\x1b[39m                        \x1b[m
+\x1b[31;48;2;54;36;44m▌\x1b[39m \x1b[31;1m✗\x1b[39;22m \x1b[38;2;192;202;245;1mdanger\x1b[39;22m                           \x1b[38;2;192;202;245m × \x1b[m
+\x1b[31;48;2;54;36;44m▌\x1b[39m   \x1b[38;2;192;202;245mwhat it says\x1b[39m                        \x1b[m
+\x1b[48;2;58;60;78m \x1b[38;2;192;202;245;1m•\x1b[39;22m \x1b[38;2;192;202;245;1mneutral\x1b[22m · what it says\x1b[39m            \x1b[38;2;192;202;245;1m × \x1b[m
+\x1b[34;7m \x1b[1m◆\x1b[22m \x1b[1mprimary\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[35;7m \x1b[1m◇\x1b[22m \x1b[1msecondary\x1b[22m · what it says          \x1b[1m × \x1b[m
+\x1b[36;7m \x1b[1mi\x1b[22m \x1b[1minfo\x1b[22m · what it says               \x1b[1m × \x1b[m
+\x1b[32;7m \x1b[1m✓\x1b[22m \x1b[1msuccess\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[33;7m \x1b[1m!\x1b[22m \x1b[1mwarning\x1b[22m · what it says            \x1b[1m × \x1b[m
+\x1b[31;7m \x1b[1m✗\x1b[22m \x1b[1mdanger\x1b[22m · what it says             \x1b[1m × \x1b[m
+\x1b[38;2;127;133;164;1m•\x1b[m \x1b[38;2;192;202;245;1mneutral\x1b[38;2;89;93;116;22m · \x1b[38;2;127;133;164mwhat it says\x1b[38;2;192;202;245m × \x1b[m             
+\x1b[34;1m◆\x1b[m \x1b[38;2;192;202;245;1mprimary\x1b[38;2;89;93;116;22m · \x1b[38;2;127;133;164mwhat it says\x1b[38;2;192;202;245m × \x1b[m             
+\x1b[35;1m◇\x1b[m \x1b[38;2;192;202;245;1msecondary\x1b[38;2;89;93;116;22m · \x1b[38;2;127;133;164mwhat it says\x1b[38;2;192;202;245m × \x1b[m           
+\x1b[36;1mi\x1b[m \x1b[38;2;192;202;245;1minfo\x1b[38;2;89;93;116;22m · \x1b[38;2;127;133;164mwhat it says\x1b[38;2;192;202;245m × \x1b[m                
+\x1b[32;1m✓\x1b[m \x1b[38;2;192;202;245;1msuccess\x1b[38;2;89;93;116;22m · \x1b[38;2;127;133;164mwhat it says\x1b[38;2;192;202;245m × \x1b[m             
+\x1b[33;1m!\x1b[m \x1b[38;2;192;202;245;1mwarning\x1b[38;2;89;93;116;22m · \x1b[38;2;127;133;164mwhat it says\x1b[38;2;192;202;245m × \x1b[m             
+\x1b[31;1m✗\x1b[m \x1b[38;2;192;202;245;1mdanger\x1b[38;2;89;93;116;22m · \x1b[38;2;127;133;164mwhat it says\x1b[38;2;192;202;245m × \x1b[m              

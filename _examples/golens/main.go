@@ -47,11 +47,14 @@ import (
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/feedback/alert"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
 )
@@ -72,7 +75,7 @@ type model struct {
 	dir      string
 	patterns []string
 	prog     *program
-	err      error
+	failed   *alert.Alert  // why the project didn't load, or nil
 	shimmer  anim.Sequence // the loading skeleton's shimmer
 	intro    anim.Value    // the tree's entrance once loaded
 
@@ -145,7 +148,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.follow()
 	case loadedMsg:
 		m.shimmer.Stop()
-		m.prog, m.err = msg.prog, msg.err
+		m.prog = msg.prog
+		if msg.err != nil {
+			m.failed = alert.New("couldn't load " + m.dir).Text(msg.err.Error()).
+				Tone(style.Danger).Look(alert.Bordered)
+		}
 		if m.prog != nil && len(m.prog.roots) > 0 {
 			m.path = []int{0}
 			m.follow()
@@ -189,12 +196,8 @@ func (m *model) appHandlers() []key.Handler {
 // search are modal, so while one is open it keeps keys from the tree.
 func (m *model) layout() bloom.Child {
 	switch {
-	case m.err != nil:
-		return bloom.Centered(bloom.Box(m.st.dialog.Width(min(80, m.ui.Size().W-4)), bloom.Column(
-			bloom.Text("couldn't load "+m.dir).Style(m.st.accent),
-			bloom.Fixed(1, nil),
-			bloom.Text(m.err.Error()).Style(m.st.text),
-		))).Keys(m.appHandlers()...)
+	case m.failed != nil:
+		return bloom.Centered(bloom.Box(lipgloss.NewStyle().Width(min(80, m.ui.Size().W-4)), m.failed)).Keys(m.appHandlers()...)
 	case m.prog == nil:
 		return m.loading().Keys(m.appHandlers()...)
 	case len(m.prog.roots) == 0:

@@ -26,8 +26,6 @@ type styles struct {
 	bar    lipgloss.Style     // the headline bar
 	panel  lipgloss.Style     // the frame of the watchlist
 	keys   help.BarStyles     // the line of keys at the bottom
-	banner lipgloss.Style     // the frame of the banner, in the warning tone
-	alert  lipgloss.Style     // the banner's text
 
 	// item and selected are a row of the watchlist and the selected row.
 	// itemRight and selectedRight are the same, aligned to the right for
@@ -46,7 +44,6 @@ type styles struct {
 // dark or light.
 func newStyles(t *style.Theme) styles {
 	panel := t.On(style.Surface)   // for drawing on the headline bar
-	toast := t.On(style.Raised)    // for drawing on the banner
 	row := t.On(style.SelectedRow) // for drawing on the selected row
 
 	header := t.Tone(style.Primary, style.Solid, style.Idle).Padding(0, 1)
@@ -77,8 +74,6 @@ func newStyles(t *style.Theme) styles {
 		bar:    onPanel.Padding(0, 1),
 		panel:  t.Box(style.Idle),
 		keys:   keys,
-		banner: toast.Frame(style.Warning, style.Idle).Padding(0, 1),
-		alert:  toast.ToneText(style.Warning),
 
 		item:          item,
 		selected:      selected,
