@@ -161,3 +161,31 @@ func ExamplePIN() {
 	// ╰─╯ ╰─╯ ╰─╯   ╰─╯ ╰─╯ ╰─╯
 	// wrong code
 }
+
+// A password shows a dot for each character while it's typed, and then a mask
+// that's the same for every value. It shows for a few seconds once it's
+// revealed. The meter rates a new one.
+func ExampleSecret() {
+	pass := input.NewSecret().Look(input.Boxed).Label("Password").Strength(input.EstimateStrength)
+	for _, r := range "Tr0ub4dor&3xk" {
+		pass.HandleKey(tea.KeyPressMsg{Code: r, Text: string(r)}, nil)
+	}
+	fmt.Println(show(pass, 40, 4))
+	pass.HandleKey(tea.KeyPressMsg{Code: 'r', Mod: tea.ModCtrl}, nil)
+	fmt.Println(show(pass, 40, 4))
+	pass.Blur()
+	fmt.Println(show(pass, 40, 4))
+	// Output:
+	// ╭─ Password ───────────────────────────╮
+	// │ ●●●●●●●●●●●●●                 ○ show │
+	// ╰──────────────────────────────────────╯
+	// ▰▰▰▰▱ strong
+	// ╭─ Password ───────────────────────────╮
+	// │ Tr0ub4dor&3xk           ◔ 5s  ◉ hide │
+	// ╰──────────────────────────────────────╯
+	// ▰▰▰▰▱ strong
+	// ╭─ Password ───────────────────────────╮
+	// │ ●●●●●●●●●●●●                  ○ show │
+	// ╰──────────────────────────────────────╯
+	// ▰▰▰▰▱ strong
+}

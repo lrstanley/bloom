@@ -174,10 +174,7 @@ func (m *Model) Handlers(after func(changed bool) tea.Cmd) []key.Handler {
 			before := m.version
 			return done(before, m.Cut())
 		}).When(func() bool { return !m.sel.Empty() && m.onCut != nil }),
-		key.Do(k.Paste, func() tea.Cmd {
-			m.pasting = true
-			return m.onPaste()
-		}).When(func() bool { return m.onPaste != nil }),
+		key.Do(k.Paste, m.Paste).When(func() bool { return m.onPaste != nil }),
 	)
 	if m.multiline {
 		hs = append(hs, do(k.Newline, func() { m.Insert("\n") }))

@@ -8,9 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"testing"
+	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
+	tea "charm.land/bubbletea/v2"
 	"getsteep.dev/steep/snapshot"
 )
 
@@ -216,6 +218,83 @@ func TestPINNoColor(t *testing.T) {
 				t.Parallel()
 				in := state.build(PINStylesFor(sc, look.look))
 				snapshot.RequireEqual(t, bloom.New().Render(36, 6, in))
+			})
+		}
+	}
+}
+
+// secretStates builds a Secret in each state worth drawing, with the styles
+// of a look.
+var secretStates = []struct {
+	name  string
+	build func(st SecretStyles) *Secret
+}{
+	{"empty", func(st SecretStyles) *Secret {
+		return NewSecret().Styles(st).Label("Password").Placeholder("at least 12 characters").Strength(EstimateStrength)
+	}},
+	{"hidden", func(st SecretStyles) *Secret {
+		return NewSecret().Styles(st).Label("Password").Strength(EstimateStrength).SetValue("Tr0ub4dor&3xk")
+	}},
+	{"typing", func(st SecretStyles) *Secret {
+		in := NewSecret().Styles(st).Label("Passphrase").Mask(SecretLabel).SetValue("hunter2")
+		in.Update(tea.PasteMsg{Content: "abc"}, nil) // replaces the value
+		return in
+	}},
+	{"revealed", func(st SecretStyles) *Secret {
+		in := NewSecret().Styles(st).Label("Password").Copyable(true).SetValue("Tr0ub4dor&3xk")
+		in.now = func() time.Time { return time.Unix(0, 0) }
+		in.Reveal()
+		return in
+	}},
+	{"paste-only", func(st SecretStyles) *Secret {
+		return NewSecret().Styles(st).Label("API token").PasteOnly(true)
+	}},
+	{"pasted", func(st SecretStyles) *Secret {
+		in := NewSecret().Styles(st).Label("API token").PasteOnly(true).Mask(SecretBullets).Revealable(false).Copyable(true)
+		at := time.Unix(0, 0)
+		in.now = func() time.Time { return at }
+		in.Update(tea.PasteMsg{Content: "ghp_16C7e42F292c6912E7710c838347Ae178B4a"}, nil)
+		at = at.Add(time.Second) // when the mask no longer shows the edit
+		return in
+	}},
+	{"invalid", func(st SecretStyles) *Secret {
+		in := NewSecret().Styles(st).Label("Passphrase").Mask(SecretLabel).SetValue("hunter2")
+		in.SetErr(errors.New("wrong passphrase"))
+		in.Blur()
+		return in
+	}},
+	{"disabled", func(st SecretStyles) *Secret {
+		return NewSecret().Styles(st).Label("Password").SetValue("hunter2").Disabled(true)
+	}},
+}
+
+func TestSecretLooks(t *testing.T) {
+	t.Parallel()
+
+	sc := style.Default().Scope // the terminal's own 16 colors
+	for _, look := range looks {
+		for _, size := range [][2]int{{48, 5}, {20, 5}} {
+			for _, state := range secretStates {
+				t.Run(fmt.Sprintf("%s-%s-%dx%d", look.name, state.name, size[0], size[1]), func(t *testing.T) {
+					t.Parallel()
+					in := state.build(SecretStylesFor(sc, look.look))
+					snapshot.RequireEqual(t, bloom.New().Render(size[0], size[1], in), snapshot.WithSpinners(true))
+				})
+			}
+		}
+	}
+}
+
+func TestSecretNoColor(t *testing.T) {
+	t.Parallel()
+
+	sc := style.New(style.Derive(style.Colors{}, style.DepthNone)).Scope
+	for _, look := range looks {
+		for _, state := range secretStates {
+			t.Run(look.name+"-"+state.name, func(t *testing.T) {
+				t.Parallel()
+				in := state.build(SecretStylesFor(sc, look.look))
+				snapshot.RequireEqual(t, bloom.New().Render(48, 5, in), snapshot.WithSpinners(true))
 			})
 		}
 	}

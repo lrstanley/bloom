@@ -36,10 +36,10 @@ type SubmitMsg struct {
 	Value string
 }
 
-// field is what [Text], [Area] and [PIN] share: the text being edited, its
-// look, label, placeholder and counter, its validation, and its focus. Each
-// embeds it, and wraps it in methods of its own that return its own type for
-// chaining.
+// field is what [Text], [Area], [PIN] and [Secret] share: the text being
+// edited, its look, label, placeholder and counter, its validation, and its
+// focus. Each embeds it, and wraps it in methods of its own that return its
+// own type for chaining.
 type field struct {
 	id   bloom.ID
 	ed   *textedit.Model

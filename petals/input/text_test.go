@@ -421,7 +421,7 @@ func TestTextCapturesText(t *testing.T) {
 }
 
 func TestTextRebind(t *testing.T) {
-	km, err := key.NewMap(map[string][]string{"input.accept": {"ctrl+space"}, "textedit.undo": {"ctrl+r"}})
+	km, err := key.NewMap(map[string][]string{"input.accept": {"ctrl+space"}, "textedit.undo": {"ctrl+t"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -432,7 +432,7 @@ func TestTextRebind(t *testing.T) {
 	hs.want(" he_~~")
 	hs.send(tea.KeyPressMsg{Code: tea.KeySpace, Mod: tea.ModCtrl})
 	hs.want(" hello_")
-	hs.send(tea.KeyPressMsg{Code: 'r', Mod: tea.ModCtrl})
+	hs.send(tea.KeyPressMsg{Code: 't', Mod: tea.ModCtrl})
 	hs.want(" he_~~")
 }
 

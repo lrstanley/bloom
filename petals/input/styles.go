@@ -15,8 +15,9 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-// Styles holds how a [Text] or an [Area] looks. Each uses the fields that
-// apply to it. Build one from a theme with [DefaultStyles] or [StylesFor].
+// Styles holds how a [Text] or an [Area] looks, and is a part of how a
+// [Secret] does. Each uses the fields that apply to it. Build one from a theme
+// with [DefaultStyles] or [StylesFor].
 //
 // The look of the selection isn't here, nor that of the band that sweeps
 // across text as it's copied. Bloom draws both, as it does for any other

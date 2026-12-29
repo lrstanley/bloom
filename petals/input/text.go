@@ -19,13 +19,10 @@ import (
 
 // Text is a one-line text input. Make one with [NewText].
 type Text struct {
-	field
+	line
 
 	keys   key.Keys[TextKeyMap]
 	styles styled.Styles[Styles]
-
-	prefix, suffix string
-	clearable      bool
 
 	suggest    func(value string) string
 	suggestion string

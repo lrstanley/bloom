@@ -3,8 +3,9 @@
 // the LICENSE file.
 
 // Package input holds the text-entry petals. [Text] is a one-line field,
-// [Area] is a multi-line field that grows with what's typed, and [PIN] is
-// a row of cells for a code. They share one editing core,
+// [Area] is a multi-line field that grows with what's typed, [PIN] is a row
+// of cells for a code, and [Secret] is a field for a password or a token that
+// hides what's in it. They share one editing core,
 // [bloomfx.dev/petals/input/textedit].
 //
 //	port := input.NewText().Label("Port").Restrict(unicode.IsDigit).Limit(5).Counter(true).
@@ -12,9 +13,10 @@
 //	msg := input.NewArea().Label("Commit message").Rows(4, 10).Limit(500).Counter(true).
 //		FocusFrom(&m.focus)
 //	code := input.NewPIN(6).Group(3).OnSubmit(m.verify).FocusFrom(&m.focus)
+//	pass := input.NewSecret().Label("Password").OnSubmit(m.login).FocusFrom(&m.focus)
 //
-// Most of what follows describes a Text. It holds for an Area and a PIN too,
-// except where the Text areas and Codes sections say otherwise.
+// Most of what follows describes a Text. It holds for the others too, except
+// where the Text areas, Codes and Secrets sections say otherwise.
 //
 // # Editing
 //
@@ -97,6 +99,48 @@
 // between the cells close up first. A PIN has no selection, prefix, suffix,
 // counter or clear button.
 //
+// # Secrets
+//
+// A [Secret] shows a mask in place of its value, for example 12 dots. The mask
+// is the same for every value, so it doesn't tell how long the value is.
+// [Secret.Mask] sets it, for example to [SecretBullets] or [SecretLabel].
+//
+// While the user types, there's a dot for each character instead, so that each
+// key shows. Once the focus leaves or the value is submitted, the mask is
+// back. [Secret.FixedMask] keeps the mask the same during typing too. When an
+// edit leaves the mask as it was, the mask changes color for a moment instead.
+//
+// Typing or pasting replaces a value from before the input got the focus, or
+// one that was submitted. Backspace clears it. That's because nobody can edit
+// what they can't see. To change a part of such a value, reveal it first. It
+// can then be edited until the focus leaves or it's submitted, even after it's
+// hidden again.
+//
+// While a value is typed hidden, the caret stays at its end. The key that
+// deletes the word before the caret deletes everything, because nobody can see
+// where the word starts. Nothing can be selected, and there's no undo.
+//
+// A click on "show" or ctrl+r reveals the value, and it can then be edited
+// like that of a Text. It's hidden again after 5 seconds without an edit or a
+// move of the caret (see [Secret.RevealFor]), when the focus leaves, and when
+// it's submitted. [Secret.Revealable] can turn revealing off.
+//
+// [Secret.Copyable] adds a button and a key that copy the value without
+// revealing it. [Secret.PasteOnly] is for a token that nobody should type: it
+// refuses typing, and a paste replaces the value. [Secret.Strength] puts
+// a strength meter under the field, for choosing a new password.
+//
+// The value isn't in the frame while it's hidden, and never in a tooltip. The
+// [SecretChangeMsg] and [SecretSubmitMsg] that the input sends don't hold it,
+// so read it with the Value method. But a program that logs every message it
+// gets still logs the secret, because the keys and the pastes that put it in
+// are messages too. So are the [bloom.SelectionMsg] and [bloom.CopyMsg] of
+// text selected while it's revealed, which have the ID [Secret.TextID].
+//
+// A Secret has no suffix, counter, limit or suggestions. It can't let in only
+// some characters either, because nobody would see that the others were
+// dropped. Use [Secret.Validate] for that.
+//
 // # Validation
 //
 // [Text.Validate] and [Text.Required] check the value as it changes. The
@@ -150,6 +194,12 @@
 // textedit.newline to shift+enter. The area checks area.submit before the
 // editing core's keys.
 //
+// These are a secret's bindings in [DefaultSecretKeyMap]. It also has the
+// editing core's bindings, and input.submit and input.clear from above:
+//
+//	input.reveal  ctrl+r  show the value, or hide it again
+//	input.copy    alt+c   copy the value of a copyable input
+//
 // This is a PIN's binding in [DefaultPINKeyMap]. It also has the editing
 // core's bindings, apart from those that select, cut, or move by words:
 //
@@ -169,7 +219,8 @@
 // [DefaultStyles], or with [StylesFor] for a [Look]. A Text and an Area use
 // the same type of styles, and each uses the fields that apply to it. A PIN
 // frames each of its cells in the look, and has a [PINStyles] of its own, made
-// with [PINStylesFor].
+// with [PINStylesFor]. A Secret has a [SecretStyles], made with
+// [SecretStylesFor].
 //
 // [style.Scope]: https://pkg.go.dev/bloomfx.dev/bloom/style#Scope
 // [bloom.Root.Update]: https://pkg.go.dev/bloomfx.dev/bloom#Root.Update

@@ -475,6 +475,17 @@ func (m *Model) Cut() tea.Cmd {
 	return m.onCut(text)
 }
 
+// Paste asks for the clipboard, as the paste key does (see
+// [Model.OnPaste]). [Model.Update] inserts its text when it arrives. It
+// returns nil if the paste key is turned off.
+func (m *Model) Paste() tea.Cmd {
+	if m.onPaste == nil {
+		return nil
+	}
+	m.pasting = true
+	return m.onPaste()
+}
+
 // moveTo sets the selection to to. Without extend, it only puts the caret at
 // to's Head.
 func (m *Model) moveTo(to Range, extend bool) {

@@ -26,76 +26,21 @@ import (
 func (m *Text) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.In(ctx)
 	focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
-	box, ink, labelStyle := st.State(focused, m.ShowsErr(), m.disabled)
-	edged := box.GetBorderTopSize() > 0
-	km := m.km()
-
-	// Each part beside the text has a space between it and the text. The space
-	// is drawn in the field's ink, so a field marked by an underline is
-	// underlined all the way across. If the field is too narrow for every part,
-	// the least useful parts are dropped first, so the text keeps its room.
-	parts := make([]bloom.Child, 0, 7)
-	side := func(t bloom.TextNode, s string, sty lipgloss.Style, priority int) bloom.SlotNode {
-		t = t.Style(style.Onto(sty, ink)).NoWrap()
-		return bloom.Auto(t).Min(ansi.StringWidth(s)).Collapsible(priority)
+	box, ink, label := st.State(focused, m.ShowsErr(), m.disabled)
+	d := lineDrawing{
+		box: box, ink: ink, label: label,
+		text:     m.text(&st, ink, focused),
+		clear:    func() tea.Cmd { return m.clear(ctx.Frame) },
+		handlers: func() []key.Handler { return m.handlers(ctx.Frame) },
 	}
-	if m.prefix != "" {
-		s := m.prefix + " "
-		parts = append(parts, side(bloom.Text(s), s, st.Prefix, 4))
+	if km := m.km(); st.AcceptHint && km.Accept.Enabled() && m.ghost(focused) != "" {
+		d.parts = []linePart{{
+			text:    " " + st.Hint.Binding(km.Accept),
+			onClick: func() tea.Cmd { return m.accept(ctx.Frame) }, priority: 1,
+		}}
 	}
-	parts = append(parts, bloom.Fill(m.text(&st, ink, focused)).Min(minText))
-	if st.AcceptHint && km.Accept.Enabled() && m.ghost(focused) != "" {
-		s := " " + st.Hint.Binding(km.Accept)
-		parts = append(parts, side(bloom.Text(s).On(on.Click(func() tea.Cmd { return m.accept(ctx.Frame) })), s, lipgloss.NewStyle(), 1))
-	}
-	if m.clearable && !m.disabled && !m.ed.Empty() && st.Clear != "" {
-		s := " " + st.Clear
-		parts = append(parts, side(bloom.Text(s).HoverStyle(style.Onto(st.ClearHover, ink)).
-			On(on.Click(func() tea.Cmd { return m.clear(ctx.Frame) })), s, st.ClearStyle, 5))
-	}
-	if m.suffix != "" {
-		s := " " + m.suffix
-		parts = append(parts, side(bloom.Text(s), s, st.Suffix, 2))
-	}
-	if m.counter && !edged {
-		s, cs := m.count(&st)
-		s = " " + s
-		parts = append(parts, side(bloom.Text(s), s, cs, 3))
-	}
-	if m.ShowsErr() && st.Mark != "" {
-		s := " " + st.Mark
-		parts = append(parts, side(bloom.Text(s), s, st.MarkStyle, 6))
-	}
-
-	field := m.keyed(bloom.Box(box, bloom.Row(parts...)).ID(m.id), func() []key.Handler {
-		return m.handlers(ctx.Frame)
-	})
-	if edged {
-		edge := lipgloss.NewStyle().Background(box.GetBorderTopBackground())
-		if m.label != "" {
-			field = field.Edge(bloom.Top, bloom.Start, bloom.Text(" "+m.label+" ").Style(style.Onto(labelStyle, edge)).Truncate())
-		}
-		if m.counter {
-			s, cs := m.count(&st)
-			field = field.Edge(bloom.Top, bloom.End, bloom.Text(" "+s+" ").Style(style.Onto(cs, edge)).NoWrap())
-		}
-	}
-
-	// The field keeps its own height, however much room it's given, and the
-	// error goes under it.
-	var out bloom.Child = bloom.Column(bloom.Auto(field))
-	if m.ShowsErr() {
-		out = bloom.Column(bloom.Auto(field), bloom.Auto(bloom.Text(m.err.Error()).Style(st.Error)))
-	}
-	if m.label != "" && !edged {
-		out = bloom.Row(bloom.Auto(bloom.Text(m.label).Style(labelStyle).NoWrap()), bloom.Fill(out)).Gap(1)
-	}
-	return out
+	return m.draw(&st, d)
 }
-
-// minText is the fewest cells the text gets before the parts beside it are
-// dropped to make room.
-const minText = 6
 
 // text returns the value in a viewport, scrolled sideways to keep the caret
 // in sight. The placeholder is drawn over it while the value is empty, and
@@ -103,23 +48,7 @@ const minText = 6
 func (m *Text) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		pos := m.scrolled(ctx.Width())
-		vp := bloom.Viewport(m.ed.Buffer()).ID(m.TextID()).At(pos).Style(ink).
-			WheelStep(m.wheel).OnScroll(func(p bloom.ViewportPos) tea.Cmd { m.pos = p; return nil })
-		cur := st.Cursor
-		if !m.disabled {
-			vp = vp.Caret(m.ed.Caret()).OnCaret(func(bloom.Range) tea.Cmd {
-				// With the model's focus, the Root moves the focus on a click. Without
-				// it, focus the input here.
-				if m.focus == nil {
-					m.focused = true
-				}
-				return nil
-			})
-			if focused {
-				vp = vp.Cursor(&cur)
-			}
-		}
-
+		vp := m.viewport(st, ink, pos, focused, nil)
 		s, sty := m.placeholder, st.Placeholder
 		if !m.ed.Empty() {
 			s, sty = m.ghost(focused), st.Ghost
@@ -135,7 +64,7 @@ func (m *Text) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 		// cursor on the layer's text.
 		node := bloom.Text(ansi.Truncate(s, w-x, "…")).Style(style.Onto(sty, ink)).NoWrap()
 		if focused && m.ed.AtEnd() {
-			c := cur
+			c := st.Cursor
 			c.X, c.Y = 0, 0
 			node = node.Cursor(&c)
 		}
@@ -145,26 +74,4 @@ func (m *Text) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 		}
 		return bloom.Overlay(vp, bloom.Layer(layer).Anchor(bloom.Start, bloom.Start).Offset(x, 0))
 	})
-}
-
-// scrolled returns where the text is scrolled to in w cells. That's where it
-// was left, moved as little as possible to bring the caret into sight. It's
-// never past the end of the text, which matters after the value is set or
-// the field is resized.
-func (m *Text) scrolled(w int) bloom.ViewportPos {
-	pos := m.pos
-	line := m.ed.Line(0)
-	end := ansi.StringWidth(line) + 1 // one more, for the caret's cell past the text
-	caret := ansi.StringWidth(line[:min(m.ed.Cursor().Col, len(line))])
-	w = max(w, 1)
-	switch {
-	case end <= w:
-		pos.X = 0
-	case caret < pos.X:
-		pos.X = caret
-	case caret >= pos.X+w:
-		pos.X = caret - w + 1
-	}
-	pos.X = min(pos.X, max(end-w, 0))
-	return pos
 }

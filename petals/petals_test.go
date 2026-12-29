@@ -129,6 +129,12 @@ func looks() map[string]look {
 				return input.NewText().SetValue("hello").Styles(input.StylesFor(sc, input.Boxed))
 			},
 		},
+		"secret": {
+			func() bloom.Child { return input.NewSecret().SetValue("hello").Look(input.Inline) },
+			func(sc style.Scope) bloom.Child {
+				return input.NewSecret().SetValue("hello").Styles(input.SecretStylesFor(sc, input.Inline))
+			},
+		},
 		"area": {
 			func() bloom.Child { return input.NewArea().SetValue("hello").Look(input.Underline) },
 			func(sc style.Scope) bloom.Child {

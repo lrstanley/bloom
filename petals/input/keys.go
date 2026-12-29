@@ -88,3 +88,37 @@ func DefaultPINKeyMap() PINKeyMap {
 
 // Registering the keys lets a [key.Map] recognize the PIN's IDs.
 var _ = key.Register(DefaultPINKeyMap())
+
+// SecretKeyMap holds the keys that a [Secret] handles.
+type SecretKeyMap struct {
+	// Edit holds the keys that move the caret and edit (see
+	// [textedit.DefaultKeyMap]). Those that move, select, undo and redo do
+	// something only while the value is revealed.
+	Edit textedit.KeyMap
+	// Reveal shows the value, or hides it again.
+	Reveal key.Binding
+	// Copy copies the value of a [Secret.Copyable] input, revealed or not.
+	Copy key.Binding
+	// Submit checks the value, and sends a [SecretSubmitMsg] if it's valid.
+	Submit key.Binding
+	// Clear empties a [Secret.Clearable] input that has a value.
+	Clear key.Binding
+}
+
+// DefaultSecretKeyMap returns the default editing keys, with ctrl+r to
+// reveal and hide, alt+c to copy, enter to submit, and esc to clear. Submit
+// and Clear have the same IDs as in [DefaultTextKeyMap], so rebinding one
+// rebinds it for both.
+func DefaultSecretKeyMap() SecretKeyMap {
+	t := DefaultTextKeyMap()
+	return SecretKeyMap{
+		Edit:   t.Edit,
+		Reveal: key.New("input.reveal", "show/hide", "ctrl+r"),
+		Copy:   key.New("input.copy", "copy", "alt+c"),
+		Submit: t.Submit,
+		Clear:  t.Clear,
+	}
+}
+
+// Registering the keys lets a [key.Map] recognize the secret's IDs.
+var _ = key.Register(DefaultSecretKeyMap())
