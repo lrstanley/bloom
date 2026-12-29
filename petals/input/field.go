@@ -42,10 +42,10 @@ type SubmitMsg struct {
 	Value string
 }
 
-// field is what [Text], [Area], [PIN], [Secret], [Number] and [Masked] share:
-// the text being edited, its look, label, placeholder and counter, its
-// validation, and its focus. Each embeds it, and wraps it in methods of its
-// own that return its own type for chaining.
+// field is what [Text], [Area], [PIN], [Secret], [Number], [Masked] and
+// [Editable] share: the text being edited, its look, label, placeholder and
+// counter, its validation, and its focus. Each embeds it, and wraps it in
+// methods of its own that return its own type for chaining.
 type field struct {
 	id   bloom.ID
 	ed   *textedit.Model
@@ -150,9 +150,12 @@ func (m *field) ShowsErr() bool {
 
 // editingHolds reports whether the input has kept the focus since the value
 // was last edited.
-func (m *field) editingHolds() bool {
+func (m *field) editingHolds() bool { return m.heldSince(m.editing) }
+
+// heldSince reports whether the input has kept the focus since session s.
+func (m *field) heldSince(s bloom.FocusSession) bool {
 	if m.focus != nil {
-		return m.focus.Holds(m.editing)
+		return m.focus.Holds(s)
 	}
 	return m.focused
 }

@@ -129,10 +129,14 @@ func (s *FieldStyles) State(focused, invalid, disabled bool) (box, ink, label li
 	default:
 		box, label = s.Field, s.Label
 	}
-	ink = lipgloss.NewStyle().Foreground(box.GetForeground()).Background(box.GetBackground()).
+	return box, inkOf(box), label
+}
+
+// inkOf returns the colors and attributes of box's fill, without its frame.
+func inkOf(box lipgloss.Style) lipgloss.Style {
+	return lipgloss.NewStyle().Foreground(box.GetForeground()).Background(box.GetBackground()).
 		Bold(box.GetBold()).Italic(box.GetItalic()).Faint(box.GetFaint()).
 		Underline(box.GetUnderline()).UnderlineColor(box.GetUnderlineColor()).Reverse(box.GetReverse())
-	return box, ink, label
 }
 
 // Look sets how an input's field is framed.

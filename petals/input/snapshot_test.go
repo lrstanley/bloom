@@ -444,3 +444,105 @@ func TestMaskedNoColor(t *testing.T) {
 		}
 	}
 }
+
+// editableStates builds an editable in each state worth drawing, with the
+// styles of a look.
+var editableStates = []struct {
+	name  string
+	build func(st EditableStyles) *Editable
+}{
+	{"rest", func(st EditableStyles) *Editable {
+		in := NewEditable().Styles(st).Label("Name").SetValue("api-gateway")
+		in.Blur()
+		return in
+	}},
+	{"focused", func(st EditableStyles) *Editable {
+		return NewEditable().Styles(st).Label("Budget").Prefix("$").Suffix("/mo").SetValue("1250")
+	}},
+	{"hovered", func(st EditableStyles) *Editable {
+		in := NewEditable().Styles(st).Label("Region").SetValue("eu-west-1")
+		in.Blur()
+		in.hovered = true
+		return in
+	}},
+	{"empty", func(st EditableStyles) *Editable {
+		in := NewEditable().Styles(st).Label("Notes").Placeholder("add a note")
+		in.Blur()
+		return in
+	}},
+	{"editing", func(st EditableStyles) *Editable {
+		in := NewEditable().Styles(st).Label("Owner").Width(14).SetValue("liam.stanley")
+		in.Edit()
+		return in
+	}},
+	{"invalid", func(st EditableStyles) *Editable {
+		in := NewEditable().Styles(st).Label("Port").Width(8).
+			Validate(func(string) error { return errors.New("1-65535") }).SetValue("8080")
+		in.Edit()
+		in.HandleKey(tea.KeyPressMsg{Code: '0', Text: "0"}, nil)
+		in.Submit()
+		return in
+	}},
+	{"saved", func(st EditableStyles) *Editable {
+		in := NewEditable().Styles(st).Label("Team").SetValue("platform")
+		in.Saving()
+		in.SaveDone(nil)
+		return in
+	}},
+	{"disabled", func(st EditableStyles) *Editable {
+		return NewEditable().Styles(st).Label("ID").SetValue("svc-4821").Disabled(true)
+	}},
+}
+
+func TestEditableLooks(t *testing.T) {
+	t.Parallel()
+
+	sc := style.Default().Scope // the terminal's own 16 colors
+	for _, look := range looks {
+		for _, size := range [][2]int{{50, 5}, {20, 5}} {
+			for _, state := range editableStates {
+				t.Run(fmt.Sprintf("%s-%s-%dx%d", look.name, state.name, size[0], size[1]), func(t *testing.T) {
+					t.Parallel()
+					in := state.build(EditableStylesFor(sc, look.look, PencilOnHover))
+					snapshot.RequireEqual(t, bloom.New().Render(size[0], size[1], in))
+				})
+			}
+		}
+	}
+}
+
+func TestEditableNoColor(t *testing.T) {
+	t.Parallel()
+
+	sc := style.New(style.Derive(style.Colors{}, style.DepthNone)).Scope
+	for _, look := range looks {
+		for _, state := range editableStates {
+			t.Run(look.name+"-"+state.name, func(t *testing.T) {
+				t.Parallel()
+				in := state.build(EditableStylesFor(sc, look.look, PencilOnHover))
+				snapshot.RequireEqual(t, bloom.New().Render(50, 5, in))
+			})
+		}
+	}
+}
+
+func TestEditableCues(t *testing.T) {
+	t.Parallel()
+
+	depths := map[string]style.Scope{
+		"16":       style.Default().Scope,
+		"no-color": style.New(style.Derive(style.Colors{}, style.DepthNone)).Scope,
+	}
+	for name, sc := range depths {
+		for _, cue := range []Cue{PencilOnHover, Pencil, Underlined} {
+			t.Run(name+"-"+cue.String(), func(t *testing.T) {
+				t.Parallel()
+				rows := make([]bloom.Child, 0, len(editableStates))
+				for _, state := range editableStates {
+					rows = append(rows, bloom.Auto(state.build(EditableStylesFor(sc, Inline, cue))))
+				}
+				snapshot.RequireEqual(t, bloom.New().Render(50, len(rows), bloom.Column(rows...)))
+			})
+		}
+	}
+}

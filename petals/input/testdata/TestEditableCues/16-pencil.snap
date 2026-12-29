@@ -1,0 +1,8 @@
+\x1b[2mName\x1b[m api-gateway\x1b[2m ✎\x1b[m                                
+\x1b[1mBudget\x1b[m \x1b[2m$ \x1b[22;4m1250\x1b[24;2m /mo ✎\x1b[m                               
+\x1b[2mRegion\x1b[m \x1b[4meu-west-1 \x1b[2m✎\x1b[m                                
+\x1b[2mNotes\x1b[m \x1b[90;3madd a note\x1b[39;23;2m ✎\x1b[m                                
+\x1b[1mOwner\x1b[m liam.stanley    \x1b[90m[\x1b[menter\x1b[90m]\x1b[m \x1b[32m✓\x1b[m  \x1b[90m[\x1b[mesc\x1b[90m]\x1b[m \x1b[2m✗\x1b[m          
+\x1b[31mPort\x1b[m \x1b[31m80800   \x1b[m  \x1b[31;1m✗\x1b[m \x1b[31m1-65535\x1b[m  \x1b[90m[\x1b[menter\x1b[90m]\x1b[m \x1b[32m✓\x1b[m  \x1b[90m[\x1b[mesc\x1b[90m]\x1b[m \x1b[2m✗\x1b[m      
+\x1b[1mTeam\x1b[m \x1b[4mplatform\x1b[m  \x1b[32m✓ saved\x1b[m                            
+\x1b[90mID\x1b[m \x1b[90msvc-4821\x1b[m                                       

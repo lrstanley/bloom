@@ -162,6 +162,18 @@ func looks() map[string]look {
 				return input.NewMasked(input.IPv4Mask()).SetValue("10.0.4").Styles(input.StylesFor(sc, input.Boxed))
 			},
 		},
+		"editable": {
+			func() bloom.Child {
+				e := input.NewEditable().SetValue("hello").Look(input.Boxed)
+				e.Edit()
+				return e
+			},
+			func(sc style.Scope) bloom.Child {
+				e := input.NewEditable().SetValue("hello").Styles(input.EditableStylesFor(sc, input.Boxed, input.PencilOnHover))
+				e.Edit()
+				return e
+			},
+		},
 		"select": {
 			func() bloom.Child { return dropdown.New(dropdown.Option[int]{Label: "one"}).Look(dropdown.Boxed) },
 			func(sc style.Scope) bloom.Child {

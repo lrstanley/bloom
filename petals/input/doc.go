@@ -6,9 +6,9 @@
 // a one-line field, [Area] is a multi-line field that grows with what's typed,
 // [PIN] is a row of cells for a code, [Secret] is a field for a password or
 // a token that hides what's in it, [Number] is a number that can be typed or
-// stepped, and [Masked] is a field typed through a template, such as a date or
-// an IP address. They share one editing core,
-// [bloomfx.dev/petals/input/textedit].
+// stepped, [Masked] is a field typed through a template, such as a date or an IP
+// address, and [Editable] is text that turns into a field in place to be edited.
+// They share one editing core, [bloomfx.dev/petals/input/textedit].
 //
 //	port := input.NewText().Label("Port").Restrict(unicode.IsDigit).Limit(5).Counter(true).
 //		Validate(checkPort).FocusFrom(&m.focus)
@@ -18,10 +18,11 @@
 //	pass := input.NewSecret().Label("Password").OnSubmit(m.login).FocusFrom(&m.focus)
 //	timeout := input.NewNumber().Min(0).Max(5000).Step(50).Suffix("ms").FocusFrom(&m.focus)
 //	start := input.NewMasked(input.DateMask()).Label("Start").FocusFrom(&m.focus)
+//	name := input.NewEditable().SetValue(svc.Name).SaveWith(svc.Rename).FocusFrom(&m.focus)
 //
 // Most of what follows describes a Text. It holds for the others too, except
-// where the Text areas, Codes, Secrets, Numbers and Masked inputs sections say
-// otherwise.
+// where the Text areas, Codes, Secrets, Numbers, Masked inputs and Editables
+// sections say otherwise.
 //
 // # Editing
 //
@@ -227,6 +228,45 @@
 // every message even while it isn't focused. It then finishes the segment
 // that was being typed, for example 3 as 03.
 //
+// # Editables
+//
+// An [Editable] looks like plain text, for example a title or a value in a list
+// of settings. A pencil shows after it under the pointer, or while it has the
+// focus. Enter, f2, a double click or a click on the pencil starts an edit, and
+// so does [Editable.Edit]. The text then turns into a field in the same place,
+// with the keys that end the edit after it.
+//
+// [Editable.Cue] sets how the text shows that it can be edited:
+//
+//   - [PencilOnHover], the default, shows the pencil only when it's needed.
+//   - [Pencil] shows it all the time.
+//   - [Underlined] puts a dotted line under the text, and has no pencil.
+//
+// Enter ends the edit and sends a [SubmitMsg] if the value changed. Esc ends it
+// and leaves the value as it was. If the new value isn't valid, the field stays
+// open and the error shows beside it, or under it if there's no room.
+// [Editable.Value] is the old value until the edit ends.
+//
+// If the focus leaves during an edit, the new value is taken as with enter. One
+// that isn't valid stays in the open field, and the edit goes on once the focus
+// is back. [Editable.CancelOnLeave] cancels the edit instead.
+//
+// [Editable.SaveWith] saves a new value in the background. A spinner shows
+// while it does, then "saved" for a moment, and the [SubmitMsg] comes once it's
+// saved. If saving fails, the field opens again with what was typed and the
+// error, and enter tries again. A program that saves with its own messages
+// calls [Editable.Saving] and [Editable.SaveDone] instead:
+//
+//	case input.SubmitMsg:
+//		return m, tea.Batch(m.name.Saving(), m.rename(msg.Value))
+//	case renamedMsg:
+//		return m, m.name.SaveDone(msg.err)
+//
+// An Editable needs every message in [Editable.Update], after the Root has
+// handled it. That's how it finds out that the focus has left, and it has
+// a spinner to move. It sends no [ChangeMsg], and has no counter, clear button
+// or suggestions.
+//
 // # Validation
 //
 // [Text.Validate] and [Text.Required] check the value as it changes. The
@@ -318,6 +358,13 @@
 //
 // With Arrows, the first four do nothing.
 //
+// These are an editable's bindings in [DefaultEditableKeyMap]. During an edit,
+// it also has the editing core's bindings:
+//
+//	editable.start   enter, f2  start an edit
+//	editable.submit  enter      end the edit, and take the new value if it's valid
+//	editable.cancel  esc        end the edit, and leave the value as it was
+//
 // # Styles
 //
 // [Text.Look] sets how the field is set apart from what's around it:
@@ -334,7 +381,9 @@
 // it. A PIN frames each of its cells in the look, and has a [PINStyles] of its
 // own, made with [PINStylesFor]. A Secret has a [SecretStyles], made with
 // [SecretStylesFor]. A Number has a [NumberStyles], made with
-// [NumberStylesFor] for a Look and a [Stepper].
+// [NumberStylesFor] for a Look and a [Stepper]. An Editable is in the look only
+// during an edit, and has an [EditableStyles], made with [EditableStylesFor] for
+// a Look and a [Cue].
 //
 // [style.Scope]: https://pkg.go.dev/bloomfx.dev/bloom/style#Scope
 // [bloom.Root.Update]: https://pkg.go.dev/bloomfx.dev/bloom#Root.Update

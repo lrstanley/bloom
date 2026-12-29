@@ -7,6 +7,7 @@ package input_test
 import (
 	"errors"
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -357,4 +358,49 @@ func ExampleNumber_Stepper() {
 	// ╭─ Scale ─╮
 	// │ 0.75  ↕ │
 	// ╰─────────╯
+}
+
+// An editable is plain text until enter, f2 or a double click starts an edit.
+// It stays open while the new value isn't valid.
+func ExampleEditable() {
+	port := input.NewEditable().Look(input.Inline).Label("Port").Width(8).SetValue("8080").
+		Validate(func(s string) error {
+			if n, err := strconv.Atoi(s); err != nil || n < 1 || n > 65535 {
+				return errors.New("1-65535")
+			}
+			return nil
+		}).
+		OnSubmit(func(msg input.SubmitMsg) tea.Cmd {
+			fmt.Println("submitted", msg.Value)
+			return nil
+		})
+	press := func(keys ...tea.KeyPressMsg) {
+		for _, k := range keys {
+			port.HandleKey(k, nil)
+		}
+		fmt.Println(show(port, 60, 1))
+	}
+	enter := tea.KeyPressMsg{Code: tea.KeyEnter}
+	fmt.Println(show(port, 60, 1))
+	press(enter)
+	press(tea.KeyPressMsg{Code: '1', Text: "1"}, enter)
+	press(tea.KeyPressMsg{Code: tea.KeyBackspace}, tea.KeyPressMsg{Code: tea.KeyBackspace}, enter)
+	// Output:
+	// Port 8080 ✎
+	// Port 8080      [enter] ✓  [esc] ✗
+	// Port 80801     ✗ 1-65535  [enter] ✓  [esc] ✗
+	// submitted 808
+	// Port 808 ✎
+}
+
+// A new value can be saved in the background. A spinner shows until it is.
+func ExampleEditable_SaveWith() {
+	write := func(name string) error { return os.WriteFile("name.txt", []byte(name), 0o600) }
+
+	name := input.NewEditable().SetValue("api-gateway").SaveWith(write).
+		OnSubmit(func(msg input.SubmitMsg) tea.Cmd {
+			return tea.Println("renamed to ", msg.Value) // it's saved by now
+		})
+	fmt.Println(name.Value())
+	// Output: api-gateway
 }

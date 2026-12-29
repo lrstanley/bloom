@@ -20,8 +20,8 @@ import (
 // dropped to make room.
 const minText = 6
 
-// line is what the inputs of one line share, [Text], [Secret] and [Masked]:
-// a field with parts beside its text.
+// line is what the inputs of one line share, [Text], [Secret], [Masked] and
+// [Editable]: a field with parts beside its text.
 type line struct {
 	field
 
@@ -52,6 +52,42 @@ type linePart struct {
 	hover    *lipgloss.Style // under the pointer, or nil for no change
 	onClick  func() tea.Cmd  // nil if a click does nothing
 	priority int             // parts with a lower one are dropped first
+}
+
+// oneLine returns the value in a viewport, scrolled sideways to keep the caret
+// in sight. While the value is empty, the placeholder is drawn over it.
+// Otherwise the ghost text is drawn after it, and a click on that runs accept.
+func (m *line) oneLine(
+	st *Styles, ink lipgloss.Style, focused bool, ghost string, accept func(frame func() *bloom.Frame) tea.Cmd,
+) bloom.Child {
+	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		pos := m.scrolled(ctx.Width())
+		vp := m.viewport(st.Cursor, ink, pos, focused, nil)
+		s, sty := m.placeholder, st.Placeholder
+		if !m.ed.Empty() {
+			s, sty = ghost, st.Ghost
+		}
+		x := ansi.StringWidth(m.ed.Line(0)) - pos.X
+		w := ctx.Width()
+		if s == "" || x < 0 || x >= w {
+			return vp
+		}
+		// A layer covers what's under it and doesn't take on the field's
+		// background, so give the text the field's background. When the caret is
+		// at the end of the value, the layer's first cell covers it, so draw the
+		// cursor on the layer's text.
+		node := bloom.Text(ansi.Truncate(s, w-x, "…")).Style(style.Onto(sty, ink)).NoWrap()
+		if focused && m.ed.AtEnd() {
+			c := st.Cursor
+			c.X, c.Y = 0, 0
+			node = node.Cursor(&c)
+		}
+		var layer bloom.Child = node
+		if ghost != "" {
+			layer = node.On(on.Click(func() tea.Cmd { return accept(ctx.Frame) }))
+		}
+		return bloom.Overlay(vp, bloom.Layer(layer).Anchor(bloom.Start, bloom.Start).Offset(x, 0))
+	})
 }
 
 // draw returns the field with the parts beside its text, the label before

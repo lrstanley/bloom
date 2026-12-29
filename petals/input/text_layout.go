@@ -9,11 +9,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
-	"bloomfx.dev/bloom/on"
-	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. It lays out the field, the label before
@@ -29,7 +25,7 @@ func (m *Text) Layout(ctx bloom.Context) bloom.Child {
 	box, ink, label := st.State(focused, m.ShowsErr(), m.disabled)
 	d := lineDrawing{
 		box: box, ink: ink, label: label,
-		text:     m.text(&st, ink, focused),
+		text:     m.oneLine(&st, ink, focused, m.ghost(focused), m.accept),
 		clear:    func() tea.Cmd { return m.clear(ctx.Frame) },
 		handlers: func() []key.Handler { return m.handlers(ctx.Frame) },
 	}
@@ -40,38 +36,4 @@ func (m *Text) Layout(ctx bloom.Context) bloom.Child {
 		}}
 	}
 	return m.draw(&st, d)
-}
-
-// text returns the value in a viewport, scrolled sideways to keep the caret
-// in sight. The placeholder is drawn over it while the value is empty, and
-// the ghost text after the value otherwise.
-func (m *Text) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
-	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		pos := m.scrolled(ctx.Width())
-		vp := m.viewport(st.Cursor, ink, pos, focused, nil)
-		s, sty := m.placeholder, st.Placeholder
-		if !m.ed.Empty() {
-			s, sty = m.ghost(focused), st.Ghost
-		}
-		x := ansi.StringWidth(m.ed.Line(0)) - pos.X
-		w := ctx.Width()
-		if s == "" || x < 0 || x >= w {
-			return vp
-		}
-		// A layer covers what's under it and doesn't take on the field's
-		// background, so give the text the field's background. When the caret is
-		// at the end of the value, the layer's first cell covers it, so draw the
-		// cursor on the layer's text.
-		node := bloom.Text(ansi.Truncate(s, w-x, "…")).Style(style.Onto(sty, ink)).NoWrap()
-		if focused && m.ed.AtEnd() {
-			c := st.Cursor
-			c.X, c.Y = 0, 0
-			node = node.Cursor(&c)
-		}
-		var layer bloom.Child = node
-		if m.ghost(focused) != "" {
-			layer = node.On(on.Click(func() tea.Cmd { return m.accept(ctx.Frame) }))
-		}
-		return bloom.Overlay(vp, bloom.Layer(layer).Anchor(bloom.Start, bloom.Start).Offset(x, 0))
-	})
 }

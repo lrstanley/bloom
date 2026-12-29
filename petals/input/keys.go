@@ -207,3 +207,30 @@ func DefaultMaskedKeyMap() MaskedKeyMap {
 
 // Registering the keys lets a [key.Map] recognize the masked input's IDs.
 var _ = key.Register(DefaultMaskedKeyMap())
+
+// EditableKeyMap holds the keys that an [Editable] handles.
+type EditableKeyMap struct {
+	// Start starts an edit.
+	Start key.Binding
+	// Submit ends an edit and takes the new value, if it's valid.
+	Submit key.Binding
+	// Cancel ends an edit and leaves the value as it was.
+	Cancel key.Binding
+	// Edit holds the keys that move the caret and edit (see
+	// [textedit.DefaultKeyMap]).
+	Edit textedit.KeyMap
+}
+
+// DefaultEditableKeyMap returns enter and f2 to start an edit, enter to submit
+// it, esc to cancel it, and the default editing keys.
+func DefaultEditableKeyMap() EditableKeyMap {
+	return EditableKeyMap{
+		Start:  key.New("editable.start", "edit", "enter", "f2"),
+		Submit: key.New("editable.submit", "save", "enter"),
+		Cancel: key.New("editable.cancel", "cancel", "esc"),
+		Edit:   textedit.DefaultKeyMap(),
+	}
+}
+
+// Registering the keys lets a [key.Map] recognize the editable's IDs.
+var _ = key.Register(DefaultEditableKeyMap())
