@@ -100,6 +100,7 @@ type Model struct {
 	anchor           string              // where a range of marks starts
 	anchorAt         int                 // the row anchor was last found on
 	base             map[string]struct{} // the marks there were before the range; nil without a range
+	telling          bool                // whether OnSelect is running
 	expanded         map[string]bool
 	typed            typeahead.Buffer
 	onMove, onActive func(Event) tea.Cmd

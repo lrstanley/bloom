@@ -40,9 +40,15 @@ func (m *Model) IsSelected(k string) bool {
 // SetSelected selects the items with keys ks, and no others. A single
 // selection takes only the first key. Keys that aren't in the source are
 // ignored. It doesn't run OnSelect.
+//
+// The next range that the user marks starts at the cursor. If OnSelect calls
+// SetSelected, for example to take away some of what was just marked, the range
+// being marked goes on instead.
 func (m *Model) SetSelected(ks ...string) *Model {
 	clear(m.selected)
-	m.anchor, m.base = "", nil
+	if !m.telling {
+		m.anchor, m.base = "", nil
+	}
 	if m.mode == SelectNone {
 		return m
 	}
@@ -68,6 +74,8 @@ func (m *Model) selectionChanged() tea.Cmd {
 	}
 	msg := SelectMsg{ID: m.id, Keys: keys}
 	if m.onSelect != nil {
+		m.telling = true
+		defer func() { m.telling = false }()
 		return m.onSelect(msg)
 	}
 	return send(msg)
