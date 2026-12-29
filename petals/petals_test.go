@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/control"
+	"bloomfx.dev/petals/control/datetime"
 	"bloomfx.dev/petals/control/dropdown"
 	"bloomfx.dev/petals/control/toolbar"
 	"bloomfx.dev/petals/feedback"
@@ -187,6 +188,18 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return dropdown.NewCombo(dropdown.Option[int]{Label: "one"}).Placeholder("pick").
 					Styles(dropdown.ComboStylesFor(sc, dropdown.Underline))
+			},
+		},
+		"calendar": {
+			func() bloom.Child { return datetime.NewCalendar() },
+			func(sc style.Scope) bloom.Child {
+				return datetime.NewCalendar().Styles(datetime.DefaultCalendarStyles(sc))
+			},
+		},
+		"date picker": {
+			func() bloom.Child { return datetime.NewPicker(nil).Look(datetime.Boxed) },
+			func(sc style.Scope) bloom.Child {
+				return datetime.NewPicker(nil).Styles(datetime.PickerStylesFor(sc, datetime.Boxed))
 			},
 		},
 		"progress": {

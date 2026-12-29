@@ -1,0 +1,28 @@
+\x1b[2mPicked\x1b[m 10 Nov 2026                    \x1b[2m ▦\x1b[m
+       ─────────────────────────────────
+                                        
+\x1b[1mFocused\x1b[m 10 Nov 2026                   \x1b[2m ▦\x1b[m
+        ────────────────────────────────
+                                        
+\x1b[2mEmpty\x1b[m \x1b[2;3mPick a date…\x1b[m                    \x1b[2m ▦\x1b[m
+      ──────────────────────────────────
+                                        
+\x1b[2mClearable\x1b[m 10 Nov 2026               \x1b[2;3m ×\x1b[23m ▦\x1b[m
+          ──────────────────────────────
+                                        
+\x1b[2mRange\x1b[m 10 Nov 2026 → 24 Nov 2026       \x1b[2m ▦\x1b[m
+      ──────────────────────────────────
+                                        
+\x1b[2;3mDisabled\x1b[m 10 Nov 2026                  \x1b[2m ▦\x1b[m
+         ───────────────────────────────
+                                        
+\x1b[1;3mRequired\x1b[m \x1b[2;3mPick a date…\x1b[m               \x1b[1;3m ✗\x1b[22;23;2m ▦\x1b[m
+         ───────────────────────────────
+         \x1b[1;3mrequired\x1b[m                       
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
