@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/styled"
+	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -83,9 +84,8 @@ type Form struct {
 	page   *page
 	turned time.Time // when the page came in, and from which side
 	from   bloom.Direction
-	filled float64 // how many of the lines between the steps were filled then
-	top    int     // the first row in sight
-	follow bool    // keep the field with focus in sight
+	top    int  // the first row in sight
+	follow bool // keep the field with focus in sight
 	err    error
 	sent   []baseline // what the rows started from before the last submit, for an error of it
 
@@ -93,6 +93,8 @@ type Form struct {
 	back   bloom.ID // what had the focus before the form took it to a button
 
 	busy bool
+
+	stepper *nav.Stepper // the wizard's steps
 
 	buttons struct{ cancel, back, next, submit, keep, discard *control.Button }
 
@@ -136,6 +138,10 @@ func New(items ...Item) *Form {
 		follow: true, now: time.Now,
 	}
 	m.styles = styled.New(func(sc style.Scope) Styles { return StylesFor(sc, m.tone) })
+
+	// Every page can be picked, because goTo stops at the first one that isn't
+	// valid. The form turns the pages itself, so it needn't hear of it.
+	m.stepper = nav.NewStepper().AnyOrder(true).OnGo(m.goTo).OnChange(func(nav.StepMsg) tea.Cmd { return nil })
 
 	b := &m.buttons
 	b.cancel = control.NewButton("Cancel").Variant(style.Ghost).OnPress(m.Cancel)
@@ -252,6 +258,7 @@ func (m *Form) SetID(id bloom.ID) *Form {
 	b.submit.SetID(id.Sub("submit"))
 	b.keep.SetID(id.Sub("keep"))
 	b.discard.SetID(id.Sub("discard"))
+	m.stepper.SetID(id.Sub("steps"))
 	m.whole[0].id = id.Sub("page")
 	for i, p := range m.pages {
 		p.id = id.Sub("page").Sub(i)

@@ -171,6 +171,61 @@ func ExampleCrumb_siblings() {
 	//        ╰───────────────╯
 }
 
+// The steps of a deploy. The program goes through them with Next, and marks the
+// step that fails.
+func ExampleStepper() {
+	steps := nav.NewStepper(
+		nav.Step{Label: "Source"},
+		nav.Step{Label: "Build"},
+		nav.Step{Label: "Secrets", Optional: true},
+		nav.Step{Label: "Review"},
+	).OnChange(func(msg nav.StepMsg) tea.Cmd {
+		fmt.Println("from", msg.From, "to", msg.Index)
+		return nil
+	})
+
+	steps.Next()
+	steps.Steps()[1].State = nav.StepError
+	fmt.Println(steps.StateOf(0) == nav.StepDone, steps.StateOf(1) == nav.StepError)
+
+	steps.Next() // it works the second time
+	steps.Skip()
+	fmt.Println(steps.StateOf(2) == nav.StepSkipped, steps.Finished())
+	// Output:
+	// from 0 to 1
+	// true true
+	// from 1 to 2
+	// from 2 to 3
+	// true false
+}
+
+// Every look on its second step.
+func ExampleStepperStylesFor() {
+	sc := style.Default().Scope
+	for _, look := range nav.StepperLooks() {
+		steps := nav.NewStepper(
+			nav.Step{Label: "Source", Detail: "main"},
+			nav.Step{Label: "Build", Detail: "go build"},
+			nav.Step{Label: "Secrets", Optional: true},
+		).Styles(nav.StepperStylesFor(sc, look, style.Primary)).Select(1)
+		fmt.Println(show(steps, 44, 5))
+		fmt.Println()
+	}
+	// Output:
+	//  ✓ ━━━━━━━━━━━━━━━ 2 ───────────────(3)
+	// Source            Build             Secrets?
+	//
+	// ●━━━━━◉─────○  step 2 of 3
+	//
+	// ✓ Source ━━━━ ◉ Build ──── ○ Secrets?
+	//
+	// ✓ Source
+	// ┃ main
+	// ◉ Build
+	// │ go build
+	// ○ Secrets optional
+}
+
 // An editor's status bar. As it gets narrower, its segments are shortened,
 // and those with the lowest weight are left out.
 func ExampleStatusBar() {

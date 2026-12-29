@@ -1,0 +1,31 @@
+✓ \x1b[4mSource\x1b[m                                                    
+┃ \x1b[2;3macme/api · main\x1b[m                                           
+✓ \x1b[2mBuild\x1b[m                                                     
+┃ \x1b[2;3mgo build ./cmd/api\x1b[m                                        
+\x1b[1m◉\x1b[m \x1b[1;4mSecrets\x1b[22;24;2;3m optional\x1b[m                                          
+│ \x1b[2m2 of 5 filled in\x1b[m                                          
+\x1b[2;3m○\x1b[m \x1b[2;3mReview\x1b[m                                                    
+                                                            
+✓ \x1b[2mSource\x1b[m                                                    
+┃ \x1b[2;3macme/api · main\x1b[m                                           
+\x1b[1;3m✗\x1b[m \x1b[1;3mBuild\x1b[m                                                     
+│ \x1b[1;3mexit status 2\x1b[m                                             
+\x1b[2;3m○\x1b[m \x1b[2;3mSecrets optional\x1b[m                                          
+│ \x1b[2;3m2 of 5 filled in\x1b[m                                          
+\x1b[2;3m○\x1b[m \x1b[2;3mReview\x1b[m                                                    
+                                                            
+\x1b[1m◉\x1b[m \x1b[1mSource\x1b[m                                                    
+│ \x1b[2macme/api · main\x1b[m                                           
+✓ \x1b[2mBuild\x1b[m                                                     
+│ \x1b[2;3mgo build ./cmd/api\x1b[m                                        
+\x1b[2;3m⊘\x1b[m \x1b[2;3mSecrets optional\x1b[m                                          
+│ \x1b[2;3m2 of 5 filled in\x1b[m                                          
+\x1b[2;3m○\x1b[m \x1b[2;3mReview\x1b[m                                                    
+                                                            
+✓ \x1b[2mSource\x1b[m                                                    
+┃ \x1b[2;3macme/api · main\x1b[m                                           
+✓ \x1b[2mBuild\x1b[m                                                     
+┃ \x1b[2;3mgo build ./cmd/api\x1b[m                                        
+✓ \x1b[2mSecrets\x1b[3m optional\x1b[m                                          
+┃ \x1b[2;3m2 of 5 filled in\x1b[m                                          
+✓ \x1b[2mReview\x1b[m                                                    

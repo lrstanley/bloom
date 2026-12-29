@@ -121,3 +121,32 @@ func DefaultBreadcrumbsKeyMap() BreadcrumbsKeyMap {
 
 // Registered so that a [key.Map] knows the breadcrumbs' IDs.
 var _ = key.Register(DefaultBreadcrumbsKeyMap())
+
+// StepperKeyMap is the keys of a [Stepper], which work while it has focus. For
+// the stepper to take the model's focus, use [Stepper.FocusFrom].
+type StepperKeyMap struct {
+	// Left and Right go to the step before or after the current one, if the
+	// user can go there. Up and Down do the same for steps laid out down, as
+	// with [StepperVertical]. Otherwise they leave the key to the nodes around
+	// the stepper.
+	Left, Right, Up, Down key.Binding
+	// First goes to the first step, and Last as far forward as the user can go.
+	First, Last key.Binding
+}
+
+// DefaultStepperKeyMap returns the default keys of a [Stepper]: the arrows, or h,
+// j, k and l, for the step before or after, and home and end for the first and
+// last one.
+func DefaultStepperKeyMap() StepperKeyMap {
+	return StepperKeyMap{
+		Left:  key.New("stepper.left", "previous step", "left", "h").WithHelp("←/h").WithGroup("switch step").WithOrder(-1),
+		Right: key.New("stepper.right", "next step", "right", "l").WithHelp("→/l").WithGroup("switch step").WithOrder(-1),
+		Up:    key.New("stepper.up", "previous step", "up", "k").WithHelp("↑/k").WithGroup("switch step").WithOrder(-1),
+		Down:  key.New("stepper.down", "next step", "down", "j").WithHelp("↓/j").WithGroup("switch step").WithOrder(-1),
+		First: key.New("stepper.first", "first step", "home").WithSecondary(),
+		Last:  key.New("stepper.last", "last step", "end").WithSecondary(),
+	}
+}
+
+// Registered so that a [key.Map] knows the stepper's IDs.
+var _ = key.Register(DefaultStepperKeyMap())

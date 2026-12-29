@@ -130,6 +130,15 @@ func looks() map[string]look {
 					Styles(nav.BreadcrumbsStylesFor(sc, nav.CrumbSlash, style.Info))
 			},
 		},
+		"stepper": {
+			func() bloom.Child {
+				return nav.NewStepper(nav.Step{Label: "one"}, nav.Step{Label: "two"}).Select(1).Look(nav.StepperInline).Tone(style.Info)
+			},
+			func(sc style.Scope) bloom.Child {
+				return nav.NewStepper(nav.Step{Label: "one"}, nav.Step{Label: "two"}).Select(1).
+					Styles(nav.StepperStylesFor(sc, nav.StepperInline, style.Info))
+			},
+		},
 		"status bar": {
 			func() bloom.Child {
 				return nav.NewStatusBar().Look(nav.StatusPills).Left(nav.Segment{Text: "one"}, nav.Segment{Text: "two", Badge: true})

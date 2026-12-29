@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"bloomfx.dev/bloom"
-	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/control/dropdown"
@@ -118,6 +117,9 @@ func TestPageArrives(t *testing.T) {
 	m := full().Wizard(true)
 	m.now = func() time.Time { return now }
 	theme := style.New(depths()["truecolor"].Palette())
+	st := StylesFor(theme.Scope, style.Primary)
+	st.Stepper.Fill = style.Transition{} // the steps have a clock of their own
+	m.Styles(st)
 	draw(theme, m, 60, 20)
 	m.turn(m.pages[1])
 	now = now.Add(m.styles.Get().Page.Duration / 2)
@@ -147,46 +149,5 @@ func TestNaturalSize(t *testing.T) {
 	out := strings.Split(screen(bloom.Render(before.W, before.H, m)), "\n")
 	if blank := strings.Trim(out[1], "│ "); blank != "" {
 		t.Errorf("first row = %q, want the padding", blank)
-	}
-}
-
-// The line to the next step fills in, and empties on the way back. Where colors
-// can't be mixed, it does so a cell at a time.
-func TestStepLineFills(t *testing.T) {
-	t.Parallel()
-
-	line := func(depth string, level anim.MotionLevel, at, was int, share float64) string {
-		theme := style.New(depths()[depth].Palette(), style.WithMotion(level))
-		now := time.Unix(100, 0)
-		m := full().Wizard(true)
-		m.now = func() time.Time { return now }
-		m.page = m.pages[was]
-		draw(theme, m, 60, 20)
-		if at != was {
-			m.filled = float64(was)
-			m.turn(m.pages[at])
-		}
-		st := m.styles.Get()
-		now = now.Add(time.Duration(share * float64(st.StepFill.Duration)))
-		return m.stepLine(&st, 1, at)
-	}
-	for _, depth := range []string{"16", "truecolor"} {
-		empty, filled := line(depth, anim.Full, 0, 0, 0), line(depth, anim.Full, 1, 1, 0)
-		if empty == filled {
-			t.Fatalf("%s: a filled line looks like an empty one", depth)
-		}
-		half := line(depth, anim.Full, 1, 0, 0.5)
-		if half == empty || half == filled {
-			t.Errorf("%s: the line is %q halfway", depth, half)
-		}
-		if back := line(depth, anim.Full, 0, 1, 0.5); back != half {
-			t.Errorf("%s: the line is %q halfway back, want %q", depth, back, half)
-		}
-		if start, end := line(depth, anim.Full, 1, 0, 0), line(depth, anim.Full, 1, 0, 1); start != empty || end != filled {
-			t.Errorf("%s: the line goes from %q to %q", depth, start, end)
-		}
-		if off := line(depth, anim.Off, 1, 0, 0); off != filled {
-			t.Errorf("%s: the line is %q without motion, want it filled at once", depth, off)
-		}
 	}
 }

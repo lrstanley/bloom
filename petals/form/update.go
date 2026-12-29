@@ -157,9 +157,9 @@ func (m *Form) turn(p *page) tea.Cmd {
 		m.from = bloom.Left
 	}
 	st := m.styles.Get()
-	m.filled = m.fill(&st, slices.Index(pages, m.page))
+	steps := m.steps(&st) // on the page before
 	m.page, m.top, m.turned = p, 0, m.now()
-	return redraw.Frames(0, max(st.Page.Duration, st.StepFill.Duration))
+	return tea.Batch(steps.Go(m.Page()), redraw.Frames(st.Stepper.Fill.Duration, st.Page.Duration))
 }
 
 // Submit checks every field, and submits the form if they're all valid. Otherwise

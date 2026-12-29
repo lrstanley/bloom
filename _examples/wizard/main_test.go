@@ -37,7 +37,7 @@ func TestWizard(t *testing.T) {
 	h.Locate(reel.Contains("reachable")).LeftClick()
 	h.Wait("Domain*").Wait("━━━●") // the end of the switch's slide
 	beat(500)
-	h.Key("ctrl+s").Wait("required")
+	h.Key("ctrl+s").Wait("required").Wait("Basics ━━━━ ◉") // the end of the line's fill
 	beat(500)
 	h.AssertSnapshot(snapshot.WithSuffix("invalid"))
 	h.Type("api.example.com").WaitNot("required").Key("ctrl+s").Wait("step 3 of 3").Wait("Replicas").WaitNot("Domain*")
@@ -47,7 +47,7 @@ func TestWizard(t *testing.T) {
 	h.Locate(reel.Contains("I know what")).LeftClick()
 	h.Wait("[x]")
 	beat(400)
-	h.Key("ctrl+s").Wait("already taken").Wait("step 1 of 3").Wait("│  Description  ")
+	h.Key("ctrl+s").Wait("already taken").Wait("step 1 of 3").Wait("│  Description  ").Wait("Basics ──── ✓")
 	beat(900)
 	h.AssertSnapshot(snapshot.WithSuffix("taken"))
 
@@ -67,7 +67,7 @@ func TestWizard(t *testing.T) {
 	h.Locate(reel.Contains("Rollout")).LeftClick()
 	h.Wait("step 3 of 3").Wait("Replicas").WaitNot("Region*")
 	beat(700)
-	h.Key("pgup").Wait("step 2 of 3").Wait("Domain*").WaitNot("Replicas")
+	h.Key("pgup").Wait("step 2 of 3").Wait("Domain*").WaitNot("Replicas").Wait("Basics ━━━━ ◉ Network ──── ✓")
 	beat(700)
 
 	// The looks of the inputs, and the labels above them.

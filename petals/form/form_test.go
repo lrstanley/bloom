@@ -368,7 +368,7 @@ func TestWizard(t *testing.T) {
 	r := newRig(t, accountForm(&a).Wizard(true), 70, 20)
 	r.shows("◉ Basics ──── ○ Network ──── ○ Finish", "step 1 of 3", "Next").hides("Port", "Back", "Create")
 	r.keys("pgdown").on("Name").shows("required", "step 1 of 3")
-	r.keys("api", "enter", "pgdown").on("Port").shows("✓ Basics ──── ◉ Network ──── ○ Finish", "Back")
+	r.keys("api", "enter", "pgdown").on("Port").shows("✓ Basics ━━━━ ◉ Network ──── ○ Finish", "Back")
 	// Shift+tab from the first field goes back to the last one of the page before.
 	r.keys("shift+tab").on("Region").shows("◉ Basics", "✓ Basics"[len("✓ "):])
 	r.keys("ctrl+s").on("Port").keys("tab", "space", "pgdown").on("Domain").shows("required")
@@ -397,7 +397,7 @@ func TestWizardPages(t *testing.T) {
 	r := newRig(t, m, 60, 16)
 	r.shows("◉ One ──── ○ Three").hides("Two").keys("pgdown").on("Last").shows("After")
 	extra = true
-	r.shows("One ──── ○ Two ──── ◉ Three")
+	r.shows("One ━━━━ ○ Two ━━━━ ◉ Three")
 	r.do(m.Submit())
 	r.on("More").shows("required")
 	// The page goes away while it's shown.

@@ -4,7 +4,8 @@
 
 // Package nav holds the petals for finding the way around a program: [Tabs],
 // which switch between views, [Breadcrumbs], which show where the user is in a
-// hierarchy, and a [StatusBar], which shows the program's state on one line.
+// hierarchy, a [Stepper], which shows the steps of a flow, and a [StatusBar],
+// which shows the program's state on one line.
 //
 // The look of tabs marks the active tab with an underline, a pill, a folder's
 // tab, a powerline, brackets on a box's border, or a bar down a sidebar:
@@ -197,6 +198,70 @@
 //
 // [BreadcrumbsStyles] is for looks that [Breadcrumbs.Look] and
 // [Breadcrumbs.Tone] don't give. Make one with [BreadcrumbsStylesFor].
+//
+// # The stepper
+//
+// A [Stepper] shows the [Step]s of a flow, with where the user is and what's
+// left. The line between the steps fills as they are finished:
+//
+//	m.steps = nav.NewStepper(
+//		nav.Step{Label: "Source"},
+//		nav.Step{Label: "Build", Detail: "go build ./cmd/api"},
+//		nav.Step{Label: "Secrets", Optional: true},
+//		nav.Step{Label: "Review"},
+//	)
+//
+// The program decides what each step shows, by reading [Stepper.Index]. Its
+// buttons go through the steps with [Stepper.Next], [Stepper.Prev] and
+// [Stepper.Skip], which does nothing on a step that isn't [Step.Optional].
+// Next on the last step finishes the flow, as [Stepper.Finished] reports.
+//
+// [Stepper.Look] picks one of four [StepperLook]s, by default [StepperNumbers],
+// and [Stepper.Tone] sets the [style.Tone] of the current step:
+//
+//	numbers    ✓ ━━━━━━━━━━━ ✗ ──────────(3)──────────(4)
+//	          Source        Build        Secrets?     Review
+//
+//	dots      ●━━━━━●━━━━━◉─────○  step 3 of 4
+//
+//	inline    ✓ Source ━━━━ ◉ Build ──── ○ Secrets? ──── ○ Review
+//
+//	vertical  ✓ Source
+//	          ┃ main
+//	          ◉ Build
+//	          │ go build ./cmd/api
+//	          ○ Secrets optional
+//
+// [StepperVertical] shows each [Step.Detail] under its label, and the other looks
+// show it as the step's tooltip. With less room, the steps show only the label of
+// the current one, and then only the current step. A vertical stepper shows only
+// the current detail, and then only the steps around the current one.
+//
+// A step is done once the user has gone past it, and stays done when they go
+// back. Set [Step.State] for what the stepper can't know, such as [StepError].
+// [Stepper.Steps] returns the steps themselves, to change in place:
+//
+//	m.steps.Steps()[build].State = nav.StepError
+//
+// A click on a finished step goes back to it. The user can go ahead only past
+// steps that are done or optional, or to any step with [Stepper.AnyOrder].
+// [Stepper.Disabled] keeps them on the step, for example while it runs.
+//
+// When the step changes, the stepper runs [Stepper.OnChange], or sends a
+// [StepMsg] without it. [Stepper.Select] and [Stepper.Reset] send nothing.
+// To check a step before the user leaves it by a click or a key, set
+// [Stepper.OnGo]. It runs in place of going there, and calls [Stepper.Go] if
+// the user may.
+//
+// With [Stepper.FocusFrom], the tab key stops at the stepper. These are the
+// bindings of [DefaultStepperKeyMap], by ID, which work while it has focus:
+//
+//	stepper.left, .right    ←/h, →/l   the step before or after
+//	stepper.up, .down       ↑/k, ↓/j   the same, for a vertical stepper
+//	stepper.first, .last    home, end  the first or last step that can be gone to
+//
+// [StepperStyles] is for looks that [Stepper.Look] and [Stepper.Tone] don't
+// give, such as other marks. Make one with [StepperStylesFor].
 //
 // # The status bar
 //

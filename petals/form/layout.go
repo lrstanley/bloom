@@ -14,7 +14,8 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
-	"bloomfx.dev/petals/internal/blend"
+	"bloomfx.dev/petals/internal/redraw"
+	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -405,7 +406,7 @@ func (m *Form) atLeast() int {
 func (m *Form) inside(ctx bloom.Context, st *Styles, w, h int) bloom.Child {
 	g := m.gridOf(st, w)
 	sc := ctx.Theme()
-	head, foot := m.head(st, w), m.foot(sc, st, w)
+	head, foot := m.head(sc, st, w), m.foot(sc, st, w)
 	headH, footH := totalOf(head), totalOf(foot)
 	// With too little room, the fields matter most, then what submits them.
 	if len(head) > 0 && h-headH-1-footH-1 < minBody {
@@ -472,62 +473,9 @@ func (m *Form) inside(ctx bloom.Context, st *Styles, w, h int) bloom.Child {
 	return bloom.Column(out...)
 }
 
-// sinceTurn returns how far along tr is, from 0 to 1, if it started when the page
-// was turned.
-func (m *Form) sinceTurn(tr style.Transition) float64 {
-	past := m.now().Sub(m.turned)
-	if m.turned.IsZero() || past >= tr.Duration {
-		return 1
-	}
-	t := float64(max(past, 0)) / float64(tr.Duration)
-	if tr.Ease != nil {
-		t = tr.Ease(t)
-	}
-	return t
-}
-
-// fill returns how many of the lines between the steps are filled now, where page
-// at is shown. It's a fraction while one of them fills.
-func (m *Form) fill(st *Styles, at int) float64 {
-	return m.filled + (float64(at)-m.filled)*m.sinceTurn(st.StepFill)
-}
-
-// stepLine returns the line before step i, where page at is shown. The line fills
-// from its start, or empties from its end. Without movement it changes color as
-// a whole.
-func (m *Form) stepLine(st *Styles, i, at int) string {
-	share := func(filled float64) float64 { return min(max(filled-float64(i-1), 0), 1) }
-	done := share(m.fill(st, at))
-	if !st.StepFill.Move {
-		was, is := share(m.filled), share(float64(at))
-		done = was + (is-was)*m.sinceTurn(st.StepFill)
-	}
-	from, to := st.StepLineStyle.GetForeground(), st.StepLineDone.GetForeground()
-	mixed := blend.Mixable(from, to)
-
-	var sb strings.Builder
-	n := ansi.StringWidth(st.StepLine)
-	for x := range n {
-		t := done
-		if st.StepFill.Move {
-			t = min(max(done*float64(n)-float64(x), 0), 1)
-		}
-		look := st.StepLineDone
-		switch {
-		case t >= 1:
-		case t <= 0, !mixed && t < 0.5:
-			look = st.StepLineStyle
-		case mixed:
-			look = look.Foreground(blend.Mix(from, to, t))
-		}
-		sb.WriteString(look.Render(ansi.Cut(st.StepLine, x, x+1)))
-	}
-	return sb.String()
-}
-
 // arriving moves in a page that a wizard just turned to.
 func (m *Form) arriving(st *Styles, c bloom.Child) bloom.Child {
-	t := m.sinceTurn(st.Page)
+	t := redraw.Progress(st.Page, m.turned, m.now())
 	if t >= 1 {
 		return c
 	}
@@ -578,7 +526,7 @@ func (m *Form) settle(f *bloom.Frame) {
 
 // head returns what's above the fields: the title, unless it's on the border, and
 // a wizard's steps.
-func (m *Form) head(st *Styles, w int) []part {
+func (m *Form) head(sc style.Scope, st *Styles, w int) []part {
 	var out []part
 	if title := m.titleText(st); title != nil && (!m.framed || st.Frame.GetBorderTopSize() == 0) {
 		row := bloom.Row(bloom.Fill(bloom.Row(bloom.Auto(title))))
@@ -588,60 +536,32 @@ func (m *Form) head(st *Styles, w int) []part {
 		out = append(out, part{child: row, h: 1})
 	}
 	if m.wizard && len(m.shownPages()) > 1 {
-		out = append(out, part{child: m.steps(st, w), h: 1, gap: 1})
+		steps, h := m.steps(st), 1
+		if l := st.Stepper.Look; l != nav.StepperInline && l != nav.StepperDots {
+			h = height(sc, steps, w)
+		}
+		out = append(out, part{child: steps, h: h, gap: 1})
 	}
 	return out
 }
 
-// steps returns the header of a wizard. Where the titles of all steps don't fit,
-// only that of the page that's shown is left.
-func (m *Form) steps(st *Styles, w int) bloom.Child {
+// steps returns the header of a wizard, with a step for each page. It's brought up
+// to date each time, because the program's own variables can decide which pages are
+// shown and which are valid.
+func (m *Form) steps(st *Styles) *nav.Stepper {
 	pages, at := m.shownPages(), m.Page()
-	lineW := ansi.StringWidth(st.StepLine)
-	full := (len(pages) - 1) * (lineW + 2)
-	short := full
+	steps := make([]nav.Step, len(pages))
 	for i, p := range pages {
-		full += 2 + ansi.StringWidth(p.title())
-		short++
-		if i == at {
-			short += 1 + ansi.StringWidth(p.title())
-		}
-	}
-	var row []bloom.Child
-	for i, p := range pages {
-		if short > w && i != at {
-			continue // not even the marks fit
-		}
-		look, reachable := st.StepTodo, i != at && !m.busy
+		steps[i] = nav.Step{Label: p.title(), State: nav.StepUpcoming}
 		switch {
 		case i == at:
-			look = st.StepCurrent
 		case p.tried && p.invalid():
-			look = st.StepInvalid
+			steps[i].State = nav.StepError
 		case p.tried || i < at && !p.invalid():
-			look = st.StepDone
+			steps[i].State = nav.StepDone
 		}
-		if len(row) > 0 {
-			row = append(row, bloom.Fixed(lineW+2, bloom.Text(" "+m.stepLine(st, i, at)+" ").NoWrap()))
-		}
-		title := ""
-		if full <= w || i == at {
-			title = p.title()
-		}
-		mark, name := bloom.Text(look.Mark).Style(look.MarkStyle), bloom.Text(title).Style(look.Title).Truncate()
-		if reachable {
-			name = name.HoverStyle(st.StepHover)
-		}
-		step := bloom.Row(bloom.Fixed(ansi.StringWidth(look.Mark), mark))
-		if title != "" {
-			step = bloom.Row(bloom.Fixed(ansi.StringWidth(look.Mark), mark), bloom.Auto(name)).Gap(1)
-		}
-		if reachable {
-			step = step.On(on.Click(func() tea.Cmd { return m.goTo(i) }))
-		}
-		row = append(row, bloom.Auto(step))
 	}
-	return bloom.Row(append(row, bloom.Space())...)
+	return m.stepper.SetSteps(steps...).Select(at).Styles(st.Stepper).Disabled(m.busy)
 }
 
 // invalid reports whether a field of p has an error.

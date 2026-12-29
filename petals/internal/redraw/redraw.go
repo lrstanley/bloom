@@ -11,6 +11,7 @@ package redraw
 import (
 	"time"
 
+	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -47,4 +48,18 @@ func Frames(after, d time.Duration) tea.Cmd {
 		cmds = append(cmds, After(d))
 	}
 	return tea.Batch(cmds...)
+}
+
+// Progress returns how far along tr is at now, from 0 to 1, if it began at start.
+// With a zero start, it's over.
+func Progress(tr style.Transition, start, now time.Time) float64 {
+	past := now.Sub(start)
+	if start.IsZero() || past >= tr.Duration {
+		return 1
+	}
+	t := float64(max(past, 0)) / float64(tr.Duration)
+	if tr.Ease != nil {
+		t = tr.Ease(t)
+	}
+	return t
 }

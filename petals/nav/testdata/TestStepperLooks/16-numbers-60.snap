@@ -1,0 +1,11 @@
+\x1b[32;1;7m ✓ \x1b[22;27m━━━━━━━━━━━━━━━\x1b[1;7m ✓ \x1b[22;27m━━━━━━━━━━━━━━━\x1b[34;1;7m 3 \x1b[90;22;27m───────────────(4)\x1b[m   
+\x1b[4mSource\x1b[m            \x1b[2mBuild\x1b[m             \x1b[1;4mSecrets\x1b[90;22;24m?\x1b[m          \x1b[90mReview\x1b[m
+                                                            
+\x1b[32;1;7m ✓ \x1b[22;27m━━━━━━━━━━━━━━━\x1b[31;1;7m ✗ \x1b[90;22;27m───────────────(3)───────────────(4)\x1b[m   
+\x1b[2mSource\x1b[m            \x1b[31;1mBuild\x1b[m             \x1b[90mSecrets?\x1b[m          \x1b[90mReview\x1b[m
+                                                            
+\x1b[34;1;7m 1 \x1b[90;22;27m───────────────\x1b[32;1;7m ✓ \x1b[90;22;27m───────────────(⊘)───────────────(4)\x1b[m   
+\x1b[1mSource\x1b[m            \x1b[2mBuild\x1b[m             \x1b[90mSecrets?\x1b[m          \x1b[90mReview\x1b[m
+                                                            
+\x1b[32;1;7m ✓ \x1b[22;27m━━━━━━━━━━━━━━━\x1b[1;7m ✓ \x1b[22;27m━━━━━━━━━━━━━━━\x1b[1;7m ✓ \x1b[22;27m━━━━━━━━━━━━━━━\x1b[1;7m ✓ \x1b[m   
+\x1b[2mSource\x1b[m            \x1b[2mBuild\x1b[m             \x1b[2mSecrets\x1b[90;22m?\x1b[m          \x1b[2mReview\x1b[m

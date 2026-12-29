@@ -10,6 +10,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/nav"
 	"charm.land/lipgloss/v2"
 )
 
@@ -34,13 +35,6 @@ func (p Placement) String() string {
 		return placementNames[p]
 	}
 	return "placement(" + strconv.Itoa(int(p)) + ")"
-}
-
-// StepLook is how a wizard's step looks in one state: its mark, and the styles
-// of the mark and of the title.
-type StepLook struct {
-	Mark             string
-	MarkStyle, Title lipgloss.Style
 }
 
 // Styles is how a [Form] looks. Make them with [DefaultStyles] or [StylesFor].
@@ -87,14 +81,8 @@ type Styles struct {
 	// Note is the text of a [Note].
 	Note lipgloss.Style
 
-	// These are the steps of a wizard: the pages that are filled in, the one
-	// that's shown, those to come, and those with an error. StepHover is the title
-	// of one under the pointer that a click goes to. StepLine joins them, in
-	// StepLineStyle, or in StepLineDone up to the page that's shown.
-	StepDone, StepCurrent, StepTodo, StepInvalid StepLook
-	StepHover                                    lipgloss.Style
-	StepLine                                     string
-	StepLineStyle, StepLineDone                  lipgloss.Style
+	// Stepper is the steps of a wizard, with their titles.
+	Stepper nav.StepperStyles
 
 	// Unsaved is the question that's asked before changes are discarded.
 	Unsaved lipgloss.Style
@@ -118,9 +106,8 @@ type Styles struct {
 	// pointer is on it.
 	Scrollbar, ScrollbarHover bloom.ScrollbarStyle
 
-	// Page is how a wizard's next page comes in, and StepFill how the line to its
-	// step fills in.
-	Page, StepFill style.Transition
+	// Page is how a wizard's next page comes in.
+	Page style.Transition
 }
 
 // DefaultStyles returns the styles for drawing on sc, in the [style.Primary]
@@ -158,14 +145,7 @@ func StylesFor(sc style.Scope, t style.Tone) Styles {
 		ErrorMark: "✗ ",
 		Note:      sc.Muted(),
 
-		StepDone:      StepLook{Mark: "✓", MarkStyle: sc.ToneText(style.Success), Title: sc.Muted()},
-		StepCurrent:   StepLook{Mark: "◉", MarkStyle: accent, Title: sc.Heading()},
-		StepTodo:      StepLook{Mark: "○", MarkStyle: sc.Subtle(), Title: sc.Subtle()},
-		StepInvalid:   StepLook{Mark: "✗", MarkStyle: danger.Bold(true), Title: danger},
-		StepHover:     sc.Text().Underline(true),
-		StepLine:      "────",
-		StepLineStyle: sc.Line(),
-		StepLineDone:  accent,
+		Stepper: style.Restyle(sc, nav.StepperStylesFor(sc, nav.StepperInline, t)),
 
 		Unsaved: sc.ToneText(style.Warning).Bold(true),
 
@@ -179,7 +159,6 @@ func StylesFor(sc style.Scope, t style.Tone) Styles {
 		Scrollbar:      bloom.ScrollbarStyle{ThumbStyle: sc.LineStrong()},
 		ScrollbarHover: bloom.ScrollbarStyle{ThumbStyle: sc.Text()},
 
-		Page:     sc.Theme().Motion(style.MotionChange),
-		StepFill: sc.Theme().Motion(style.MotionFeedback),
+		Page: sc.Theme().Motion(style.MotionChange),
 	}
 }

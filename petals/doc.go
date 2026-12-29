@@ -33,8 +33,8 @@
 //     toolbar, with toggles, split buttons, and a menu of what doesn't fit.
 //   - [bloomfx.dev/petals/form] arranges inputs and controls as labeled fields,
 //     checks them, and submits them, on one page or as a wizard.
-//   - [bloomfx.dev/petals/nav] is for moving around a program with tabs and
-//     breadcrumbs, and for showing its state in a status bar.
+//   - [bloomfx.dev/petals/nav] is for moving around a program with tabs,
+//     breadcrumbs and steps, and for showing its state in a status bar.
 //   - [bloomfx.dev/petals/nav/menu] is a menu of actions, for a right click
 //     or a button, with submenus.
 //   - [bloomfx.dev/petals/nav/palette] is a command palette, which searches

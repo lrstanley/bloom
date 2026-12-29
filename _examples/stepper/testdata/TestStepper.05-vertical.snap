@@ -1,0 +1,16 @@
+                                                                            
+  ✓ Source                  ╭────────────────────────────────────────────╮  
+  ┃ acme/api · main         │                                            │  
+  ✓ Build                   │  Is this right?                            │  
+  ┃ built in 4.1s           │  It replaces the 2 replicas in fra, one    │  
+  ⊘ Secrets optional        │  at a time.                                │  
+  ┃ 3 to copy from staging  │                                            │  
+  ◉ Review                  │                                            │  
+    2 replicas in fra       │                                            │  
+                            │                                            │  
+                            │                                            │  
+                            │          Back  backspace   Deploy  enter   │  
+                            │                                            │  
+                            ╰────────────────────────────────────────────╯  
+                                                                            
+ ↑ switch step · v look · tab next · q quit                                 

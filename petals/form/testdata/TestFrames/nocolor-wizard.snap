@@ -1,6 +1,6 @@
 ╭─ \x1b[1mNew service ?\x1b[m ────────────────────────────────────────\x1b[2m step 2 of 2 \x1b[m─╮
 │                                                                      │
-│  \x1b[1;3m✗\x1b[m \x1b[1;3mBasics\x1b[m \x1b[1m────\x1b[m \x1b[1m◉\x1b[m \x1b[1mNetwork\x1b[m                                             │
+│  \x1b[1;3m✗\x1b[m \x1b[1;3mBasics\x1b[m ━━━━ \x1b[1m◉\x1b[m \x1b[1mNetwork\x1b[m                                             │
 │                                                                      │
 │    \x1b[2mPort\x1b[m   \x1b[4m \x1b[1m−\x1b[22m   443   \x1b[1m+\x1b[22m \x1b[m                                              │
 │           \x1b[2;3mPorts below 1024 need root.\x1b[m                                │

@@ -1,0 +1,11 @@
+\x1b[1;7m ✓ \x1b[m━━━━━━━━━━━━━━━\x1b[1;7m ✓ \x1b[m━━━━━━━━━━━━━━━\x1b[1;7m 3 \x1b[m───────────────\x1b[2;3m(4)\x1b[m   
+\x1b[4mSource\x1b[m            \x1b[2mBuild\x1b[m             \x1b[1;4mSecrets\x1b[22;24;2;3m?\x1b[m          \x1b[2;3mReview\x1b[m
+                                                            
+\x1b[1;7m ✓ \x1b[m━━━━━━━━━━━━━━━\x1b[1;7m ✗ \x1b[m───────────────\x1b[2;3m(3)\x1b[m───────────────\x1b[2;3m(4)\x1b[m   
+\x1b[2mSource\x1b[m            \x1b[1;3mBuild\x1b[m             \x1b[2;3mSecrets?\x1b[m          \x1b[2;3mReview\x1b[m
+                                                            
+\x1b[1;7m 1 \x1b[m───────────────\x1b[1;7m ✓ \x1b[m───────────────\x1b[2;3m(⊘)\x1b[m───────────────\x1b[2;3m(4)\x1b[m   
+\x1b[1mSource\x1b[m            \x1b[2mBuild\x1b[m             \x1b[2;3mSecrets?\x1b[m          \x1b[2;3mReview\x1b[m
+                                                            
+\x1b[1;7m ✓ \x1b[m━━━━━━━━━━━━━━━\x1b[1;7m ✓ \x1b[m━━━━━━━━━━━━━━━\x1b[1;7m ✓ \x1b[m━━━━━━━━━━━━━━━\x1b[1;7m ✓ \x1b[m   
+\x1b[2mSource\x1b[m            \x1b[2mBuild\x1b[m             \x1b[2mSecrets\x1b[3m?\x1b[m          \x1b[2mReview\x1b[m

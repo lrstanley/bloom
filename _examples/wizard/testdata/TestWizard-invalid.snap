@@ -5,7 +5,7 @@
                                                                                     
   ╭─ New service ? ──────────────────────────────────────────────── step 2 of 3 ─╮  
   │                                                                              │  
-  │  ✓ Basics ──── ◉ Network ──── ○ Rollout                                      │  
+  │  ✓ Basics ━━━━ ◉ Network ──── ○ Rollout                                      │  
   │                                                                              │  
   │         Port*   −  8080   +                                                  │  
   │                                                                              │  

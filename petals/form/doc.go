@@ -72,12 +72,13 @@
 //
 // [Form.Wizard] shows one top-level section at a time, with a header of steps:
 //
-//	✓ Basics ──── ◉ Network ──── ○ Rollout
+//	✓ Basics ━━━━ ◉ Network ──── ○ Rollout
 //
 // A page has to be valid before the next one shows. Going back is always possible,
 // with a key, the button, or a click on a step. A section with [Group.When] can be
 // skipped. The same form works both ways, so a program can offer it as a wizard
-// at first and as a single page later.
+// at first and as a single page later. The steps are a [nav.Stepper], whose styles
+// are in [Styles].
 //
 // # Looks
 //
