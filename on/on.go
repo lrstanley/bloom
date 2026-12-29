@@ -151,9 +151,11 @@ func (h Handler) Handle(e Event) (tea.Cmd, bool) {
 // [Press] handler, Pass leaves the key to the program, as described in
 // [bloom.Root.Key].
 //
+// A [Drag] stays with the node it started on, and Pass only leaves its click to
+// the nodes around, as described there.
+//
 // For the other kinds, Pass is the same as nil. [Hover], [Down], and
-// [ClickOutside] already run for every node they apply to, and [Drag] stays
-// with the node it started on.
+// [ClickOutside] already run for every node they apply to.
 //
 // [bloom.Root.Key]: https://pkg.go.dev/bloomfx.dev/bloom#Root.Key
 func Pass() tea.Msg { return nil }
@@ -255,6 +257,12 @@ func Hover(fn func(over bool) tea.Cmd) Handler {
 // Drag runs fn when the left button goes down over the node, and each time
 // the pointer moves while the button is held, wherever the pointer is. When
 // the button comes up, fn runs once more with Done set.
+//
+// A drag takes the press it starts with. When the button comes up without the
+// pointer having moved, that is a click on the node and the nodes inside it,
+// but not on the nodes around it, so a slider can be in a row that can be
+// clicked. To leave that click to the nodes around, return [Pass] when Done is
+// set. Once the pointer has moved, nothing is clicked.
 //
 // A drag follows its node from frame to frame by the node's ID. A node
 // without an ID is followed by where it is inside the nearest node with an

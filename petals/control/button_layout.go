@@ -62,12 +62,9 @@ func (b *Button) Layout(ctx bloom.Context) bloom.Child {
 	if b.status != feedback.Allowed {
 		tip = feedback.Tip(b.status, b.why)
 	}
-	// The drag below presses. This keeps the click from the nodes around, such as an
-	// accordion's header, also while the button is disabled.
-	node := bloom.Box(lk.Box, bloom.Text(sb.String()).NoWrap()).ID(b.id).Tooltip(tip, b.tipOpts...).
-		On(on.Click(func() tea.Cmd { return nil }))
+	node := bloom.Box(lk.Box, bloom.Text(sb.String()).NoWrap()).ID(b.id).Tooltip(tip, b.tipOpts...)
 	if b.disabled {
-		return bloom.Row(bloom.Auto(node))
+		return bloom.Row(bloom.Auto(node.On(ignored)))
 	}
 	node = node.TooltipOpen((b.tipOpen || b.pinned()) && tip != "").On(
 		on.Hover(func(over bool) tea.Cmd {

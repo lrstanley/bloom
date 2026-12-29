@@ -218,12 +218,16 @@ func (m *Number) number(st *NumberStyles, ink lipgloss.Style, shown string, p nu
 	node := bloom.Row(parts...).ID(m.id.Sub("value"))
 	switch {
 	case m.disabled:
-		return node.On(on.Click(func() tea.Cmd { return nil })) // as its buttons do
+		return node.On(ignored)
 	case drafting:
 		return node
 	}
 	return node.On(on.Drag(m.scrub), on.ClickAt(func(e on.Event) tea.Cmd { m.edit(e.X - lead); return nil }))
 }
+
+// ignored is the handler of the parts of a disabled number. Pressing them does
+// nothing, to the nodes around the number either.
+var ignored = on.Drag(func(on.Event) tea.Cmd { return nil })
 
 // button returns the button that steps in direction dir, drawn on fill.
 func (m *Number) button(st *NumberStyles, fill lipgloss.Style, dir float64) bloom.Child {
@@ -231,10 +235,9 @@ func (m *Number) button(st *NumberStyles, fill lipgloss.Style, dir float64) bloo
 	if dir < 0 {
 		s, name = st.Less, "less"
 	}
-	// The drag presses. This keeps the click from the nodes around.
-	node := bloom.Text(s).NoWrap().ID(m.id.Sub(name)).On(on.Click(func() tea.Cmd { return nil }))
+	node := bloom.Text(s).NoWrap().ID(m.id.Sub(name))
 	if m.disabled {
-		return node.Style(style.Onto(st.ButtonDisabled, fill))
+		return node.On(ignored).Style(style.Onto(st.ButtonDisabled, fill))
 	}
 	node = node.On(on.Drag(m.press(dir)))
 	switch {
@@ -254,12 +257,10 @@ func (m *Number) trackNode(st *NumberStyles) bloom.Child {
 		done, rest, knob = st.LabelDisabled, st.LabelDisabled, st.LabelDisabled
 	}
 	at := int(math.Round((m.Value() - m.lo) / (m.hi - m.lo) * float64(m.track-1)))
-	// The drag slides. This keeps the click from the nodes around.
 	node := bloom.Text(done.Render(strings.Repeat(st.TrackDone, at)) + knob.Render(st.Knob) +
-		rest.Render(strings.Repeat(st.TrackRest, m.track-1-at))).NoWrap().ID(m.id.Sub("track")).
-		On(on.Click(func() tea.Cmd { return nil }))
+		rest.Render(strings.Repeat(st.TrackRest, m.track-1-at))).NoWrap().ID(m.id.Sub("track"))
 	if m.disabled {
-		return node
+		return node.On(ignored)
 	}
 	return node.On(on.Drag(m.slide))
 }

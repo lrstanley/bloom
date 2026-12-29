@@ -538,15 +538,18 @@ func TestButtonTakesClick(t *testing.T) {
 	b := NewButton("Go").OnPress(func() tea.Cmd { pressed++; return nil })
 	ui := bloom.New()
 	click := func(x int) {
-		ui.Render(20, 1, bloom.Row(b, bloom.Space()).On(on.Click(func() tea.Cmd { row++; return nil })))
+		hit := func() tea.Cmd { row++; return nil }
+		ui.Render(20, 1, bloom.Row(b, bloom.Space()).On(on.Click(hit), on.DoubleClick(hit)))
 		ui.Update(down(x, 0))
 		ui.Update(up(x, 0))
 	}
 	click(1)
+	click(1) // in time for a double click
 	b.Disabled(true)
 	click(1)
-	if pressed != 1 || row != 0 {
-		t.Errorf("the button was pressed %d times, want 1, and the row clicked %d times, want 0", pressed, row)
+	click(1)
+	if pressed != 2 || row != 0 {
+		t.Errorf("the button was pressed %d times, want 2, and the row clicked %d times, want 0", pressed, row)
 	}
 	click(15)
 	if row != 1 {

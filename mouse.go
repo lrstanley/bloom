@@ -137,12 +137,14 @@ type heldClick struct {
 
 // press is the button that is down and the nodes it went down on. click is
 // the node that takes its click, and double the node that takes its double
-// click. Their handlers run when the button comes up on them again.
+// click. Their handlers run when the button comes up on them again. drag is
+// the node whose drag took the press, if any. The nodes around it aren't
+// clicked.
 type press struct {
-	button        tea.MouseButton
-	click, double nodeKey
-	ok, doubleOK  bool
-	hold          bool // the click is held back, as it may become a double click
+	button              tea.MouseButton
+	click, double, drag nodeKey
+	ok, doubleOK        bool
+	hold                bool // the click is held back, as it may become a double click
 }
 
 // mouseEvent is the OnMouse handler of the view that [Root.View] made for
@@ -321,9 +323,16 @@ func (r *Root) pressLeft(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Poi
 
 // release runs the click handlers of the node that pr went down on, if the
 // button came up on the node too. When they pass the click on, the handlers
-// of the nodes around it run.
+// of the nodes around it run. When a drag took the press, no click or double
+// click handler runs further out than the node dragged.
 func (r *Root) release(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Point, pr press, chain []int) []tea.Cmd {
 	s := &r.mouse
+	if pr.drag != (nodeKey{}) {
+		// When the node is gone, such as a button that its press removed,
+		// what is left under the pointer isn't clicked.
+		dragged := func(i int) bool { return f.entries[i].key == pr.drag }
+		chain = chain[:slices.IndexFunc(chain, dragged)+1]
+	}
 	if from := f.from(chain, pr.click); pr.ok && from != nil {
 		if pr.hold {
 			cmds = append(cmds, r.holdClick(f, from, msg, p))
@@ -510,7 +519,11 @@ func (r *Root) dragEvent(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Poi
 	}
 	e := s.drag.event(msg, p, f.from(chain, s.drag.key) != nil)
 	e.Start, e.Done = s.dragStart, done
-	return run(cmds, s.drag.handlers, kindsOf(on.KindDrag), e)
+	cmds, took := runTook(cmds, s.drag.handlers, kindsOf(on.KindDrag), e)
+	if done && took && s.press.button == tea.MouseLeft {
+		s.press.drag = s.drag.key
+	}
+	return cmds
 }
 
 // endDrag ends the drag that is going on, if any.

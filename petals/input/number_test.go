@@ -609,12 +609,14 @@ func TestNumberTakesClick(t *testing.T) {
 	r, row := bloom.New(), 0
 	for i, part := range []string{"less", "more", "track", "less", "more", "track", "value"} {
 		in.Disabled(i >= 3)
-		r.ViewSize(40, 1, bloom.Row(in).On(on.Click(func() tea.Cmd { row++; return nil })))
+		hit := func() tea.Cmd { row++; return nil }
+		r.ViewSize(40, 1, bloom.Row(in).On(on.Click(hit), on.DoubleClick(hit)))
 		at, ok := r.Frame().Rect(in.ID().Sub(part))
 		if !ok {
 			t.Fatalf("the %s isn't drawn", part)
 		}
 		r.ClickAt(at.Min.X, at.Min.Y)
+		r.ClickAt(at.Min.X, at.Min.Y) // in time for a double click
 		if row != 0 {
 			t.Errorf("a click on the %s clicked the row", part)
 		}

@@ -177,10 +177,9 @@ func (m *Slider) readoutWidth() int {
 // beside it. at is the column of a vertical track in node.
 func (m *Slider) sliding(node bloom.TextNode, st *SliderStyles, n, at int) bloom.Child {
 	id := m.id.Sub("track")
-	// The drag slides. This keeps the click from the nodes around.
-	node = node.ID(id).On(on.Click(func() tea.Cmd { return nil }))
+	node = node.ID(id)
 	if m.disabled {
-		return node
+		return node.On(ignored)
 	}
 	node = node.On(on.Drag(m.onDrag))
 	if !m.grab.on {

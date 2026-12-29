@@ -152,7 +152,8 @@ The handler that takes the event gets it relative to its own node, as though it 
 `MiddleClick`, `DoubleClick`, `Press`, `Scroll`, `ScrollAt`, and `Mouse`. A `Press` run by <kbd>enter</kbd> or
 <kbd>space</kbd> that passes leaves the key unused, as [`m.ui.Key`](https://pkg.go.dev/bloomfx.dev/bloom#Root.Key) reports it. A left click goes to the next
 `Click`, `ClickAt`, or `Press`, whichever it is. `Hover`, `Down`, and `ClickOutside` already run for every node
-they're on, and a drag stays with the node it started on: they take `on.Pass` as `nil`. Events never pass out of a
+they're on, and take `on.Pass` as `nil`. A drag stays with the node it started on, but its handler can pass on
+[the click it would otherwise take](#drag-something-that-can-be-clicked). Events never pass out of a
 [modal layer](/layers/dialogs).
 
 Return `on.Pass` as it is, like `tea.Quit`. `tea.Batch(on.Pass)` is still `on.Pass`, but batched with any other
@@ -262,6 +263,28 @@ release gets lost, such as outside the window. bloom follows the dragged node fr
 without one, by where it is in the nearest node with an ID around it, or in the whole tree when there's none. Give a
 node that moves around in the tree while it's dragged an ID, or put it in one that has one: the title bar of a
 window whose layer has an ID stays the same node as the window is brought to the front.
+
+### Drag something that can be clicked
+
+A drag takes the press it starts with, so pressing a slider in a row doesn't click the row. When the button comes up
+without the pointer having moved, only the dragged node and the nodes in it are clicked, with `Click` and
+`DoubleClick` alike. Once the pointer has moved, nothing is.
+
+For a handle that does nothing until it's moved, return `on.Pass` when `e.Done` is set, and a click on it goes to
+what's around it:
+
+```go
+grip := bloom.Text("⠿").On(on.Drag(func(e on.Event) tea.Cmd {
+	m.move(e.Screen.Sub(e.Start))
+	if e.Done {
+		return on.Pass // if it didn't move, this is a click on the card
+	}
+	return nil
+}))
+card := bloom.Row(grip, body).On(on.Click(m.open))
+```
+
+### Drag something that moves
 
 To drag something that moves, such as a window by its title bar, remember where it was when the button went down,
 and move it by as much as the pointer has moved since, `e.Screen.Sub(e.Start)`. The

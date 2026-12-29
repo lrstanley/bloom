@@ -110,6 +110,24 @@ func TestMousePicksRange(t *testing.T) {
 	}
 }
 
+// Picking the days of a range doesn't click what's around the calendar.
+func TestMouseRangeTakesClick(t *testing.T) {
+	t.Parallel()
+
+	b, row := newBoard(t, NewRangeCalendar().Clock(clock)), 0
+	b.draw = func() string {
+		return b.ui.Render(54, 12, bloom.Row(b.m).On(
+			on.Click(func() tea.Cmd { row++; return nil }),
+			on.DoubleClick(func() tea.Cmd { row++; return nil }),
+		))
+	}
+	x, y := b.at("10", 0)
+	b.click(x, y, 0)
+	if sent := b.click(x, y, 0); len(sent) != 1 || row != 0 {
+		t.Errorf("sent %v, and the row was clicked %d times, want 0", sent, row)
+	}
+}
+
 func TestMouseDragsRange(t *testing.T) {
 	t.Parallel()
 

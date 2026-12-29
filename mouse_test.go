@@ -1389,3 +1389,88 @@ func TestDragIsNotAClick(t *testing.T) {
 	r.Update(release(0, 0))
 	expect(t, &l, "click")
 }
+
+// TestDragTakesPress checks that a press on a node with a drag handler, let go
+// in place, clicks that node and the nodes in it, but not the nodes around it.
+func TestDragTakesPress(t *testing.T) {
+	t.Parallel()
+
+	var l log
+	now := time.Unix(1, 0)
+	r := New(WithClock(func() time.Time { return now }))
+	press := func(x int) {
+		r.Update(down(x, 0))
+		r.Update(release(x, 0))
+	}
+	drag := func(cmd tea.Cmd) on.Handler { return on.Drag(func(on.Event) tea.Cmd { return cmd }) }
+	draw := func(inner ...on.Handler) {
+		now = now.Add(time.Minute) // too late for a double click with what came before
+		r.Render(10, 1, Row(Fixed(4, Row(Text("in").On(inner...))), Fixed(6, Text("beside"))).
+			On(on.Click(l.add("row")), on.DoubleClick(l.add("row double"))))
+	}
+
+	// Neither the click nor the double click reaches the row.
+	draw(drag(nil))
+	press(0)
+	press(0)
+	expect(t, &l)
+	// They do on the rest of the row.
+	press(6)
+	press(6)
+	expect(t, &l, "row", "row", "row double")
+
+	// The node's own handlers still run.
+	draw(drag(nil), on.Click(l.add("own")), on.DoubleClick(l.add("own double")))
+	press(0)
+	press(0)
+	expect(t, &l, "own", "own", "own double")
+
+	// A click passed on from there stops at the node too.
+	draw(drag(nil), on.Click(func() tea.Cmd { return on.Pass }))
+	press(0)
+	expect(t, &l)
+	press(6)
+	expect(t, &l, "row")
+
+	// A drag that passes leaves the press to the row.
+	draw(drag(on.Pass))
+	press(0)
+	press(0)
+	expect(t, &l, "row", "row", "row double")
+
+	// Another button still clicks the row, during the drag as well.
+	r.Render(10, 1, Row(Text("in").On(drag(nil))).On(on.RightClick(l.add("right"))))
+	r.Update(down(0, 0))
+	r.Update(tea.MouseClickMsg{Button: tea.MouseRight})
+	r.Update(release(0, 0))
+	r.Update(tea.MouseReleaseMsg{Button: tea.MouseRight})
+	expect(t, &l, "right")
+}
+
+// TestDragTakesPressAcrossNodes checks which nodes a press clicks when they
+// aren't the ones that it went down on, or are around the one dragged.
+func TestDragTakesPressAcrossNodes(t *testing.T) {
+	t.Parallel()
+
+	var l log
+	r := New()
+	nop := on.Drag(func(on.Event) tea.Cmd { return nil })
+
+	// A node in the one dragged is clicked.
+	r.Render(10, 1, Row(Row(Text("in").On(on.Click(l.add("in")))).On(nop)).On(on.Click(l.add("row"))))
+	r.Update(down(0, 0))
+	r.Update(release(0, 0))
+	expect(t, &l, "in")
+
+	// The press removes the node, such as a button that goes away. The row it
+	// was in isn't clicked.
+	row := func(parts ...Child) Child { return Row(parts...).ID("row").On(on.Click(l.add("row"))) }
+	r.Render(10, 1, row(Text("in").ID("in").On(nop)))
+	r.Update(down(0, 0))
+	r.Render(10, 1, row(Text("gone").ID("gone")))
+	r.Update(release(0, 0))
+	expect(t, &l)
+	r.Update(down(0, 0))
+	r.Update(release(0, 0))
+	expect(t, &l, "row")
+}

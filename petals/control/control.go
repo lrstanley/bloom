@@ -10,7 +10,9 @@ import (
 	"unicode/utf8"
 
 	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -86,3 +88,7 @@ func mnemonicIn(label, k string) mnemonic {
 	}
 	return mnemonic{}
 }
+
+// ignored is the handler of a disabled control. Pressing the control does
+// nothing, to the nodes around it either.
+var ignored = on.Drag(func(on.Event) tea.Cmd { return nil })

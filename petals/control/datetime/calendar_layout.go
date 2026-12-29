@@ -117,8 +117,6 @@ func (m *Calendar) Layout(ctx bloom.Context) bloom.Child {
 		if m.ranges {
 			days = days.On(
 				on.Drag(func(e on.Event) tea.Cmd { return m.drag(e, g.at(e.X, e.Y)) }),
-				// The drag picks. This keeps the click from the nodes around.
-				on.Click(func() tea.Cmd { return nil }),
 				// The range that's being picked follows the pointer.
 				on.Mouse(func(e on.Event) tea.Cmd { m.hover = g.at(e.X, e.Y); return on.Pass }),
 				on.Hover(func(over bool) tea.Cmd {

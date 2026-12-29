@@ -459,16 +459,18 @@ func TestSliderTakesClick(t *testing.T) {
 
 	row := 0
 	hs := newSliderHarness(t, NewSlider(), 11, 1)
-	hs.view = bloom.Row(hs.s).On(on.Click(func() tea.Cmd { row++; return nil }))
+	hit := func() tea.Cmd { row++; return nil }
+	hs.view = bloom.Row(hs.s).On(on.Click(hit), on.DoubleClick(hit))
 	hs.draw()
 	at, _ := hs.r.Frame().Rect(hs.s.ID().Sub("track"))
-	hs.send(down(at.Min.X+1, at.Min.Y), up(at.Min.X+1, at.Min.Y))
+	press := []tea.Msg{down(at.Min.X+1, at.Min.Y), up(at.Min.X+1, at.Min.Y)}
+	hs.send(append(press, press...)...) // twice, in time for a double click
 	if len(hs.changes) == 0 || row != 0 {
 		t.Errorf("changed %q, and the row was clicked %d times, want 0", hs.changes, row)
 	}
 	hs.s.Disabled(true)
 	hs.draw()
-	hs.send(down(at.Min.X+1, at.Min.Y), up(at.Min.X+1, at.Min.Y))
+	hs.send(append(press, press...)...)
 	if row != 0 {
 		t.Error("a click on the disabled slider clicked the row")
 	}
