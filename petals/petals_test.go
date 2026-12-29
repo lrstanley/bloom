@@ -23,6 +23,7 @@ import (
 	"bloomfx.dev/petals/control/toolbar"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/feedback/toast"
+	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/styled"
@@ -215,6 +216,16 @@ func looks() map[string]look {
 			func() bloom.Child { return datetime.NewDurationField().Look(datetime.Underline) },
 			func(sc style.Scope) bloom.Child {
 				return datetime.NewDurationField().Styles(datetime.DurationFieldStylesFor(sc, datetime.Underline))
+			},
+		},
+		"form": {
+			func() bloom.Child {
+				return form.New(form.Field("Name", input.NewText())).Title("New").Tone(style.Info).
+					SubmitLabel("").CancelLabel("").Framed(true)
+			},
+			func(sc style.Scope) bloom.Child {
+				return form.New(form.Field("Name", input.NewText().Styles(input.DefaultStyles(sc)))).Title("New").
+					Styles(form.StylesFor(sc, style.Info)).SubmitLabel("").CancelLabel("").Framed(true)
 			},
 		},
 		"progress": {

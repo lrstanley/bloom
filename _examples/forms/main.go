@@ -5,9 +5,11 @@
 // Command forms shows a profile form with stacked confirmation dialogs, in
 // the style of vex.
 //
-// The inputs are focusable and show the terminal cursor. The language field
-// is a combo, from the dropdown petal. It suggests the languages that match
-// what is typed, in a menu that floats below it.
+// The form is the form petal's, which labels the inputs, wires up their keys
+// and focus, and has the buttons that save and reset them. It's bound to
+// a struct, so the program never reads the inputs. The language field is
+// a combo, from the dropdown petal. It suggests the languages that match what is
+// typed, in a menu that floats below it.
 //
 // Saving asks for confirmation in a modal dialog. If a profile was saved
 // before, a second dialog is stacked on top and asks again. Each dialog is a
@@ -15,15 +17,14 @@
 // focus back to where it was. The top dialog recolors everything beneath it,
 // as vex does, and the second one springs into place.
 //
-// The inputs are the input petal's, which handle editing, the cursor, and
-// the mouse themselves. Text pasted in the terminal goes to the focused
-// one. The combo keeps its menu in a layer of its own layout, so the
-// program never gathers the menu into its overlay. The buttons are the
-// control petal's, which handle enter, space, and clicks themselves, and
-// flash when pressed.
+// The combo keeps its menu in a layer of its own layout, so the program never
+// gathers the menu into its overlay. The dialogs' buttons are the control
+// petal's, which handle enter, space, and clicks themselves, and flash when
+// pressed.
 //
-// Keys: tab and shift+tab move focus, typing edits the focused input, and
-// enter or space presses the focused button. Up and down move through the
+// Keys: tab and shift+tab move focus, enter goes to the next input, and ctrl+s
+// saves from any of them. Typing edits the focused input, and enter or space
+// presses the focused button. Up and down move through the
 // suggested languages, enter or a click picks one, and tab takes the ghost
 // text. Esc closes the top dialog, and ctrl+c quits. A click outside a
 // dialog closes it.
@@ -49,31 +50,32 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/feedback/toast"
+	"bloomfx.dev/petals/form"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
 )
 
-// The IDs of the form's inputs and of all the buttons, which are the nodes
-// that can take focus. A button shows its ID as its label.
+// The IDs of the form's inputs and of the dialogs' buttons, which can take
+// focus. A button shows its ID as its label.
 const (
 	fieldName     bloom.ID = "name"
 	fieldEmail    bloom.ID = "email"
 	fieldLanguage bloom.ID = "language"
 
-	buttonReset     bloom.ID = "reset"
-	buttonSave      bloom.ID = "save"
 	buttonCancel    bloom.ID = "cancel"
 	buttonConfirm   bloom.ID = "confirm"
 	buttonBack      bloom.ID = "back"
 	buttonOverwrite bloom.ID = "overwrite"
 )
 
+// formProfile is the ID of the form. Its own buttons have IDs made from it.
+const formProfile bloom.ID = "profile"
+
 // The IDs of the focus scopes, which are never shown. The confirm and
 // overwrite dialogs share a name with one of their buttons, and NewID keeps
 // the IDs distinct.
 var (
-	scopeForm      = bloom.NewID("form")
 	scopeConfirm   = bloom.NewID("confirm")
 	scopeOverwrite = bloom.NewID("overwrite")
 )
@@ -83,7 +85,8 @@ type model struct {
 	st   styles
 	keys keys
 
-	form    *form
+	form    *form.Form
+	profile profile
 	toasts  *toast.Stack
 	buttons struct{ cancel, confirm, back, overwrite *control.Button } // the dialogs'
 
@@ -106,7 +109,7 @@ func newModel() *model {
 	// A click moves the focus before the handler of the clicked node runs.
 	// Tab moves it only if no binding in the layout takes the key first.
 	m.ui = bloom.New(bloom.WithTheme(m.st.theme), bloom.WithFocus(&m.focus))
-	m.form = newForm(m.st, &m.focus, m.askToSave)
+	m.form = newForm(&m.profile, &m.focus, m.askToSave)
 	// In each dialog, esc belongs to the button that backs out, and is shown
 	// on it.
 	m.buttons.cancel = newButton(style.Neutral, &m.focus, buttonCancel, m.closeTop).Key(m.keys.Close)
@@ -122,11 +125,11 @@ func (m *model) Init() tea.Cmd { return m.ui.Init() }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmds := []tea.Cmd{m.ui.Update(msg)}
-	// Text pasted in the terminal goes to the focused input. The language
-	// combo also has to notice when the focus has left it, which the keys
-	// handled above may have done.
+	// The form gives each message to its inputs, and notices what the keys handled
+	// above changed.
+	fcmd, _ := m.form.Update(msg, m.ui.Frame())
 	tcmd, _ := m.toasts.Update(msg)
-	cmds = append(cmds, m.form.Update(msg, m.ui.Frame()), tcmd, anim.Update(msg, &m.confirm, &m.overwrite, &m.drop))
+	cmds = append(cmds, fcmd, tcmd, anim.Update(msg, &m.confirm, &m.overwrite, &m.drop))
 	return m, tea.Batch(cmds...)
 }
 
@@ -188,11 +191,11 @@ func (m *model) dialogs() int {
 func (m *model) layout() bloom.Child {
 	status := fmt.Sprintf(
 		" focus: %s · in the form: %v · dialogs open: %d · saved %d times",
-		m.focus.Current(), m.focus.Within(m.ui.Frame(), scopeForm), m.dialogs(), m.saved,
+		m.focus.Current(), m.form.Focused(), m.dialogs(), m.saved,
 	)
 
 	base := bloom.Column(
-		bloom.Fill(bloom.Centered(bloom.Row(bloom.Fixed(60, m.form).ID(scopeForm).Scope()))),
+		bloom.Fill(bloom.Centered(bloom.Row(bloom.Fixed(60, m.form)))),
 		bloom.Fixed(1, bloom.Text(status).Style(m.st.statusBar)),
 	)
 	page := bloom.Overlay(base, m.layers()...).Keys(key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }))
@@ -204,11 +207,10 @@ func (m *model) layout() bloom.Child {
 // The language's menu isn't here, because it is a layer in the combo's
 // own layout.
 func (m *model) layers() []bloom.LayerNode {
-	profile := fmt.Sprintf("%s <%s>, %s",
-		m.form.value(fieldName), m.form.value(fieldEmail), m.form.value(fieldLanguage))
+	who := fmt.Sprintf("%s <%s>, %s", m.profile.name, m.profile.email, m.profile.language)
 	confirmBody := bloom.Column(
 		bloom.Text("Save profile?").Style(m.st.heading),
-		bloom.Text(profile),
+		bloom.Text(who),
 		bloom.Fixed(1, nil),
 		bloom.Row(bloom.Space(), m.buttons.cancel, m.buttons.confirm).Gap(2),
 	)

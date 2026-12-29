@@ -29,6 +29,8 @@
 //     from a calendar, and has fields for times and durations.
 //   - [bloomfx.dev/petals/control/toolbar] joins buttons into a group or a
 //     toolbar, with toggles, split buttons, and a menu of what doesn't fit.
+//   - [bloomfx.dev/petals/form] arranges inputs and controls as labeled fields,
+//     checks them, and submits them, on one page or as a wizard.
 //   - [bloomfx.dev/petals/nav] is for moving around a program with tabs, and
 //     for showing its state in a status bar.
 //   - [bloomfx.dev/petals/nav/menu] is a menu of actions, for a right click

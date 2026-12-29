@@ -1,0 +1,30 @@
+                                                                                    
+        ╭─ New service ? ──────────────────────────────────── step 2 of 3 ─╮        
+        │                                                                  │        
+        │  ✓ Basics ──── ◉ Network ──── ✓ Rollout                          │        
+        │                                                                  │        
+        │  ▎ Port*                                                         │        
+        │  ▎  −  8080   +                                                  │        
+        │                                                                  │        
+        │    Public                                                        │        
+        │    ━━━? reachable from the internet                              │        
+        │                                                                  │        
+        │    Domain*                                                       │        
+        │     api.example.com                                              │        
+        │    Its DNS record has to point here.                             │        
+        │                                                                  │        
+        │    Token                                                         │        
+        │                                                         ○ show   │        
+        │                                                                  │        
+        │                                                                  │        
+        │                                                                  │        
+        │                                                                  │        
+        │                                                                  │        
+        │                                                                  │        
+        │                                                                  │        
+        │                         Cancel esc   Back  pgup   Next  pgdown   │        
+        │                                                                  │        
+        ╰────────────────────────────────── tab next · shift+tab previous ─╯        
+                                                                                    
+                                                                                    
+ up/down step · enter next field · ctrl+s submit · esc cancel · ctrl+c quit · …     

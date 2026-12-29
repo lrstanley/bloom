@@ -33,10 +33,10 @@ func TestForms(t *testing.T) {
 	h.Key("enter").WaitNot("start typing").Sleep(demo.Hold(300 * time.Millisecond))
 
 	// The first save asks only once, then goes through.
-	h.Key("tab").Key("tab").Wait("focus: save").Key("enter").Wait("Save profile?").Wait("in the form: false")
+	h.Key("tab").Key("tab").Wait("focus: profile").Key("enter").Wait("Save profile?").Wait("in the form: false")
 	h.Sleep(demo.Hold(500 * time.Millisecond))
 	h.Key("tab").Wait("focus: cancel").Key("tab").Wait("focus: confirm").Key("enter")
-	h.Wait("Profile saved").Wait("focus: save").Sleep(demo.Hold(800 * time.Millisecond))
+	h.Wait("Profile saved").Wait("focus: profile").Sleep(demo.Hold(800 * time.Millisecond))
 	h.WaitNot("Profile saved") // the toast hides itself, which keeps the snapshot below steady
 
 	// The second save asks again, in a dialog on top.
@@ -46,7 +46,7 @@ func TestForms(t *testing.T) {
 
 	// Esc closes the top dialog, and a click outside closes the next one.
 	h.Key("esc").WaitNot("Overwrite the saved profile?").Wait("focus: confirm").Sleep(demo.Hold(1 * time.Second))
-	h.LeftClick(1, 1).WaitNot("Save profile?").Wait("focus: save").Sleep(demo.Hold(600 * time.Millisecond))
+	h.LeftClick(1, 1).WaitNot("Save profile?").Wait("focus: profile").Sleep(demo.Hold(600 * time.Millisecond))
 
 	h.Key("ctrl+c")
 	h.WaitFinished()

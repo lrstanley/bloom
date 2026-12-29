@@ -1,0 +1,40 @@
+╭─ \x1b[1mNew service ?\x1b[m ────────────────╮
+│                                │
+│ \x1b[1mBasics\x1b[m ─────────────────────── │
+│ \x1b[2;3mWhat it's called, and where it\x1b[m │
+│ \x1b[2;3mruns.\x1b[m                          │
+│ \x1b[1m▎\x1b[m \x1b[1mName\x1b[3m*\x1b[m                        │
+│ \x1b[1m▎\x1b[m \x1b[7m \x1b[2;3mmy-service\x1b[22m                \x1b[23m \x1b[m │
+│   \x1b[2;3mLowercase letters, digits\x1b[m    │
+│   \x1b[2;3mand dashes.\x1b[m                  │
+│                                │
+│ \x1b[1;3m▌\x1b[m \x1b[1;3mRegion*\x1b[m                      │
+│ \x1b[1;3m▌\x1b[m  \x1b[1;2;3;4mChoose…\x1b[m               \x1b[4m \x1b[1;3m✗\x1b[22;23m \x1b[1;2;3m▾\x1b[m  │
+│ \x1b[1;3m▌\x1b[m \x1b[1;3mrequired\x1b[m                     │
+│                                │
+│ \x1b[1mNetwork\x1b[m ────────────────────── │
+│   \x1b[2mPort\x1b[m                         │
+│   \x1b[4m \x1b[1m−\x1b[22m   443   \x1b[1m+\x1b[22m \x1b[m                │
+│   \x1b[2;3mPorts below 1024 need root.\x1b[m  │
+│                                │
+│   \x1b[2;3mDomain\x1b[m                       │
+│    \x1b[2;3mapi.example.com           \x1b[m  │
+│                                │
+│   \x1b[2mPublic\x1b[m                       │
+│   \x1b[1m━━━?\x1b[m reachable from the int… │
+│                                │
+│ \x1b[2mTraffic is billed by the\x1b[m       │
+│ \x1b[2mgigabyte.\x1b[m                      │
+│                                │
+│ \x1b[1;3m▌\x1b[m \x1b[2m[ ]\x1b[m I accept the terms of t… │
+│   \x1b[1;3m✗ required\x1b[m                   │
+│                                │
+│    Cancel esc  \x1b[1;7m Create \x1b[22mctrl+s\x1b[1m \x1b[m │
+│                                │
+╰────────────────────────────────╯
+                                  
+                                  
+                                  
+                                  
+                                  
+                                  

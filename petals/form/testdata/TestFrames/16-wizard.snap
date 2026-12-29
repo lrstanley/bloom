@@ -1,0 +1,30 @@
+\x1b[90m╭─\x1b[m \x1b[1mNew service\x1b[33;22m ?\x1b[m \x1b[90m────────────────────────────────────────\x1b[39;2m step 2 of 2 \x1b[90;22m─╮\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m  \x1b[31;1m✗\x1b[m \x1b[31mBasics\x1b[m \x1b[34m────\x1b[m \x1b[34m◉\x1b[m \x1b[1mNetwork\x1b[m                                             \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m    \x1b[2mPort\x1b[m   \x1b[4m \x1b[1;7m−\x1b[22;27m   443   \x1b[1;7m+\x1b[22;27m \x1b[m                                              \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m           \x1b[90mPorts below 1024 need root.\x1b[m                                \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m  \x1b[90mDomain\x1b[m    \x1b[90mapi.example.com                                        \x1b[m   \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m  \x1b[2mPublic\x1b[m   \x1b[34m━━━\x1b[1m?\x1b[m reachable from the internet                           \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m  \x1b[2mTraffic is billed by the gigabyte.\x1b[m                                  \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m          \x1b[31m▌\x1b[39;2m[ ]\x1b[m I accept the terms of the service                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m           \x1b[31m✗ required\x1b[m                                                 \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m  \x1b[31m✗ the server can't be reached\x1b[m                                       \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                             Cancel esc  \x1b[1m Back \x1b[mpgup\x1b[1m \x1b[m \x1b[34;1;7m Create \x1b[22mctrl+s\x1b[1m \x1b[m  \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                                                      \x1b[90m│\x1b[m
+\x1b[90m╰──────────────────────────────────────\x1b[m \x1b[1mtab\x1b[90;22m next · \x1b[39;1mshift+tab\x1b[90;22m previous\x1b[m \x1b[90m─╯\x1b[m
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
