@@ -301,6 +301,49 @@ func ExampleSliderStylesFor() {
 	// ████████┃░░░░░░░░░░░░
 }
 
+// A score in words, which the user picks by a click or a key.
+func ExampleNewRating() {
+	words := []string{"not rated", "awful", "poor", "fine", "good", "superb"}
+	service := control.NewRating().ShowValue(true).SetValue(3).
+		Format(func(v float64) string { return words[int(v)] }).
+		OnChange(func(msg control.RatingMsg) tea.Cmd {
+			fmt.Println("rated", msg.Value)
+			return nil
+		})
+	fmt.Println(show(service, 20, 1))
+	service.Rate(4)
+	fmt.Println(show(service, 20, 1))
+	// Output:
+	// ★★★☆☆ fine
+	// rated 4
+	// ★★★★☆ good
+}
+
+// An average, which can't be changed, to the nearest half.
+func ExampleRating_ReadOnly() {
+	average := control.NewRating().ReadOnly(true).SetValue(4.4).ShowValue(true).Count(1284)
+	fmt.Println(show(average, 24, 1))
+	// Output:
+	// ★★★★½ 4.4 (1,284)
+}
+
+// Every look of a rating, and one with symbols of its own.
+func ExampleRatingStylesFor() {
+	sc := style.Default().Scope
+	for _, look := range control.RatingLooks() {
+		st := control.RatingStylesFor(sc, look, look.Tone())
+		fmt.Println(show(control.NewRating().Styles(st).ReadOnly(true).SetValue(3.5), 10, 1))
+	}
+	st := control.RatingStylesFor(sc, control.RatingDots, style.Success)
+	st.Glyphs = control.RatingGlyphs{Full: "■", Half: "◧", Empty: "□"}
+	fmt.Println(show(control.NewRating().Styles(st).ReadOnly(true).SetValue(3.5), 10, 1))
+	// Output:
+	// ★★★½☆
+	// ♥♥♥½♡
+	// ●●●◐○
+	// ■■■◧□
+}
+
 // A group under a select-all, which is mixed while only some of its items
 // are checked. Flipping it checks every item that can be changed. Billing
 // can't be changed, so the select-all stays mixed.

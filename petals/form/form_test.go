@@ -39,6 +39,7 @@ func TestBind(t *testing.T) {
 	day := datetime.NewDate(2026, time.November, 10)
 	ab := []dropdown.Option[string]{{Value: "a"}, {Value: "b"}}
 	text, area, secret, number, slider := input.NewText(), input.NewArea(), input.NewSecret(), input.NewNumber(), control.NewSlider()
+	rating := control.NewRating().Half(true)
 	named, signed, span, toggle := input.NewText(), input.NewNumber(), control.NewRange(), control.NewSwitch("")
 	choice := control.NewChoice(control.Option[string]{Value: "a"}, control.Option[string]{Value: "b"})
 	sel, combo := dropdown.New(ab...), dropdown.NewCombo(ab...)
@@ -57,6 +58,7 @@ func TestBind(t *testing.T) {
 		"uint16": {Field("x", number), uint16(80), func() { number.SetValue(65535) }, uint16(65535)},
 		"int8":   {Field("x", signed), int8(4), func() { signed.SetValue(-3) }, int8(-3)},
 		"slider": {Field("x", slider), float32(10), func() { slider.SetValue(40) }, float32(40)},
+		"rating": {Field("x", rating), 3.5, func() { rating.SetValue(4) }, 4.0},
 		"range":  {Field("x", span), [2]float64{10, 20}, func() { span.SetRange(20, 70) }, [2]float64{20, 70}},
 		"toggle": {Field("x", toggle), true, func() { toggle.SetChecked(false) }, false},
 		"choice": {Field("x", choice), "b", func() { choice.SetValue("a") }, "a"},

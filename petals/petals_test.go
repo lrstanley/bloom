@@ -103,6 +103,14 @@ func looks() map[string]look {
 					Styles(control.SliderStylesFor(sc, control.BlockTrack, style.Info, style.Danger))
 			},
 		},
+		"rating": {
+			func() bloom.Child {
+				return control.NewRating().SetValue(3).Look(control.RatingDots).Tone(style.Success)
+			},
+			func(sc style.Scope) bloom.Child {
+				return control.NewRating().SetValue(3).Styles(control.RatingStylesFor(sc, control.RatingDots, style.Success))
+			},
+		},
 		"toolbar": {
 			func() bloom.Child {
 				return toolbar.New(toolbar.Item{Label: "one", Kind: menu.Radio, On: true}, toolbar.Item{Label: "two"}).

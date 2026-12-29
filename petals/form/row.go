@@ -16,7 +16,7 @@ import (
 // Control is a petal that a [Field] can hold: one that takes the keyboard focus.
 // C is the petal's own type, which FocusFrom returns for chaining.
 //
-// The input petals are controls, as are the toggle, choice, slider and button
+// The input petals are controls, as are the toggle, choice, slider, rating and button
 // of the control petals, the select and combo of dropdown, and the date picker.
 // A component of the program's own is one too if it has these methods.
 //
@@ -240,8 +240,8 @@ func Field[C Control[C]](label string, c C) *Row {
 // for a text input or a combo that takes free text, a *bool for a toggle, a *T for
 // a choice or a select of T, a *datetime.Date or a *datetime.Range for a date
 // picker, a *datetime.Time or a *[time.Duration] for the fields that take those.
-// A number input or a slider takes a pointer to any type of number, and a *[2]float64 takes both
-// ends of a slider's range. A value that nothing is picked for is the zero value.
+// A number input, a slider or a rating takes a pointer to any type of number, and
+// a *[2]float64 takes both ends of a slider's range. A value that nothing is picked for is the zero value.
 //
 // The field starts with the variable's value. If that's the zero value, the
 // field keeps the one it has, and the variable gets that. So a default can be set

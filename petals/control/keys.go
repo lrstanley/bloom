@@ -119,3 +119,31 @@ func DefaultSliderKeyMap() SliderKeyMap {
 
 // Registered so that a [key.Map] knows the slider's IDs.
 var _ = key.Register(DefaultSliderKeyMap())
+
+// RatingKeyMap holds the keys a [Rating] handles while it has focus.
+type RatingKeyMap struct {
+	// Less and More take a step down and up. Up and down are left to the
+	// nodes around the rating, for example a form.
+	Less, More key.Binding
+	// Set picks a score. Its first key is for 1, its second for 2, and so on.
+	// Keys past the highest score do nothing.
+	Set key.Binding
+	// Clear goes back to no score, and Max to the highest.
+	Clear, Max key.Binding
+}
+
+// DefaultRatingKeyMap returns left and right, and h and l, to step, the
+// digits to pick a score, 0, home and backspace to clear it, and end for the
+// highest.
+func DefaultRatingKeyMap() RatingKeyMap {
+	return RatingKeyMap{
+		Less:  key.New("rating.less", "less", "left", "h").WithGroup("step").WithOrder(-1),
+		More:  key.New("rating.more", "more", "right", "l").WithGroup("step").WithOrder(-1),
+		Set:   key.New("rating.set", "rate", "1", "2", "3", "4", "5", "6", "7", "8", "9").WithOrder(-1),
+		Clear: key.New("rating.clear", "clear", "0", "home", "backspace").WithSecondary(),
+		Max:   key.New("rating.max", "highest", "end").WithSecondary(),
+	}
+}
+
+// Registered so that a [key.Map] knows the rating's IDs.
+var _ = key.Register(DefaultRatingKeyMap())

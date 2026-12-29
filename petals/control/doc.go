@@ -3,7 +3,7 @@
 // the LICENSE file.
 
 // Package control holds the petals for choices and forms: buttons, choices,
-// checkboxes, switches and sliders.
+// checkboxes, switches, sliders and ratings.
 //
 //   - [Button] is a clickable action that shows its key. It comes in the
 //     variants and tones every petal shares.
@@ -12,6 +12,7 @@
 //   - [Toggle] is a checkbox or a switch, used alone or in a [Group] under
 //     a select-all.
 //   - [Slider] picks a number, or a range of them, along a track.
+//   - [Rating] is a score in stars, hearts or dots, to pick or only to show.
 //
 // For example:
 //
@@ -26,6 +27,9 @@
 //	wrap := control.NewSwitch("Wrap lines").FocusFrom(&m.focus).OnChange(m.setWrap)
 //
 //	volume := control.NewSlider().Label("Volume").FocusFrom(&m.focus).OnChange(m.setVolume)
+//
+//	score := control.NewRating().FocusFrom(&m.focus).OnChange(m.setScore)
+//	average := control.NewRating().ReadOnly(true).SetValue(4.2).ShowValue(true).Count(1284)
 //
 // # Button looks
 //
@@ -394,6 +398,66 @@
 //
 // Where colors can't show, the characters still tell the fill, the thumb and
 // the rest of the track apart.
+//
+// # Rating looks
+//
+// [Rating.Look] draws a rating with one of three sets of symbols, each in
+// a tone that suits it unless [Rating.Tone] sets another. Symbols that the
+// score doesn't reach are hollow, so it can be read without colors.
+//
+//	stars   ★★★½☆
+//	hearts  ♥♥♥½♡
+//	dots    ●●●◐○
+//
+// [Rating.Max] sets how many symbols there are. [Rating.ShowValue] puts the
+// score after them, as [Rating.Format] writes it, for example "3 of 5" or
+// "good". When there's no room, the count is dropped first, then the score.
+//
+// [Rating.ReadOnly] only shows a score, such as an average, to the nearest
+// half. [Rating.Count] adds how many scores it's an average of:
+//
+//	★★★★☆ 4.2 (1,284)
+//
+// # Rating
+//
+// While the pointer is over the symbols, they fill up to it, and what
+// a click would add is in a style of its own. A click picks that score, and
+// a click on the score there is clears it. The wheel steps the rating while
+// it has focus.
+//
+// With [Rating.Half] steps, the symbols are a cell apart, and the space
+// before a symbol is for half of it. The first symbol has no space before
+// it, so 0.5 needs the wheel or a key. A symbol that is two cells wide, such
+// as an emoji, needs no space, because each of its cells is a half.
+//
+// When the user changes a rating, it runs [Rating.OnChange], or sends
+// a [RatingMsg] if OnChange isn't set. A program sets the score with
+// [Rating.SetValue], which sends nothing. A score of 0 means that there's
+// none.
+//
+// The rating's bindings work while it has focus. They are in
+// [DefaultRatingKeyMap], with these IDs:
+//
+//	rating.less   left, h             a step less
+//	rating.more   right, l            a step more
+//	rating.set    1 to 9              that score
+//	rating.clear  0, home, backspace  no score
+//	rating.max    end                 the highest score
+//
+// Nothing about a rating moves on its own, so it has no Update.
+//
+// # Rating styles
+//
+// [RatingStyles] holds the symbols, how each part looks in each state, and
+// the space between them. Make it with [RatingStylesFor] a look and a tone,
+// and set it with [Rating.Styles] or [Rating.StylesFunc]. For symbols of
+// your own, change its Glyphs:
+//
+//	score.StylesFunc(func(sc style.Scope) control.RatingStyles {
+//		st := control.RatingStylesFor(sc, control.RatingDots, style.Success)
+//		st.Glyphs = control.RatingGlyphs{Full: "■", Half: "◧", Empty: "□"}
+//		return st
+//	})
 //
 // [style.Scope]: https://pkg.go.dev/bloomfx.dev/bloom/style#Scope
 // [style.Tone]: https://pkg.go.dev/bloomfx.dev/bloom/style#Tone

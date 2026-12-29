@@ -294,3 +294,35 @@ func TestSliderLooks(t *testing.T) {
 		}
 	}
 }
+
+// ratings draws ratings in look, on sc, in each state worth drawing: at
+// rest, focused, with the pointer over a higher and a lower score, with half
+// steps, read-only with a count, and disabled.
+func ratings(sc style.Scope, look RatingLook) bloom.Child {
+	mk := func(v float64) *Rating {
+		return NewRating().Styles(RatingStylesFor(sc, look, look.Tone())).SetValue(v).ShowValue(true)
+	}
+	focused, higher, lower := mk(3), mk(2), mk(4)
+	focused.Focus()
+	higher.hover, lower.hover = 4, 2
+	return bloom.Column(
+		mk(3), focused, higher, lower, mk(3.5).Half(true),
+		mk(4.4).ReadOnly(true).Count(1284), mk(3).Disabled(true),
+	)
+}
+
+func TestRatingLooks(t *testing.T) {
+	t.Parallel()
+
+	for depth, sc := range depths() {
+		for _, look := range RatingLooks() {
+			for _, w := range []int{24, 10} {
+				t.Run(fmt.Sprintf("%s-%s-%d", depth, look, w), func(t *testing.T) {
+					t.Parallel()
+					// The dots are characters that spinners are made of.
+					snapshot.RequireEqual(t, bloom.New().Render(w, 7, ratings(sc, look)), snapshot.WithSpinners(true))
+				})
+			}
+		}
+	}
+}

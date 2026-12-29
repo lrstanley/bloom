@@ -51,6 +51,10 @@ func TestOwnFocusInPane(t *testing.T) {
 			"slider", func() bloom.Child { return NewSlider().Label("Volume") },
 			func(c bloom.Child) { c.(*Slider).Focus() }, func(c bloom.Child) { c.(*Slider).Blur() },
 		},
+		{
+			"rating", func() bloom.Child { return NewRating() },
+			func(c bloom.Child) { c.(*Rating).Focus() }, func(c bloom.Child) { c.(*Rating).Blur() },
+		},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
