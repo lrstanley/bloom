@@ -10,8 +10,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
@@ -22,6 +20,7 @@ import (
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/capital"
 	"bloomfx.dev/petals/internal/match"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
@@ -487,7 +486,7 @@ func (m *Model) actions() []Command {
 			seen[id] = true
 			out = append(out, Command{
 				ID:      id,
-				Title:   capitalize(h.Label),
+				Title:   capital.First(h.Label),
 				Detail:  category(id),
 				Group:   group,
 				Binding: h.Binding,
@@ -507,16 +506,7 @@ func category(id string) string {
 	if !ok {
 		return ""
 	}
-	return capitalize(name)
-}
-
-// capitalize returns s with its first letter in upper case.
-func capitalize(s string) string {
-	r, n := utf8.DecodeRuneInString(s)
-	if n == 0 {
-		return s
-	}
-	return string(unicode.ToUpper(r)) + s[n:]
+	return capital.First(name)
 }
 
 // Close closes the palette, and reverts what its pages previewed.

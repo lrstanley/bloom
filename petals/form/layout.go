@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/redraw"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
@@ -97,13 +98,7 @@ func (m *Form) widest(st *Styles) int {
 	return w
 }
 
-// measure returns the size c takes at w cells wide, drawn on sc. The styles for sc
-// can have more padding than those of the default theme, for example.
-func measure(sc style.Scope, c bloom.Child, w int) bloom.Size {
-	return bloom.Measure(w, 0, bloom.Box(lipgloss.NewStyle(), c).Theme(sc))
-}
-
-func height(sc style.Scope, c bloom.Child, w int) int { return measure(sc, c, w).H }
+func height(sc style.Scope, c bloom.Child, w int) int { return fit.Size(sc, w, 0, c).H }
 
 // stack appends parts to dst, with the gaps between them.
 func stack(dst []bloom.Child, parts []part) []bloom.Child {
@@ -619,7 +614,7 @@ func buttonRow(sc style.Scope, w int, btns ...*control.Button) (p part, total in
 	p = part{h: 1, gap: 1}
 	from := len(btns)
 	for i, b := range slices.Backward(btns) {
-		size := measure(sc, b, w)
+		size := fit.Size(sc, w, 0, b)
 		if i < len(btns)-1 && total+1+size.W > w {
 			break
 		}

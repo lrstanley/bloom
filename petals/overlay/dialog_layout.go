@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/fit"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -159,15 +160,12 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	// its last column. The scrollbar needs one even if the box has no padding.
 	padR := max(st.Box.GetPaddingRight(), 1)
 	w := max(ctx.Width()-padR, 1)
-	measure := func(w, h int, c bloom.Child) bloom.Size {
-		// What a node measures can depend on its theme.
-		return bloom.Measure(w, h, bloom.Box(lipgloss.NewStyle(), c).Theme(ctx.Theme()))
-	}
+	sc := ctx.Theme()
 	var rows []bloom.Child
 	fixed := 0 // the rows that always show
 	inset := func(c bloom.Child) bloom.Child { return bloom.Row(bloom.Fill(c), bloom.Fixed(padR, nil)) }
 	keep := func(c bloom.Child) {
-		h := measure(w, 0, c).H
+		h := fit.Size(sc, w, 0, c).H
 		fixed += h
 		rows = append(rows, bloom.Auto(inset(c)).Min(h))
 	}
@@ -203,11 +201,11 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	if body != nil || d.input != nil {
 		blank(1, dropGap)
 	}
-	keep(d.buttonRow(w, measure))
+	keep(d.buttonRow(sc, w))
 	blank(st.Box.GetPaddingBottom(), dropPadding)
 
 	if body != nil {
-		h := d.contentHeight(st, w, measure)
+		h := d.contentHeight(sc, st, w)
 		rows[bodyAt] = bloom.Fill(d.scrolled(st, body, h, padR)).Min(max(min(h, minBody, ctx.Height()-fixed), 0))
 	}
 	return bloom.Column(rows...)
@@ -215,13 +213,13 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 
 // buttonRow returns the buttons at the right of a row w cells wide, or one
 // under the other if they don't fit in it.
-func (d *Dialog) buttonRow(w int, measure func(w, h int, c bloom.Child) bloom.Size) bloom.Child {
+func (d *Dialog) buttonRow(sc style.Scope, w int) bloom.Child {
 	bs := d.Buttons()
 	buttons := make([]bloom.Child, len(bs))
 	for i, b := range bs {
 		buttons[i] = b
 	}
-	if row := bloom.Row(buttons...).Gap(2); len(bs) == 1 || measure(0, 1, row).W <= w {
+	if row := bloom.Row(buttons...).Gap(2); len(bs) == 1 || fit.Size(sc, 0, 1, row).W <= w {
 		return bloom.Column(bloom.Auto(row).Align(bloom.End))
 	}
 	for i, b := range buttons {
@@ -267,13 +265,13 @@ type textHeight struct {
 }
 
 // contentHeight returns how many rows content takes in w cells.
-func (d *Dialog) contentHeight(st *DialogStyles, w int, measure func(w, h int, c bloom.Child) bloom.Size) int {
+func (d *Dialog) contentHeight(sc style.Scope, st *DialogStyles, w int) int {
 	now := textHeight{text: d.text, detail: d.detail, w: w}
 	now.pad[0], now.pad[1] = st.Text.GetFrameSize()
 	now.pad[2], now.pad[3] = st.Detail.GetFrameSize()
 	now.rows = d.texts.rows
 	if now != d.texts {
-		now.rows = measure(w, 0, bloom.Column(d.textRows(st)...)).H
+		now.rows = fit.Size(sc, w, 0, bloom.Column(d.textRows(st)...)).H
 		d.texts = now
 	}
 	h := now.rows
@@ -281,7 +279,7 @@ func (d *Dialog) contentHeight(st *DialogStyles, w int, measure func(w, h int, c
 		if h > 0 {
 			h++ // the blank row between them
 		}
-		h += measure(w, 0, d.body).H
+		h += fit.Size(sc, w, 0, d.body).H
 	}
 	return h
 }

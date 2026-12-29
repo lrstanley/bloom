@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/capital"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -232,7 +233,7 @@ func (m *Model) tabs() bloom.Child {
 		parts := make([]bloom.Child, 0, len(all))
 		for _, md := range all {
 			open := md.prefix == m.top().prefix
-			prefix, name := md.prefix, capitalize(md.name)
+			prefix, name := md.prefix, capital.First(md.name)
 			if width > ctx.Width() && !open && prefix != "" {
 				name = ""
 			}

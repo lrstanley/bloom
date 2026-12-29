@@ -6,11 +6,10 @@ package help
 
 import (
 	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/capital"
 )
 
 // Hint is a binding as help shows it. An Annotate function (see
@@ -64,9 +63,5 @@ func scopeName(s bloom.KeyScope) string {
 	if len(s.Bindings) > 0 {
 		name, _, _ = strings.Cut(s.Bindings[0].ID, ".")
 	}
-	r, n := utf8.DecodeRuneInString(name)
-	if n == 0 {
-		return ""
-	}
-	return string(unicode.ToUpper(r)) + name[n:]
+	return capital.First(name)
 }

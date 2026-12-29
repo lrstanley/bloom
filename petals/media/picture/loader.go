@@ -14,10 +14,9 @@ import (
 	"path"
 	"slices"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/petals/internal/capital"
 	"bloomfx.dev/petals/internal/decode"
 	"bloomfx.dev/petals/internal/safe"
 	tea "charm.land/bubbletea/v2"
@@ -267,10 +266,10 @@ func (l *Loader) count(p *Picture) {
 // reason returns err in a few words, as a sentence.
 func reason(err error) string {
 	text := safe.Reason(err)
-	if r, n := utf8.DecodeRuneInString(text); n > 0 {
-		return string(unicode.ToUpper(r)) + text[n:]
+	if text == "" {
+		return "Can't be read"
 	}
-	return "Can't be read"
+	return capital.First(text)
 }
 
 // open reads an image file, and turns the image the right way up.

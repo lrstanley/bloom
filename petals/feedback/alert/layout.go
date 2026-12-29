@@ -12,8 +12,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/fx"
-	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
+	"bloomfx.dev/petals/internal/fit"
 )
 
 // Slot returns the alert for a column or a row with a gap. While the alert is
@@ -61,16 +60,10 @@ func (a *Alert) Layout(ctx bloom.Context) bloom.Child {
 	}
 	if st.Motion.Move {
 		// The rest of the page glides as the alert unfolds from its top.
-		h := measure(ctx, ctx.Width(), 0, body).H
+		h := fit.Size(ctx.Theme(), ctx.Width(), 0, body).H
 		body = bloom.Column(bloom.Fixed(int(math.Ceil(float64(h)*p.Progress())), bloom.Scroll(body, 0)))
 	}
 	return bloom.Column(bloom.Present(p, body, fx.Fade{}))
-}
-
-// measure returns the size c takes in a w×h space, when it's drawn with the theme
-// of ctx. With another theme, the styles would be made again for every frame.
-func measure(ctx bloom.Context, w, h int, c bloom.Child) bloom.Size {
-	return bloom.Measure(w, h, bloom.Box(lipgloss.NewStyle(), c).Theme(ctx.Theme()))
 }
 
 // titled reports whether the title goes on the top line of the alert's box.
@@ -110,12 +103,7 @@ func (a *Alert) box(st *Styles, content bloom.Child) bloom.Child {
 // lead returns the row's first parts, which are the glyph and a space, or none
 // without a glyph.
 func (a *Alert) lead(st *Styles) (parts []bloom.Child, width int) {
-	g := cmp.Or(a.glyph, st.Glyph)
-	if g == "" {
-		return nil, 0
-	}
-	w := ansi.StringWidth(g)
-	return []bloom.Child{bloom.Fixed(w, bloom.Text(g).Style(st.Mark).NoWrap()), bloom.Fixed(1, nil)}, w + 1
+	return fit.Lead(cmp.Or(a.glyph, st.Glyph), st.Mark)
 }
 
 // tail returns parts with the × after them, if the alert has one.
@@ -124,7 +112,7 @@ func (a *Alert) tail(ctx bloom.Context, st *Styles, parts []bloom.Child) []bloom
 		return parts
 	}
 	x := a.closer.Label(st.CloseGlyph)
-	return append(parts, bloom.Fixed(measure(ctx, 0, 1, x).W, x))
+	return append(parts, bloom.Fixed(fit.Size(ctx.Theme(), 0, 1, x).W, x))
 }
 
 // actionRow returns the buttons beside each other, or on more rows if they
@@ -188,7 +176,7 @@ func (a *Alert) banner(ctx bloom.Context, st *Styles) bloom.Child {
 	}
 	actions := a.actionRow()
 	beside := a.tail(ctx, st, append(slices.Clip(parts), bloom.Fixed(1, nil), bloom.Auto(actions)))
-	if ctx.Width() <= 0 || measure(ctx, 0, 0, bloom.Row(beside...)).W <= ctx.Width() {
+	if ctx.Width() <= 0 || fit.Size(ctx.Theme(), 0, 0, bloom.Row(beside...)).W <= ctx.Width() {
 		return bloom.Row(beside...)
 	}
 	return bloom.Column(
@@ -197,41 +185,20 @@ func (a *Alert) banner(ctx bloom.Context, st *Styles) bloom.Child {
 	)
 }
 
-// minText is the fewest cells of a [Line]'s text that show.
-const minText = 8
-
-// line lays everything out in one row, as wide as it needs. If it doesn't fit,
-// the text is cut. Once less than minText cells of it would show, it's in the
-// title's tooltip instead, and the title is cut.
+// line lays everything out in one row, as wide as it needs (see [fit.Line]).
 func (a *Alert) line(ctx bloom.Context, st *Styles) bloom.Child {
 	parts, _ := a.lead(st)
-	sepW := ansi.StringWidth(st.Sep)
-	sep := func() bloom.Child { return bloom.Fixed(sepW, bloom.Text(st.Sep).Style(st.SepStyle).NoWrap()) }
-
 	said := a.title != "" || a.text != ""
 	var end []bloom.Child
 	for i, b := range a.actions {
 		if said || i > 0 {
-			end = append(end, sep())
+			end = append(end, fit.Sep(st.Sep, st.SepStyle))
 		}
-		end = append(end, bloom.Fixed(measure(ctx, 0, 1, b).W, b))
+		end = append(end, bloom.Fixed(fit.Size(ctx.Theme(), 0, 1, b).W, b))
 	}
-	end = a.tail(ctx, st, end)
-
-	titleW, least := ansi.StringWidth(a.title), min(ansi.StringWidth(a.text), minText)
-	taken := measure(ctx, 0, 1, bloom.Row(slices.Concat(parts, end)...)).W
-	fits := ctx.Width() <= 0 || taken+titleW+sepW+least <= ctx.Width()
-	title := bloom.Text(a.title).Style(st.Title).Truncate()
-	text := bloom.Text(a.text).Style(st.Text).Truncate()
-	switch {
-	case a.title == "":
-		parts = append(parts, bloom.Auto(text))
-	case a.text == "":
-		parts = append(parts, bloom.Auto(title))
-	case fits:
-		parts = append(parts, bloom.Fixed(titleW, title), sep(), bloom.Auto(text))
-	default:
-		parts = append(parts, bloom.Auto(title.Tooltip(a.title+st.Sep+a.text)))
+	return fit.Line{
+		Lead: parts, End: a.tail(ctx, st, end),
+		Title: a.title, Text: a.text, Sep: st.Sep,
+		TitleStyle: st.Title, TextStyle: st.Text, SepStyle: st.SepStyle,
 	}
-	return bloom.Row(append(parts, end...)...)
 }
