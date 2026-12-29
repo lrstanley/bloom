@@ -1,11 +1,11 @@
-bloomfx.dev/bloom v0.0.0-alpha.19 h1:U8E4tu2W73CbQxgIfyVPHkfb6hOtskWysmZ2dJ3CJbM=
-bloomfx.dev/bloom v0.0.0-alpha.19/go.mod h1:sOJ6nJx4NWyrrI0sZxnz3pb82NnXtXTrpcbq9oXOcBc=
-bloomfx.dev/petals v0.0.0-alpha.19 h1:gaFQ/XYKRL0CgiW6rlRg5txYD298TBs8EMosAQlKZa0=
-bloomfx.dev/petals v0.0.0-alpha.19/go.mod h1:ujt1bzhypVkAkhU2sqYN00WmA5QXMwKrOseTHZ3tHtE=
-charm.land/bubbletea/v2 v2.2.0 h1:qeO/8WGuwjkiptxsa381BxIDvAiRs+/AIwK65KQhfIA=
-charm.land/bubbletea/v2 v2.2.0/go.mod h1:iQhXpKZdI+MYXzldkoJx/bV/EbGGvw3yrgyaqK5s+No=
+bloomfx.dev/bloom v0.0.0-alpha.20 h1:Qt+195Dvx4AzQiErN+Ylb8SG6tl94WAtv6r6FmA7euQ=
+bloomfx.dev/bloom v0.0.0-alpha.20/go.mod h1:g//rEg77gEZ9InV+Waxu+kgKCwc5hWeb2ozwPTV3EYU=
+bloomfx.dev/petals v0.0.0-alpha.20 h1:o18ITQGJjABxEvsWRx2KPXnWI7qmNSbQCmBEV0KdMhk=
+bloomfx.dev/petals v0.0.0-alpha.20/go.mod h1:b6EFLCFc4zA3GJVkO56i1KZcHyPbkaFRJEr1nZCjLRg=
 charm.land/bubbletea/v2 v2.4.2 h1:8gy/kFCFrVEalaWATT7x8rSxza2wxnc1j7gxiM1i2OM=
 charm.land/bubbletea/v2 v2.4.2/go.mod h1:qVjikwd5HDmxFMgqFuHDjLk9Q9drsqUPYb/JlyCu7R0=
+charm.land/cvt v1.0.0 h1:w+G3wT0fV/nty77xUGJdz8oe4poWadUVgodt5Dpw+ME=
+charm.land/cvt v1.0.0/go.mod h1:OLYWGXOZMWQ4//ZktSScq43CbXduTU/294zdknIrlRI=
 charm.land/lipgloss/v2 v2.1.1 h1:F+vKWis9Kz3MFRsbICSDFtT1ZwVL+8f+36Dtg+OpKwc=
 charm.land/lipgloss/v2 v2.1.1/go.mod h1:k79y/56yThpkJvbwyrcHr8MyZF42e84Q5fW9Ibu6LFc=
 getsteep.dev/steep v0.0.0-alpha.20 h1:PkdZO7f82Kn9L3jTP3grMl/BZJsZnf/WIakDekUhVlE=
@@ -18,8 +18,6 @@ github.com/bits-and-blooms/bitset v1.24.6 h1:qcrftZUVBIwfs+m+nhoCBAPT+ZPZZjti8Sb
 github.com/bits-and-blooms/bitset v1.24.6/go.mod h1:7hO7Gc7Pp1vODcmWvKMRA9BNmbv6a/7QIWpPxHddWR8=
 github.com/charmbracelet/colorprofile v0.4.3 h1:QPa1IWkYI+AOB+fE+mg/5/4HRMZcaXex9t5KX76i20Q=
 github.com/charmbracelet/colorprofile v0.4.3/go.mod h1:/zT4BhpD5aGFpqQQqw7a+VtHCzu+zrQtt1zhMt9mR4Q=
-github.com/charmbracelet/ultraviolet v0.0.0-20261125122737-8ed499892fb4 h1:+qSOCXQdH9dkIYGlh21aTN5ee1+KCZAWtrRNTwyLTjI=
-github.com/charmbracelet/ultraviolet v0.0.0-20261125122737-8ed499892fb4/go.mod h1:aJDVk+WOVM1K04rdc/71PMPoUGfjxjhvXfP3Pjz1Zio=
 github.com/charmbracelet/ultraviolet v0.0.0-20261229025949-248a43a2084f h1:rp7jctf3ywh6NCTX3LiF3SnOsOYi9+BJv6f8TYtp8bI=
 github.com/charmbracelet/ultraviolet v0.0.0-20261229025949-248a43a2084f/go.mod h1:aJDVk+WOVM1K04rdc/71PMPoUGfjxjhvXfP3Pjz1Zio=
 github.com/charmbracelet/x/ansi v0.12.0 h1:jnU2i7TOTBWrXQdkkQ8JUEDUkQDIR+ED2zRlh+XqcC0=
@@ -28,6 +26,8 @@ github.com/charmbracelet/x/conpty v0.2.0 h1:eKtA2hm34qNfgJCDp/M6Dc0gLy7e07YEK4qA
 github.com/charmbracelet/x/conpty v0.2.0/go.mod h1:fexgUnVrZgw8scD49f6VSi0Ggj9GWYIrpedRthAwW/8=
 github.com/charmbracelet/x/exp/golden v0.0.0-20250806222409-83e3a29d542f h1:pk6gmGpCE7F3FcjaOEKYriCvpmIN4+6OS/RD0vm4uIA=
 github.com/charmbracelet/x/exp/golden v0.0.0-20250806222409-83e3a29d542f/go.mod h1:IfZAMTHB6XkZSeXUqriemErjAWCCzT0LwjKFYCZyw0I=
+github.com/charmbracelet/x/exp/ordered v0.1.0 h1:55/qLwjIh0gL0Vni+QAWk7T/qRVP6sBf+2agPBgnOFE=
+github.com/charmbracelet/x/exp/ordered v0.1.0/go.mod h1:5UHwmG+is5THxMyCJHNPCn2/ecI07aKNrW+LcResjJ8=
 github.com/charmbracelet/x/term v0.2.2 h1:xVRT/S2ZcKdhhOuSP4t5cLi5o+JxklsoEObBSgfgZRk=
 github.com/charmbracelet/x/term v0.2.2/go.mod h1:kF8CY5RddLWrsgVwpw4kAa6TESp6EB5y3uxGLeCqzAI=
 github.com/charmbracelet/x/termios v0.1.1 h1:o3Q2bT8eqzGnGPOYheoYS8eEleT5ZVNYNy8JawjaNZY=

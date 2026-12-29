@@ -9,9 +9,9 @@ replace (
 )
 
 require (
-	bloomfx.dev/bloom v0.0.0-alpha.19
-	bloomfx.dev/petals v0.0.0-alpha.19
-	bloomfx.dev/petals/content/data/yaml v0.0.0-00010101000000-000000000000
+	bloomfx.dev/bloom v0.0.0-alpha.20
+	bloomfx.dev/petals v0.0.0-alpha.20
+	bloomfx.dev/petals/content/data/yaml v0.0.0-alpha.20
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1

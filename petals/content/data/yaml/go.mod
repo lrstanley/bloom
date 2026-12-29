@@ -3,8 +3,8 @@ module bloomfx.dev/petals/content/data/yaml
 go 1.27.3
 
 require (
-	bloomfx.dev/bloom v0.0.0-alpha.19
-	bloomfx.dev/petals v0.0.0-alpha.19
+	bloomfx.dev/bloom v0.0.0-alpha.20
+	bloomfx.dev/petals v0.0.0-alpha.20
 	github.com/charmbracelet/x/ansi v0.12.0
 	go.yaml.in/yaml/v4 v4.0.0
 )

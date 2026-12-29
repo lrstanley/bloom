@@ -3,7 +3,7 @@ module bloomfx.dev/petals
 go 1.27.3
 
 require (
-	bloomfx.dev/bloom v0.0.0-alpha.19
+	bloomfx.dev/bloom v0.0.0-alpha.20
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1
 	getsteep.dev/steep v0.0.0-alpha.20
