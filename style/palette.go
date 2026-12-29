@@ -212,6 +212,10 @@ type Palette struct {
 	Depth Depth `role:"-"`
 	// Dark is whether the background is dark.
 	Dark bool `role:"-"`
+	// Page is the color of the page's background where Background has no
+	// fill, because the terminal draws it. It is nil if the color is
+	// unknown. [WithTint] mixes into it.
+	Page color.Color `role:"-"`
 
 	Background  Ground `role:"@bg"`
 	Surface     Ground `role:"@surface"`

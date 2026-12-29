@@ -97,21 +97,13 @@ type Colors struct {
 // [tea.BackgroundColorMsg]: https://pkg.go.dev/charm.land/bubbletea/v2#BackgroundColorMsg
 // [tea.ForegroundColorMsg]: https://pkg.go.dev/charm.land/bubbletea/v2#ForegroundColorMsg
 func Derive(c Colors, d Depth) Palette {
-	var p Palette
 	switch {
 	case d >= DepthNone:
-		p = basic(c, true)
+		return basic(c, true)
 	case d == Depth16 || c.Bg == nil || c.Fg == nil:
-		p = basic(c, false)
-	default:
-		p = newDeriver(c, d).palette()
+		return basic(c, false)
 	}
-	// Something selected on the selected row, such as a chosen tab in it,
-	// takes the row's pressed shade, which is one step off the row.
-	// bubbletint's roles have no such shade, because a selected row can't be
-	// selected again there.
-	p.SelectedRow.Selected = p.SelectedRow.Active
-	return p
+	return newDeriver(c, d).palette()
 }
 
 // Minimum contrasts, as WCAG contrast ratios. bubbletint's roles use the
@@ -281,6 +273,7 @@ func basic(c Colors, mono bool) Palette {
 		sel.ControlHover, sel.OnControlHover = Swatch{}, Swatch{Attr: Underline}
 		sel.ControlActive = Swatch{Attr: Bold}
 	}
+	sel.Selected = sel.Active // as in selectedRow
 	return p
 }
 
@@ -345,14 +338,20 @@ func newDeriver(c Colors, d Depth) *deriver {
 	for _, t := range Tones() {
 		src := dr.toneOf(t)
 		if src.slot == nil {
-			for i, c := range [3]rgb{src.c, dr.hover(src.c), dr.active(src.c)} {
-				src.fill[i] = Swatch{Color: c.color()}
-				src.on[i] = Swatch{Color: dr.textOn(c, minColor).color()}
-			}
+			src = dr.filled(src)
 		}
 		dr.tones[t] = src
 	}
 	return dr
+}
+
+// filled returns src with the solid fills made from its color.
+func (d *deriver) filled(src toneSrc) toneSrc {
+	for i, c := range [3]rgb{src.c, d.hover(src.c), d.active(src.c)} {
+		src.fill[i] = Swatch{Color: c.color()}
+		src.on[i] = Swatch{Color: d.textOn(c, minColor).color()}
+	}
+	return src
 }
 
 // byDark returns ifDark on a dark background, and ifLight on a light one.
@@ -537,12 +536,13 @@ func (d *deriver) palette() Palette {
 	p := Palette{
 		Depth:       d.depth,
 		Dark:        d.dark,
+		Page:        bg.color(),
 		Background:  d.ground(bg),
 		Surface:     d.ground(surface),
 		Raised:      d.ground(raised),
 		Overlay:     d.ground(overlay),
 		Inset:       d.ground(d.sunken(bg)),
-		SelectedRow: d.ground(d.selected(bg)),
+		SelectedRow: d.selectedRow(),
 	}
 	if !d.c.Paint {
 		// The page keeps the terminal's own background and text color.
@@ -565,14 +565,19 @@ func (d *deriver) palette() Palette {
 			}
 		}
 	}
-	if d.depth == Depth256 {
-		p.each(func(s *Swatch) {
-			if c, ok := s.Color.(color.RGBA); ok {
-				s.Color = index256(rgbOf(c))
-			}
-		})
-	}
+	p.snap()
 	return p
+}
+
+// selectedRow returns every color that is drawn on the page's selected row.
+func (d *deriver) selectedRow() Ground {
+	g := d.ground(d.selected(d.bg))
+	// Something selected on the selected row, such as a chosen tab in it,
+	// takes the row's pressed shade, which is one step off the row.
+	// bubbletint's roles have no such shade, because a selected row can't be
+	// selected again there.
+	g.Selected = g.Active
+	return g
 }
 
 // ground returns every color that is drawn on g.
@@ -601,15 +606,22 @@ func (d *deriver) ground(g rgb) Ground {
 		Inset:           Swatch{Color: inset.color()},
 		InsetFocus:      d.insetFocus(inset),
 		OnInset:         Swatch{Color: d.textOn(inset, minFg).color()},
-		OnInsetDanger:   Swatch{Color: d.tones[Danger].c.guard(inset, minColor).color()},
-	}
-	if src := d.tones[Danger]; src.slot != nil {
-		out.OnInsetDanger = Swatch{Color: src.slot}
+		OnInsetDanger:   d.dangerOn(inset),
 	}
 	for _, t := range Tones() {
 		*out.Tone(t) = d.toneSet(t, g)
 	}
 	return out
+}
+
+// dangerOn returns the text of an invalid value in an input filled
+// with inset.
+func (d *deriver) dangerOn(inset rgb) Swatch {
+	src := d.tones[Danger]
+	if src.slot != nil {
+		return Swatch{Color: src.slot}
+	}
+	return Swatch{Color: src.c.guard(inset, minColor).color()}
 }
 
 // insetFocus returns the fill for an input that has focus. inset is the fill

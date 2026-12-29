@@ -26,7 +26,8 @@ type Styles[S any] struct {
 	motion anim.MotionLevel // the motion level s was made for, which transitions follow
 }
 
-// New returns a Styles that uses the petal's own styles, made by own. They
+// New returns a Styles that uses the petal's own styles, made by own and
+// changed by the theme's overrides (see [style.WithStyles]). They
 // are cached until [Styles.Reset] or [Styles.Refresh] is called, or until
 // the theme, the layer the petal is drawn on, or [anim.Motion] changes.
 func New[S any](own func(style.Scope) S) Styles[S] { return Styles[S]{own: own} }
@@ -110,7 +111,7 @@ func (s *Styles[S]) ref() *S {
 		return &s.s
 	}
 	if m := anim.Motion(); !s.ok || s.motion != m {
-		s.s, s.ok, s.motion = s.finished(s.own(s.sc)), true, m
+		s.s, s.ok, s.motion = s.finished(style.Restyle(s.sc, s.own(s.sc))), true, m
 	}
 	return &s.s
 }

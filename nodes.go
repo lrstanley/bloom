@@ -284,8 +284,31 @@ func Box(st lipgloss.Style, child Child) BoxNode { return BoxNode{style: st, chi
 //
 //	panel := m.ui.Theme().On(style.Surface)
 //	bloom.Box(panel.Fill().Padding(1, 2), m.list).Theme(panel)
+//
+// To change only part of the theme, use [BoxNode.Override].
 func (n BoxNode) Theme(sc style.Scope) BoxNode {
 	n.theme = sc
+	return n
+}
+
+// Override makes the components in the box draw with the changes of o. They
+// apply to the theme that the box would have without them, whether it comes
+// from the root, a box around it, or [BoxNode.Theme]. Boxes inside each
+// other therefore combine their overrides. The innermost wins where they
+// change the same thing, except that tints add up. A nil o changes nothing:
+//
+//	var prod = style.NewOverride(style.WithTone(style.Primary, style.Danger))
+//
+//	bloom.Box(lipgloss.NewStyle(), server).Override(prod)
+//
+// The box's own style is not changed. Give the box an empty style, and let a
+// component in it draw the frame with [Context.Theme].
+//
+// A box inside that is given [BoxNode.Theme] replaces the whole theme,
+// including o. To keep o there, start from [Context.Theme], as in
+// ctx.Theme().On(style.Raised), and not from the root's theme.
+func (n BoxNode) Override(o *style.Override) BoxNode {
+	n.override = o
 	return n
 }
 

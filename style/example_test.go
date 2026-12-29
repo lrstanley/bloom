@@ -48,7 +48,7 @@ func ExampleTerminal() {
 
 // Everything drawn on a layer is derived for that layer. Muted text on a
 // dialog is readable there, and a button stands out from the dialog.
-func ExampleTheme_On() {
+func ExampleScope_On() {
 	t := style.Default()
 	dialog := t.On(style.Raised)
 

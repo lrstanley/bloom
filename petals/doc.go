@@ -66,6 +66,19 @@
 //		return st
 //	})
 //
+// To change every petal in a part of the screen instead, put a box around
+// them with a [style.Override]. It can change the theme they are drawn with,
+// and the styles that petals of one kind make from it:
+//
+//	bracketed := style.NewOverride(style.WithStyles(func(_ style.Scope, st *control.ButtonStyles) {
+//		st.Open, st.Close = "‹", "›"
+//	}))
+//	bloom.Box(lipgloss.NewStyle(), m.buttons).Override(bracketed)
+//
+// Styles given to a petal itself win over an override. A petal that is
+// placed over the whole screen, such as a toast or the command palette, takes
+// only the root's theme.
+//
 // # Messages and keys
 //
 // Give every message to [bloom.Root.Update] first, then to each petal that

@@ -189,3 +189,45 @@ func TestContextTheme(t *testing.T) {
 		t.Error("a nil theme isn't the default one")
 	}
 }
+
+// Overrides change the theme that a box would have without them, so boxes
+// inside each other combine theirs, and keep the layer.
+func TestBoxOverride(t *testing.T) {
+	t.Parallel()
+
+	var got style.Scope
+	probe := LayoutFunc(func(ctx Context) Child { got = ctx.Theme(); return Text("x") })
+	box := func(c Child) BoxNode { return Box(lipgloss.NewStyle(), c) }
+	danger := style.NewOverride(style.WithTone(style.Primary, style.Danger))
+	double := style.NewOverride(style.WithBorder(lipgloss.DoubleBorder()))
+	theme := paintedTheme()
+	raised := theme.On(style.Raised)
+	r := New(WithTheme(theme))
+
+	for name, tt := range map[string]struct {
+		tree Child
+		want style.Scope
+	}{
+		"root":    {box(probe).Override(danger), theme.With(danger)},
+		"nil":     {box(probe).Override(nil), theme.Scope},
+		"nested":  {box(Column(box(probe).Override(double))).Override(danger), theme.With(danger).With(double)},
+		"layer":   {box(box(probe).Override(danger)).Theme(raised), raised.With(danger)},
+		"both":    {box(probe).Theme(raised).Override(danger), raised.With(danger)},
+		"replace": {box(box(probe).Theme(raised)).Override(danger), raised},
+		"overlay": {box(Overlay(Text("x"), Layer(probe))).Override(danger), theme.With(danger)},
+		"edge":    {Box(lipgloss.NewStyle().Border(lipgloss.NormalBorder()), Text("x")).Edge(Top, Start, probe).Override(danger), theme.With(danger)},
+	} {
+		got = style.Scope{}
+		for range 2 { // the second frame gives the same theme
+			r.Render(9, 5, tt.tree)
+			if got != tt.want {
+				t.Errorf("%s: it isn't the theme expected", name)
+			}
+		}
+	}
+
+	Render(5, 5, box(probe).Override(danger))
+	if got != style.Default().With(danger) {
+		t.Error("outside a root, it doesn't change the default theme")
+	}
+}

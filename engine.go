@@ -296,6 +296,9 @@ func (e *engine) build(c Child, parent, slot int) int {
 	if parent >= 0 {
 		b.inherit(&e.boxes[parent])
 	}
+	if o := b.meta.override; o != nil {
+		b.meta.theme = Context{theme: cmp.Or(b.meta.theme, e.theme)}.Theme().With(o)
+	}
 
 	_, grid := c.(GridNode)
 	start := len(e.stack)

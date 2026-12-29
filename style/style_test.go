@@ -75,41 +75,46 @@ func isRGB(c color.Color) bool {
 // their minimum contrast with what they are drawn on.
 func TestDeriveContrast(t *testing.T) {
 	t.Parallel()
-	const slack = 0.08 // for rounding to 8 bits per channel
 	for name, c := range samples {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			p := Derive(c, DepthTrue)
-			for _, l := range Layers() {
-				g := p.On(l)
-				fill := g.Fill.Color
-				if fill == nil {
-					fill = c.Bg
-				}
-				check := func(what string, s Swatch, under color.Color, floor float64) {
-					t.Helper()
-					if !isRGB(s.Color) || !isRGB(under) {
-						return
-					}
-					if got := contrast(s.Color, under); got < floor-slack {
-						t.Errorf("%s: %s: contrast %.2f, want at least %.2f", l, what, got, floor)
-					}
-				}
-				check("text", g.Text, fill, minText)
-				check("muted", g.Muted, fill, minText)
-				check("subtle", g.Subtle, fill, minSubtle)
-				check("line", g.Line, fill, minLine)
-				check("on control", g.OnControl, g.Control.Color, minText)
-				check("on inset", g.OnInset, g.Inset.Color, minText)
-				check("danger on inset", g.OnInsetDanger, g.Inset.Color, minColor)
-				for _, tn := range Tones() {
-					ts := g.Tone(tn)
-					check(tn.String()+" text", ts.Text, fill, minColor)
-					check(tn.String()+" on fill", ts.OnFill, ts.Fill.Color, minColor)
-					check(tn.String()+" on soft", ts.OnSoft, ts.Soft.Color, minColor)
-				}
-			}
+			checkContrast(t, Derive(c, DepthTrue))
 		})
+	}
+}
+
+// checkContrast checks the contrast on every layer of p.
+func checkContrast(t *testing.T, p Palette) {
+	t.Helper()
+	const slack = 0.08 // for rounding to 8 bits per channel
+	for _, l := range Layers() {
+		g := p.On(l)
+		fill := g.Fill.Color
+		if fill == nil {
+			fill = p.Page
+		}
+		check := func(what string, s Swatch, under color.Color, floor float64) {
+			t.Helper()
+			if !isRGB(s.Color) || !isRGB(under) {
+				return
+			}
+			if got := contrast(s.Color, under); got < floor-slack {
+				t.Errorf("%s: %s: contrast %.2f, want at least %.2f", l, what, got, floor)
+			}
+		}
+		check("text", g.Text, fill, minText)
+		check("muted", g.Muted, fill, minText)
+		check("subtle", g.Subtle, fill, minSubtle)
+		check("line", g.Line, fill, minLine)
+		check("on control", g.OnControl, g.Control.Color, minText)
+		check("on inset", g.OnInset, g.Inset.Color, minText)
+		check("danger on inset", g.OnInsetDanger, g.Inset.Color, minColor)
+		for _, tn := range Tones() {
+			ts := g.Tone(tn)
+			check(tn.String()+" text", ts.Text, fill, minColor)
+			check(tn.String()+" on fill", ts.OnFill, ts.Fill.Color, minColor)
+			check(tn.String()+" on soft", ts.OnSoft, ts.Soft.Color, minColor)
+		}
 	}
 }
 
@@ -509,8 +514,16 @@ func TestMemo(t *testing.T) {
 	}
 	build(b)
 	build(a)
-	if n != 3 {
-		t.Errorf("built %d times, want 3", n)
+	if n != 2 {
+		t.Errorf("built %d times for two themes in turn", n)
+	}
+	for range recentSize {
+		build(New(Palette{}))
+	}
+	n = 0
+	build(a)
+	if n != 1 {
+		t.Error("a theme from long ago is still kept")
 	}
 }
 

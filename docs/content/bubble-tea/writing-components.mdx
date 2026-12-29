@@ -370,6 +370,44 @@ panel := m.ui.Theme().On(style.Surface)
 bloom.Box(panel.Fill().Padding(1, 2), m.sidebar).Theme(panel)
 ```
 
+### Change part of the theme
+
+To make one part of the screen look different, such as the row of a production server, say only what differs in a
+[`style.Override`](https://pkg.go.dev/bloomfx.dev/bloom/style#Override), and put a box with it around that part:
+
+```go
+var prod = style.NewOverride(
+	style.WithTone(style.Primary, style.Danger), // what was primary looks dangerous
+	style.WithTint(style.Danger, 0.2),           // on a reddish background
+	style.WithBorder(lipgloss.ThickBorder()),
+)
+
+bloom.Box(lipgloss.NewStyle(), server).Override(prod)
+```
+
+Every component in the box gets the changed theme from `ctx.Theme()`. The rest of the theme stays as it is, so the same
+override works on a dark theme and a light one. Make an override once, as here, and not each time you draw, because it
+remembers the themes it has made.
+
+`style.WithStyles` changes the styles of every component of one kind in the box. The petals support it for their
+`Styles` structs:
+
+```go
+var bracketed = style.NewOverride(style.WithStyles(func(_ style.Scope, st *control.ButtonStyles) {
+	st.Open, st.Close = "‹", "›"
+}))
+```
+
+Your own component supports it if it passes its styles through `style.Restyle`:
+
+```go
+st := style.Restyle(ctx.Theme(), defaultStyles(ctx.Theme()))
+```
+
+Boxes inside each other combine their overrides, and the closest one wins. Styles given to a component itself win over
+them all. To draw on another layer inside an override, start from `ctx.Theme()`, as in `ctx.Theme().On(style.Raised)`. The
+root's theme doesn't have the override.
+
 Using this is up to you. A component that has its styles as fields, as `Tabs` below does, never asks for a theme.
 
 ## The complete component

@@ -65,6 +65,25 @@
 // function that builds them from the theme each time the widget is drawn.
 // [Memo] makes such a function build its styles only once per theme.
 //
+// # Overrides
+//
+// An [Override] changes part of a theme for part of the screen, such as the
+// row of a production server. It says only what differs, so it works on any
+// theme:
+//
+//	var prod = style.NewOverride(
+//		style.WithTone(style.Primary, style.Danger), // what was primary looks dangerous
+//		style.WithTint(style.Danger, 0.2),           // on a reddish background
+//	)
+//
+//	bloom.Box(lipgloss.NewStyle(), server).Override(prod)
+//
+// [WithStyles] changes the Styles of one kind of widget, for every such
+// widget in the box. The closest change wins: an outer override, then an
+// inner one, then the styles a widget is given itself.
+//
+// # Motion
+//
 // A widget's motion comes from its styles too, as a [Transition] from
 // [Theme.Motion]. One setting can therefore reduce or turn off all motion.
 package style

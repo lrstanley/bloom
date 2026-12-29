@@ -12,7 +12,7 @@ import (
 
 // Scope holds a theme's styles for drawing on one layer. With it, text is
 // readable on a dialog, and a button stands out from a menu. Get a Scope
-// with [Theme.On]. A [Theme] is itself the scope of its background.
+// with [Scope.On]. A [Theme] is itself the scope of its background.
 //
 // Text styles set no background, so text keeps the fill of whatever it is
 // drawn on. In bloom, for example, a box's fill shows under its children.
@@ -26,6 +26,9 @@ func (s Scope) Theme() *Theme { return s.t }
 
 // Layer returns the layer the scope draws on.
 func (s Scope) Layer() Layer { return s.l }
+
+// On returns the scope for drawing on layer l, in the same theme.
+func (s Scope) On(l Layer) Scope { return Scope{t: s.t, l: l} }
 
 func (s Scope) g() *Ground { return s.t.p.On(s.l) }
 

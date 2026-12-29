@@ -53,6 +53,8 @@ can also be a child.
 | --- | --- |
 | `Edge(side, align, child)` | draws a child over a side of the border, such as a title, an icon button, or a scrollbar; a `Text` on the left or right runs down the side |
 | `EdgeAt(side, at, child)` | draws a child at cell `at` along a side, corners included, counting back from the far end when negative; for joining lines to the border |
+| `Theme(scope)` | the theme and layer the components in the box draw with |
+| `Override(o)` | changes part of the theme for the components in the box; see [Change part of the theme](/bubble-tea/writing-components#change-part-of-the-theme) |
 | `BorderFx(t, effects...)` | applies effects to the frame only, such as the looping [border effects](/reference/effects#borders) |
 | `Opaque()` | covers what's beneath a `Transparent()` layer, blank cells too; see [Show what's beneath](/layers/dialogs#show-whats-beneath-a-layers-blank-cells) |
 

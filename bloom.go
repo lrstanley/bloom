@@ -210,7 +210,8 @@ func (c Context) WheelStep() int { return cmp.Or(c.wheel, DefaultWheelStep) }
 // Theme returns the styles to draw the component with. They come from the
 // root's theme (see [WithTheme]), for the [style.Layer] the component is
 // drawn on. The nearest box around the component given [BoxNode.Theme] sets
-// that layer. Without one, it is the page's background.
+// that layer. Without one, it is the page's background. Boxes given
+// [BoxNode.Override] change parts of the theme.
 //
 // Outside a [Root], for example in [Render], it returns the scope of
 // [style.Default].
@@ -340,7 +341,8 @@ type meta struct {
 	keys       []key.Handler
 	hover      *lipgloss.Style
 	tip        *tooltip
-	theme      style.Scope // the styles a box's content is drawn with; see BoxNode.Theme
+	theme      style.Scope     // the styles a box's content is drawn with; see BoxNode.Theme
+	override   *style.Override // changes to theme, or to the one it inherits; see BoxNode.Override
 }
 
 // with returns handlers with more added. It never writes to the backing

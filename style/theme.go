@@ -36,20 +36,21 @@ type Theme struct {
 type settings struct {
 	border lipgloss.Border
 	motion anim.MotionLevel
+	styles []any // the functions given to WithStyles, each a func(Scope, *S), outermost first
 }
 
-// Option configures a [Theme] made with [New].
-type Option func(*settings)
+// Option changes a [Theme], either as [New] makes it or in an [Override].
+type Option func(*Theme)
 
 // WithBorder sets the line that is drawn where shades can't show, such as
 // around a dialog with 16 colors. The default is [lipgloss.RoundedBorder].
-func WithBorder(b lipgloss.Border) Option { return func(s *settings) { s.border = b } }
+func WithBorder(b lipgloss.Border) Option { return func(t *Theme) { t.set.border = b } }
 
 // WithMotion sets how much the theme's transitions move. [anim.Reduced] only
 // fades, and [anim.Off] turns transitions off. The default is [anim.Full].
 // If the program's level from [anim.SetMotion] allows less motion, that
 // level is used instead.
-func WithMotion(l anim.MotionLevel) Option { return func(s *settings) { s.motion = l } }
+func WithMotion(l anim.MotionLevel) Option { return func(t *Theme) { t.set.motion = l } }
 
 // New returns a theme that draws with p.
 //
@@ -61,9 +62,13 @@ func New(p Palette, opts ...Option) *Theme {
 	if sr := &p.SelectedRow; same(sr.Selected.Color, sr.Fill.Color) && sr.Selected.Attr == sr.Fill.Attr {
 		sr.Selected = sr.Active
 	}
-	t := &Theme{p: p, set: settings{border: lipgloss.RoundedBorder()}}
+	return newTheme(p, settings{border: lipgloss.RoundedBorder()}, opts)
+}
+
+func newTheme(p Palette, set settings, opts []Option) *Theme {
+	t := &Theme{p: p, set: set}
 	for _, o := range opts {
-		o(&t.set)
+		o(t)
 	}
 	t.Scope = Scope{t: t, l: Background}
 	return t
@@ -138,12 +143,9 @@ func (t *Theme) Dark() bool { return t.p.Dark }
 // See [Scope.Box].
 func (t *Theme) Border() lipgloss.Border { return t.set.border }
 
-// On returns the scope for drawing on layer l.
-func (t *Theme) On(l Layer) Scope { return Scope{t: t, l: l} }
-
 // Memo returns a function that runs build once per theme. When it is called
-// with the same theme as the last time, it returns the same result without
-// running build.
+// with one of the last 128 themes, it returns the same result without running
+// build.
 //
 // Use it for styles that are requested each time something is drawn, for
 // example in a petal's StylesFunc. Following a theme then costs nothing
@@ -159,17 +161,6 @@ func (t *Theme) On(l Layer) Scope { return Scope{t: t, l: l} }
 //
 // The returned function is safe to call from more than one goroutine.
 func Memo[T any](build func(*Theme) T) func(*Theme) T {
-	var (
-		mu   sync.Mutex
-		last *Theme
-		v    T
-	)
-	return func(t *Theme) T {
-		mu.Lock()
-		defer mu.Unlock()
-		if t != last || last == nil {
-			v, last = build(t), t
-		}
-		return v
-	}
+	var built recent[*Theme, T]
+	return func(t *Theme) T { return built.get(t, func() T { return build(t) }) }
 }

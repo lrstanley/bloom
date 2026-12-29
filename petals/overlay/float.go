@@ -125,8 +125,9 @@ type Float struct {
 
 // New returns a closed float that goes below the node with ID anchor,
 // lined up with its start and flush against it. It has the
-// [DefaultKeyMap], and the [DefaultStyles] of root's theme. If root is
-// nil, it uses the theme of [style.Default].
+// [DefaultKeyMap], and the [DefaultStyles] of the theme it is drawn with.
+// [Float.Attach] uses the theme at the place it is attached. [Float.Layer]
+// uses root's, or [style.Default] if root is nil.
 func New(root *bloom.Root, anchor bloom.ID) *Float {
 	return &Float{
 		id:     bloom.NewID("overlay.float"),
@@ -440,7 +441,7 @@ func (f *Float) Update(_ tea.Msg, frame *bloom.Frame) (tea.Cmd, bool) {
 // instead. Otherwise a click on that node closes the float before the node
 // toggles it.
 func (f *Float) Layer(content bloom.Child) bloom.LayerNode {
-	return f.layer(content, true)
+	return f.layer(f.st(), content, true)
 }
 
 // Attach returns trigger, the node that opens the float, in an overlay with
@@ -452,7 +453,7 @@ func (f *Float) Attach(trigger, content bloom.Child) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		var layers []bloom.LayerNode
 		if f.open {
-			layers = append(layers, f.layer(content, false))
+			layers = append(layers, f.layer(f.styles.In(ctx), content, false))
 		}
 		return bloom.Overlay(trigger, layers...).On(on.ClickOutside(func() tea.Cmd {
 			return f.dismiss(ClickOutside, ctx.Frame())
@@ -460,10 +461,9 @@ func (f *Float) Attach(trigger, content bloom.Child) bloom.Child {
 	})
 }
 
-// layer returns the float's layer, showing content. If outside is set, a
+// layer returns the float's layer in st, showing content. If outside is set, a
 // click outside the layer closes the float.
-func (f *Float) layer(content bloom.Child, outside bool) bloom.LayerNode {
-	st := f.st()
+func (f *Float) layer(st Styles, content bloom.Child, outside bool) bloom.LayerNode {
 	box := st.Box
 	if f.arrow {
 		box = st.Framed
