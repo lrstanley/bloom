@@ -49,7 +49,12 @@ type Styles struct {
 	// groups, with Expanded or Collapsed before each. The table draws the lead
 	// and the checks in a gutter of its own, left of the cells, so the header
 	// and the footer line up with the rows.
+	//
+	// With [Model.Children], the first column draws its Indent, its Guide, and
+	// Expanded or Collapsed before a row's value.
 	Rows collection.Styles
+	// BoldBranches draws the first value of a row with children in bold.
+	BoldBranches bool
 
 	// Stripe is the fill of every other row. It's empty by default, which
 	// shades none. The cursor's row and a row under the pointer keep their own
@@ -183,6 +188,7 @@ func StylesFor(sc style.Scope, look Look, density Density) Styles {
 
 	s := Styles{
 		Rows:               rows,
+		BoldBranches:       true,
 		Pad:                1,
 		SeparatorStyle:     sc.Line(),
 		Header:             sc.Muted().Bold(true),
@@ -252,6 +258,9 @@ func (l *looks) finish(s Styles, sc style.Scope) Styles {
 	if l.shimmer {
 		s.Shimmer = shimmerEvery
 	}
+	if l.guide != (collection.Guide{}) {
+		s.Rows.Guide = l.guide
+	}
 	return s
 }
 
@@ -291,8 +300,8 @@ func (s *Styles) collection() collection.Styles {
 	c.Lead, c.LeadTail = "", ""
 	c.Check, c.Uncheck, c.Partial, c.Chosen = "", "", "", ""
 	c.Pad = 0
-	// Groups are branches of the collection. The table draws their arrows
-	// itself, and their rows aren't indented.
+	// Groups and rows with children are branches of the collection. The table
+	// draws their arrows and their indent itself.
 	c.Indent, c.Expanded, c.Collapsed, c.Guide = "", "", "", collection.Guide{}
 	return c
 }
@@ -317,8 +326,9 @@ func (s *Styles) gutterWidth(mode SelectionMode) int {
 }
 
 // sizes returns the room that the table's own look puts around the values,
-// for the selection mode. opens is set when rows can open.
-func (s *Styles) sizes(mode SelectionMode, opens bool) Sizes {
+// for the selection mode. opens is set when rows can open, and nested when
+// they have children.
+func (s *Styles) sizes(mode SelectionMode, opens, nested bool) Sizes {
 	sz := Sizes{Gutter: s.gutterWidth(mode), Gap: s.sepWidth(), Pad: s.Pad}
 	if aw := s.arrowWidth(); opens && aw > 0 {
 		if sz.Gutter == ansi.StringWidth(s.Rows.Lead) {
@@ -328,6 +338,12 @@ func (s *Styles) sizes(mode SelectionMode, opens bool) Sizes {
 	}
 	if w := max(ansi.StringWidth(s.SortAsc), ansi.StringWidth(s.SortDesc)); w > 0 {
 		sz.Sort = 1 + w // a space and the arrow
+	}
+	if nested {
+		sz.Indent = ansi.StringWidth(s.Rows.Indent)
+		if aw := s.arrowWidth(); aw > 0 {
+			sz.Branch = aw + 1
+		}
 	}
 	return sz
 }

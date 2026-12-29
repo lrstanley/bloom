@@ -18,6 +18,11 @@ type KeyMap struct {
 	// Left and Right move a cell cursor to the column beside it. With a row
 	// cursor, they scroll the columns sideways when the columns don't all fit.
 	// On a group's heading, Left folds the group and Right shows its rows.
+	//
+	// With [Model.Children], Left collapses the row under the cursor and Right
+	// expands it, before they do anything else. With a row cursor and no columns
+	// to scroll to, Left then goes to the row's parent, and Right to the first
+	// row inside it. With a cell cursor, they do so only in the first column.
 	Left, Right key.Binding
 	// Sort sorts the rows by a column. With a cell cursor, that's the cursor's
 	// column: pressing Sort again reverses the order, and once more restores
@@ -33,6 +38,7 @@ type KeyMap struct {
 	Edit, Commit, Cancel key.Binding
 	// Fold folds the group the cursor is in, or shows its rows again. FoldAll
 	// folds every group, or shows them all if every group is already folded.
+	// With [Model.Children], they do the same with rows that have children.
 	Fold, FoldAll key.Binding
 	// Open shows the details of the row under the cursor, or hides them, in a
 	// table whose rows can open (see [Model.Detail]).
@@ -51,7 +57,7 @@ type KeyMap struct {
 //   - s sorts, and S reverses the order
 //   - + and - resize a column, and = fits it to its values
 //   - e or f2 edits a cell, enter commits, and esc cancels
-//   - z folds a group, and Z folds them all
+//   - z folds a group or a row with children, and Z folds them all
 //   - o opens a row's details
 //   - shift+f10 or the menu key opens a menu
 //   - / opens the filter, enter applies it, and esc clears it
@@ -112,8 +118,8 @@ func (m *Model[T]) handlers(frame func() *bloom.Frame) []key.Handler {
 		}),
 		do(km.Edit, m.Edit).When(func() bool { return cells() && m.editable() }),
 		key.Do(km.Cancel, func() tea.Cmd { m.CancelEdit(); return nil }).When(func() bool { return m.edit != nil }),
-		do(km.Fold, m.foldKey).When(func() bool { return idle() && m.group != nil }),
-		do(km.FoldAll, m.foldAllKey).When(func() bool { return idle() && len(m.heads) > 0 }),
+		do(km.Fold, m.foldKey).When(func() bool { return idle() && m.canFold() }),
+		do(km.FoldAll, m.foldAllKey).When(func() bool { return idle() && (len(m.heads) > 0 || m.nested()) }),
 		do(km.Open, m.openKey).When(func() bool { return idle() && m.canOpenKey() }),
 		key.Do(km.Menu, func() tea.Cmd {
 			f := frame()

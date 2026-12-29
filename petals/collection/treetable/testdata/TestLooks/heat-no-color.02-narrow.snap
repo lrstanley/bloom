@@ -1,0 +1,8 @@
+  \x1b[1;2mNAME\x1b[m          \x1b[1mSIZE ▼▸\x1b[m 
+─────────────────────── 
+  ├─\x1b[2m▸\x1b[m \x1b[1mtypescr…\x1b[m     900  
+  ╰── react        100 ┃
+  \x1b[2m▸\x1b[m \x1b[1msrc\x1b[m             97 ┃
+\x1b[1m▎\x1b[22;7m   README.md        3 \x1b[m┃
+─────────────────────── 
+  \x1b[2m10 rows\x1b[m         \x1b[2m1100\x1b[m  

@@ -1,0 +1,14 @@
+\x1b[34;1m/ \x1b[mcache         \x1b[90m 1 of 10\x1b[m
+  \x1b[1;2mNAME\x1b[m          \x1b[1;2mSTATUS\x1b[34;22;1m▸\x1b[m 
+\x1b[90m───────────────────────\x1b[m 
+  \x1b[2m▾\x1b[m \x1b[1;2mapi-gatew…\x1b[m  \x1b[32mrunni…\x1b[m  
+  \x1b[90m└─\x1b[39;2m▾\x1b[m \x1b[1;2mrouter\x1b[m    \x1b[32mrunni…\x1b[m  
+\x1b[34m▎\x1b[39;7m \x1b[2m  └──\x1b[22m \x1b[1;4mcache\x1b[22;24m  \x1b[32m runni… \x1b[m 
+                        
+                        
+                        
+                        
+                        
+                        
+\x1b[90m───────────────────────\x1b[m 
+  \x1b[2m1 of 10 rows\x1b[m          

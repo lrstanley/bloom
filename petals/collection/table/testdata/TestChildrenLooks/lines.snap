@@ -1,0 +1,24 @@
+  \x1b[1;2mNAME\x1b[m              \x1b[1;2mSTATUS\x1b[m     \x1b[1;2mOWNER\x1b[m  \x1b[1;2mREGION\x1b[m       \x1b[1;2mCPU\x1b[m                
+\x1b[90m─────────────────────────────────────────────────────────────────────\x1b[m 
+  \x1b[2m▾\x1b[m \x1b[1mapi-gateway\x1b[m     \x1b[32mrunning\x1b[m    mara   eu-west      62%                
+\x1b[34m▎\x1b[39;7m \x1b[2m├─▾\x1b[22m \x1b[1mrouter\x1b[22m       \x1b[32m running   \x1b[39m mara   eu-west      40%               \x1b[m 
+  \x1b[90m│ └──\x1b[m cache       \x1b[32mrunning\x1b[m    priya  eu-west       5%                
+  \x1b[90m└──\x1b[m limiter       \x1b[33mdegraded\x1b[m   joel   eu-west      22%                
+    auth-service    \x1b[32mrunning\x1b[m    joel   us-east      34%                
+    billing-worker  \x1b[33mdegraded\x1b[m   priya  eu-west      91%                
+  \x1b[2m▸\x1b[m \x1b[1msearch-index\x1b[m    \x1b[32mdeploying\x1b[m  tomas  ap-south     48%                
+    notifier        \x1b[32mstopped\x1b[m    -      us-east       0%                
+    ledger-sync     \x1b[32mrunning\x1b[m    priya  eu-west      12%                
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+\x1b[90m─────────────────────────────────────────────────────────────────────\x1b[m 
+  \x1b[2m10 rows\x1b[m                                       \x1b[2mΣ 362%\x1b[m                

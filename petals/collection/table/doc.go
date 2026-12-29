@@ -15,6 +15,7 @@
 //   - show a footer of counts and totals
 //   - edit cells in place
 //   - fold groups of rows
+//   - nest rows inside other rows, as a tree
 //   - open a row to show its details
 //   - report a right click, so the program can open a menu
 //
@@ -85,6 +86,26 @@
 // counts folded rows too. With [SelectMultiple], space on a heading marks
 // all its rows. A heading with only some of its rows marked has a mark of
 // its own.
+//
+// # Rows inside rows
+//
+// [Model.Children] says which rows are inside each row, and makes the table a
+// tree. The first column draws the indent, and an arrow for each row that has
+// children. [Model.Guides] adds lines that show which parent a row hangs from.
+//
+// Rows with children start collapsed. Enter or a click on the arrow expands and
+// collapses them, and [Model.OnExpand] runs. So does a click elsewhere on the
+// row, unless it marks the row or moves a cell cursor. Right expands a row and then steps into it,
+// and left collapses it and then goes out to its parent. Z collapses every row,
+// or expands them all. [Model.SetExpanded], [Model.Reveal] and [Model.FoldAll]
+// do the same from the program.
+//
+// Sorting orders rows among their siblings. A filter keeps the ancestors of
+// what it matches, drawn muted. With [SelectMultiple], marking a row marks
+// everything inside it. The footer counts every row, expanded or not.
+//
+// Package [bloomfx.dev/petals/collection/treetable] adds columns that total
+// what's inside each row, and show each row's share of its parent.
 //
 // # Details
 //
@@ -165,15 +186,15 @@
 //
 // The table's own bindings, in [DefaultKeyMap], by ID:
 //
-//	table.left          left, h          move a cell left, scroll the columns, or fold a group
-//	table.right         right, l         move a cell right, scroll the columns, or show a group
+//	table.left          left, h          move a cell left, scroll the columns, or fold a group or row
+//	table.right         right, l         move a cell right, scroll the columns, or show a group or row
 //	table.sort          s                sort by the column, reverse it, or put back the order
 //	table.reverse       S                reverse the order sorted in
 //	table.narrow        -                make the cursor's column narrower
 //	table.widen         +                make the cursor's column wider
 //	table.fit           =                fit the cursor's column to its values
-//	table.fold          z                fold the group under the cursor, or show its rows
-//	table.fold-all      Z                fold every group, or show them all
+//	table.fold          z                fold the group or row under the cursor, or show its rows
+//	table.fold-all      Z                fold every group or row, or show them all
 //	table.open          o                show the details of the row under the cursor, or hide them
 //	table.menu          shift+f10, menu  open the menu of what's under the cursor
 //	table.edit          e, f2            edit the cell under the cursor
@@ -213,6 +234,7 @@
 //   - [Model.Boxed] puts the table in a box, with its title and the number
 //     of rows selected on the top border.
 //   - [Model.Joined] joins the lines inside the box to its border.
+//   - [Model.Guides] draws lines between rows and the rows inside them.
 //
 // For anything else, pass a [Styles] to [Model.Styles], or a function that
 // returns one to [Model.StylesFunc]. [StylesFor] builds a Styles from a

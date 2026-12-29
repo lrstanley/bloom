@@ -69,26 +69,76 @@ func (m *Model[T]) measure() {
 		}
 		m.natural[c] = w
 	}
+	if m.nest != nil {
+		m.measureNest(n)
+	}
 }
 
 // arrange puts the rows in the order shown, sorted and grouped, and gives
 // them to the collection.
 func (m *Model[T]) arrange() {
+	m.view, m.heads = m.view[:0], m.heads[:0]
+	if m.nest != nil {
+		m.arrangeNest()
+	} else {
+		m.arrangeFlat()
+	}
+	// Stop editing a cell whose row is gone.
+	if m.edit != nil && !slices.ContainsFunc(m.view, func(e entry) bool {
+		return e.row >= 0 && m.keyOf(e.row) == m.edit.key
+	}) {
+		m.CancelEdit()
+	}
+	m.texts = slices.Grow(m.texts[:0], len(m.data))[:len(m.data)]
+	clear(m.texts)
+	m.foot = footCache[T]{}
+	switch {
+	case m.nest != nil:
+		m.rows.SetSource(level[T]{m, m.nest.top})
+	case m.group == nil:
+		m.rows.SetSource(source[T]{m})
+	default:
+		// Expand the groups that aren't folded before the collection reads the
+		// rows again. The cursor then stays on its row, even if the row's group is
+		// new to the collection.
+		open := make([]string, 0, len(m.heads))
+		for _, h := range m.heads {
+			if g := m.view[h].group; !m.folded[g] {
+				open = append(open, groupKey(g))
+			}
+		}
+		m.rows.SetExpandedKeys(true, open...)
+		m.rows.SetSource(groups[T]{m})
+	}
+	m.sh.Counted()
+}
+
+// sort sorts order, which holds indexes of rows, by the column the table is
+// sorted by. Rows that are equal keep their order.
+func (m *Model[T]) sort(order []int) {
+	if m.sortCol < 0 || m.sortCol >= len(m.cols) {
+		return
+	}
+	compare := m.cols[m.sortCol].compare
+	if compare == nil {
+		return
+	}
+	slices.SortStableFunc(order, func(a, b int) int {
+		if m.desc {
+			return compare(m.data[b], m.data[a])
+		}
+		return compare(m.data[a], m.data[b])
+	})
+}
+
+// arrangeFlat puts rows that don't nest in the order shown, sorted and
+// grouped.
+func (m *Model[T]) arrangeFlat() {
 	order := make([]int, len(m.data))
 	for i := range order {
 		order[i] = i
 	}
-	if m.sortCol >= 0 && m.sortCol < len(m.cols) {
-		if compare := m.cols[m.sortCol].compare; compare != nil {
-			slices.SortStableFunc(order, func(a, b int) int {
-				if m.desc {
-					return compare(m.data[b], m.data[a])
-				}
-				return compare(m.data[a], m.data[b])
-			})
-		}
-	}
-	m.view, m.heads = m.view[:0], m.heads[:0]
+	m.sort(order)
 	if m.group == nil {
 		for _, i := range order {
 			m.view = append(m.view, entry{row: i})
@@ -118,37 +168,17 @@ func (m *Model[T]) arrange() {
 			}
 		}
 	}
-	// Stop editing a cell whose row is gone.
-	if m.edit != nil && !slices.ContainsFunc(m.view, func(e entry) bool {
-		return e.row >= 0 && m.keyOf(e.row) == m.edit.key
-	}) {
-		m.CancelEdit()
-	}
-	m.texts = slices.Grow(m.texts[:0], len(m.data))[:len(m.data)]
-	clear(m.texts)
-	m.foot = footCache[T]{}
-	if m.group == nil {
-		m.rows.SetSource(source[T]{m})
-	} else {
-		// Expand the groups that aren't folded before the collection reads the
-		// rows again. The cursor then stays on its row, even if the row's group is
-		// new to the collection.
-		open := make([]string, 0, len(m.heads))
-		for _, h := range m.heads {
-			if g := m.view[h].group; !m.folded[g] {
-				open = append(open, groupKey(g))
-			}
-		}
-		m.rows.SetExpandedKeys(true, open...)
-		m.rows.SetSource(groups[T]{m})
-	}
-	m.sh.Counted()
 }
 
 // entryOf returns the entry for item i of src, which is one of the sources
 // the table gives the collection. It returns false if there is none.
 func (m *Model[T]) entryOf(src collection.Source, i int) (entry, bool) {
 	switch s := src.(type) {
+	case level[T]:
+		if i < 0 || i >= len(s.rows) {
+			return entry{}, false
+		}
+		return entry{row: s.rows[i]}, true
 	case members[T]:
 		i += s.start
 	case groups[T]:

@@ -33,6 +33,7 @@ type Column[T any] struct {
 	footer   func(rows []T) string
 	editable bool
 	validate func(value string) error
+	prepare  func(rows []T, children func(row T) []T)
 }
 
 // NewColumn returns a column titled title. Each of its cells shows what
@@ -109,7 +110,9 @@ func (c Column[T]) Render(fn func(c Cell[T]) bloom.Child) Column[T] { c.render =
 
 // Footer sets fn to return the column's text in the table's footer, for
 // example a sum or an average. fn gets the rows the filter shows, in the
-// order shown. The number of rows goes under the first column shown that has
+// order shown. With [Model.Children], those include the rows inside other
+// rows, but not rows that show only for the matches inside them. The number
+// of rows goes under the first column shown that has
 // no footer.
 func (c Column[T]) Footer(fn func(rows []T) string) Column[T] { c.footer = fn; return c }
 
@@ -122,6 +125,17 @@ func (c Column[T]) Footer(fn func(rows []T) string) Column[T] { c.footer = fn; r
 // the cell, as the cell's tooltip. A nil validate accepts anything.
 func (c Column[T]) Editable(validate func(value string) error) Column[T] {
 	c.editable, c.validate = true, validate
+	return c
+}
+
+// Prepare sets fn to run each time the table reads its rows, before it asks
+// for any of the column's values. Use it for a column whose values depend on
+// other rows, for example each row's share of the total.
+//
+// rows are the rows given to [Model.SetRows], and children is the function
+// given to [Model.Children], or nil without one.
+func (c Column[T]) Prepare(fn func(rows []T, children func(row T) []T)) Column[T] {
+	c.prepare = fn
 	return c
 }
 
@@ -138,7 +152,8 @@ type Cell[T any] struct {
 	Value   string
 	Matches []int
 	// Width is the cell's width, padding not counted, or 0 in a column that
-	// isn't shown.
+	// isn't shown. With [Model.Children], the first column's cells don't count
+	// the indent and the arrow.
 	Width int
 	// Cursor is set for every cell on the cursor's row. Current is set only for
 	// the cell under a cell cursor. Focused is set while the table has focus,
@@ -150,8 +165,9 @@ type Cell[T any] struct {
 	// and the program sets it before it calls [Cell.Content].
 	Ink collection.RowText
 
-	m   *Model[T]
-	ent entry
+	m    *Model[T]
+	ent  entry
+	fill lipgloss.Style // what the table draws the cell on
 }
 
 // trackFor returns the column's starting width, minimum and maximum, each

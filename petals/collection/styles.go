@@ -6,6 +6,7 @@ package collection
 
 import (
 	"strconv"
+	"strings"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
@@ -134,6 +135,25 @@ var (
 	// GuideRounded draws a tree's lines with a rounded last corner: │ ├─ ╰─.
 	GuideRounded = Guide{Pipe: "│ ", Tee: "├─", Elbow: "╰─", Leaf: "─"}
 )
+
+// Indent returns the lines in the indent of row r, up to its arrow. It is as
+// wide as Pipe for each of the row's ancestors. It is empty at the top level,
+// and for a Guide that draws no lines.
+func (g Guide) Indent(r Row) string {
+	if r.Depth == 0 || (g.Tee == "" && g.Elbow == "") {
+		return ""
+	}
+	var b strings.Builder
+	for d := 1; d < r.Depth; d++ {
+		if r.Continues(d) {
+			b.WriteString(g.Pipe)
+		} else {
+			b.WriteString(strings.Repeat(" ", lipgloss.Width(g.Pipe)))
+		}
+	}
+	b.WriteString(pick(r.Last(), g.Elbow, g.Tee))
+	return b.String()
+}
 
 // RowText is the styles of the text drawn on a row.
 type RowText struct {

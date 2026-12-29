@@ -39,7 +39,7 @@ func (m *Model[T]) Layout(ctx bloom.Context) bloom.Child {
 	if !m.sh.NoScrollbar && m.rows.Len() > 0 && st.Frame.GetBorderRightSize() == 0 {
 		w--
 	}
-	m.settle(st.sizes(m.mode, m.detail != nil), max(w, 0))
+	m.settle(st.sizes(m.mode, m.detail != nil, m.nested()), max(w, 0))
 
 	around := shell.Around{Head: m.titles(st), HeadLines: 1}
 	if st.Rule != "" {
@@ -218,10 +218,13 @@ func (m *Model[T]) drawRow(cr *collection.Row, e entry) bloom.Child {
 		fill = st.Stripe
 		ink = st.Rows.Text.Onto(fill)
 	}
+	if cr.Ancestor {
+		ink.Text = ink.Muted
+	}
 	node := m.line(m.gutter(st, cr, e, fill), m.separator(st, fill), func(i int) bloom.Child {
 		s := &m.laid.cols[i]
 		c := m.cellOf(cr, e, s.c, s.w)
-		return m.cell(st, &c, s.w, fill, ink)
+		return m.cell(st, cr, &c, s.w, fill, ink)
 	})
 	if striped {
 		return bloom.Box(fill, node)
@@ -296,20 +299,28 @@ func (m *Model[T]) gutter(st *Styles, r *collection.Row, e entry, fill lipgloss.
 	return bloom.Row(parts...)
 }
 
-// cell draws cell c on fill, with its text in ink. w is the cell's width,
-// padding included.
-func (m *Model[T]) cell(st *Styles, c *Cell[T], w int, fill lipgloss.Style, ink collection.RowText) bloom.Child {
+// cell draws cell c of row r on fill, with its text in ink. w is the cell's
+// width, padding included.
+func (m *Model[T]) cell(st *Styles, r *collection.Row, c *Cell[T], w int, fill lipgloss.Style, ink collection.RowText) bloom.Child {
 	pad := min(st.Pad, w/2)
+	lead, tree := pad, m.inTree(c.Column)
+	if tree {
+		lead = 0 // the tree goes there
+	}
 	if in := m.inputOf(c); in != nil {
 		// While the cell is edited, the input draws it on the row's own fill. It
 		// stays one line tall, like the other rows, so an error in what's typed
 		// shows in a tooltip beside it.
-		box := lipgloss.NewStyle().Padding(0, pad).Inherit(fill)
+		box := lipgloss.NewStyle().Padding(0, pad, 0, lead).Inherit(fill)
 		why := ""
 		if err := in.Err(); err != nil && in.ShowsErr() {
 			why = err.Error()
 		}
-		return bloom.Column(bloom.Fixed(1, bloom.Box(box, in).On(m.cellHandlers(c)...)).Tooltip(why).TooltipOpen(why != ""))
+		node := bloom.Column(bloom.Fixed(1, bloom.Box(box, in).On(m.cellHandlers(c)...)).Tooltip(why).TooltipOpen(why != ""))
+		if tree {
+			return m.treeCell(st, r, c, w, fill, ink, node)
+		}
+		return node
 	}
 	if c.Current {
 		if c.Focused {
@@ -320,18 +331,22 @@ func (m *Model[T]) cell(st *Styles, c *Cell[T], w int, fill lipgloss.Style, ink 
 	}
 	var node bloom.Child
 	col := &m.cols[c.Column]
+	c.Ink, c.fill = ink, fill
 	if col.render != nil {
-		c.Ink = ink
-		node = bloom.Box(lipgloss.NewStyle().Padding(0, pad).Inherit(fill), col.render(*c))
+		node = bloom.Box(lipgloss.NewStyle().Padding(0, pad, 0, lead).Inherit(fill), col.render(*c))
 	} else {
 		base := ink.Text
-		if col.tone != nil && (!c.Current || !c.Focused) {
-			if ts := pick(c.Cursor && c.Focused, st.CursorTone, st.Tone); ts != nil {
-				base = style.Onto(ts(col.tone(c.Row)), fill)
-			}
+		if col.tone != nil {
+			base = c.ToneStyle(col.tone(c.Row))
+		}
+		if tree && r.Branch && st.BoldBranches {
+			base = base.Bold(true)
 		}
 		text := collection.Highlight(c.Value, c.Matches, base, ink.Match)
-		node = bloom.Text(text).Style(base.Padding(0, pad).Align(col.align)).Truncate()
+		node = bloom.Text(text).Style(base.Padding(0, pad, 0, lead).Align(col.align)).Truncate()
+	}
+	if tree {
+		node = m.treeCell(st, r, c, w, fill, ink, node)
 	}
 	if hs := m.cellHandlers(c); hs != nil {
 		return bloom.Box(lipgloss.NewStyle(), node).On(hs...)
@@ -375,6 +390,7 @@ func (m *Model[T]) footed() bool {
 // from, so they're worked out again only when those rows change.
 type footCache[T any] struct {
 	query  string
+	shown  int // rows shown, which expanding a match under the filter changes
 	rows   []T
 	values []string
 	done   []bool
@@ -385,8 +401,8 @@ type footCache[T any] struct {
 // headings.
 func (m *Model[T]) footValue(c int) string {
 	fc := &m.foot
-	if fc.values == nil || fc.query != m.Query() {
-		*fc = footCache[T]{query: m.Query(), values: make([]string, len(m.cols)), done: make([]bool, len(m.cols))}
+	if fc.values == nil || fc.query != m.Query() || fc.shown != m.rows.Len() {
+		*fc = footCache[T]{query: m.Query(), shown: m.rows.Len(), values: make([]string, len(m.cols)), done: make([]bool, len(m.cols))}
 	}
 	if !fc.done[c] {
 		if fc.rows == nil {
@@ -399,7 +415,8 @@ func (m *Model[T]) footValue(c int) string {
 
 // shownRows returns the rows the filter shows, or every row without a query,
 // in the order shown. It includes rows in folded groups, because the filter
-// shows its matches there too.
+// shows its matches there too. It leaves out rows that show only for the
+// matches inside them.
 func (m *Model[T]) shownRows() []T {
 	if m.Query() == "" {
 		out := make([]T, 0, len(m.data))
@@ -413,7 +430,7 @@ func (m *Model[T]) shownRows() []T {
 	out := make([]T, 0, m.rows.Len())
 	for j := range m.rows.Len() {
 		r := m.rows.Row(j)
-		if e, ok := m.entryOf(r.Source, r.Index); ok && e.row >= 0 {
+		if e, ok := m.entryOf(r.Source, r.Index); ok && e.row >= 0 && !r.Ancestor {
 			out = append(out, m.data[e.row])
 		}
 	}

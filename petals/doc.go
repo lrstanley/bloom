@@ -10,6 +10,8 @@
 //   - [bloomfx.dev/petals/collection/list] is a list to move through, filter
 //     and pick from.
 //   - [bloomfx.dev/petals/collection/table] is a data grid.
+//   - [bloomfx.dev/petals/collection/treetable] is a table with a tree in its
+//     first column, whose branches total what's inside them.
 //   - [bloomfx.dev/petals/collection/tree] is a tree whose branches expand,
 //     and can read their children when first asked for them.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such

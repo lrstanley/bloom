@@ -142,7 +142,7 @@ func newModel() *model {
 		table.NewColumn("CPU", func(s *service) string { return strconv.Itoa(s.cpu) + "%" }).
 			Width(12).Grow(2).Max(30).Align(lipgloss.Right).
 			Sort(func(a, b *service) int { return a.cpu - b.cpu }).
-			Render(m.cpuBar).
+			Render(cpuBar).
 			Footer(func(rows []*service) string { return "avg " + strconv.Itoa(avg(rows)) + "%" }),
 		table.NewColumn("MEM", func(s *service) string { return mib(s.mem) }).Align(lipgloss.Right).
 			Sort(func(a, b *service) int { return a.mem - b.mem }).
@@ -215,9 +215,7 @@ func menuFor(cols []table.Column[*service], msg table.ContextMsg[*service]) stri
 
 // cpuBar draws the CPU use as a bar followed by its percent. The tone goes
 // from success to warning to danger as the use rises.
-func (m *model) cpuBar(c table.Cell[*service]) bloom.Child {
-	pct := c.Value
-	sc := m.theme.On(style.Surface)
+func cpuBar(c table.Cell[*service]) bloom.Child {
 	tone := style.Success
 	switch {
 	case c.Row.cpu >= 85:
@@ -225,17 +223,14 @@ func (m *model) cpuBar(c table.Cell[*service]) bloom.Child {
 	case c.Row.cpu >= 60:
 		tone = style.Warning
 	}
-	ts := style.Onto(sc.ToneText(tone), lipgloss.NewStyle().Background(c.Ink.Text.GetBackground()))
-	if c.Current {
-		ts = c.Ink.Text
-	}
+	ts := c.ToneStyle(tone)
 	return bloom.Row(
 		bloom.Fill(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 			w := ctx.Width()
 			full := w * c.Row.cpu / 100
 			return bloom.Text(strings.Repeat("█", full) + strings.Repeat("░", max(w-full, 0))).Style(ts).NoWrap()
 		})),
-		bloom.Fixed(5, bloom.Text(pct).Style(ts.Align(lipgloss.Right))),
+		bloom.Fixed(5, bloom.Text(c.Value).Style(ts.Align(lipgloss.Right))),
 	)
 }
 

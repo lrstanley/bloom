@@ -1,0 +1,10 @@
+  \x1b[1;2mNAME\x1b[m               \x1b[34;1mSIZE ▼\x1b[m       \x1b[1;2mSHARE\x1b[m           
+\x1b[90m─────────────────────────────────────────────────\x1b[m 
+  \x1b[2m▾\x1b[m \x1b[1mnode_modules\x1b[m       1000         91%           
+    \x1b[2m▸\x1b[m \x1b[1mtypescript\x1b[m        900         90%           
+      react             100         10%           
+  \x1b[2m▸\x1b[m \x1b[1msrc\x1b[m                  97          9%           
+\x1b[34m▎\x1b[39;7m   README.md             3         <1%          \x1b[m 
+                                                  
+\x1b[90m─────────────────────────────────────────────────\x1b[m 
+  \x1b[2m10 rows\x1b[m              \x1b[2m1100\x1b[m                       

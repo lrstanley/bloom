@@ -31,6 +31,10 @@ type Sizes struct {
 	// Sort is the room beside the title of a sortable column, for a mark that
 	// shows how it's sorted.
 	Sort int
+	// Indent is the room before the first column's value for each level that a
+	// row is inside other rows, with [Model.Children]. Branch is the room for
+	// the arrow of a row that has children, after the indent.
+	Indent, Branch int
 	// RowGap is the number of blank lines between rows.
 	RowGap int
 	// Stacked is for a layout that doesn't put a row's values side by side, for
@@ -74,7 +78,7 @@ func (m *Model[T]) Parts(ctx bloom.Context, sz Sizes) *Parts[T] {
 	m.custom = true
 	sz = Sizes{
 		Width: max(sz.Width, 0), Gutter: max(sz.Gutter, 0), Gap: max(sz.Gap, 0),
-		Pad: max(sz.Pad, 0), Sort: max(sz.Sort, 0), RowGap: max(sz.RowGap, 0), Stacked: sz.Stacked,
+		Pad: max(sz.Pad, 0), Sort: max(sz.Sort, 0), Indent: max(sz.Indent, 0), Branch: max(sz.Branch, 0), RowGap: max(sz.RowGap, 0), Stacked: sz.Stacked,
 	}
 	m.settle(sz, cmp.Or(sz.Width, ctx.Width()))
 	p := &Parts[T]{
@@ -254,6 +258,12 @@ type Row[T any] struct {
 	// Openable is set for a row that has details to open, with [Model.Detail].
 	// Open is set while they're shown.
 	Openable, Open bool
+	// Depth is how many rows the row is inside, with [Model.Children]. Branch
+	// is set for a row with children, and Expanded while it shows them.
+	// Ancestor is set for a row that the filter didn't match, and that shows
+	// only because of the matches inside it.
+	Depth                      int
+	Branch, Expanded, Ancestor bool
 
 	m   *Model[T]
 	cr  *collection.Row
@@ -273,7 +283,30 @@ func (m *Model[T]) rowOf(cr *collection.Row, e entry) Row[T] {
 	r.Row, r.Key, r.Index = m.data[e.row], cr.Key, e.row
 	r.Openable = m.openable(e)
 	r.Open = r.Openable && m.open[r.Key]
+	if m.nest != nil { // or else the depth is that of a row under its group's heading
+		r.Depth, r.Branch, r.Expanded, r.Ancestor = cr.Depth, cr.Branch, cr.Expanded, cr.Ancestor
+	}
 	return r
+}
+
+// Guides returns the lines of g in the row's indent, with [Model.Children].
+// They end where the row's arrow goes, and are as wide as g's Pipe for each
+// level of Depth.
+func (r Row[T]) Guides(g collection.Guide) string {
+	if r.Depth == 0 {
+		return ""
+	}
+	return g.Indent(*r.cr)
+}
+
+// ExpandHandlers returns the handlers for whatever expands the row to show
+// its children, for example an arrow. A click expands or collapses the row. It
+// returns nil for a row without children.
+func (r Row[T]) ExpandHandlers() []on.Handler {
+	if !r.Branch {
+		return nil
+	}
+	return r.m.branchHandlers(r.Key)
 }
 
 // Detail returns what [Model.Detail] draws for the row, or nil while the row
@@ -380,6 +413,24 @@ func (m *Model[T]) inputOf(c *Cell[T]) *input.Text {
 	return m.edit.in
 }
 
+// ToneStyle returns the style for text of tone t in the cell, drawn on the
+// cell's fill, as the table draws the values of [Column.Tone]. Use it in
+// [Column.Render]. Where a tone wouldn't be readable, for example in the cell
+// under a cell cursor, it is the style of the cell's own text.
+func (c Cell[T]) ToneStyle(t style.Tone) lipgloss.Style {
+	if c.m == nil || (c.Current && c.Focused) {
+		return c.Ink.Text
+	}
+	fn := pick(c.Cursor && c.Focused, c.m.drawn.CursorTone, c.m.drawn.Tone)
+	if fn == nil {
+		return c.Ink.Text
+	}
+	if c.m.custom {
+		return style.Onto(fn(t), c.Ink.Text) // the program sets only the Ink
+	}
+	return style.Onto(fn(t), c.fill)
+}
+
 // Tone returns the cell's tone from [Column.Tone], and whether the column
 // sets one.
 func (c Cell[T]) Tone() (style.Tone, bool) {
@@ -404,9 +455,14 @@ func (c Cell[T]) Content() bloom.Child {
 // is e. w is the cell's width, padding included.
 func (m *Model[T]) cellOf(r *collection.Row, e entry, c, w int) Cell[T] {
 	row := m.data[e.row]
+	inner := max(w-2*min(m.sizes.Pad, w/2), 0)
+	if m.inTree(c) {
+		indent, arrow := m.treeRoom(r.Depth, inner)
+		inner -= indent + arrow
+	}
 	return Cell[T]{
 		Row: row, Key: r.Key, Column: c, Value: m.cols[c].value(row), Matches: m.cellMatches(e.row, c, r.Matches),
-		Width: max(w-2*min(m.sizes.Pad, w/2), 0), Cursor: r.Cursor, Current: m.cursor == CursorCell && r.Cursor && c == m.col,
+		Width: inner, Cursor: r.Cursor, Current: m.cursor == CursorCell && r.Cursor && c == m.col,
 		Focused: r.Focused, Selected: r.Selected, Hovered: r.Hovered, Ink: r.Ink, m: m, ent: e,
 	}
 }
@@ -437,7 +493,11 @@ func (m *Model[T]) rowStyles(style.Scope) collection.Styles {
 	if m.custom {
 		return collection.Styles{Gap: m.sizes.RowGap}
 	}
-	return m.drawn.collection()
+	st := m.drawn.collection()
+	if m.guided(&m.drawn) {
+		st.Gap = 0 // each row draws the gap under it, with the guides (see [Model.guideGap])
+	}
+	return st
 }
 
 // node puts the handlers for the whole table on box, the table's node. frame

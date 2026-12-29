@@ -66,10 +66,16 @@ type Model[T any] struct {
 	sh   *shell.Model
 	rows *collection.Model
 
-	cols  []Column[T]
-	data  []T
-	keyFn func(row T) string
-	group func(row T) string
+	cols []Column[T]
+	// given is the rows the program gave. data is every row, which is given,
+	// or with children, each row followed by everything inside it. nest is
+	// how those nest, or nil without children.
+	given    []T
+	data     []T
+	nest     *nesting
+	children func(row T) []T
+	keyFn    func(row T) string
+	group    func(row T) string
 	// detail draws the details of an open row. canOpen reports which rows can
 	// open, or is nil when every row can.
 	detail  func(row T) bloom.Child
@@ -120,12 +126,14 @@ type Model[T any] struct {
 	onEdit             func(EditMsg[T]) tea.Cmd
 	onContext          func(ContextMsg[T]) tea.Cmd
 	onOpen             func(OpenMsg[T]) tea.Cmd
+	onExpand           func(ExpandMsg[T]) tea.Cmd
 }
 
 // looks holds a table's look options.
 type looks struct {
 	mark    Look
 	density Density
+	guide   collection.Guide
 
 	zebra, ruled, borderless, boxed, joined, shimmer bool
 }
@@ -140,7 +148,7 @@ func New[T any](cols ...Column[T]) *Model[T] {
 	m.styles = styled.New(func(sc style.Scope) Styles { return StylesFor(sc, m.look.mark, m.look.density) }).
 		Finish(m.look.finish)
 	m.drawn = m.st()
-	m.sizes = m.drawn.sizes(m.mode, false)
+	m.sizes = m.drawn.sizes(m.mode, false, false)
 	// The table places the rows' scrollbar itself, on its frame's border. It
 	// also draws each row's lead and check in its own gutter, so the header and
 	// the footer line up with the rows.
@@ -151,19 +159,14 @@ func New[T any](cols ...Column[T]) *Model[T] {
 		OnMove(func(e collection.Event) tea.Cmd { return m.emit(e, m.onMove, moveMsg[T]) }).
 		OnActivate(func(e collection.Event) tea.Cmd { return m.emit(e, m.onActivate, activateMsg[T]) }).
 		OnSelect(m.selected).
-		// Marking a group's heading marks its rows. The heading itself isn't
-		// counted as selected.
+		// Marking a group's heading marks its rows, and marking a row marks its
+		// children. A heading itself isn't counted as selected.
 		Cascade(true).
-		OnExpand(func(msg collection.ExpandMsg) tea.Cmd {
-			if g, ok := groupOf(msg.Key); ok {
-				m.folded[g] = !msg.Expanded
-			}
-			return nil
-		})
+		OnExpand(m.expanded)
 	m.sh = shell.New(m.rows, func(style.Scope) input.Styles { return m.drawn.Filter }, m.matchSuffix)
 	m.sh.Empty, m.sh.NoMatch = "No rows", "No rows match"
-	// Left and right are the table's own keys, and fold a group when the cursor
-	// is on its heading. The collection's versions are turned off.
+	// Left and right are the table's own keys, and fold a group or a row with
+	// children when the cursor is on it. The collection's versions are turned off.
 	m.sh.AdjustKeys(func(km *collection.KeyMap) {
 		km.Expand, km.Collapse = km.Expand.WithDisabled(true), km.Collapse.WithDisabled(true)
 	})
@@ -205,17 +208,26 @@ func (m *Model[T]) Columns(cols ...Column[T]) *Model[T] {
 //
 // The slice isn't copied. After changing its rows in place, call
 // [Model.Refresh].
+//
+// With [Model.Children], these are the rows at the top level.
 func (m *Model[T]) SetRows(rows []T) *Model[T] {
-	m.data = rows
+	m.given = rows
 	return m.Refresh()
 }
 
-// Rows returns the rows, in the order they were given.
-func (m *Model[T]) Rows() []T { return m.data }
+// Rows returns the rows, in the order they were given. It doesn't include the
+// rows inside them (see [Model.Children]).
+func (m *Model[T]) Rows() []T { return m.given }
 
 // Refresh reads the rows again after they changed in place. It updates their
-// values, the columns' widths, the sort and the groups.
+// values, the columns' widths, the sort, the groups and the rows' children.
 func (m *Model[T]) Refresh() *Model[T] {
+	m.gather()
+	for c := range m.cols {
+		if fn := m.cols[c].prepare; fn != nil {
+			fn(m.given, m.children)
+		}
+	}
 	m.measure()
 	m.closeGone()
 	m.arrange()
@@ -225,7 +237,7 @@ func (m *Model[T]) Refresh() *Model[T] {
 // Key sets fn to return each row's key. A key must be unique in the table,
 // and the same each time the rows are given. The cursor and the selection
 // then stay on their rows as the rows are replaced, sorted and filtered.
-// Without Key, a row's key is its index in the rows given.
+// Without Key, a row's key is its index in the rows given (see [Event] Index).
 func (m *Model[T]) Key(fn func(row T) string) *Model[T] {
 	m.keyFn = fn
 	return m.Refresh()
@@ -524,7 +536,8 @@ func (m *Model[T]) OnMove(fn func(e Event[T]) tea.Cmd) *Model[T] { m.onMove = fn
 // OnActivate sets fn to run when a row is activated. Enter activates the row
 // under the cursor, and a click activates the row clicked. With a cell
 // cursor or [SelectMultiple], it takes a double click. Without OnActivate,
-// the table sends an [ActivateMsg].
+// the table sends an [ActivateMsg]. A row with children isn't activated, but
+// expands or collapses instead (see [Model.Children]).
 func (m *Model[T]) OnActivate(fn func(e Event[T]) tea.Cmd) *Model[T] { m.onActivate = fn; return m }
 
 // OnSelect sets fn to run when the selection changes. Without it, the table
@@ -565,8 +578,9 @@ func (m *Model[T]) Focused() bool { return m.sh.Focused() }
 // Len returns how many rows are shown, including group headings.
 func (m *Model[T]) Len() int { return m.rows.Len() }
 
-// Matched returns how many rows the filter shows and how many there are in
-// all, not counting group headings.
+// Matched returns how many rows the filter matches and how many there are in
+// all, not counting group headings. Rows inside other rows count (see
+// [Model.Children]).
 func (m *Model[T]) Matched() (shown, total int) {
 	if m.Query() == "" {
 		return len(m.data), len(m.data)
@@ -704,7 +718,8 @@ type Event[T any] struct {
 	// Key is the row's key, and Row the row itself.
 	Key string
 	Row T
-	// Index is the row's index in the rows given.
+	// Index is the row's index in the rows given. With [Model.Children], it
+	// counts every row, each followed by the rows inside it.
 	Index int
 	// Group is the row's group, with [Model.GroupBy]. For a group's heading,
 	// it's the group's name, Key and Row are empty, and Index is -1.

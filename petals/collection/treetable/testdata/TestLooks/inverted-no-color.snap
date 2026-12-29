@@ -1,0 +1,10 @@
+ \x1b[1;2mNAME\x1b[m               \x1b[1mSIZE ▼\x1b[m  \x1b[1;2mSHARE\x1b[m                 
+───────────────────────────────────────────────── 
+ \x1b[2m▾\x1b[m \x1b[1mnode_modules\x1b[m       1000  \x1b[1m█████████▏\x1b[m            
+   \x1b[2m▸\x1b[m \x1b[1mtypescript\x1b[m        900  \x1b[1m█████████\x1b[m             
+     react             100  █                     
+ \x1b[2m▸\x1b[m \x1b[1msrc\x1b[m                  97  ▉                     
+\x1b[7m   \x1b[1mREADME.md\x1b[22m             \x1b[1m3\x1b[22m  \x1b[1m▏\x1b[22m                    \x1b[m 
+                                                  
+───────────────────────────────────────────────── 
+ \x1b[2m10 rows\x1b[m              \x1b[2m1100\x1b[m                        

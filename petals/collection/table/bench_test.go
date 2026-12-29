@@ -53,6 +53,45 @@ func BenchmarkSetRows(b *testing.B) {
 	}
 }
 
+// nestedBig returns a table of n services, with up to ten inside each.
+func nestedBig(n int) *Model[*svc] {
+	rows := big(n)
+	at := make(map[*svc]int, n)
+	for i, s := range rows {
+		at[s] = i
+	}
+	return New(columns()...).Key(func(s *svc) string { return s.Name }).Footer(true).
+		Children(func(s *svc) []*svc {
+			lo := at[s]*10 + 10
+			return rows[min(lo, n):min(lo+10, n)]
+		}).SetRows(rows[:min(10, n)])
+}
+
+// BenchmarkNested draws tables of increasing size whose rows are all inside
+// each other. Like BenchmarkLayout, the cost should stay about the same.
+func BenchmarkNested(b *testing.B) {
+	for _, n := range []int{100, 100_000} {
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			m := nestedBig(n).FoldAll(false)
+			m.Collection().Step(n / 2)
+			r := bloom.New()
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(100, 40, m)
+			}
+		})
+	}
+}
+
+// BenchmarkNestedRefresh reads and sorts nested rows again.
+func BenchmarkNestedRefresh(b *testing.B) {
+	m := nestedBig(100_000).SortBy(4, true).FoldAll(false)
+	b.ReportAllocs()
+	for b.Loop() {
+		m.Refresh()
+	}
+}
+
 func BenchmarkFilter(b *testing.B) {
 	m := benchTable(100_000)
 	b.ReportAllocs()

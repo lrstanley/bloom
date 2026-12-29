@@ -64,16 +64,25 @@ func (m *Model[T]) order() (pinned, rest []int) {
 func (m *Model[T]) track(sz Sizes, c int) flex.Track {
 	col := &m.cols[c]
 	basis, lo, hi := col.trackFor(m.naturalOf(sz, c), m.widths[c], sz.Pad)
+	if m.inTree(c) && col.min == 0 {
+		lo = min(max(lo, treeText+2*sz.Pad)+sz.Branch, basis)
+	}
 	return flex.Track{Basis: basis, Min: lo, Max: hi, Grow: col.grow, Shrink: 1, Collapse: col.collapse}
 }
 
 // naturalOf returns column c's natural width: the width of its widest value
 // or of its title, whichever is wider. A sortable column's title includes
-// room for the sort mark.
+// room for the sort mark, and the values of a column that draws a tree include
+// room for the indent and the arrow.
 func (m *Model[T]) naturalOf(sz Sizes, c int) int {
 	w := ansi.StringWidth(m.cols[c].title)
 	if m.cols[c].compare != nil {
 		w += sz.Sort
+	}
+	if m.inTree(c) && m.cols[c].width == 0 {
+		for depth, text := range m.nest.widths {
+			w = max(w, depth*sz.Indent+sz.Branch+text)
+		}
 	}
 	return max(w, m.natural[c])
 }

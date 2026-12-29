@@ -492,20 +492,10 @@ func (m *Model) check(ctx bloom.Context, st *Styles, r *Row, fill lipgloss.Style
 // guides returns the lines of a tree in the indent of row r, drawn on fill,
 // or nil without a [Guide].
 func (m *Model) guides(st *Styles, r *Row, fill lipgloss.Style) bloom.Child {
-	g := st.Guide
 	if !guided(st) {
 		return nil
 	}
-	var b strings.Builder
-	for d := 1; d < r.Depth; d++ {
-		if r.Continues(d) {
-			b.WriteString(g.Pipe)
-		} else {
-			b.WriteString(strings.Repeat(" ", lipgloss.Width(g.Pipe)))
-		}
-	}
-	b.WriteString(pick(r.Last(), g.Elbow, g.Tee))
-	return bloom.Text(b.String()).Style(style.Onto(m.guideStyle(st, r), fill)).NoWrap()
+	return bloom.Text(st.Guide.Indent(*r)).Style(style.Onto(m.guideStyle(st, r), fill)).NoWrap()
 }
 
 // guideStyle returns the style of row r's guides.

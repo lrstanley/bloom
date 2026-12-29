@@ -1,0 +1,12 @@
+  \x1b[1;2mNAME\x1b[m              \x1b[1;2mSTATUS\x1b[m     \x1b[1;2mOWNER\x1b[m  \x1b[1;2mREGION\x1b[m       \x1b[1;2mCPU\x1b[m      
+─────────────────────────────────────────────────────────── 
+  \x1b[2m▾\x1b[m \x1b[1mapi-gateway\x1b[m     running    mara   eu-west      62%      
+\x1b[1m▎\x1b[22;7m \x1b[2m├─▸\x1b[22m \x1b[1mrouter\x1b[22m        running    mara   eu-west      40%     \x1b[m 
+  └── limiter       \x1b[1mdegraded\x1b[m   joel   eu-west      22%      
+    auth-service    running    joel   us-east      34%      
+    billing-worker  \x1b[1mdegraded\x1b[m   priya  eu-west      91%      
+  \x1b[2m▸\x1b[m \x1b[1msearch-index\x1b[m    deploying  tomas  ap-south     48%      
+    notifier        stopped    -      us-east       0%      
+    ledger-sync     running    priya  eu-west      12%      
+─────────────────────────────────────────────────────────── 
+  \x1b[2m10 rows\x1b[m                                       \x1b[2mΣ 362%\x1b[m      

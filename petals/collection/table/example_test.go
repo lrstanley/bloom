@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -126,6 +127,32 @@ func ExampleModel_GroupBy() {
 	//   banana    120g
 	//   ▾ green · 1
 	//   lime       60g
+}
+
+// Rows can have other rows inside them, which the first column draws as a
+// tree.
+func ExampleModel_Children() {
+	inside := map[string][]fruit{
+		"citrus": {{"lime", "green", 60}, {"orange", "orange", 140}},
+		"berry":  {{"cherry", "red", 8}},
+	}
+	t := table.New(
+		table.NewColumn("NAME", func(f fruit) string { return f.Name }),
+		table.NewColumn("COLOR", func(f fruit) string { return f.Color }),
+	).Key(func(f fruit) string { return f.Name }).
+		Children(func(f fruit) []fruit { return inside[f.Name] }).
+		Guides(collection.GuideRounded).
+		SetRows([]fruit{{Name: "citrus"}, {Name: "berry"}, {Name: "apple", Color: "red"}})
+	t.SetExpanded("citrus", true)
+	fmt.Println(show(t, 24, 7))
+	// Output:
+	//   NAME        COLOR
+	// ───────────────────────
+	// ▎ ▾ citrus
+	//   ├── lime    green
+	//   ╰── orange  orange
+	//   ▸ berry
+	//     apple     red
 }
 
 // Rows can open to show more than their columns have room for.

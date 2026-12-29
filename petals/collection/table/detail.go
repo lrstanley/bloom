@@ -140,12 +140,9 @@ func (m *Model[T]) openHandlers(k string) []on.Handler {
 			if m.edit != nil {
 				return nil
 			}
-			var moved tea.Cmd
-			if _, at, ok := m.cursorEntry(); !ok || at != k {
-				if !m.rows.SetCursor(k) {
-					return nil // gone since it was drawn
-				}
-				moved = m.moved()
+			moved, ok := m.moveOnto(k)
+			if !ok {
+				return nil
 			}
 			return tea.Batch(moved, m.ToggleOpen(k))
 		}),
@@ -155,6 +152,19 @@ func (m *Model[T]) openHandlers(k string) []on.Handler {
 	}
 }
 
+// moveOnto moves the cursor to the row with key k, for a click on something in
+// that row. It runs OnMove if the cursor was on another row. It returns false
+// if the row is gone since it was drawn.
+func (m *Model[T]) moveOnto(k string) (tea.Cmd, bool) {
+	if _, at, ok := m.cursorEntry(); ok && at == k {
+		return nil, true
+	}
+	if !m.rows.SetCursor(k) {
+		return nil, false
+	}
+	return m.moved(), true
+}
+
 // arrowWidth returns the width of the arrow that marks rows that can open.
 func (s *Styles) arrowWidth() int {
 	return max(ansi.StringWidth(s.Rows.Expanded), ansi.StringWidth(s.Rows.Collapsed))
@@ -162,11 +172,27 @@ func (s *Styles) arrowWidth() int {
 
 // under returns what the collection draws under a row. In the table's own
 // look, that's the details of an open row, from under its arrow to the
-// table's right edge. A program that uses [Model.Parts] draws the details
-// itself, so under returns nil.
+// table's right edge. In a table with guides, the gap between rows goes under
+// them. A program that uses [Model.Parts] draws the details itself, so under
+// returns nil.
 func (m *Model[T]) under(cr collection.Row) bloom.Child {
+	if m.custom {
+		return nil
+	}
+	details, gap := m.details(cr), m.guideGap(&cr)
+	switch {
+	case gap == nil:
+		return details
+	case details == nil:
+		return gap
+	}
+	return bloom.Column(bloom.Auto(details), bloom.Auto(gap))
+}
+
+// details returns the details of the row cr, or nil if it isn't open.
+func (m *Model[T]) details(cr collection.Row) bloom.Child {
 	e, ok := m.entryOf(cr.Source, cr.Index)
-	if !ok || m.custom || !m.open[cr.Key] || !m.openable(e) {
+	if !ok || !m.open[cr.Key] || !m.openable(e) {
 		return nil
 	}
 	c := m.detail(m.data[e.row])

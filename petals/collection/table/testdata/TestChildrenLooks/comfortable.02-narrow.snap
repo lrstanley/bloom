@@ -1,0 +1,14 @@
+   \x1b[1;2mNAME\x1b[m          \x1b[1;2mSTATUS\x1b[m 
+\x1b[90m───────────────────────\x1b[m 
+   \x1b[2m▾\x1b[m \x1b[1mapi-gat…\x1b[m    \x1b[32mrunni…\x1b[90m┃\x1b[m
+   \x1b[90m│ \x1b[m                  \x1b[90m┃\x1b[m
+\x1b[34m▎\x1b[39;7m  \x1b[2m├▾\x1b[22m \x1b[1mrouter\x1b[22m   \x1b[32m  runni…\x1b[90;27m┃\x1b[m
+   \x1b[90m││ \x1b[m                 \x1b[90m┃\x1b[m
+   \x1b[90m│ ╰─\x1b[m cache    \x1b[32mrunni…\x1b[90m┃\x1b[m
+   \x1b[90m│  \x1b[m                 \x1b[90m┃\x1b[m
+   \x1b[90m╰─\x1b[m limiter    \x1b[33mdegra…\x1b[m 
+   \x1b[90m \x1b[m                    
+     auth-se…    \x1b[32mrunni…\x1b[m 
+                        
+\x1b[90m───────────────────────\x1b[m 
+   \x1b[2m10 rows\x1b[m              

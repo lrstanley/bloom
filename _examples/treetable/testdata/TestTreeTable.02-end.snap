@@ -1,0 +1,24 @@
+                                                                                                    
+  ╭─ ~/code/web ─────────────────────────────────────────────────────────────────────────────────╮  
+  │    NAME                                SIZE ▼  SHARE                      OWNER    UPDATED   │  
+  ├──────────────────────────────────────────────────────────────────────────────────────────────┤  
+  │ □  ▾ node_modules/                      35 MB  ██████████████             mara     2d ago    ┃  
+  │ □  ├─▸ typescript/                      23 MB  ████████████████▊          mara     9d ago    ┃  
+  │ □  ├─▾ esbuild/                        9.9 MB  ███████▏                   mara     2d ago    ┃  
+  │ □  │ ╰── esbuild                       9.9 MB  █████████████████████████  root     2d ago    ┃  
+  │ □  ╰─▾ react-dom/                      1.7 MB  █▎                         mara     30d ago   ┃  
+  │ □    ├── client.js                     1.1 MB  ███████████████▊           mara     30d ago   ┃  
+  │ □    ╰── server.js                     640 kB  █████████▎                 mara     30d ago   ┃  
+  │ □  ▾ .git/                              18 MB  ███████▎                   joel     1h ago    ┃  
+  │▎□  ├─▾ objects/                         18 MB  ████████████████████████▋  joel     1h ago    ┃  
+  │ □  │ ├── pack-8f3a.pack                 14 MB  ███████████████████▎       joel     6d ago    │  
+  │ □  │ ╰── pack-c01d.pack                4.1 MB  █████▊                     joel     1h ago    │  
+  │ □  ╰── index                           240 kB  ▍                          joel     1h ago    │  
+  │ □  ▾ assets/                           8.9 MB  ███▋                       priya    12d ago   │  
+  │ □  ├── hero.mp4                        8.6 MB  ████████████████████████▏  priya    12d ago   │  
+  │ □  ├── inter.woff2                     310 kB  ▉                          priya    90d ago   │  
+  ├──────────────────────────────────────────────────────────────────────────────────────────────┤  
+  │    27 rows                              63 MB                                                │  
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────╯  
+                                                                                                    
+ guides · restored · ↑↓ move · enter open · space select · / filter · ←→ column · s sort · …        
