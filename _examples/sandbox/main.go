@@ -33,6 +33,7 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
@@ -84,8 +85,9 @@ type model struct {
 	raining bool
 	poured  int // steps spent pouring, which advance sand's hue
 
-	perf  perf
-	times []time.Duration // scratch for the frame time graph
+	perf   perf
+	meters *kv.Model       // what a frame costs, in the sidebar
+	times  []time.Duration // scratch for the frame time graph
 }
 
 func newModel() *model {
@@ -96,6 +98,7 @@ func newModel() *model {
 		clock: anim.NewTicker(anim.FPS(fps)),
 		brush: control.NewSlider().Min(1).Max(12).SetValue(3).ShowValue(true).
 			Format(func(v float64) string { return fmt.Sprintf("%.0f px", v) }),
+		meters: kv.New().Copyable(false),
 	}
 	m.ui = bloom.New(bloom.WithTheme(m.st.theme))
 	m.bar = help.NewBar(m.ui)
@@ -316,21 +319,21 @@ func (m *model) sidebar() bloom.Child {
 	}
 
 	wd := m.world
-	meter := func(name, value string) bloom.Child {
-		return bloom.Row(bloom.Fixed(9, bloom.Text(name).Style(st.label)), bloom.Fill(bloom.Text(value).Style(st.value).Truncate()))
-	}
+	m.meters.SetItems(
+		kv.Item{Label: "world", Value: fmt.Sprintf("%d×%d px", wd.w, wd.h)},
+		kv.Item{Label: "cells", Value: fmt.Sprintf("%d×%d = %d", wd.w, wd.h/2, wd.w*(wd.h/2))},
+		kv.Item{Label: "grains", Value: strconv.Itoa(wd.grains)},
+		kv.Item{Label: "step", Value: ms(m.perf.sim.avg())},
+		kv.Item{Label: "draw", Value: ms(m.perf.draw.avg())},
+		kv.Item{Label: "frame", Value: ms(m.perf.frame.avg())},
+		kv.Item{Label: "views/s", Value: strconv.Itoa(m.perf.views)},
+	)
 	m.times = m.perf.frame.samples(m.times[:0])
 	rows = append(rows,
 		bloom.Text("Brush").Style(st.heading),
 		m.brush,
 		bloom.Text("Performance").Style(st.heading),
-		meter("world", fmt.Sprintf("%d×%d px", wd.w, wd.h)),
-		meter("cells", fmt.Sprintf("%d×%d = %d", wd.w, wd.h/2, wd.w*(wd.h/2))),
-		meter("grains", strconv.Itoa(wd.grains)),
-		meter("step", ms(m.perf.sim.avg())),
-		meter("draw", ms(m.perf.draw.avg())),
-		meter("frame", ms(m.perf.frame.avg())),
-		meter("views/s", strconv.Itoa(m.perf.views)),
+		m.meters,
 		bloom.Text("").Style(st.label),
 		bloom.Fill(bloom.Drawable(graph{samples: m.times, ramp: st.ramp})),
 		bloom.Text("frame times, 0 to "+graphScale.String()).Style(st.muted).Truncate(),

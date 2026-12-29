@@ -26,6 +26,7 @@ import (
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
@@ -89,14 +90,23 @@ type model struct {
 	theme *style.Theme
 	keys  keys
 
-	table *table.Model[*service]
-	bar   *help.Bar
-	cards bool
+	table   *table.Model[*service]
+	details map[*service]*kv.Model // what each service shows when it's open
+	bar     *help.Bar
+	cards   bool
 }
 
 func newModel() *model {
 	t := theme.New(tint.TintTokyoNight, colorprofile.TrueColor)
-	m := &model{theme: t, keys: defaultKeys()}
+	m := &model{theme: t, keys: defaultKeys(), details: make(map[*service]*kv.Model)}
+	for _, s := range services {
+		// A click on them opens and closes the service, so it doesn't copy.
+		m.details[s] = kv.New(
+			kv.Item{Label: "owner", Value: s.owner},
+			kv.Item{Label: "image", Value: s.image},
+			kv.Item{Label: "note", Value: s.note},
+		).Copyable(false).LabelWidth(6)
+	}
 	m.ui = bloom.New(bloom.WithTheme(t), bloom.WithFocus(&m.focus))
 	m.table = table.New(
 		table.NewColumn("NAME", func(s *service) string { return s.name }).Sortable().Grow(1),
@@ -106,7 +116,7 @@ func newModel() *model {
 			Align(lipgloss.Right).Sort(func(a, b *service) int { return a.cpu - b.cpu }),
 	).Key(func(s *service) string { return s.name }).SetRows(services).
 		FocusFrom(&m.focus).
-		Detail(m.details).Open(services[0].name, true).
+		Detail(func(s *service) bloom.Child { return m.details[s] }).Open(services[0].name, true).
 		OnActivate(func(e table.Event[*service]) tea.Cmd { return m.table.ToggleOpen(e.Key) })
 	m.table.Focus()
 	m.bar = help.NewBar(m.ui)
@@ -180,16 +190,6 @@ func (m *model) line(p *table.Parts[*service], r table.Row[*service]) bloom.Chil
 	box := lipgloss.NewStyle().Border(lipgloss.NormalBorder(), false, false, false, true).
 		BorderForeground(m.edge(r).GetForeground()).PaddingLeft(1).MarginBottom(1)
 	return bloom.Column(bloom.Fixed(1, line), bloom.Auto(bloom.Box(box, r.Detail())))
-}
-
-// details returns what service s shows when it is open, in either view.
-func (m *model) details(s *service) bloom.Child {
-	sc := m.scope()
-	var lines []string
-	for _, f := range [][2]string{{"owner", s.owner}, {"image", s.image}, {"note", s.note}} {
-		lines = append(lines, sc.Muted().Width(8).Render(f[0])+sc.Text().Render(f[1]))
-	}
-	return bloom.Text(strings.Join(lines, "\n")).NoWrap()
 }
 
 // card draws a service as a card. The first line has its name and status,

@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/collection/tree"
@@ -245,6 +246,12 @@ func looks() map[string]look {
 			func() bloom.Child { return collection.New(collection.Strings(services...)) },
 			func(sc style.Scope) bloom.Child {
 				return collection.New(collection.Strings(services...)).Styles(collection.DefaultStyles(sc))
+			},
+		},
+		"description list": {
+			func() bloom.Child { return kv.New(kv.Item{Label: "a", Badges: kv.Tags("b")}).Look(kv.LabelsRight) },
+			func(sc style.Scope) bloom.Child {
+				return kv.New(kv.Item{Label: "a", Badges: kv.Tags("b")}).Styles(kv.StylesFor(sc, kv.LabelsRight))
 			},
 		},
 		"list": {

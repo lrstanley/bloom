@@ -1,0 +1,11 @@
+\x1b[1;2mDeployment\x1b[m \x1b[90m─────────────────────────────────────\x1b[m
+\x1b[2mstatus\x1b[m    \x1b[32m● running\x1b[m  \x1b[90msince 3d ago\x1b[m               
+\x1b[7mimage     ghcr.io/acme/api-gateway:2.4. \x1b[1m✓ copied\x1b[m
+\x1b[2mreplicas\x1b[m  3 / 3                                 
+\x1b[2mendpoint\x1b[m  \x1b[36mhttps://api.acme.dev\x1b[m                  
+\x1b[2mcpu\x1b[m       ██████░░░░                            
+\x1b[2mowner\x1b[m     \x1b[90m—\x1b[m                                     
+\x1b[1;2mAccess\x1b[m \x1b[90m─────────────────────────────────────────\x1b[m
+\x1b[2mdb url\x1b[m    \x1b[2m••••••••••••\x1b[m  \x1b[2m○ show\x1b[m                  
+\x1b[2mapi key\x1b[m   acme_51Hq8Lx9Zd  \x1b[33m◉ hide\x1b[m  \x1b[33m◔ 10s\x1b[m        
+\x1b[2mlabels\x1b[m    \x1b[31m[team:core]\x1b[m \x1b[36m[tier:edge]\x1b[m \x1b[2m[pci]\x1b[m         

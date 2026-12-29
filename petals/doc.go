@@ -12,6 +12,8 @@
 //   - [bloomfx.dev/petals/collection/table] is a data grid.
 //   - [bloomfx.dev/petals/collection/tree] is a tree whose branches expand,
 //     and can read their children when first asked for them.
+//   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
+//     as the details of something. Values can be copied, and secrets revealed.
 //   - [bloomfx.dev/petals/overlay] holds what floats over the rest of
 //     a program.
 //   - [bloomfx.dev/petals/feedback] shows status and progress, for example

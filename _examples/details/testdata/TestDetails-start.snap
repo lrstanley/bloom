@@ -1,0 +1,23 @@
+╭─ api-gateway ──────────────────────────────────────────────────╮
+│ Deployment ─────────────────────────────────────────────────── │
+│ status    ● running  since 3d ago  ⧉                           │
+│ image     ghcr.io/acme/api-gateway:2.4.1@sha256:9f3a2b7c55d1e… │
+│ replicas  3 / 3  autoscale 2-6                                 │
+│ endpoint  https://api.acme.dev                                 │
+│ cpu       █████████████████████████████▏                   62% │
+│ Secrets ────────────────────────────────────────────────────── │
+│ db url    ••••••••••••  ○ show                                 │
+│ api key   ••••••••••••  ○ show                                 │
+│ Tags ───────────────────────────────────────────────────────── │
+│ labels     team:core   tier:edge   pci                         │
+╰────────────────────────────────────────────────────────────────╯
+╭─ Runtime ──────────────────────────────────────────────────────╮
+│ region    eu-west-1              created   Oct 02              │
+│ owner     mara                   uptime    3d 4h               │
+│ node      ip-10-0-4-17           restarts  0                   │
+╰────────────────────────────────────────────────────────────────╯
+                                                                  
+                                                                  
+                                                                  
+ click a value to copy it                                         
+ ↑↓ move · enter copy · w wrap · a align labels · q quit · …      

@@ -1,0 +1,14 @@
+\x1b[1;2mDeployment\x1b[m ─────────────────────────
+\x1b[7m  status  \x1b[1m● running\x1b[22m  since 3d ago  ⧉\x1b[m
+   \x1b[2;4mimage\x1b[m  \x1b[4mghcr.io/acme/api-\x1b[m         
+          \x1b[4mgateway:2.4.1@sha256:9f3a2\x1b[m
+          \x1b[4mb7c55d1\x1b[m                   
+\x1b[2mreplicas\x1b[m  3 / 3                     
+\x1b[2mendpoint\x1b[m  https://api.acme.dev      
+     \x1b[2mcpu\x1b[m  ██████░░░░                
+   \x1b[2mowner\x1b[m  \x1b[2;3m—\x1b[m                         
+\x1b[1;2mAccess\x1b[m ─────────────────────────────
+  \x1b[2mdb url\x1b[m  \x1b[2m••••••••••••\x1b[m  \x1b[2m○ show\x1b[m      
+ \x1b[2mapi key\x1b[m  acme_51Hq8Lx9Zd  \x1b[1m◉ hide\x1b[m   
+  \x1b[2mlabels\x1b[m  \x1b[1;3m[team:core]\x1b[m [tier:edge]   
+          \x1b[2m[pci]\x1b[m                     

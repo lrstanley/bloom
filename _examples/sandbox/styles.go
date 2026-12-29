@@ -23,8 +23,7 @@ type styles struct {
 	item    lipgloss.Style // a material to pick
 	picked  lipgloss.Style // the material picked
 	hovered lipgloss.Style // a material under the pointer
-	label   lipgloss.Style // a meter's name
-	value   lipgloss.Style // a meter's value
+	label   lipgloss.Style // the eraser's sample, and blank lines
 	muted   lipgloss.Style // notes in the sidebar
 	status  lipgloss.Style // the status line
 	ghost   color.Color    // the brush's outline over the world
@@ -72,7 +71,6 @@ func newStyles(t *style.Theme) styles {
 		picked:   t.Tone(style.Primary, style.Solid, style.Selected).Padding(0, 1),
 		hovered:  style.Onto(t.Text(), t.Row(style.Hover)).Padding(0, 1),
 		label:    t.Muted(),
-		value:    t.Text(),
 		muted:    t.Muted().Italic(true),
 		status:   t.Muted(),
 		ghost:    t.Palette().Background.LineStrong.Color,
