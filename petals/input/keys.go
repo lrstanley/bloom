@@ -168,3 +168,42 @@ func DefaultNumberKeyMap() NumberKeyMap {
 
 // Registering the keys lets a [key.Map] recognize the number's IDs.
 var _ = key.Register(DefaultNumberKeyMap())
+
+// MaskedKeyMap holds the keys that a [Masked] handles.
+type MaskedKeyMap struct {
+	// Edit holds the keys that move between segments and edit them. Those that
+	// move by a character or a word move by a segment, and those that delete a
+	// word empty one. The keys that cut or extend a selection, and those of
+	// a multiline text, do nothing here, except SelectAll.
+	Edit textedit.KeyMap
+	// Up and Down add 1 to the number in the segment and take 1 away, or go to
+	// the next and the previous of its Choices. BigUp and BigDown step by 10.
+	// A segment with neither a range nor Choices leaves their keys to the
+	// program.
+	Up, Down, BigUp, BigDown key.Binding
+	// Submit checks the value, and sends a [SubmitMsg] if it's valid.
+	Submit key.Binding
+	// Clear empties a [Masked.Clearable] input that has a segment filled in.
+	Clear key.Binding
+}
+
+// DefaultMaskedKeyMap returns the default editing keys, with up and down to
+// step a segment, with shift to step it by 10, enter to submit, and esc to
+// clear. Pgup and pgdown step by 10 too.
+func DefaultMaskedKeyMap() MaskedKeyMap {
+	step := func(id, label string, keys ...string) key.Binding {
+		return key.New(id, label, keys...).WithGroup("step").WithOrder(-1)
+	}
+	return MaskedKeyMap{
+		Edit:    textedit.DefaultKeyMap(),
+		Up:      step("masked.up", "more", "up"),
+		Down:    step("masked.down", "less", "down"),
+		BigUp:   step("masked.big-up", "a lot more", "shift+up", "pgup").WithSecondary(),
+		BigDown: step("masked.big-down", "a lot less", "shift+down", "pgdown").WithSecondary(),
+		Submit:  key.New("masked.submit", "submit", "enter"),
+		Clear:   key.New("masked.clear", "clear", "esc"),
+	}
+}
+
+// Registering the keys lets a [key.Map] recognize the masked input's IDs.
+var _ = key.Register(DefaultMaskedKeyMap())

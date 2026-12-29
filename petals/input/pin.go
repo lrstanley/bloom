@@ -5,7 +5,6 @@
 package input
 
 import (
-	"errors"
 	"strings"
 	"time"
 
@@ -19,10 +18,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
-
-// ErrIncomplete is the error of a [PIN] that has some of its characters, but
-// not all.
-var ErrIncomplete = errors.New("incomplete")
 
 // PIN is an input for a code of a known length, such as a PIN or a one-time
 // passcode, with a cell for each character. Make one with [NewPIN].
@@ -77,6 +72,9 @@ func NewPIN(cells int) *PIN {
 // SetID sets the input's ID, replacing the one [NewPIN] made. Use it to give
 // the input an ID that the program can focus with [bloom.Focus].
 func (m *PIN) SetID(id bloom.ID) *PIN { m.id = id; return m }
+
+// Editor returns the model of the code being edited.
+func (m *PIN) Editor() *textedit.Model { return m.ed }
 
 // Look sets how each cell is framed. The default is [Inset].
 func (m *PIN) Look(l Look) *PIN { m.look = l; m.styles.Reset(); return m }

@@ -22,6 +22,10 @@ import (
 // ErrRequired is the error of a required input whose value is blank.
 var ErrRequired = errors.New("required")
 
+// ErrIncomplete is the error of a [PIN] or a [Masked] that's filled in only
+// in part.
+var ErrIncomplete = errors.New("incomplete")
+
 // ChangeMsg reports that the user changed an input's value. The input sends
 // it when OnChange isn't set.
 type ChangeMsg struct {
@@ -38,10 +42,10 @@ type SubmitMsg struct {
 	Value string
 }
 
-// field is what [Text], [Area], [PIN], [Secret] and [Number] share: the text
-// being edited, its look, label, placeholder and counter, its validation, and
-// its focus. Each embeds it, and wraps it in methods of its own that return
-// its own type for chaining.
+// field is what [Text], [Area], [PIN], [Secret], [Number] and [Masked] share:
+// the text being edited, its look, label, placeholder and counter, its
+// validation, and its focus. Each embeds it, and wraps it in methods of its
+// own that return its own type for chaining.
 type field struct {
 	id   bloom.ID
 	ed   *textedit.Model
@@ -51,15 +55,20 @@ type field struct {
 	counter            bool
 	disabled, required bool
 
+	value    func() string // returns the value, which is the edited text unless the petal sets another
+	flaw     func() error  // finds what's wrong with a value before the program's own checks, or nil
 	validate func(value string) error
 	err      error
 	errFor   *string       // the value that SetErr's error is for, kept until the value changes
-	errKey   func() string // returns the value for errFor, or nil if it's the text
+	errKey   func() string // returns the value for errFor, or nil if it's Value
 
 	// shown is set once the value was submitted or checked, and the error then
 	// shows whether or not the input has focus. Before that, the error shows
 	// only once the focus has left since the last edit. edited is set after the
 	// first edit, and editing is the focus session of the last edit.
+	//
+	// urgent, if it's set, reports whether the error shows even during an edit.
+	urgent  func() bool
 	shown   bool
 	edited  bool
 	editing bloom.FocusSession
@@ -77,7 +86,7 @@ type field struct {
 }
 
 func newField(prefix string, ed *textedit.Model) field {
-	return field{id: bloom.NewID(prefix), ed: ed, focused: true}
+	return field{id: bloom.NewID(prefix), ed: ed, value: ed.Value, focused: true}
 }
 
 // ID returns the input's ID, which is also the ID of its field's node in the
@@ -86,11 +95,7 @@ func newField(prefix string, ed *textedit.Model) field {
 func (m *field) ID() bloom.ID { return m.id }
 
 // Value returns the text in the input.
-func (m *field) Value() string { return m.ed.Value() }
-
-// Editor returns the model of the text being edited. Use it to move the
-// caret, to select, and to set how cutting and pasting reach the clipboard.
-func (m *field) Editor() *textedit.Model { return m.ed }
+func (m *field) Value() string { return m.value() }
 
 // IsDisabled reports whether the input is disabled.
 func (m *field) IsDisabled() bool { return m.disabled }
@@ -140,7 +145,7 @@ func (m *field) ShowsErr() bool {
 	if m.err == nil {
 		return false
 	}
-	return m.shown || m.edited && !m.editingHolds()
+	return m.shown || m.edited && (!m.editingHolds() || m.urgent != nil && m.urgent())
 }
 
 // editingHolds reports whether the input has kept the focus since the value
@@ -160,6 +165,11 @@ func (m *field) check() {
 	}
 	m.errFor = nil
 	m.err = nil
+	if m.flaw != nil {
+		if m.err = m.flaw(); m.err != nil {
+			return
+		}
+	}
 	switch {
 	case m.required && strings.TrimSpace(m.Value()) == "":
 		m.err = ErrRequired
@@ -202,7 +212,7 @@ func (m *field) Focused() bool {
 	return m.focused
 }
 
-// textID returns the ID of the viewport that a [Text], an [Area] or a [Number]
+// textID returns the ID of the viewport that an input other than a [PIN]
 // draws its text in.
 func (m *field) textID() bloom.ID { return m.id.Sub("text") }
 

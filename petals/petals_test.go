@@ -147,6 +147,12 @@ func looks() map[string]look {
 				return input.NewNumber().Styles(input.NumberStylesFor(sc, input.Underline, input.Stacked))
 			},
 		},
+		"masked": {
+			func() bloom.Child { return input.NewMasked(input.IPv4Mask()).SetValue("10.0.4").Look(input.Boxed) },
+			func(sc style.Scope) bloom.Child {
+				return input.NewMasked(input.IPv4Mask()).SetValue("10.0.4").Styles(input.StylesFor(sc, input.Boxed))
+			},
+		},
 		"select": {
 			func() bloom.Child { return dropdown.New(dropdown.Option[int]{Label: "one"}).Look(dropdown.Boxed) },
 			func(sc style.Scope) bloom.Child {

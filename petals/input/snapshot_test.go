@@ -372,3 +372,75 @@ func TestNumberNoColor(t *testing.T) {
 		}
 	}
 }
+
+// maskedStates builds a masked input in each state worth drawing, with the
+// styles of a look.
+var maskedStates = []struct {
+	name  string
+	build func(st Styles) *Masked
+}{
+	{"placeholder", func(st Styles) *Masked {
+		in := NewMasked(DateMask()).Styles(st).Label("Date")
+		in.Blur()
+		return in
+	}},
+	{"typing", func(st Styles) *Masked {
+		in := NewMasked(MACMask()).Styles(st).Label("MAC")
+		in.Update(tea.PasteMsg{Content: "3c:22:f"}, nil)
+		return in
+	}},
+	{"adorned", func(st Styles) *Masked {
+		return NewMasked(DurationMask()).Styles(st).Label("TTL").Prefix("~").Suffix("= 5,400s").
+			Clearable(true).SetValue("90m").SetActive(1)
+	}},
+	{"choice", func(st Styles) *Masked {
+		in := NewMasked(TimeMask("02 Jan 2006")).Styles(st).Label("Date").SetValue("28 Nov 2026").SetActive(1)
+		in.HandleKey(tea.KeyPressMsg{Code: 'j', Text: "j"}, nil)
+		return in
+	}},
+	{"invalid", func(st Styles) *Masked {
+		in := NewMasked(IPv4Mask()).Styles(st).Label("IPv4").SetValue("10.0.300.12")
+		in.Check()
+		return in.SetActive(1)
+	}},
+	{"invalid-active", func(st Styles) *Masked {
+		in := NewMasked(CIDRMask()).Styles(st).Label("CIDR").SetValue("10.0.0.0/64")
+		in.Check()
+		return in.SetActive(4)
+	}},
+	{"disabled", func(st Styles) *Masked {
+		return NewMasked(DateMask()).Styles(st).Label("Date").SetValue("2026-11-28").Disabled(true)
+	}},
+}
+
+func TestMaskedLooks(t *testing.T) {
+	t.Parallel()
+
+	sc := style.Default().Scope // the terminal's own 16 colors
+	for _, look := range looks {
+		for _, size := range [][2]int{{44, 5}, {18, 5}} {
+			for _, state := range maskedStates {
+				t.Run(fmt.Sprintf("%s-%s-%dx%d", look.name, state.name, size[0], size[1]), func(t *testing.T) {
+					t.Parallel()
+					in := state.build(StylesFor(sc, look.look))
+					snapshot.RequireEqual(t, bloom.New().Render(size[0], size[1], in))
+				})
+			}
+		}
+	}
+}
+
+func TestMaskedNoColor(t *testing.T) {
+	t.Parallel()
+
+	sc := style.New(style.Derive(style.Colors{}, style.DepthNone)).Scope
+	for _, look := range looks {
+		for _, state := range maskedStates {
+			t.Run(look.name+"-"+state.name, func(t *testing.T) {
+				t.Parallel()
+				in := state.build(StylesFor(sc, look.look))
+				snapshot.RequireEqual(t, bloom.New().Render(44, 5, in))
+			})
+		}
+	}
+}

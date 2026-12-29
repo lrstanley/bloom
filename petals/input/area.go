@@ -62,6 +62,10 @@ func (m *Area) TextID() bloom.ID { return m.textID() }
 // the area an ID that the program can focus with [bloom.Focus].
 func (m *Area) SetID(id bloom.ID) *Area { m.id = id; return m }
 
+// Editor returns the model of the text being edited. Use it to move the
+// caret, to select, and to set how cutting and pasting reach the clipboard.
+func (m *Area) Editor() *textedit.Model { return m.ed }
+
 // Look sets how the area's field is framed. The default is [Inset].
 func (m *Area) Look(l Look) *Area { m.look = l; m.styles.Reset(); return m }
 

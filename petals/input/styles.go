@@ -15,9 +15,9 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-// Styles holds how a [Text] or an [Area] looks, and is a part of how a
-// [Secret] does. Each uses the fields that apply to it. Build one from a theme
-// with [DefaultStyles] or [StylesFor].
+// Styles holds how a [Text], an [Area] or a [Masked] looks, and is a part of
+// how a [Secret] does. Each uses the fields that apply to it. Build one from
+// a theme with [DefaultStyles] or [StylesFor].
 //
 // The look of the selection isn't here, nor that of the band that sweeps
 // across text as it's copied. Bloom draws both, as it does for any other
@@ -53,6 +53,14 @@ type Styles struct {
 	// has focus. Prompt styles what [Area.Prompt] puts before each row. Each is
 	// drawn onto the field's fill.
 	LineNumber, LineNumberCurrent, Prompt lipgloss.Style
+
+	// Literal styles the literal text of a [Masked], and Slot its empty slots.
+	// SegmentActive styles the segment that keys go to while the input has
+	// focus. SegmentInvalid styles a segment that's out of its range, and
+	// SegmentActiveInvalid one that keys go to as well. Each is drawn onto the
+	// field's fill.
+	Literal, Slot                                       lipgloss.Style
+	SegmentActive, SegmentInvalid, SegmentActiveInvalid lipgloss.Style
 
 	// Scrollbar styles an Area's scrollbar, which shows while the text doesn't
 	// all fit. It's on the field's right border, or in the last column if the
@@ -213,6 +221,16 @@ func StylesFor(sc style.Scope, look Look) Styles {
 	s.Ghost = sc.Subtle()
 	s.Prefix, s.Suffix = sc.Muted(), sc.Muted()
 	s.LineNumber, s.LineNumberCurrent, s.Prompt = sc.Subtle(), sc.Text(), sc.Muted()
+	s.Literal, s.Slot = sc.Subtle(), sc.Subtle()
+	s.SegmentActive = sc.Tone(style.Primary, style.Solid, style.Idle).Bold(true)
+	s.SegmentInvalid = danger.Bold(true).Underline(true)
+	s.SegmentActiveInvalid = sc.Tone(style.Danger, style.Solid, style.Idle).Bold(true)
+	if look == Inset && !style.HasColor(sc.ToneText(style.Primary).GetForeground()) {
+		// Without color, a focused well is in reverse video, which would hide a
+		// segment that's reversed too.
+		s.SegmentActive = s.SegmentActive.Underline(true)
+		s.SegmentActiveInvalid = s.SegmentActiveInvalid.Underline(true)
+	}
 	s.ScrollbarHover = bloom.ScrollbarStyle{ThumbStyle: sc.Text()}
 	s.ClearStyle, s.ClearHover = sc.Subtle(), sc.Text().Bold(true)
 	return s

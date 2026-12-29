@@ -135,6 +135,10 @@ func (m *Secret) TextID() bloom.ID { return m.textID() }
 // give the input an ID that the program can focus with [bloom.Focus].
 func (m *Secret) SetID(id bloom.ID) *Secret { m.id = id; return m }
 
+// Editor returns the model of the text being edited. Use it to move the
+// caret, to select, and to set how cutting and pasting reach the clipboard.
+func (m *Secret) Editor() *textedit.Model { return m.ed }
+
 // Look sets how the input's field is framed. The default is [Inset].
 func (m *Secret) Look(l Look) *Secret { m.look = l; m.styles.Reset(); return m }
 

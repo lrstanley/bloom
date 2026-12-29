@@ -23,6 +23,8 @@ func TestStrings(t *testing.T) {
 		{Sides, "sides"},
 		{Bare, "bare"},
 		{Bare + 1, "stepper(4)"},
+		{SlotAlnum, "alnum"},
+		{SlotAlnum + 1, "slot(4)"},
 	} {
 		if got := tt.v.String(); got != tt.want {
 			t.Errorf("%T: got %q, want %q", tt.v, got, tt.want)

@@ -5,8 +5,9 @@
 // Package input holds the petals for entering text and numbers. [Text] is
 // a one-line field, [Area] is a multi-line field that grows with what's typed,
 // [PIN] is a row of cells for a code, [Secret] is a field for a password or
-// a token that hides what's in it, and [Number] is a number that can be typed
-// or stepped. They share one editing core,
+// a token that hides what's in it, [Number] is a number that can be typed or
+// stepped, and [Masked] is a field typed through a template, such as a date or
+// an IP address. They share one editing core,
 // [bloomfx.dev/petals/input/textedit].
 //
 //	port := input.NewText().Label("Port").Restrict(unicode.IsDigit).Limit(5).Counter(true).
@@ -16,9 +17,11 @@
 //	code := input.NewPIN(6).Group(3).OnSubmit(m.verify).FocusFrom(&m.focus)
 //	pass := input.NewSecret().Label("Password").OnSubmit(m.login).FocusFrom(&m.focus)
 //	timeout := input.NewNumber().Min(0).Max(5000).Step(50).Suffix("ms").FocusFrom(&m.focus)
+//	start := input.NewMasked(input.DateMask()).Label("Start").FocusFrom(&m.focus)
 //
 // Most of what follows describes a Text. It holds for the others too, except
-// where the Text areas, Codes, Secrets and Numbers sections say otherwise.
+// where the Text areas, Codes, Secrets, Numbers and Masked inputs sections say
+// otherwise.
 //
 // # Editing
 //
@@ -186,6 +189,44 @@
 // a [NumberChangeMsg] and a [NumberSubmitMsg] in place of those of a Text. It
 // has no placeholder, prefix, suggestions, counter or clear button.
 //
+// # Masked inputs
+//
+// A [Masked] is made from a [Mask]: segments to fill in, such as the year,
+// month and day of a date, and the literal text around them. Its value is
+// always whole, or empty while part of it is missing.
+//
+// These make masks for common values:
+//
+//	DateMask      2026-11-28
+//	TimeMask      14:30, 02:30 PM, 28 Nov 2026, or any other layout of the time package
+//	DurationMask  1h30m00s
+//	IPv4Mask      10.0.4.12
+//	IPv4PortMask  10.0.4.12:8080
+//	CIDRMask      10.0.0.0/24
+//	MACMask       3c:22:fb:00:1a:2b
+//	HexColorMask  #ff6f91
+//
+// [Template] makes one from a string, which is enough for a phone number, as
+// "(999) 999-9999", or for a card number or a license key. The fields of
+// a [Segment] set its placeholder, range and default, and how it steps.
+//
+// Keys go to one segment at a time, which is highlighted. The first character
+// typed replaces its text. The caret skips the literal text: it moves on once
+// a segment is full, or when a separator is typed. Up, down and the wheel step
+// a number, within its range. A number out of range shows its error as soon
+// as it's typed.
+//
+// A segment can also hold one of a list of Choices, such as AM or PM, or the
+// name of a month. Up and down go through them. Typing the start of one is
+// enough: "n" puts in Nov, and "ju" waits for an "n" or an "l".
+//
+// Pasted text is rewritten to fit the mask, so 2026/11/28 and 20261128 are
+// both put in a date as 2026-11-28. Text that doesn't fit is ignored.
+//
+// A Masked notices that the focus has left it in [Masked.Update], so pass it
+// every message even while it isn't focused. It then finishes the segment
+// that was being typed, for example 3 as 03.
+//
 // # Validation
 //
 // [Text.Validate] and [Text.Required] check the value as it changes. The
@@ -235,6 +276,17 @@
 //
 //	area.submit   alt+enter, ctrl+enter  check the value, and send it once it's valid
 //
+// These are a masked input's bindings in [DefaultMaskedKeyMap]. It also has
+// those of the editing core's bindings that make sense for segments (see
+// [MaskedKeyMap]). Left and right move by a segment:
+//
+//	masked.up        up                  add 1 to the segment's number, or go to its next choice
+//	masked.down      down                take 1 away, or go to the previous choice
+//	masked.big-up    shift+up, pgup      add 10
+//	masked.big-down  shift+down, pgdown  take 10 away
+//	masked.submit    enter               check the value, and send it once it's valid
+//	masked.clear     esc                 empty a clearable input, while a segment is filled in
+//
 // For a message composer that sends on enter, bind area.submit to enter and
 // textedit.newline to shift+enter. The area checks area.submit before the
 // editing core's keys.
@@ -277,10 +329,10 @@
 //
 // For anything else, pass a [Styles] to [Text.Styles], or a function that
 // returns one to [Text.StylesFunc]. Make it from a [style.Scope] with
-// [DefaultStyles], or with [StylesFor] for a [Look]. A Text and an Area use
-// the same type of styles, and each uses the fields that apply to it. A PIN
-// frames each of its cells in the look, and has a [PINStyles] of its own, made
-// with [PINStylesFor]. A Secret has a [SecretStyles], made with
+// [DefaultStyles], or with [StylesFor] for a [Look]. A Text, an Area and
+// a Masked use the same type of styles, and each uses the fields that apply to
+// it. A PIN frames each of its cells in the look, and has a [PINStyles] of its
+// own, made with [PINStylesFor]. A Secret has a [SecretStyles], made with
 // [SecretStylesFor]. A Number has a [NumberStyles], made with
 // [NumberStylesFor] for a Look and a [Stepper].
 //

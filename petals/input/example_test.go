@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	"bloomfx.dev/bloom"
@@ -87,6 +88,120 @@ func ExampleStylesFor() {
 	// Branch feat/petals             ×
 	//        ─────────────────────────
 	// Branch feat/petals             ×
+}
+
+// A date can be typed with any separators or none, or pasted. Its value is
+// always in the same form.
+func ExampleMasked() {
+	date := input.NewMasked(input.DateMask()).Label("Date")
+	fmt.Println(show(date, 32, 1))
+	for _, r := range "2026/2/" {
+		date.HandleKey(tea.KeyPressMsg{Code: r, Text: string(r)}, nil)
+	}
+	fmt.Printf("%s, value %q\n", show(date, 32, 1), date.Value())
+
+	date.Update(tea.PasteMsg{Content: "20261128"}, nil)
+	date.HandleKey(tea.KeyPressMsg{Code: tea.KeyUp}, nil)
+	fmt.Println(date.Value())
+	// Output:
+	// Date  yyyy-mm-dd
+	// Date  2026-02-dd, value ""
+	// 2026-11-29
+}
+
+// A mask can be written as a template. Here, a rack's unit is given a range,
+// so that it's checked and can be stepped.
+func ExampleTemplate() {
+	mask := input.Template(`AAA-\U99`)
+	mask.Segments[0].Map = unicode.ToUpper
+	unit := &mask.Segments[1]
+	unit.Name, unit.Low, unit.High, unit.Pad = "unit", 1, 48, true
+
+	rack := input.NewMasked(mask).SetValue("fra 7")
+	fmt.Println(rack.Value(), rack.Segments(), rack.Err())
+	fmt.Println(rack.SetValue("fra-u52").Err())
+	// Output:
+	// FRA-U07 [FRA 07] <nil>
+	// unit must be 01–48
+}
+
+// Most fixed formats need no more than a template. Pasted text takes on the
+// mask's own spaces and punctuation.
+func ExampleTemplate_formats() {
+	for _, f := range []struct{ template, pasted string }{
+		{"(999) 999-9999", "555.123.4567"},
+		{"9999 9999 9999 9999", "4242424242424242"},
+		{"*****-*****-*****", "7G2KQ 9XB4T M3PLW"},
+		{`\S\N-AA999999`, "sn-QX004217"},
+	} {
+		fmt.Println(input.NewMasked(input.Template(f.template)).SetValue(f.pasted).Value())
+	}
+	// Output:
+	// (555) 123-4567
+	// 4242 4242 4242 4242
+	// 7G2KQ-9XB4T-M3PLW
+	// SN-QX004217
+}
+
+// A layout of the time package sets the order of the segments and how
+// they're written. Here, typing "n" is enough for Nov, and "p" for PM.
+func ExampleTimeMask() {
+	const layout = "02 Jan 2006, 03:04 PM"
+	start := input.NewMasked(input.TimeMask(layout))
+	for _, r := range "28n2026230p" {
+		start.HandleKey(tea.KeyPressMsg{Code: r, Text: string(r)}, nil)
+	}
+	fmt.Println(start.Value())
+
+	start.Update(tea.PasteMsg{Content: "2026-12-01T16:45:00Z"}, nil)
+	at, err := time.Parse(layout, start.Value())
+	fmt.Println(start.Value(), at.Hour(), err)
+	// Output:
+	// 28 Nov 2026, 02:30 PM
+	// 01 Dec 2026, 04:45 PM 16 <nil>
+}
+
+// A segment with choices takes only those. Its Default is used while it's
+// left empty.
+func ExampleSegment_choices() {
+	size := input.NewMasked(input.Mask{Segments: []input.Segment{
+		{Name: "size", Slots: input.SlotDigit, Width: 4, MinWidth: 1, After: " ", Low: 1, High: 1023},
+		{Name: "unit", Choices: []string{"KiB", "MiB", "GiB"}, Default: "MiB"},
+	}})
+	fmt.Println(size.SetValue("512").Value())
+	fmt.Println(size.SetValue("2g").Value())
+	// Output:
+	// 512 MiB
+	// 2 GiB
+}
+
+// Validate checks the value as a whole, once every segment is filled in. Here,
+// it checks the last digit of a card number.
+func ExampleMasked_Validate() {
+	luhn := func(value string) error {
+		sum, double := 0, false
+		for i := len(value) - 1; i >= 0; i-- {
+			if value[i] == ' ' {
+				continue
+			}
+			d := int(value[i] - '0')
+			if double {
+				d *= 2
+			}
+			sum += d/10 + d%10
+			double = !double
+		}
+		if sum%10 != 0 {
+			return errors.New("check the number")
+		}
+		return nil
+	}
+	card := input.NewMasked(input.Template("9999 9999 9999 9999")).Validate(luhn)
+	fmt.Println(card.SetValue("4242 4242 4242 4242").Err())
+	fmt.Println(card.SetValue("4242 4242 4242 4241").Err())
+	// Output:
+	// <nil>
+	// check the number
 }
 
 // typeArea types s into a one key at a time, with enter for a newline.

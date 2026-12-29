@@ -5,6 +5,8 @@
 package input
 
 import (
+	"cmp"
+
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
@@ -18,8 +20,8 @@ import (
 // dropped to make room.
 const minText = 6
 
-// line is what the inputs of one line share, [Text] and [Secret]: a field
-// with parts beside its text.
+// line is what the inputs of one line share, [Text], [Secret] and [Masked]:
+// a field with parts beside its text.
 type line struct {
 	field
 
@@ -35,9 +37,10 @@ type lineDrawing struct {
 	box, ink, label lipgloss.Style
 
 	text     bloom.Child    // the value
+	least    int            // the fewest cells text gets, or 0 for minText
 	parts    []linePart     // go after the text
 	below    bloom.Child    // goes under the field, or nil
-	clear    func() tea.Cmd // clears the value
+	clear    func() tea.Cmd // clears the value, or nil if there's none
 	handlers func() []key.Handler
 	mouse    []on.Handler // go on the field's node
 }
@@ -69,7 +72,7 @@ func (m *line) draw(st *Styles, d lineDrawing) bloom.Child {
 		s := m.prefix + " "
 		parts = append(parts, side(bloom.Text(s), s, st.Prefix, 4))
 	}
-	parts = append(parts, bloom.Fill(d.text).Min(minText))
+	parts = append(parts, bloom.Fill(d.text).Min(cmp.Or(d.least, minText)))
 	for i := range d.parts {
 		p := &d.parts[i]
 		t := bloom.Text(p.text)
@@ -81,7 +84,7 @@ func (m *line) draw(st *Styles, d lineDrawing) bloom.Child {
 		}
 		parts = append(parts, side(t, p.text, p.style, p.priority))
 	}
-	if m.clearable && !m.disabled && !m.ed.Empty() && st.Clear != "" {
+	if m.clearable && !m.disabled && d.clear != nil && !m.ed.Empty() && st.Clear != "" {
 		s := " " + st.Clear
 		parts = append(parts, side(bloom.Text(s).HoverStyle(style.Onto(st.ClearHover, d.ink)).
 			On(on.Click(d.clear)), s, st.ClearStyle, 5))
