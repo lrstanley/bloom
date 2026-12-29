@@ -48,7 +48,7 @@ func (m *Text) Layout(ctx bloom.Context) bloom.Child {
 func (m *Text) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		pos := m.scrolled(ctx.Width())
-		vp := m.viewport(st, ink, pos, focused, nil)
+		vp := m.viewport(st.Cursor, ink, pos, focused, nil)
 		s, sty := m.placeholder, st.Placeholder
 		if !m.ed.Empty() {
 			s, sty = m.ghost(focused), st.Ghost

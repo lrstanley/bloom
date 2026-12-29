@@ -2,10 +2,11 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-// Package input holds the text-entry petals. [Text] is a one-line field,
-// [Area] is a multi-line field that grows with what's typed, [PIN] is a row
-// of cells for a code, and [Secret] is a field for a password or a token that
-// hides what's in it. They share one editing core,
+// Package input holds the petals for entering text and numbers. [Text] is
+// a one-line field, [Area] is a multi-line field that grows with what's typed,
+// [PIN] is a row of cells for a code, [Secret] is a field for a password or
+// a token that hides what's in it, and [Number] is a number that can be typed
+// or stepped. They share one editing core,
 // [bloomfx.dev/petals/input/textedit].
 //
 //	port := input.NewText().Label("Port").Restrict(unicode.IsDigit).Limit(5).Counter(true).
@@ -14,9 +15,10 @@
 //		FocusFrom(&m.focus)
 //	code := input.NewPIN(6).Group(3).OnSubmit(m.verify).FocusFrom(&m.focus)
 //	pass := input.NewSecret().Label("Password").OnSubmit(m.login).FocusFrom(&m.focus)
+//	timeout := input.NewNumber().Min(0).Max(5000).Step(50).Suffix("ms").FocusFrom(&m.focus)
 //
 // Most of what follows describes a Text. It holds for the others too, except
-// where the Text areas, Codes and Secrets sections say otherwise.
+// where the Text areas, Codes, Secrets and Numbers sections say otherwise.
 //
 // # Editing
 //
@@ -141,6 +143,49 @@
 // some characters either, because nobody would see that the others were
 // dropped. Use [Secret.Validate] for that.
 //
+// # Numbers
+//
+// A [Number] always holds a number. [Number.Min] and [Number.Max] bound it,
+// and it's rounded to [Number.Precision], or else to as many decimals as
+// [Number.Step] has. [Number.Suffix] adds a unit, and [Number.Thousands] sets
+// a separator that shows while the number isn't being edited.
+// [Number.Width] makes the field wider, and [NumberStyles] says where the
+// number and its unit go in it.
+//
+// Up and down step the number, and with shift they take a big step (see
+// [Number.BigStep]). With the mouse, these step it:
+//
+//   - A press on a button. Holding it down keeps stepping. At a bound, the
+//     button that would go past it is disabled.
+//   - The wheel, while the input has focus. Otherwise the wheel is left to
+//     what's around the input, so scrolling past it doesn't change it.
+//   - A drag sideways across the number, by one step for each cell.
+//   - A drag along the [Number.Track], or a click on it.
+//
+// Holding ctrl, alt or shift makes each of these a big step, apart from the
+// wheel and the track. Many terminals keep shift for selecting text.
+//
+// Typing replaces the number, and a click on it edits it at that place. What's
+// typed can be past the bounds or have too many decimals, while
+// [Number.Value] is already fitted to them. The edit ends with enter, with
+// a step, or when the focus leaves, and the fitted number then shows. Esc
+// ends it too, and brings back the number from before. A paste takes the first
+// number in the text, so "$1,250 per month" pastes as 1250.
+//
+// [Number.Stepper] sets which buttons there are:
+//
+//   - [Sides], the default, puts − and + on either side of the number.
+//   - [Stacked] puts ▲ over ▼ after it.
+//   - [Arrows] puts it between ‹ and ›. Left and right then step it, and up,
+//     down and letters are left to the nodes around it, such as a list of
+//     settings.
+//   - [Bare] has no buttons.
+//
+// A Number needs every message in [Number.Update] even without pasting, as
+// a timer message steps it while a button is held. It sends
+// a [NumberChangeMsg] and a [NumberSubmitMsg] in place of those of a Text. It
+// has no placeholder, prefix, suggestions, counter or clear button.
+//
 // # Validation
 //
 // [Text.Validate] and [Text.Required] check the value as it changes. The
@@ -205,6 +250,22 @@
 //
 //	pin.submit    enter  check the code, and send it once it's whole and valid
 //
+// These are a number's bindings in [DefaultNumberKeyMap]. It also has the
+// editing core's bindings:
+//
+//	number.up         up                  add a step
+//	number.down       down                take away a step
+//	number.big-up     shift+up, pgup      add a big step
+//	number.big-down   shift+down, pgdown  take away a big step
+//	number.left       left                take away a step, with Arrows
+//	number.right      right               add a step, with Arrows
+//	number.big-left   shift+left          take away a big step, with Arrows
+//	number.big-right  shift+right         add a big step, with Arrows
+//	number.submit     enter               end the edit, and send the number if it's valid
+//	number.cancel     esc                 end the edit, and take it back
+//
+// With Arrows, the first four do nothing.
+//
 // # Styles
 //
 // [Text.Look] sets how the field is set apart from what's around it:
@@ -220,7 +281,8 @@
 // the same type of styles, and each uses the fields that apply to it. A PIN
 // frames each of its cells in the look, and has a [PINStyles] of its own, made
 // with [PINStylesFor]. A Secret has a [SecretStyles], made with
-// [SecretStylesFor].
+// [SecretStylesFor]. A Number has a [NumberStyles], made with
+// [NumberStylesFor] for a Look and a [Stepper].
 //
 // [style.Scope]: https://pkg.go.dev/bloomfx.dev/bloom/style#Scope
 // [bloom.Root.Update]: https://pkg.go.dev/bloomfx.dev/bloom#Root.Update

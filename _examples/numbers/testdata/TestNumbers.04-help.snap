@@ -1,0 +1,24 @@
+                                                                        
+  a button on each side · hold one to keep stepping                     
+   −╭─ Keys ──────────────────────────── type to filter           ─╮    
+    │ Number                              App                      │    
+  st│ left         less                   ∅ up    previous setting │    
+  ╭─│ right        more                   ∅ down  next setting     │    
+  │ │ shift+left   a lot less             ?       help             │    
+  ╰─│ shift+right  a lot more             ctrl+c  quit             │    
+    │ enter        submit                                          │    
+  ba│ ∅ esc        cancel                                          │    
+  re│ alt+a        select all                                      │    
+    │ ctrl+w       delete word back                                │    
+  ar│ ctrl+u       delete to line start                            │    
+  Ta│ ∅ ctrl+z     undo                                            │    
+  Ri│ ∅ ctrl+y     redo                                            │    
+    │ ctrl+x       cut                                             │    
+  a │ ctrl+v       paste                                           │    
+  op│                                                              │    
+    │ Focus                                                        │    
+    │ tab        next                                              │    
+    │ shift+tab  previous                                          │    
+    ╰──────────────────────────────────────────────────────────────╯    
+ opacity: 1                                                             
+ esc close · tab next · ? help                                          

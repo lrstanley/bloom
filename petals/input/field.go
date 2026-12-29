@@ -13,8 +13,10 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // ErrRequired is the error of a required input whose value is blank.
@@ -36,10 +38,10 @@ type SubmitMsg struct {
 	Value string
 }
 
-// field is what [Text], [Area], [PIN] and [Secret] share: the text being
-// edited, its look, label, placeholder and counter, its validation, and its
-// focus. Each embeds it, and wraps it in methods of its own that return its
-// own type for chaining.
+// field is what [Text], [Area], [PIN], [Secret] and [Number] share: the text
+// being edited, its look, label, placeholder and counter, its validation, and
+// its focus. Each embeds it, and wraps it in methods of its own that return
+// its own type for chaining.
 type field struct {
 	id   bloom.ID
 	ed   *textedit.Model
@@ -51,7 +53,8 @@ type field struct {
 
 	validate func(value string) error
 	err      error
-	errFor   *string // the value that SetErr's error is for, kept until the value changes
+	errFor   *string       // the value that SetErr's error is for, kept until the value changes
+	errKey   func() string // returns the value for errFor, or nil if it's the text
 
 	// shown is set once the value was submitted or checked, and the error then
 	// shows whether or not the input has focus. Before that, the error shows
@@ -120,9 +123,16 @@ func (m *field) Err() error { return m.err }
 func (m *field) setErr(err error) {
 	m.err, m.errFor, m.shown = err, nil, err != nil || m.shown
 	if err != nil {
-		v := m.Value()
+		v := m.errValue()
 		m.errFor = &v
 	}
+}
+
+func (m *field) errValue() string {
+	if m.errKey != nil {
+		return m.errKey()
+	}
+	return m.Value()
 }
 
 // ShowsErr reports whether the input shows its error now.
@@ -145,7 +155,7 @@ func (m *field) editingHolds() bool {
 // check validates the value and keeps the error for Err. It keeps an error
 // from SetErr as it is until the value changes.
 func (m *field) check() {
-	if m.errFor != nil && *m.errFor == m.Value() {
+	if m.errFor != nil && *m.errFor == m.errValue() {
 		return
 	}
 	m.errFor = nil
@@ -192,8 +202,8 @@ func (m *field) Focused() bool {
 	return m.focused
 }
 
-// textID returns the ID of the viewport that a [Text] or an [Area] draws its
-// text in.
+// textID returns the ID of the viewport that a [Text], an [Area] or a [Number]
+// draws its text in.
 func (m *field) textID() bloom.ID { return m.id.Sub("text") }
 
 // scroll scrolls the text to keep the caret in sight. f is the frame the
@@ -205,6 +215,28 @@ func (m *field) scroll(f *bloom.Frame) {
 	if v, ok := f.Viewport(m.textID()); ok {
 		m.pos = v.Show(m.ed.Range())
 	}
+}
+
+// scrolled returns where a text of one line is scrolled to in w cells. That's
+// where it was left, moved as little as possible to bring the caret into sight.
+// It's never past the end of the text, which matters after the value is set or
+// the field is resized.
+func (m *field) scrolled(w int) bloom.ViewportPos {
+	pos := m.pos
+	line := m.ed.Line(0)
+	end := ansi.StringWidth(line) + 1 // one more, for the caret's cell past the text
+	caret := ansi.StringWidth(line[:min(m.ed.Cursor().Col, len(line))])
+	w = max(w, 1)
+	switch {
+	case end <= w:
+		pos.X = 0
+	case caret < pos.X:
+		pos.X = caret
+	case caret >= pos.X+w:
+		pos.X = caret - w + 1
+	}
+	pos.X = min(pos.X, max(end-w, 0))
+	return pos
 }
 
 // submit checks the value, and sends it if it's valid.
@@ -219,8 +251,8 @@ func (m *field) submit() tea.Cmd {
 	return func() tea.Msg { return msg }
 }
 
-// changed runs after the user changes the value.
-func (m *field) changed() tea.Cmd {
+// touched records that the user changed the value, and checks it.
+func (m *field) touched() {
 	// If the focus left and came back since the last edit, the error has
 	// already shown. Keep showing it during this edit.
 	if m.edited && !m.editingHolds() {
@@ -231,6 +263,11 @@ func (m *field) changed() tea.Cmd {
 		m.editing = m.focus.Session()
 	}
 	m.check()
+}
+
+// changed runs after the user changes the value.
+func (m *field) changed() tea.Cmd {
+	m.touched()
 	msg := ChangeMsg{ID: m.id, Value: m.Value()}
 	if m.onChange != nil {
 		return m.onChange(msg)
@@ -269,4 +306,58 @@ func (m *field) keyed(node bloom.BoxNode, hs func() []key.Handler) bloom.BoxNode
 		return node.Keys(hs()...)
 	}
 	return node
+}
+
+// edgeLabel puts the label on the top edge of node, which has the frame box,
+// if it has one.
+func (m *field) edgeLabel(node bloom.BoxNode, box, label lipgloss.Style) bloom.BoxNode {
+	if m.label == "" || box.GetBorderTopSize() == 0 {
+		return node
+	}
+	edge := lipgloss.NewStyle().Background(box.GetBorderTopBackground())
+	return node.Edge(bloom.Top, bloom.Start, bloom.Text(" "+m.label+" ").Style(style.Onto(label, edge)).Truncate())
+}
+
+// around returns rows, the first of which has the frame box, with the error
+// under them once it shows. The label goes before them, unless it's on the
+// frame's top edge.
+func (m *field) around(rows []bloom.Child, box, label, errStyle lipgloss.Style) bloom.Child {
+	if m.ShowsErr() {
+		rows = append(rows, bloom.Auto(bloom.Text(m.err.Error()).Style(errStyle)))
+	}
+	out := bloom.Column(rows...)
+	if m.label == "" || box.GetBorderTopSize() > 0 {
+		return out
+	}
+	return bloom.Row(bloom.Auto(bloom.Text(m.label).Style(label).NoWrap()), bloom.Fill(out)).Gap(1)
+}
+
+// clicked focuses an input that keeps its own focus. With the model's focus,
+// the Root moves the focus on a click.
+func (m *field) clicked() {
+	if m.focus == nil {
+		m.focused = true
+	}
+}
+
+// viewport returns the value in a viewport, scrolled to pos. It has the caret,
+// and with focused, cur as the terminal's cursor. onCaret runs after the mouse moves
+// the caret, and can be nil.
+func (m *field) viewport(cur tea.Cursor, ink lipgloss.Style, pos bloom.ViewportPos, focused bool, onCaret func() tea.Cmd) bloom.ViewportNode {
+	vp := bloom.Viewport(m.ed.Buffer()).ID(m.textID()).At(pos).Style(ink).
+		WheelStep(m.wheel).OnScroll(func(p bloom.ViewportPos) tea.Cmd { m.pos = p; return nil })
+	if m.disabled {
+		return vp
+	}
+	vp = vp.Caret(m.ed.Caret()).OnCaret(func(bloom.Range) tea.Cmd {
+		m.clicked()
+		if onCaret == nil {
+			return nil
+		}
+		return onCaret()
+	})
+	if focused {
+		vp = vp.Cursor(&cur)
+	}
+	return vp
 }

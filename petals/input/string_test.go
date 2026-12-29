@@ -20,6 +20,9 @@ func TestStrings(t *testing.T) {
 		{Inset, "inset"},
 		{Inline, "inline"},
 		{Inline + 1, "look(4)"},
+		{Sides, "sides"},
+		{Bare, "bare"},
+		{Bare + 1, "stepper(4)"},
 	} {
 		if got := tt.v.String(); got != tt.want {
 			t.Errorf("%T: got %q, want %q", tt.v, got, tt.want)

@@ -122,3 +122,49 @@ func DefaultSecretKeyMap() SecretKeyMap {
 
 // Registering the keys lets a [key.Map] recognize the secret's IDs.
 var _ = key.Register(DefaultSecretKeyMap())
+
+// NumberKeyMap holds the keys that a [Number] handles.
+type NumberKeyMap struct {
+	// Up and Down add and take away a step, and BigUp and BigDown a big step
+	// (see [Number.BigStep]).
+	//
+	// With the [Arrows] stepper, Left, Right, BigLeft and BigRight do so
+	// instead, unless a number is being typed. Up and Down are then left to the
+	// nodes around the input, for example a list of settings.
+	Up, Down, BigUp, BigDown       key.Binding
+	Left, Right, BigLeft, BigRight key.Binding
+	// Submit ends an edit and checks the number, and sends a [NumberSubmitMsg]
+	// if it's valid.
+	Submit key.Binding
+	// Cancel ends an edit and brings back the number from before it. At other
+	// times, the key is left to the nodes around the input.
+	Cancel key.Binding
+	// Edit holds the keys that move the caret and edit (see
+	// [textedit.DefaultKeyMap]).
+	Edit textedit.KeyMap
+}
+
+// DefaultNumberKeyMap returns the arrows to step, with shift for a big step,
+// enter to submit, esc to cancel, and the default editing keys. Pgup and
+// pgdown are a big step too.
+func DefaultNumberKeyMap() NumberKeyMap {
+	step := func(id, label string, keys ...string) key.Binding {
+		return key.New(id, label, keys...).WithGroup("step").WithOrder(-1)
+	}
+	return NumberKeyMap{
+		Up:       step("number.up", "more", "up"),
+		Down:     step("number.down", "less", "down"),
+		BigUp:    step("number.big-up", "a lot more", "shift+up", "pgup").WithSecondary(),
+		BigDown:  step("number.big-down", "a lot less", "shift+down", "pgdown").WithSecondary(),
+		Left:     step("number.left", "less", "left"),
+		Right:    step("number.right", "more", "right"),
+		BigLeft:  step("number.big-left", "a lot less", "shift+left").WithSecondary(),
+		BigRight: step("number.big-right", "a lot more", "shift+right").WithSecondary(),
+		Submit:   key.New("number.submit", "submit", "enter"),
+		Cancel:   key.New("number.cancel", "cancel", "esc"),
+		Edit:     textedit.DefaultKeyMap(),
+	}
+}
+
+// Registering the keys lets a [key.Map] recognize the number's IDs.
+var _ = key.Register(DefaultNumberKeyMap())

@@ -189,3 +189,57 @@ func ExampleSecret() {
 	// ╰──────────────────────────────────────╯
 	// ▰▰▰▰▱ strong
 }
+
+// A number steps with keys and buttons, and stays within its bounds. What's
+// typed can be past them until the edit ends.
+func ExampleNumber() {
+	timeout := input.NewNumber().Min(0).Max(5000).Step(50).Thousands(",").Suffix("ms").
+		OnChange(func(msg input.NumberChangeMsg) tea.Cmd {
+			fmt.Println("changed to", msg.Value)
+			return nil
+		}).
+		SetValue(1250)
+	fmt.Println(show(timeout, 40, 1))
+
+	timeout.HandleKey(tea.KeyPressMsg{Code: tea.KeyUp}, nil)
+	timeout.HandleKey(tea.KeyPressMsg{Code: tea.KeyUp, Mod: tea.ModShift}, nil)
+	for _, r := range "9000" {
+		timeout.HandleKey(tea.KeyPressMsg{Code: r, Text: string(r)}, nil)
+	}
+	fmt.Println(show(timeout, 40, 1))
+	timeout.HandleKey(tea.KeyPressMsg{Code: tea.KeyEnter}, nil)
+	fmt.Println(show(timeout, 40, 1))
+	// Output:
+	//  −  1,250 ms  +
+	// changed to 1300
+	// changed to 1800
+	// changed to 9
+	// changed to 90
+	// changed to 900
+	// changed to 5000
+	//  −  9000 ms   +
+	//  −  5,000 ms  +
+}
+
+// The buttons go on both sides of the number, on the field's border, or
+// nowhere.
+func ExampleNumber_Stepper() {
+	for _, s := range []input.Stepper{input.Sides, input.Stacked, input.Arrows, input.Bare} {
+		n := input.NewNumber().Look(input.Boxed).Stepper(s).Label("Scale").Min(0).Max(4).Step(0.05).SetValue(0.75)
+		n.Blur()
+		fmt.Println(show(n, 40, 3))
+	}
+	// Output:
+	// ╭─ Scale ────╮
+	// │ −  0.75  + │
+	// ╰────────────╯
+	// ╭─ Scale ─ ▲ ╮
+	// │ 0.75       │
+	// ╰───────── ▼ ╯
+	// ╭─ Scale ──╮
+	// │ ‹ 0.75 › │
+	// ╰──────────╯
+	// ╭─ Scale ─╮
+	// │ 0.75  ↕ │
+	// ╰─────────╯
+}

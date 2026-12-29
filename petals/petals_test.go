@@ -141,6 +141,12 @@ func looks() map[string]look {
 				return input.NewArea().SetValue("hello").Styles(input.StylesFor(sc, input.Underline))
 			},
 		},
+		"number": {
+			func() bloom.Child { return input.NewNumber().Look(input.Underline).Stepper(input.Stacked) },
+			func(sc style.Scope) bloom.Child {
+				return input.NewNumber().Styles(input.NumberStylesFor(sc, input.Underline, input.Stacked))
+			},
+		},
 		"select": {
 			func() bloom.Child { return dropdown.New(dropdown.Option[int]{Label: "one"}).Look(dropdown.Boxed) },
 			func(sc style.Scope) bloom.Child {

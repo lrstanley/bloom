@@ -109,7 +109,7 @@ func (m *Secret) text(st *SecretStyles, ink lipgloss.Style, focused, revealed bo
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		w := ctx.Width()
 		if revealed && !m.ed.Empty() {
-			return m.viewport(&st.Styles, ink, m.scrolled(w), focused, m.extend)
+			return m.viewport(st.Cursor, ink, m.scrolled(w), focused, m.extend)
 		}
 		var s string
 		cur := st.Cursor

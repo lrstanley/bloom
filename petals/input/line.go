@@ -101,15 +101,11 @@ func (m *line) draw(st *Styles, d lineDrawing) bloom.Child {
 	}
 
 	field := m.keyed(bloom.Box(d.box, bloom.Row(parts...)).ID(m.id), d.handlers).On(d.mouse...)
-	if edged {
+	field = m.edgeLabel(field, d.box, d.label)
+	if m.counter && edged {
 		edge := lipgloss.NewStyle().Background(d.box.GetBorderTopBackground())
-		if m.label != "" {
-			field = field.Edge(bloom.Top, bloom.Start, bloom.Text(" "+m.label+" ").Style(style.Onto(d.label, edge)).Truncate())
-		}
-		if m.counter {
-			s, cs := m.count(st)
-			field = field.Edge(bloom.Top, bloom.End, bloom.Text(" "+s+" ").Style(style.Onto(cs, edge)).NoWrap())
-		}
+		s, cs := m.count(st)
+		field = field.Edge(bloom.Top, bloom.End, bloom.Text(" "+s+" ").Style(style.Onto(cs, edge)).NoWrap())
 	}
 
 	// The field keeps its own height, however much room it's given, and the
@@ -118,65 +114,5 @@ func (m *line) draw(st *Styles, d lineDrawing) bloom.Child {
 	if d.below != nil {
 		rows = append(rows, bloom.Auto(d.below))
 	}
-	if m.ShowsErr() {
-		rows = append(rows, bloom.Auto(bloom.Text(m.err.Error()).Style(st.Error)))
-	}
-	var out bloom.Child = bloom.Column(rows...)
-	if m.label != "" && !edged {
-		out = bloom.Row(bloom.Auto(bloom.Text(m.label).Style(d.label).NoWrap()), bloom.Fill(out)).Gap(1)
-	}
-	return out
-}
-
-// scrolled returns where the text is scrolled to in w cells. That's where it
-// was left, moved as little as possible to bring the caret into sight. It's
-// never past the end of the text, which matters after the value is set or
-// the field is resized.
-func (m *line) scrolled(w int) bloom.ViewportPos {
-	pos := m.pos
-	line := m.ed.Line(0)
-	end := ansi.StringWidth(line) + 1 // one more, for the caret's cell past the text
-	caret := ansi.StringWidth(line[:min(m.ed.Cursor().Col, len(line))])
-	w = max(w, 1)
-	switch {
-	case end <= w:
-		pos.X = 0
-	case caret < pos.X:
-		pos.X = caret
-	case caret >= pos.X+w:
-		pos.X = caret - w + 1
-	}
-	pos.X = min(pos.X, max(end-w, 0))
-	return pos
-}
-
-// clicked focuses an input that keeps its own focus. With the model's focus,
-// the Root moves the focus on a click.
-func (m *line) clicked() {
-	if m.focus == nil {
-		m.focused = true
-	}
-}
-
-// viewport returns the value in a viewport, scrolled to pos. It has the caret,
-// and with focused, the terminal's cursor. onCaret runs after the mouse moves
-// the caret, and can be nil.
-func (m *line) viewport(st *Styles, ink lipgloss.Style, pos bloom.ViewportPos, focused bool, onCaret func() tea.Cmd) bloom.ViewportNode {
-	vp := bloom.Viewport(m.ed.Buffer()).ID(m.textID()).At(pos).Style(ink).
-		WheelStep(m.wheel).OnScroll(func(p bloom.ViewportPos) tea.Cmd { m.pos = p; return nil })
-	if m.disabled {
-		return vp
-	}
-	vp = vp.Caret(m.ed.Caret()).OnCaret(func(bloom.Range) tea.Cmd {
-		m.clicked()
-		if onCaret == nil {
-			return nil
-		}
-		return onCaret()
-	})
-	if focused {
-		cur := st.Cursor
-		vp = vp.Cursor(&cur)
-	}
-	return vp
+	return m.around(rows, d.box, d.label, st.Error)
 }

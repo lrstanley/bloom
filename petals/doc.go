@@ -18,7 +18,7 @@
 //     whether an action can run.
 //   - [bloomfx.dev/petals/feedback/toast] shows brief messages over
 //     a program.
-//   - [bloomfx.dev/petals/input] is for entering text.
+//   - [bloomfx.dev/petals/input] is for entering text and numbers.
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
 //     radio buttons, checkboxes and switches.
 //   - [bloomfx.dev/petals/control/dropdown] holds fields that open a menu of

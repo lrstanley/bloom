@@ -299,3 +299,76 @@ func TestSecretNoColor(t *testing.T) {
 		}
 	}
 }
+
+// numberStates builds a number in each state worth drawing, with the styles
+// of a look and a stepper.
+var numberStates = []struct {
+	name  string
+	build func(st NumberStyles) *Number
+}{
+	{"blurred", func(st NumberStyles) *Number {
+		in := NewNumber().Styles(st).Label("Timeout").Suffix("ms").Min(0).Max(5000).Thousands(",").SetValue(1250)
+		in.Blur()
+		return in
+	}},
+	{"focused", func(st NumberStyles) *Number {
+		return NewNumber().Styles(st).Label("Replicas").Min(0).Max(10).SetValue(10)
+	}},
+	{"editing", func(st NumberStyles) *Number {
+		in := NewNumber().Styles(st).Label("Scale").Suffix("×").Min(0).Max(4).Step(0.05)
+		for _, r := range "0.7" {
+			in.HandleKey(tea.KeyPressMsg{Code: r, Text: string(r)}, nil)
+		}
+		return in
+	}},
+	{"invalid", func(st NumberStyles) *Number {
+		in := NewNumber().Styles(st).Label("Port").Min(1).Max(65535).SetValue(80).
+			SetErr(errors.New("needs root"))
+		in.Blur()
+		return in
+	}},
+	{"track", func(st NumberStyles) *Number {
+		return NewNumber().Styles(st).Min(0).Max(1).Step(0.05).Track(12).SetValue(0.45)
+	}},
+	{"disabled", func(st NumberStyles) *Number {
+		return NewNumber().Styles(st).Label("Zoom").Min(10).Max(200).Track(8).SetValue(80).Disabled(true)
+	}},
+}
+
+var steppers = []Stepper{Sides, Stacked, Arrows, Bare}
+
+func TestNumberLooks(t *testing.T) {
+	t.Parallel()
+
+	sc := style.Default().Scope // the terminal's own 16 colors
+	for _, look := range looks {
+		for _, stepper := range steppers {
+			for _, size := range [][2]int{{40, 5}, {18, 5}} {
+				for _, state := range numberStates {
+					t.Run(fmt.Sprintf("%s-%s-%s-%dx%d", look.name, stepper, state.name, size[0], size[1]), func(t *testing.T) {
+						t.Parallel()
+						in := state.build(NumberStylesFor(sc, look.look, stepper))
+						snapshot.RequireEqual(t, bloom.New().Render(size[0], size[1], in), snapshot.WithSpinners(true))
+					})
+				}
+			}
+		}
+	}
+}
+
+func TestNumberNoColor(t *testing.T) {
+	t.Parallel()
+
+	sc := style.New(style.Derive(style.Colors{}, style.DepthNone)).Scope
+	for _, look := range looks {
+		for _, stepper := range steppers {
+			for _, state := range numberStates {
+				t.Run(fmt.Sprintf("%s-%s-%s", look.name, stepper, state.name), func(t *testing.T) {
+					t.Parallel()
+					in := state.build(NumberStylesFor(sc, look.look, stepper))
+					snapshot.RequireEqual(t, bloom.New().Render(40, 5, in), snapshot.WithSpinners(true))
+				})
+			}
+		}
+	}
+}

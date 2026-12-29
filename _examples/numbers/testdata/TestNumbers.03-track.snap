@@ -1,0 +1,24 @@
+                                                                        
+  a button on each side · hold one to keep stepping                     
+   −    2,500 ms     +                                                  
+                                                                        
+  stacked buttons · steps of 0.05                                       
+  ╭─ Scale ─ ▲ ╮                                                        
+  │ 0.70       │                                                        
+  ╰───────── ▼ ╯                                                        
+                                                                        
+  bare · up and down, the wheel, or a drag                              
+  retries 8  ↕                                                          
+                                                                        
+  arrows · up and down are left to the list                             
+  Tab width     ‹ 5  ›                                                  
+  Right margin  ‹ 79 cols  ›                                            
+                                                                        
+  a track to drag along                                                 
+  opacity ‹ 1.00 ›  ━━━━━━━━━━━━━━━━━━━━━━━●                            
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+ opacity: 1                                                             
+ left/right step · enter submit · tab next · ctrl+c quit · ? help       
