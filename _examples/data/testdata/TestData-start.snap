@@ -1,0 +1,24 @@
+ services.json  deploy.yaml  events.jsonl                                           
+━━━━━━━━━━━━━━━─────────────────────────────────────────────────────────────────────
+╭─ services.json ────────────────────────────────────────────────────────── 885 B ─╮
+│▎ ▾ {  6 keys                                                                     │
+│  │   "region": "eu-west-1",                                                      │
+│  │   "updated": "2026-11-18T09:24:31Z",                                          │
+│  │   "healthy": true,                                                            │
+│  │   "maintenance": null,                                                        │
+│  │ ▾ "services": [  3 items                                                      │
+│  │ │ ▸ {"name": "api-gateway", …},  6 keys                                       │
+│  │ │ ▸ {"name": "ledger", …},  6 keys                                            │
+│  │ │ ▸ {"name": "webhooks", …}  7 keys                                           │
+│  │   ],                                                                          │
+│  │ ▾ "owners": {  2 keys                                                         │
+│  │ │ ▸ "payments": […],  2 items                                                 │
+│  │ │   "platform": []                                                            │
+│  │   }                                                                           │
+│    }                                                                             │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│  path .                                                         y path · Y value │
+╰──────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ move · enter open · →/l expand · ←/h collapse · / filter · q quit · …           

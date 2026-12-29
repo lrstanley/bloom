@@ -1,0 +1,4 @@
+{"at": "09:24:31", "level": "info", "msg": "listening", "port": 8080}
+{"at": "09:24:40", "level": "warn", "msg": "slow upstream", "ms": 1840, "upstream": {"name": "ledger", "attempt": 1}}
+{"at": "09:24:42", "level": "error", "msg": "upstream timed out", "ms": 5000, "upstream": {"name": "ledger", "attempt": 2}}
+{"at": "09:25:03", "level": "info", "msg": "recovered", "ms": 41, "upstream": {"name": "ledger", "attempt": 3}}

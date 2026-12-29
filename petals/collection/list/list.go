@@ -11,8 +11,8 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
-	"bloomfx.dev/petals/collection/internal/shell"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/shell"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
 )

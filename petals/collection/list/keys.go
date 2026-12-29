@@ -6,7 +6,7 @@ package list
 
 import (
 	"bloomfx.dev/bloom/key"
-	"bloomfx.dev/petals/collection/internal/shell"
+	"bloomfx.dev/petals/internal/shell"
 )
 
 // KeyMap is the list's own keys, which are those of its filter. The keys

@@ -8,7 +8,7 @@ import (
 	"strconv"
 
 	"bloomfx.dev/petals/collection"
-	"bloomfx.dev/petals/collection/internal/shell"
+	"bloomfx.dev/petals/internal/shell"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"

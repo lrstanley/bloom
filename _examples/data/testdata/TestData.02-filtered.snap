@@ -1,0 +1,24 @@
+ services.json  deploy.yaml  events.jsonl                                           
+━━━━━━━━━━━━━━━─────────────────────────────────────────────────────────────────────
+╭─ services.json ────────────────────────────────────────────────────────── 885 B ─╮
+│/ .services[] | select(.replicas > 1)                                    2 matches│
+│  ▾ {  6 keys                                                                     │
+│  │ ▾ "services": [  3 items                                                      │
+│▎ │ │ ▸ {"name": "api-gateway", …},  6 keys                                       │
+│  │ │ ▸ {"name": "webhooks", …}  7 keys                                           │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│                                                                                  │
+│  path .services[0]                                                 ✓ copied path │
+╰──────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ move · enter apply filter · esc clear filter · tab next file · ctrl+c quit      

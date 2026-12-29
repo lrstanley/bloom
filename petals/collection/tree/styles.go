@@ -9,9 +9,9 @@ import (
 
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
-	"bloomfx.dev/petals/collection/internal/shell"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/shell"
 	"charm.land/lipgloss/v2"
 )
 

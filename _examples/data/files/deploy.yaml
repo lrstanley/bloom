@@ -1,0 +1,39 @@
+# Two documents, with an anchor that both containers use.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/part-of: payments
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: gateway
+          image: ghcr.io/acme/gateway:2.14.0
+          command: null
+          ports: [8080, 9090]
+          resources: &small
+            limits: { cpu: 500m, memory: 256Mi }
+            requests: { cpu: 100m, memory: 128Mi }
+          securityContext:
+            privileged: false
+            runAsUser: 1000
+        - name: envoy
+          image: envoyproxy/envoy:v1.31
+          args: ["--config-path", /etc/envoy/envoy.yaml]
+          resources: *small
+          securityContext:
+            privileged: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+spec:
+  type: ClusterIP
+  ports:
+    - { name: http, port: 80, targetPort: 8080 }
+    - { name: metrics, port: 9090, targetPort: 9090 }

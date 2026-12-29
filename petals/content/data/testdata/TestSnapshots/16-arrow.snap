@@ -1,0 +1,14 @@
+\x1b[34m╭─\x1b[39;1m pod.json \x1b[34;22m──────────────────────────────────\x1b[90m 1.2 KB \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[m  \x1b[2m▾ \x1b[90;22m{  4 keys\x1b[m                                         \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m  \x1b[39;2m  \x1b[34;22m"kind"\x1b[90m:\x1b[m \x1b[32m"Pod"\x1b[90m,\x1b[m                                  \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m  \x1b[39;2m▸ \x1b[34;22m"metadata"\x1b[90m:\x1b[m \x1b[90m{…},  3 keys\x1b[m                        \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m  \x1b[39;2m▾ \x1b[34;22m"spec"\x1b[90m:\x1b[m \x1b[90m{\x1b[m \x1b[2;3m&spec\x1b[90;22;23m  2 keys\x1b[m                         \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m    \x1b[39;2m  \x1b[34;22m"replicas"\x1b[90m:\x1b[m \x1b[36m3\x1b[90m,\x1b[m                                \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m    \x1b[39;2m▾ \x1b[34;22m"containers"\x1b[90m:\x1b[m \x1b[90m[  2 items\x1b[m                      \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m      \x1b[39;2m▾ \x1b[90;22m{  5 keys\x1b[m                                   \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m        \x1b[39;2m  \x1b[34;22m"name"\x1b[90m:\x1b[m \x1b[32m"api"\x1b[90m,\x1b[m                            \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m        \x1b[39;2m  \x1b[34;22m"image"\x1b[90m:\x1b[m \x1b[32m"ghcr.io/acme/api:1.4.2"\x1b[90m,\x1b[m        \x1b[34m│\x1b[m
+\x1b[34m│\x1b[1m›\x1b[m \x1b[2m          \x1b[34;22;1m"privileged"\x1b[90;22m:\x1b[m \x1b[33mfalse\x1b[90m,\x1b[m                      \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[90m        \x1b[39;2m  \x1b[34;22m"command"\x1b[90m:\x1b[m \x1b[2;3mnull\x1b[90;22;23m,\x1b[m                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[90mpath \x1b[39;2m.spec.containers[0]\x1b[22;1m.privileged\x1b[m                 \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────────────────╯\x1b[m

@@ -27,9 +27,16 @@ type Matcher func(query string) Func
 
 // Contains matches text that holds every word of query, ignoring case unless
 // the query has capitals. Texts that hold the words earlier score higher.
-func Contains(query string) Func {
-	words := strings.Fields(query)
-	fold := strings.ToLower(query) == query
+func Contains(query string) Func { return containsAll(strings.Fields(query)) }
+
+// Phrase matches text that holds query as it is, spaces and all, ignoring case
+// unless the query has capitals. Texts that hold it earlier score higher.
+func Phrase(query string) Func { return containsAll([]string{query}) }
+
+// containsAll matches text that holds each of words, ignoring case unless one of
+// them has capitals.
+func containsAll(words []string) Func {
+	fold := !slices.ContainsFunc(words, func(w string) bool { return strings.ToLower(w) != w })
 	return func(text string, pos []int) (int, []int, bool) {
 		start, score := len(pos), 0
 		for _, w := range words {

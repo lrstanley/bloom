@@ -2,7 +2,7 @@
 version: "3"
 
 vars:
-  MODULES: [".", petals, _examples]
+  MODULES: [".", petals, petals/content/data/yaml, _examples]
   MODRELEASE: github.com/lrstanley/x/cmd/modrelease@latest
 
 method: timestamp
@@ -107,6 +107,7 @@ tasks:
       # and the petals but their tests, with the fonts they embed.
       - "../petals/**/*.go"
       - "../petals/go.{mod,sum}"
+      - "../petals/content/data/yaml/go.{mod,sum}"
       - exclude: "../petals/**/*_test.go"
       - "../petals/media/fig/fonts/data/*"
       - "**/*"

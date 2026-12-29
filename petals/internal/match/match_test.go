@@ -37,6 +37,13 @@ func TestContains(t *testing.T) {
 		}
 	}
 
+	if _, pos, ok := Phrase("ⱥ x")("aȺ xb", nil); !ok || !slices.Equal(pos, []int{1, 3, 4}) {
+		t.Errorf("a phrase matches at %v, %v", pos, ok)
+	}
+	if _, _, ok := Phrase("a b")("b a", nil); ok {
+		t.Error("a phrase matches words in another order")
+	}
+
 	// A text with an earlier match scores higher.
 	m := Contains("fig")
 	a, _, _ := m("fig.go", nil)

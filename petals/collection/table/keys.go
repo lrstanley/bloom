@@ -7,7 +7,7 @@ package table
 import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
-	"bloomfx.dev/petals/collection/internal/shell"
+	"bloomfx.dev/petals/internal/shell"
 	tea "charm.land/bubbletea/v2"
 )
 

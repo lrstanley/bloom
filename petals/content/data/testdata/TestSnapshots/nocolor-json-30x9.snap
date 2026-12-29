@@ -1,0 +1,9 @@
+╭─\x1b[1m pod.json \x1b[m────────\x1b[2;3m 1.2 KB \x1b[m─╮
+│  │ │ \x1b[2m  \x1b[22;1m"replicas"\x1b[22;2;3m:\x1b[m 3\x1b[2;3m,\x1b[m      │
+│  \x1b[4m│ │ \x1b[2m▾\x1b[22m \x1b[1m"containe…\x1b[22m  \x1b[2;3m2\x1b[22;23m \x1b[2;3mitems\x1b[m ┃
+│  │ │ │ \x1b[2m▾ \x1b[3m{  5 keys\x1b[m         ┃
+│  │ │ │ │ \x1b[2m  \x1b[22;1m"name"\x1b[22;2;3m:\x1b[m "api"\x1b[2;3m,\x1b[m  │
+│  │ │ │ │ \x1b[2m  \x1b[22;1m"image"\x1b[22;2;3m:\x1b[m "ghcr… │
+│\x1b[1m▎\x1b[22;7m \x1b[2m│ │ │ │   \x1b[22m"privileged"\x1b[2m:\x1b[m \x1b[7m… \x1b[m│
+│  \x1b[2m.spec\x1b[22;1m…\x1b[22;2m[0]\x1b[22;1m.privileged\x1b[m      │
+╰────────────────────────────╯

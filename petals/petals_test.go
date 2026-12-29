@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/collection/tree"
+	"bloomfx.dev/petals/content/data"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/control/datetime"
 	"bloomfx.dev/petals/control/dropdown"
@@ -333,6 +334,14 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return tree.New(tree.Strings(services...)).
 					Styles(tree.StylesFor(sc, tree.Rounded, tree.Arrow, tree.Compact))
+			},
+		},
+		"data": {
+			func() bloom.Child {
+				return data.New(data.Node{Kind: data.Bool, Value: "true"}).Look(data.Inverted).Guides(false)
+			},
+			func(sc style.Scope) bloom.Child {
+				return data.New(data.Node{Kind: data.Bool, Value: "true"}).Styles(data.StylesFor(sc, data.Inverted, false))
 			},
 		},
 		"table": {

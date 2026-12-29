@@ -1,0 +1,18 @@
+╭─\x1b[1m pod.json \x1b[m──────────────────────────────────────────\x1b[2;3m 1.2 KB \x1b[m─╮
+│  \x1b[2m▾ \x1b[3m{  4 keys\x1b[m                                                 ┃
+│  \x1b[4m│   \x1b[1m"kind"\x1b[22;2;3m:\x1b[m \x1b[4m"Pod"\x1b[2;3m,\x1b[m                                          ┃
+│  │ \x1b[2m▸ \x1b[22;1m"metadata"\x1b[22;2;3m:\x1b[m \x1b[2;3m{…},  3 keys\x1b[m                                ┃
+│  │ \x1b[2m▾ \x1b[22;1m"spec"\x1b[22;2;3m:\x1b[m \x1b[2;3m{\x1b[m \x1b[2;3m&spec  2 keys\x1b[m                                 ┃
+│  │ │ \x1b[2m  \x1b[22;1m"replicas"\x1b[22;2;3m:\x1b[m 3\x1b[2;3m,\x1b[m                                        ┃
+│  │ │ \x1b[2m▾ \x1b[22;1m"containers"\x1b[22;2;3m:\x1b[m \x1b[2;3m[  2 items\x1b[m                              ┃
+│  │ │ │ \x1b[2m▾ \x1b[3m{  5 keys\x1b[m                                           ┃
+│  │ │ │ │ \x1b[2m  \x1b[22;1m"name"\x1b[22;2;3m:\x1b[m "api"\x1b[2;3m,\x1b[m                                    ┃
+│  │ │ │ │ \x1b[2m  \x1b[22;1m"image"\x1b[22;2;3m:\x1b[m "ghcr.io/acme/api:1.4.2"\x1b[2;3m,\x1b[m                ┃
+│\x1b[1m▎\x1b[22;7m \x1b[2m│ │ │ │   \x1b[22m"privileged"\x1b[2m:\x1b[m \x1b[7mfalse\x1b[2m,\x1b[m                             \x1b[7m \x1b[m┃
+│  │ │ │ │ \x1b[2m  \x1b[22;1m"command"\x1b[22;2;3m:\x1b[m \x1b[2;3mnull,\x1b[m                                  ┃
+│  │ │ │ │ \x1b[2m▸ \x1b[22;1m"ports"\x1b[22;2;3m:\x1b[m \x1b[2;3m[…]  2 items\x1b[m                             ┃
+│  │ │ │ \x1b[2m  \x1b[3m},\x1b[m                                                  ┃
+│  │ │ │ \x1b[2m▸ \x1b[3m{\x1b[22;23;1m"name"\x1b[22;2;3m: \x1b[m"sidecar"\x1b[2;3m, …}  4 keys\x1b[m                      │
+│  │ │ \x1b[2m  \x1b[3m]\x1b[m                                                     │
+│  \x1b[2;3mpath \x1b[23m.spec.containers[0]\x1b[22;1m.privileged\x1b[m        \x1b[2;3my path · Y value\x1b[m │
+╰──────────────────────────────────────────────────────────────╯

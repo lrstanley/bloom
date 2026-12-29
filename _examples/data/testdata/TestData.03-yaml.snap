@@ -1,0 +1,24 @@
+ services.json  deploy.yaml  events.jsonl                                           
+───────────────━━━━━━━━━━━━━────────────────────────────────────────────────────────
+╭─ deploy.yaml ─────────────────────────────────────────────────────────── 1.0 KB ─╮
+│/ ..resources                                                            2 matches│
+│  ▾ ---  4 keys                                                                   │
+│  │ ▾ spec:  2 keys                                                               │
+│  │ │ ▾ template:  1 key                                                          │
+│  │ │ │ ▾ spec:  1 key                                                            │
+│  │ │ │ │ ▾ containers:  2 items                                                  │
+│  │ │ │ │ │ ▾ -  6 keys                                                           │
+│▎ │ │ │ │ │ │ ▾ resources: &small  2 keys                                         │
+│  │ │ │ │ │ │ │ ▾ limits:  2 keys                                                 │
+│  │ │ │ │ │ │ │ │   cpu: 500m                                                     │
+│  │ │ │ │ │ │ │ │   memory: 256Mi                                                 │
+│  │ │ │ │ │ │ │ ▾ requests:  2 keys                                               │
+│  │ │ │ │ │ │ │ │   cpu: 100m                                                     │
+│  │ │ │ │ │ │ │ │   memory: 128Mi                                                 │
+│  │ │ │ │ │ ▾ -  5 keys                                                           │
+│  │ │ │ │ │ │ ▸ resources: *small  2 keys                                         │
+│                                                                                  │
+│                                                                                  │
+│  path doc 1 .spec.template.spec.containers[0].resources         y path · Y value │
+╰──────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ move · enter open · →/l expand · ←/h collapse · / filter · q quit · …           

@@ -5,11 +5,13 @@ go 1.27.3
 replace (
 	bloomfx.dev/bloom => ../
 	bloomfx.dev/petals => ../petals
+	bloomfx.dev/petals/content/data/yaml => ../petals/content/data/yaml
 )
 
 require (
 	bloomfx.dev/bloom v0.0.0-alpha.19
 	bloomfx.dev/petals v0.0.0-alpha.19
+	bloomfx.dev/petals/content/data/yaml v0.0.0-00010101000000-000000000000
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.2.0
 	charm.land/lipgloss/v2 v2.1.1
@@ -43,6 +45,7 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/rivo/uniseg v0.4.8-0.20261110175422-3a370411ca06 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
+	go.yaml.in/yaml/v4 v4.0.0 // indirect
 	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect

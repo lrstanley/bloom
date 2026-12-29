@@ -16,6 +16,10 @@
 //     and can read their children when first asked for them.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
 //     as the details of something. Values can be copied, and secrets revealed.
+//   - [bloomfx.dev/petals/content/data] explores structured data, such as a
+//     JSON file, as a tree that folds, with a filter for paths and conditions.
+//     [bloomfx.dev/petals/content/data/yaml], a module of its own, reads YAML
+//     for it.
 //   - [bloomfx.dev/petals/overlay] holds what goes over the rest of
 //     a program: popovers, and dialogs that ask a question.
 //   - [bloomfx.dev/petals/feedback] shows status and progress, for example

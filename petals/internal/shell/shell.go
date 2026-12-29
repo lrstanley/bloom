@@ -65,11 +65,17 @@ type Model struct {
 	// Selected, if set, returns how many items are selected, for the count.
 	// Without it, the count is how many keys the rows have selected.
 	Selected func() int
+	// FilterRows, if set, filters the rows by a query, in place of the rows' own
+	// Filter.
+	FilterRows func(query string)
 
 	// Title is the petal's title. Empty is the text that shows when there
 	// are no items, with EmptyHint under it. NoMatch is the text that goes
 	// before the query when the filter matches nothing.
 	Title, Empty, EmptyHint, NoMatch string
+	// Info goes at the other end of the title's line, where the count goes in
+	// a multiple selection.
+	Info string
 	// NoScrollbar leaves the scrollbar out of the layout.
 	NoScrollbar bool
 
@@ -208,7 +214,11 @@ func (s *Model) SetFilter(query string) {
 
 // setQuery filters the rows by query, and updates how many match.
 func (s *Model) setQuery(query string) {
-	s.Rows.Filter(query)
+	if s.FilterRows != nil {
+		s.FilterRows(query)
+	} else {
+		s.Rows.Filter(query)
+	}
 	s.Counted()
 }
 
@@ -414,7 +424,7 @@ func (s *Model) Layout(ctx bloom.Context, st *Styles, k *Keys, hs []key.Handler,
 
 	parts := make([]bloom.Child, 0, 5)
 	lead := 0 // how many lines are above the head
-	if !edged && (title != "" || s.mode == collection.SelectMultiple) {
+	if !edged && (title != "" || count != "" || s.mode == collection.SelectMultiple) {
 		parts = append(parts, bloom.Fixed(1, bloom.Row(
 			bloom.Fill(bloom.Text(title).Style(st.Title).Truncate()),
 			bloom.Auto(bloom.Text(count).Style(st.Count)),
@@ -622,10 +632,10 @@ func (s *Model) scrollbar(ctx bloom.Context, bars bloom.ScrollbarStyle, frame *l
 }
 
 // Count returns the text that says how many items are selected. It is empty
-// outside a multiple selection, or when none are.
+// when none are. Outside a multiple selection, it is the shell's Info.
 func (s *Model) Count() string {
 	if s.mode != collection.SelectMultiple {
-		return ""
+		return s.Info
 	}
 	n := s.Rows.SelectedLen()
 	if s.Selected != nil {
