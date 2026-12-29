@@ -93,6 +93,9 @@ func Options(name string, w, h int, extra ...reel.Effect) []steep.Option {
 		// Relative to the test's package directory, _examples/<example>.
 		steep.WithArtifacts("../../docs/public/demos"),
 		steep.WithTimeout(20 * time.Second),
+		// Longer than a busy machine takes between two frames of an animation,
+		// or a tour would take it to be over.
+		steep.WithSettle(400 * time.Millisecond),
 		steep.WithColor(steep.ColorTrueColor),
 		steep.WithRecording(reel.Profile{
 			Outputs: reel.MustFiles(outputs(name)...),

@@ -42,8 +42,7 @@ func TestTable(t *testing.T) {
 	h.WaitNot("billing-worker")
 	beat(700)
 	edge = edge.Offset(-8, 0)
-	edge.LeftClick()
-	edge.LeftClick()
+	edge.LeftClick(reel.Repeat(2))
 	h.Wait("billing-worker")
 	beat(500)
 

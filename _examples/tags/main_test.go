@@ -33,7 +33,7 @@ func TestTags(t *testing.T) {
 
 	// The menu suggests topics as they're typed.
 	typing("lip")
-	h.Wait("lipgloss-table")
+	h.Wait("lipgloss-table").WaitNot("41,300") // that of cli, which has only "li"
 	beat(700)
 	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("menu"))
 	h.Key("down").Sleep(demo.Hold(400 * time.Millisecond))

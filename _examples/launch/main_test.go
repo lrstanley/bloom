@@ -39,14 +39,15 @@ func row(view, text string) int {
 	return -1
 }
 
-// seen calls f on the screen repeatedly for d, and returns the set of values
-// f returned.
-func seen[T comparable](h *steep.Harness, d time.Duration, f func(view string) T) map[T]bool {
-	out := map[T]bool{}
-	for end := time.Now().Add(d); time.Now().Before(end); time.Sleep(8 * time.Millisecond) {
-		out[f(h.View())] = true
+// sees calls ok on the screen repeatedly until it returns true, and reports
+// whether it did. A busy machine can take a while to get there.
+func sees(h *steep.Harness, ok func(view string) bool) bool {
+	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(8 * time.Millisecond) {
+		if ok(h.View()) {
+			return true
+		}
 	}
-	return out
+	return false
 }
 
 func TestLaunch(t *testing.T) {
@@ -87,9 +88,13 @@ func TestLaunch(t *testing.T) {
 	// A wrong confirmation shakes the input.
 	h.Type("paymets", reel.Delay(30*time.Millisecond)).Wait("paymets")
 	h.Key("enter")
-	cols := seen(h, 600*time.Millisecond, func(v string) int { return column(v, "paymets") })
-	delete(cols, -1) // -1 is a frame without the input, not a column it moved to
-	if len(cols) < 2 {
+	cols := map[int]bool{}
+	if !sees(h, func(v string) bool {
+		if c := column(v, "paymets"); c >= 0 { // or it's a frame without the input
+			cols[c] = true
+		}
+		return len(cols) > 1
+	}) {
 		t.Fatalf("the input did not move while shaking: columns %v", cols)
 	}
 	h.Wait(`type "payments" to confirm`).Sleep(demo.Hold(300 * time.Millisecond))
@@ -99,8 +104,7 @@ func TestLaunch(t *testing.T) {
 		h.Key("backspace")
 	}
 	h.Type("payments", reel.Delay(30*time.Millisecond)).Key("enter")
-	confetti := seen(h, 1200*time.Millisecond, func(v string) bool { return strings.ContainsAny(v, "✦•") })
-	if !confetti[true] {
+	if !sees(h, func(v string) bool { return strings.ContainsAny(v, "✦•") }) {
 		t.Fatal("no confetti was drawn")
 	}
 	h.Wait("payments is live").Wait("LIVE").WaitNot("✦").WaitNot("•").Sleep(1200 * time.Millisecond)

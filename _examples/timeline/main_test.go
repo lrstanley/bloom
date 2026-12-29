@@ -79,7 +79,7 @@ func TestTimeline(t *testing.T) {
 	beat(1000)
 	h.Key("v").WaitNot("error rate")
 	beat(900)
-	h.Key("d").Wait("priya released")
+	h.Key("d").Wait("priya created") // the last one, now that they all fit
 	shot("brief")
 	beat(1000)
 

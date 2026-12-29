@@ -61,7 +61,7 @@ func TestDialogs(t *testing.T) {
 
 	// Deleting works only once the name is typed. The dialog waits for it.
 	h.Key("x").Wait("Delete service?").Sleep(demo.Hold(400 * time.Millisecond))
-	h.Type("payments-prod", reel.Delay(50*time.Millisecond)).Wait("doesn't match yet")
+	h.Type("payments-prod", reel.Delay(50*time.Millisecond)).Wait("  payments-prod   ").Wait("doesn't match yet")
 	h.Sleep(400 * time.Millisecond) // until it has stopped moving
 	h.AssertSnapshot(snapshot.WithSuffix("typed"))
 	h.Type("-eu", reel.Delay(50*time.Millisecond)).WaitNot("doesn't match yet")
