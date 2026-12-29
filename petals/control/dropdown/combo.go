@@ -223,6 +223,11 @@ func (m *Combo[T]) Err() error { return m.in.Err() }
 // ShowsErr reports whether the combo shows its error now.
 func (m *Combo[T]) ShowsErr() bool { return m.in.ShowsErr() }
 
+// HideErr hides the combo's error, as before the first edit. Use it to start over,
+// for example when a form is reset. Err still returns the error, which shows again
+// once the next edit ends, or with Check.
+func (m *Combo[T]) HideErr() { m.in.HideErr() }
+
 // Disabled stops the combo from opening or taking focus, and dims it.
 func (m *Combo[T]) Disabled(on bool) *Combo[T] {
 	m.in.Disabled(on)
@@ -243,6 +248,9 @@ func (m *Combo[T]) IsDisabled() bool { return m.in.IsDisabled() }
 // With Strict off, the combo takes free text. The value is what's typed, and
 // also the option with that label, if there is one.
 func (m *Combo[T]) Strict(on bool) *Combo[T] { m.strict = on; return m }
+
+// IsStrict reports whether the value has to be one of the options.
+func (m *Combo[T]) IsStrict() bool { return m.strict }
 
 // GhostOnly sets whether the combo keeps its menu closed and suggests only
 // with ghost text after what's typed. It suggests the first option whose

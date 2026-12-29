@@ -298,6 +298,10 @@ func (m *Select[T]) Check() error {
 // ShowsErr reports whether the select shows its error now.
 func (m *Select[T]) ShowsErr() bool { return m.shown && m.Err() != nil }
 
+// HideErr hides the select's error until the next Check. Use it to start over, for
+// example when a form is reset. Err still returns the error.
+func (m *Select[T]) HideErr() { m.shown = false }
+
 // Typeahead sets whether typing the first letters of an option's label moves
 // the cursor to it, opening the menu if it's closed. It's on by default.
 // When it's off, letters are left to the nodes around the select.

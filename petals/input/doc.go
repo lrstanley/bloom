@@ -275,7 +275,8 @@
 // error doesn't show at once, so nothing turns red while the first
 // characters are typed. It first shows when the focus leaves after an edit,
 // when the value is submitted, or when [Text.Check] is called. From then on,
-// it's kept up to date as the value changes.
+// it's kept up to date as the value changes. [Text.HideErr] hides it again, to
+// start over.
 //
 // The error's text shows under the field. The field is drawn in its invalid
 // style, with a mark at its end.

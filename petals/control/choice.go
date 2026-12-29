@@ -185,6 +185,10 @@ func (c *Choice[T]) Check() error {
 // ShowsErr reports whether the choice shows its error now.
 func (c *Choice[T]) ShowsErr() bool { return c.shown && c.Err() != nil }
 
+// HideErr hides the choice's error until the next Check. Use it to start over, for
+// example when a form is reset. Err still returns the error.
+func (c *Choice[T]) HideErr() { c.shown = false }
+
 // Options returns the options.
 func (c *Choice[T]) Options() []Option[T] { return c.opts }
 

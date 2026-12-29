@@ -148,6 +148,15 @@ func (m *field) ShowsErr() bool {
 	return m.shown || m.edited && (!m.editingHolds() || m.urgent != nil && m.urgent())
 }
 
+// HideErr hides the value's error, as before the first edit. Use it to start
+// over, for example when a form is reset. Err still returns the error, which shows
+// again once the next edit ends, or with Check. An error that the program set is
+// dropped.
+func (m *field) HideErr() {
+	m.shown, m.edited, m.errFor = false, false, nil
+	m.check()
+}
+
 // editingHolds reports whether the input has kept the focus since the value
 // was last edited.
 func (m *field) editingHolds() bool { return m.heldSince(m.editing) }

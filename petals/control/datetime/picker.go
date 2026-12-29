@@ -166,6 +166,10 @@ func (m *Picker) Check() error {
 // ShowsErr reports whether the picker shows its error now.
 func (m *Picker) ShowsErr() bool { return m.shown && m.Err() != nil }
 
+// HideErr hides the picker's error until the next Check. Use it to start over, for
+// example when a form is reset. Err still returns the error.
+func (m *Picker) HideErr() { m.shown = false }
+
 // Disabled sets whether the picker is disabled. A disabled picker can't be
 // focused or opened.
 func (m *Picker) Disabled(disabled bool) *Picker {

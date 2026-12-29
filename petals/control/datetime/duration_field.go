@@ -225,6 +225,11 @@ func (m *DurationField) Check() error { return m.in.Check() }
 // ShowsErr reports whether the field shows its error now.
 func (m *DurationField) ShowsErr() bool { return m.in.ShowsErr() }
 
+// HideErr hides the field's error, as before the first edit. Use it to start over,
+// for example when a form is reset. Err still returns the error, which shows again
+// once the next edit ends, or with Check.
+func (m *DurationField) HideErr() { m.in.HideErr() }
+
 // Disabled sets whether the field is disabled. A disabled field can't be focused
 // or changed.
 func (m *DurationField) Disabled(disabled bool) *DurationField { m.in.Disabled(disabled); return m }

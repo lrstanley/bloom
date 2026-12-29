@@ -5,6 +5,7 @@
 package petals_test
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -420,5 +421,45 @@ func TestStylesFollowMotion(t *testing.T) { //nolint:paralleltest // it sets the
 		if got := st.Get().Motion; got != level {
 			t.Errorf("motion %v kept styles made for %v", level, got)
 		}
+	}
+}
+
+// Every petal that shows an error can hide it again, to start over.
+func TestHideErr(t *testing.T) {
+	t.Parallel()
+
+	type checked interface {
+		Check() error
+		Err() error
+		ShowsErr() bool
+		HideErr()
+	}
+	for name, p := range map[string]checked{
+		"text":      input.NewText().Required(true),
+		"area":      input.NewArea().Required(true),
+		"secret":    input.NewSecret().Required(true),
+		"pin":       input.NewPIN(4).Required(true),
+		"number":    input.NewNumber().Validate(func(float64) error { return errors.New("odd") }),
+		"masked":    input.NewMasked(input.DateMask()).Required(true),
+		"choice":    control.NewChoice(control.Option[string]{Value: "a"}).Required(true),
+		"select":    dropdown.New(dropdown.Option[string]{Value: "a"}).Required(true),
+		"combo":     dropdown.NewCombo(dropdown.Option[string]{Value: "a"}).Required(true),
+		"date":      datetime.NewPicker(nil).Required(true),
+		"time":      datetime.NewTimeField().Required(true),
+		"duration":  datetime.NewDurationField().Required(true),
+		"from code": input.NewText().Required(true).SetErr(errors.New("taken")),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			for range 2 {
+				if p.Check() == nil || !p.ShowsErr() {
+					t.Fatalf("error %v, shown: %v, after Check", p.Err(), p.ShowsErr())
+				}
+				p.HideErr()
+				if p.ShowsErr() || p.Err() == nil || p.Err().Error() == "taken" {
+					t.Fatalf("error %v, shown: %v, after HideErr", p.Err(), p.ShowsErr())
+				}
+			}
+		})
 	}
 }
