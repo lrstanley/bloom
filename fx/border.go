@@ -118,7 +118,8 @@ type Comet struct {
 	Length int
 	// Lead is how many cells ahead of the head brighten as it nears them. Zero
 	// means none, so the head moves a whole cell at a time. With 1 or more, it
-	// glides from cell to cell, which looks smoother at low frame rates.
+	// glides from cell to cell. A head that moves a cell or more each frame,
+	// such as at a low frame rate, needs a longer lead to look smooth.
 	Lead int
 }
 

@@ -157,17 +157,14 @@ func TestCometLead(t *testing.T) {
 		for i := 1; i <= steps; i++ {
 			next := boxSurface()
 			e.Apply(next, float64(i)/steps)
-			perimeter(next, func(c *uv.Cell, j, _ int) {
-				perimeter(prev, func(p *uv.Cell, k, _ int) {
-					if j != k {
-						return
-					}
-					a, b := rgba(prev.Fg(p)), rgba(next.Fg(c))
+			for y := range next.Height() {
+				for x := range next.Width() {
+					a, b := rgba(prev.Fg(prev.Cell(x, y))), rgba(next.Fg(next.Cell(x, y)))
 					if d := math.Abs(float64(a.G) - float64(b.G)); d > 32 {
-						t.Fatalf("%+v: cell %d jumps from %v to %v at step %d", e, j, a, b, i)
+						t.Fatalf("%+v: cell %d,%d jumps from %v to %v at step %d", e, x, y, a, b, i)
 					}
-				})
-			})
+				}
+			}
 			prev = next
 		}
 	}
