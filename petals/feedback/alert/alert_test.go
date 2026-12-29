@@ -52,24 +52,18 @@ func (p *page) draw() string {
 	return strings.TrimRight(strings.Join(lines, "\n"), "\n")
 }
 
-// run runs cmd without waiting for timers, and keeps what the alerts send.
+// run runs cmd to its end, and keeps what the alerts send.
 func (p *page) run(cmd tea.Cmd) {
-	done := make(chan tea.Msg, 1)
 	if cmd == nil {
 		return
 	}
-	go func() { done <- cmd() }()
-	select {
-	case msg := <-done:
-		switch msg := msg.(type) {
-		case tea.BatchMsg:
-			for _, c := range msg {
-				p.run(c)
-			}
-		case ActionMsg, DismissMsg:
-			p.sent = append(p.sent, msg)
+	switch msg := cmd().(type) {
+	case tea.BatchMsg:
+		for _, c := range msg {
+			p.run(c)
 		}
-	case <-time.After(20 * time.Millisecond):
+	case ActionMsg, DismissMsg:
+		p.sent = append(p.sent, msg)
 	}
 }
 
