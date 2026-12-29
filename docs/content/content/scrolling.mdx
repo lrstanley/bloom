@@ -66,8 +66,8 @@ Without it, the child gets the scroll's width, as before.
 
 ## Show a scrollbar
 
-[`bloom.ScrollbarOf(id)`](https://pkg.go.dev/bloomfx.dev/bloom#ScrollbarOf) is a scrollbar for the `Scroll` that the node with that ID is in, or
-for the [list](/content/lists) or [viewport](/content/viewports) with that ID. It follows the scroll
+[`bloom.ScrollbarOf(id)`](https://pkg.go.dev/bloomfx.dev/bloom#ScrollbarOf) is a scrollbar for the `Scroll` with that ID or that the node with
+that ID is in, or for the [list](/content/lists) or [viewport](/content/viewports) with that ID. It follows the scroll
 from the layout, so it needs no state of its own. Put it on the right side of the box's border with
 [`Edge`](/content/borders#put-titles-and-more-on-a-border), and it takes no space. It's only drawn while the
 content is taller than its view, so when everything fits, the plain border shows:

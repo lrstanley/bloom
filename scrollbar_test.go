@@ -64,6 +64,18 @@ func TestScrollbarOf(t *testing.T) {
 	if got != want {
 		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
 	}
+	// The scroll's own ID works too, even if it's inside another scroll, and
+	// draws nothing for a scroll without content.
+	own := func(child Child) string {
+		return ansi.Strip(Render(8, 6, Scroll(Column(Fixed(6, Box(rounded, Scroll(child, 10).ID("scroll")).
+			Edge(Right, Stretch, ScrollbarOf("scroll").Style(ScrollbarStyle{Thumb: "#"})))), 0)))
+	}
+	if out := own(Text(lines)); out != want {
+		t.Fatalf("with the scroll's own ID, got:\n%s\nwant:\n%s", out, want)
+	}
+	if out := own(nil); strings.Contains(out, "#") {
+		t.Fatalf("a scrollbar was drawn for an empty scroll:\n%s", out)
+	}
 	// Content that fits shows the border, with no scrollbar over it.
 	if fits := ansi.Strip(Render(8, 6, tree("line", 0))); strings.Contains(fits, "#") {
 		t.Fatalf("a scrollbar was drawn for content that fits:\n%s", fits)

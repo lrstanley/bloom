@@ -64,9 +64,9 @@ func Scrollbar(total, visible, offset int) ScrollbarNode {
 
 // ScrollbarOf returns a scrollbar that follows the node with ID id. It reads
 // the node's layout, so it needs no state of its own. The ID is that of a
-// [List], of a [Viewport], or of any node inside a [Scroll]. For a List, the
-// scrollbar counts items rather than rows. It is not drawn while no such
-// node is on screen.
+// [List], of a [Viewport], or of a [Scroll] or any node inside one. For a
+// List, the scrollbar counts items rather than rows. It is not drawn while no
+// such node is on screen.
 func ScrollbarOf(id ID) ScrollbarNode {
 	return ScrollbarNode{of: id}
 }
@@ -184,8 +184,8 @@ type scrollbarDrag struct {
 
 // scrollbarOf fills in n's total, visible, and offset from the layout of the
 // node with ID n.of. For a list or a viewport, it reads that node. For any
-// other node, it reads the nearest [Scroll] around it. It reports false if
-// there is none on screen.
+// other node, it reads the nearest [Scroll], which can be the node itself. It
+// reports false if there is none on screen.
 func (e *engine) scrollbarOf(n ScrollbarNode) (ScrollbarNode, bool) {
 	i, _ := e.shown(n.of)
 	if i < 0 {
@@ -203,7 +203,12 @@ func (e *engine) scrollbarOf(n ScrollbarNode) (ScrollbarNode, bool) {
 		return n, false
 	}
 	// When p is a scroll, k is its child, which is laid out at its full
-	// size.
+	// size. If the ID is a scroll's own, start from its child.
+	if _, ok := e.boxes[i].child.(ScrollNode); ok {
+		if i = e.firstKid(i); i < 0 {
+			return n, false
+		}
+	}
 	for k, p := i, e.boxes[i].parent; p >= 0; k, p = p, e.boxes[p].parent {
 		if _, ok := e.boxes[p].child.(ScrollNode); ok {
 			view, content := e.boxes[p].rect, e.boxes[k].rect
