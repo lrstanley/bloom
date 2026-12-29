@@ -1,0 +1,12 @@
+[\x1b[1;4mneutral\x1b[m] \x1b[1;7m primary \x1b[m \x1b[1;7m secondary \x1b[m \x1b[1;7m info \x1b[m \x1b[1;7m success \x1b[m \x1b[1;7m warning \x1b[m \x1b[1;7m danger \x1b[m     
+[\x1b[1mneutral\x1b[m] [\x1b[1mprimary\x1b[m] [\x1b[1msecondary\x1b[m] [\x1b[1minfo\x1b[m] [\x1b[1msuccess\x1b[m] [\x1b[1mwarning\x1b[m] [\x1b[1mdanger\x1b[m]     
+[neutral] [\x1b[1mprimary\x1b[m] [\x1b[3msecondary\x1b[m] [info] [success] [\x1b[1mwarning\x1b[m] [\x1b[1;3mdanger\x1b[m]     
+neutral \x1b[1mprimary\x1b[m \x1b[3msecondary\x1b[m info success \x1b[1mwarning\x1b[m \x1b[1;3mdanger\x1b[m                   
+\x1b[4mneutral\x1b[m \x1b[4mprimary\x1b[m \x1b[4msecondary\x1b[m \x1b[4minfo\x1b[m \x1b[4msuccess\x1b[m \x1b[4mwarning\x1b[m \x1b[4mdanger\x1b[m                   
+[\x1b[1;4mbackend\x1b[24m \x1b[m×] [\x1b[1;3;4mfocused\x1b[24m \x1b[22m×\x1b[m] [\x1b[1;4mhovered\x1b[24m \x1b[7m×\x1b[m] \x1b[1;7m invalid \x1b[22m×\x1b[1m \x1b[m                         
+[\x1b[1mbackend \x1b[22;2m×\x1b[m] [\x1b[1;4mfocused\x1b[24m \x1b[22;2m×\x1b[m] [\x1b[1mhovered \x1b[3m×\x1b[m] [\x1b[1minvalid \x1b[m×]                         
+[backend \x1b[2m×\x1b[m] [\x1b[1;4mfocused\x1b[24m \x1b[22;2m×\x1b[m] [hovered \x1b[1;3m×\x1b[m] [\x1b[1;3minvalid \x1b[22m×\x1b[m]                         
+\x1b[1;7m 3 \x1b[m [\x1b[1m99+\x1b[m] [\x1b[1m120\x1b[m]                                                         
+\x1b[2m○\x1b[m neutral \x1b[1m●\x1b[m primary \x1b[3m●\x1b[m secondary ◆ info ● success \x1b[1m▲\x1b[m warning \x1b[1;3m✗\x1b[m danger     
+● api \x1b[2mlive\x1b[m ● api \x1b[2mlive\x1b[m \x1b[2;3m○\x1b[m api \x1b[2mlive\x1b[m \x1b[2;3m○\x1b[m api \x1b[2mlive\x1b[m                             
+\x1b[1;7m LS \x1b[m \x1b[1;7m MI \x1b[m ● \x1b[1;7m DB \x1b[m \x1b[1m◐\x1b[m \x1b[1;7m JR \x1b[m \x1b[1;3m⊖\x1b[m \x1b[1;7m 山 \x1b[m \x1b[2m○\x1b[m                                        

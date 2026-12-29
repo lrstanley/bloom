@@ -332,7 +332,7 @@ func (m *model) layout() bloom.Child {
 		return bloom.Row(bloom.Text(name+" ").Style(t.Muted()), bloom.Text(value).Style(t.Heading()))
 	}
 	head := bloom.Row(
-		bloom.Text(" feedback ").Style(t.Tone(style.Primary, style.Solid, style.Idle)),
+		feedback.NewBadge("feedback").Tone(style.Primary).Variant(style.Solid),
 		bloom.Text("secret/app/db").Style(t.Text()),
 		setting("keys", kbdLooks[m.look].name),
 		setting("read-only", onOff(m.readOnly)),

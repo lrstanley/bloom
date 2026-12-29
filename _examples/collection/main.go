@@ -26,6 +26,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	tea "charm.land/bubbletea/v2"
@@ -197,7 +198,7 @@ func (m *model) layout() bloom.Child {
 		return bloom.Row(bloom.Text(name+" ").Style(t.Muted()), bloom.Text(value).Style(t.Heading()))
 	}
 	head := bloom.Row(
-		bloom.Text(" collection ").Style(t.Tone(style.Primary, style.Solid, style.Idle)),
+		feedback.NewBadge("collection").Tone(style.Primary).Variant(style.Solid),
 		setting("look", looks[m.look].String()),
 		setting("density", densities[m.density].String()),
 		setting("selection", modes[m.mode].String()),

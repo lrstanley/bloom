@@ -407,7 +407,7 @@ func (m *model) layout() bloom.Child {
 		return bloom.Row(bloom.Text(name+" ").Style(t.Muted()), bloom.Text(value).Style(t.Heading()))
 	}
 	head := bloom.Row(
-		bloom.Text(" notes ").Style(t.Tone(style.Primary, style.Solid, style.Idle)),
+		feedback.NewBadge("notes").Tone(style.Primary).Variant(style.Solid),
 		setting("palette", shapes[m.shape].String()),
 		setting("read-only", onOff(m.readOnly)),
 	).Gap(3)

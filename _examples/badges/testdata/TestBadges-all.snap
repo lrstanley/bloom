@@ -1,0 +1,18 @@
+                                                                                    
+  Inbox  3    Alerts  99+    Drafts  12    On call   LS  ●   MK  ◐   JR  ⊖   DB  ○  
+                                                                                    
+  Filters none                                                                      
+                                                                                    
+  ╭──────────────────────────────────────────────────────────────────────────────╮  
+  │ ● api live                                         v2.14.0    passing    LS  │  
+  │ ● worker degraded                                  v2.13.2    2 flaky    MK  │  
+  │ ● db down                                          v16.4      failing    JR  │  
+  │ ● cron idle                                        v1.0.8     skipped    DB  │  
+  │ ● web live                                         v4.2.1     passing    LS  │  
+  │ ● docs live                                        v0.9.0     passing    MK  │  
+  │                                                                              │  
+  │                                                                              │  
+  ╰──────────────────────────────────────────────────────────────────────────────╯  
+                                                                                    
+  f reset filters · v variant · l live · tab next · q quit                          
+                                                                                    

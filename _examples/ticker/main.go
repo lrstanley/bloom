@@ -6,9 +6,9 @@
 //
 // A headline bar scrolls across the window. The watchlist cuts long names
 // off with "…", except for the selected one, which scrolls. A banner slides
-// in, holds, and slides out again. An indicator pulses while the feed is
-// live. Each of these is a looping [anim.Sequence] or an [anim.Presence], so
-// the program needs no timers of its own.
+// in, holds, and slides out again. Each of these is a looping [anim.Sequence]
+// or an [anim.Presence], so the program needs no timers of its own. While the
+// feed is live, a dot pulses, which is a feedback petal.
 //
 // Keys: up/down select, b shows a banner, space pauses the motion, q quits.
 // Items can be clicked.
@@ -29,6 +29,8 @@ import (
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -55,7 +57,7 @@ type model struct {
 
 	headline anim.Sequence // 0 to 1, once around the headline bar, looping
 	name     anim.Sequence // 0 to 1, once around the selected name
-	pulse    anim.Sequence // 0 to 1 and back, for the live indicator
+	live     *feedback.Dot // pulses while the feed isn't paused
 	banner   banner
 }
 
@@ -72,12 +74,9 @@ func newModel() *model {
 			anim.Hold(900*time.Millisecond),
 			anim.To(1, anim.Duration(7*time.Second)),
 		).With(linear...),
-		pulse: anim.NewSequence(0,
-			anim.To(1, anim.Duration(900*time.Millisecond)),
-			anim.To(0, anim.Duration(900*time.Millisecond)),
-		).With(anim.Ease(anim.InOutQuad), anim.FPS(30)),
 	}
 	m.ui = bloom.New(bloom.WithTheme(m.st.theme))
+	m.live = feedback.NewDot("live").Styles(m.st.live)
 	m.banner = newBanner()
 	m.banner.setStyles(m.st)
 	m.bar = help.NewBar(m.ui).Styles(m.st.keys)
@@ -89,7 +88,8 @@ func (m *model) Init() tea.Cmd {
 }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	return m, tea.Batch(m.ui.Update(msg), anim.Update(msg, &m.headline, &m.name, &m.pulse, &m.banner.presence))
+	live, _ := m.live.Update(msg)
+	return m, tea.Batch(m.ui.Update(msg), live, anim.Update(msg, &m.headline, &m.name, &m.banner.presence))
 }
 
 func (m *model) View() tea.View {
@@ -115,15 +115,14 @@ func (m *model) togglePause() tea.Cmd {
 	if m.paused {
 		m.headline.Stop()
 		m.name.Stop()
-		m.pulse.Stop()
-		return nil
+		return m.live.SetLive(false)
 	}
 	return m.play()
 }
 
 // play starts the loops that run while the feed is live.
 func (m *model) play() tea.Cmd {
-	return tea.Batch(m.headline.Loop(), m.name.Loop(), m.pulse.Loop())
+	return tea.Batch(m.headline.Loop(), m.name.Loop(), m.live.SetLive(true))
 }
 
 // stepItem moves the selection by the given number of rows, wrapping around.
@@ -154,17 +153,12 @@ func (m *model) phase(s *anim.Sequence) float64 {
 // layout places the title bar and the headlines above the watchlist, the
 // keys at the bottom, and the banner over everything.
 func (m *model) layout() bloom.Child {
-	pulse := blend(m.st.dim, m.st.lit, m.phase(&m.pulse))
-	title := bloom.Row(
-		bloom.Fill(bloom.Text("◆ markets").Style(m.st.header)),
-		bloom.Text("•").Style(m.st.pulse.Foreground(pulse)),
-		bloom.Text(" live").Style(m.st.live),
-	)
+	title := bloom.Box(m.st.header, bloom.Row(bloom.Text("◆ markets").Style(m.st.title), bloom.Space(), m.live))
 
 	const sep = "  ◆  "
 	feed := bloom.Marquee(strings.Join(headlines, sep), m.phase(&m.headline)).Gap(sep).Style(m.st.bar)
 	news := bloom.Row(
-		bloom.Text("NEWS").Style(m.st.badge),
+		feedback.NewBadge("NEWS").Tone(style.Warning).Variant(style.Solid),
 		bloom.Fill(feed),
 	)
 

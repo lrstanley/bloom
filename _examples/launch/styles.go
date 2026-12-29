@@ -22,8 +22,6 @@ type styles struct {
 	heading lipgloss.Style
 	label   lipgloss.Style
 	big     lipgloss.Style
-	staged  lipgloss.Style
-	live    lipgloss.Style
 	success lipgloss.Style
 	tour    lipgloss.Style
 	status  lipgloss.Style // the state, beside the key hints
@@ -40,8 +38,6 @@ func newStyles(t *style.Theme) styles {
 		heading: t.ToneText(style.Primary).Bold(true),
 		label:   t.Muted(),
 		big:     t.Heading(),
-		staged:  t.Muted().Padding(0, 1),
-		live:    t.Tone(style.Success, style.Solid, style.Idle).Padding(0, 1),
 		success: t.ToneText(style.Success),
 		// The tour's note is a box in the primary tone, with a heavier line
 		// than the cards have.

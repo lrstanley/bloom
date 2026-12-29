@@ -19,7 +19,7 @@
 //   - [bloomfx.dev/petals/overlay] holds what goes over the rest of
 //     a program: popovers, and dialogs that ask a question.
 //   - [bloomfx.dev/petals/feedback] shows status and progress, for example
-//     whether an action can run.
+//     whether an action can run, and has badges, tags and avatars.
 //   - [bloomfx.dev/petals/feedback/toast] shows brief messages over
 //     a program.
 //   - [bloomfx.dev/petals/input] is for entering text and numbers.

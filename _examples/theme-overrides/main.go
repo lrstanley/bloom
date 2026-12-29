@@ -145,7 +145,7 @@ func (s *server) Layout(ctx bloom.Context) bloom.Child {
 		bloom.Row(
 			bloom.Auto(bloom.Text(s.host).Style(title.Bold(true).Padding(0, 1)).Truncate()),
 			bloom.Fill(bloom.Text(s.role).Style(t.Text()).Truncate()),
-			bloom.Text("● "+s.status.text).Style(t.ToneText(s.status.tone)),
+			feedback.NewDot(s.status.text).Tone(s.status.tone),
 		).Gap(1),
 		bloom.Text(fmt.Sprintf("%s · %s · up %s", s.os, s.ip, s.uptime)).Style(t.Muted()).Truncate(),
 		bloom.Row(meter("cpu", s.cpu), meter("mem", s.mem), meter("disk", s.disk)).Gap(2),

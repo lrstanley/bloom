@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
+	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/input"
 	tea "charm.land/bubbletea/v2"
 )
@@ -118,9 +119,9 @@ func (f *form) Layout(bloom.Context) bloom.Child {
 // once deployed, which glitches into place.
 func (f *form) badgeNode() bloom.Child {
 	if !f.deployed {
-		return bloom.Text("STAGED").Style(f.st.staged)
+		return feedback.NewBadge("STAGED")
 	}
-	b := bloom.Child(bloom.Text("LIVE").Style(f.st.live))
+	b := bloom.Child(feedback.NewBadge("LIVE").Tone(style.Success).Variant(style.Solid))
 	if f.badge.Animating() {
 		b = bloom.Transition(f.badge.Float(), b, fx.Glitch{Seed: f.bursts})
 	}

@@ -26,7 +26,6 @@ type styles struct {
 	item     lipgloss.Style // an article in the list
 	selected lipgloss.Style // the open article
 	prose    lipgloss.Style // the reader's text
-	chip     lipgloss.Style // a tag
 	bold     lipgloss.Style // the article's title, in the details
 	note     lipgloss.Style // quieter text, in the details
 }
@@ -49,7 +48,6 @@ func newStyles(t *style.Theme) styles {
 		item:     t.Text().Padding(0, 1),
 		selected: t.Tone(style.Primary, style.Solid, style.Idle).Padding(0, 1),
 		prose:    t.Text(),
-		chip:     t.Tone(style.Secondary, style.Soft, style.Idle).Padding(0, 1),
 		bold:     t.Heading(),
 		note:     t.Muted(),
 	}

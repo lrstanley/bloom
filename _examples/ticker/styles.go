@@ -5,9 +5,8 @@
 package main
 
 import (
-	"image/color"
-
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/help"
 	"charm.land/lipgloss/v2"
 )
@@ -21,21 +20,14 @@ import (
 type styles struct {
 	theme *style.Theme
 
-	// The live indicator pulses from dim to lit. dim is close to the title
-	// bar's own fill, and lit is the bar's text color, so the indicator
-	// fades in and out of the bar. A blend takes colors rather than styles,
-	// so these come from the palette.
-	dim, lit color.Color
-
-	header lipgloss.Style // the title bar
-	pulse  lipgloss.Style // the live indicator, in the title bar
-	live   lipgloss.Style // the word after the live indicator
-	bar    lipgloss.Style // the headline bar
-	badge  lipgloss.Style // the label before the headlines
-	panel  lipgloss.Style // the frame of the watchlist
-	keys   help.BarStyles // the line of keys at the bottom
-	banner lipgloss.Style // the frame of the banner, in the warning tone
-	alert  lipgloss.Style // the banner's text
+	header lipgloss.Style     // the title bar
+	title  lipgloss.Style     // the text in the title bar
+	live   feedback.DotStyles // the live indicator, in the title bar
+	bar    lipgloss.Style     // the headline bar
+	panel  lipgloss.Style     // the frame of the watchlist
+	keys   help.BarStyles     // the line of keys at the bottom
+	banner lipgloss.Style     // the frame of the banner, in the warning tone
+	alert  lipgloss.Style     // the banner's text
 
 	// item and selected are a row of the watchlist and the selected row.
 	// itemRight and selectedRight are the same, aligned to the right for
@@ -70,17 +62,19 @@ func newStyles(t *style.Theme) styles {
 	keys := help.DefaultBarStyles(t.Scope)
 	keys.Bar = keys.Bar.Padding(0, 1)
 
-	bar := t.Palette().Background.Primary
+	// On the title bar's fill, the indicator is in the bar's text color, and
+	// fades into the fill.
+	title, live := header.Padding(0), feedback.DefaultDotStyles(t.Scope)
+	live.Dot, live.Label = title, title
+	live.Dim = title.Foreground(header.GetBackground())
+
 	return styles{
 		theme: t,
-		dim:   blend(bar.Fill.Color, bar.OnFill.Color, 0.4),
-		lit:   bar.OnFill.Color,
 
 		header: header,
-		pulse:  header.Padding(0),
-		live:   header.PaddingLeft(0),
+		title:  title,
+		live:   live,
 		bar:    onPanel.Padding(0, 1),
-		badge:  t.Tone(style.Warning, style.Solid, style.Idle).Padding(0, 1),
 		panel:  t.Box(style.Idle),
 		keys:   keys,
 		banner: toast.Frame(style.Warning, style.Idle).Padding(0, 1),
@@ -95,12 +89,4 @@ func newStyles(t *style.Theme) styles {
 		upOn:          onRow(row.ToneText(style.Success)),
 		downOn:        onRow(row.ToneText(style.Danger)),
 	}
-}
-
-// blend returns the color t of the way from a to b.
-func blend(a, b color.Color, t float64) color.Color {
-	ar, ag, ab, _ := a.RGBA()
-	br, bg, bb, _ := b.RGBA()
-	mix := func(x, y uint32) uint8 { return uint8((float64(x) + (float64(y)-float64(x))*t) / 257) }
-	return color.RGBA{R: mix(ar, br), G: mix(ag, bg), B: mix(ab, bb), A: 255}
 }

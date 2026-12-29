@@ -22,6 +22,9 @@ func TestStrings(t *testing.T) {
 		{ChecklistBoxed + 1, "look(3)"},
 		{Readout(0), "none"},
 		{Percent | ETA, "percent|eta"},
+		{NoPresence, "none"},
+		{Offline, "offline"},
+		{Offline + 1, "presence(5)"},
 		{Count | 32, "count|readout(32)"},
 	} {
 		if got := tt.v.String(); got != tt.want {

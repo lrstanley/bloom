@@ -9,6 +9,8 @@
 //   - [Progress] shows how much of something is done.
 //   - [Checklist] shows a list of steps as they run.
 //   - [Status] marks whether an action can run.
+//   - [Badge], [Tag], [Dot] and [Avatar] are small labels, for counts,
+//     filters, the state of a service, and people.
 //
 // # Spinners
 //
@@ -260,10 +262,62 @@
 // unknown, and dimming. [DefaultStyles] draws keys in bold, as in a footer.
 // [StylesFor] draws them with the app's own [key.Kbd], such as keycaps.
 //
+// # Badges, tags, dots and avatars
+//
+// These are one line each, at their natural size, for putting beside other
+// things:
+//
+//	badge     Alerts [99+]   [v2.14.0]   [failing]     (on a fill)
+//	tag       [backend ×] [p1 ×]                       (on a fill)
+//	dot       ● api live   ● worker degraded
+//	avatar    [LS] ●  [MK] ◐  [JR] ⊖  [DB] ○           (on a fill)
+//
+//	feedback.NewBadge("failing").Tone(style.Danger)
+//	feedback.NewCount(128).Tone(style.Danger).Variant(style.Solid)
+//	feedback.NewDot("worker").Note("degraded").Tone(style.Warning)
+//	feedback.NewAvatar("Liam Stanley").Presence(feedback.Online)
+//
+// Badges, tags and avatars each have a [style.Tone] and a [style.Variant]:
+// solid, soft, or an outline, which is in brackets. A soft one is in brackets
+// too where its fill can't show, as with 16 colors. Ghost and link leave only
+// the text.
+//
+// A [NewCount] badge shows up to 99, or up to its [Badge.Max], and then "99+",
+// with the whole number in its tooltip. [Capped] formats a count the same way,
+// for text that goes elsewhere, such as on a tab.
+//
+// A [Dot] shows a status by its tone. Say it in words too, with [Dot.Note].
+// Where there are no colors, info, warning and danger have shapes of their own.
+// The dot pulses while it's live. All live dots pulse together, on the beats
+// that spinners use:
+//
+//	return m.api.SetLive(true) // in Init, or once it's connected
+//
+//	// in Update, for every message:
+//	cmd, _ := m.api.Update(msg)
+//
+// Where colors can be mixed, the pulse is a fade. Elsewhere the dot changes
+// between ● and ○. A live dot that can't pulse, because motion is off, is a
+// still ◉, or the shape of its tone.
+//
+// An [Avatar] has the [Initials] of a name, and a tone picked from the name, so
+// that a person looks the same everywhere. Its tooltip has the name. The dot for
+// each [Presence] has a shape of its own.
+//
+// A [Tag] is a badge that the user can remove, with a click on its "×", or with
+// a key while it has focus. It then runs [Tag.OnRemove], or sends a [RemoveMsg]
+// without it, and the program stops laying it out:
+//
+//	t := feedback.NewTag("backend").FocusFrom(&m.focus)
+//	t.OnRemove(func() tea.Cmd { return m.removeFilter(t) })
+//
+// Keep tags and live dots in the model. Badges, avatars and other dots have no
+// state, so they can be made in View.
+//
 // # Keys
 //
-// Of these petals, only a [Checklist] takes keys, while it has focus
-// (see [ChecklistKeyMap]):
+// Of these petals, a [Checklist] and a [Tag] take keys, while they have focus
+// (see [ChecklistKeyMap] and [TagKeyMap]):
 //
 //	checklist.up         ↑/k     the previous step
 //	checklist.down       ↓/j     the next step
@@ -274,6 +328,7 @@
 //	checklist.close      ←/h     hide them, or move to the parent step
 //	checklist.page-up    pgup    scroll an expanded step's output up a page
 //	checklist.page-down  pgdown  scroll an expanded step's output down a page
+//	tag.remove           backspace  ask to remove the tag (also delete)
 //
 // The other petals have no keymap.
 package feedback

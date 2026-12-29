@@ -29,6 +29,7 @@ import (
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -191,7 +192,7 @@ func (m *model) layout() bloom.Child {
 		bloom.Text("❀ bloom").Style(m.st.logo),
 		bloom.Text("showcase").Style(m.st.muted),
 		bloom.Space(),
-		bloom.Text(m.st.tint.DisplayName).Style(m.st.badge),
+		feedback.NewBadge(m.st.tint.DisplayName).Tone(style.Primary).Variant(style.Solid),
 	).Gap(1)
 
 	screen := bloom.Box(m.st.screen, bloom.Column(

@@ -255,6 +255,33 @@ func looks() map[string]look {
 					Styles(form.StylesFor(sc, style.Info)).SubmitLabel("").CancelLabel("").Framed(true)
 			},
 		},
+		"badge": {
+			func() bloom.Child { return feedback.NewBadge("new").Tone(style.Info).Variant(style.Soft) },
+			func(sc style.Scope) bloom.Child {
+				return feedback.NewBadge("new").Styles(feedback.BadgeStylesFor(sc, style.Info, style.Soft))
+			},
+		},
+		"tag": {
+			func() bloom.Child { return feedback.NewTag("new").Variant(style.Outline) },
+			func(sc style.Scope) bloom.Child {
+				return feedback.NewTag("new").Styles(feedback.TagStylesFor(sc, style.Neutral, style.Outline))
+			},
+		},
+		"dot": {
+			func() bloom.Child { return feedback.NewDot("api").Note("up").Tone(style.Success) },
+			func(sc style.Scope) bloom.Child {
+				return feedback.NewDot("api").Note("up").Styles(feedback.DotStylesFor(sc, style.Success))
+			},
+		},
+		"avatar": {
+			func() bloom.Child {
+				return feedback.NewAvatar("Jo Ray").Presence(feedback.Away).Tone(style.Info).Variant(style.Soft)
+			},
+			func(sc style.Scope) bloom.Child {
+				return feedback.NewAvatar("Jo Ray").Presence(feedback.Away).
+					Styles(feedback.AvatarStylesFor(sc, style.Info, style.Soft))
+			},
+		},
 		"progress": {
 			func() bloom.Child {
 				return feedback.NewProgress().Set(0.5).Bar(feedback.LineBar).Tone(style.Primary, style.Info)

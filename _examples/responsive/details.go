@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback"
 )
 
 // details is the panel beside the reader. It shows the open article's title,
@@ -23,7 +25,7 @@ func (d details) Layout(bloom.Context) bloom.Child {
 	info := bloom.Column(
 		bloom.Text(d.art.title).Style(d.st.bold),
 		bloom.Fixed(1, nil),
-		d.st.chips(d.art.tags),
+		chips(d.art.tags),
 		bloom.Space(),
 		bloom.Text(paragraphs).Style(d.st.note),
 	)
@@ -31,10 +33,10 @@ func (d details) Layout(bloom.Context) bloom.Child {
 }
 
 // chips returns tags as chips, which wrap onto more lines to fit.
-func (st *styles) chips(tags []string) bloom.Child {
+func chips(tags []string) bloom.Child {
 	cs := make([]bloom.Child, len(tags))
 	for i, tag := range tags {
-		cs[i] = bloom.Text("#" + tag).Style(st.chip)
+		cs[i] = feedback.NewBadge("#" + tag).Tone(style.Secondary)
 	}
 	return bloom.Wrap(cs...).Gap(1, 1)
 }

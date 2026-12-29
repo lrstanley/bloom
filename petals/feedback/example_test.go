@@ -251,3 +251,66 @@ func ExampleChecklistStylesFor() {
 	// ○ Publish
 	// done running
 }
+
+// Counts, up to a limit. A tooltip has the whole number.
+func ExampleNewCount() {
+	row := bloom.Row(
+		bloom.Text("Inbox"), feedback.NewCount(3),
+		bloom.Text("Alerts"), feedback.NewCount(128).Tone(style.Danger),
+	).Gap(1)
+
+	fmt.Println(trim(bloom.Render(40, 1, row)))
+	// Output:
+	// Inbox [3] Alerts [99+]
+}
+
+// A badge in each of its looks. The default theme has only the terminal's 16
+// colors, so the soft one is in brackets, as an outline is.
+func ExampleBadge_Variant() {
+	for _, v := range style.Variants() {
+		b := feedback.NewBadge("passing").Tone(style.Success).Variant(v)
+		fmt.Printf("%-8s%s\n", v, trim(bloom.Render(12, 1, b)))
+	}
+	// Output:
+	// solid    passing
+	// soft    [passing]
+	// outline [passing]
+	// ghost   passing
+	// link    passing
+}
+
+// What's up, in the tones of dots and in words.
+func ExampleDot() {
+	services := bloom.Column(
+		feedback.NewDot("api").Note("live").Tone(style.Success),
+		feedback.NewDot("worker").Note("degraded").Tone(style.Warning),
+	)
+
+	fmt.Println(trim(bloom.Render(20, 2, services)))
+	// Output:
+	// ● api live
+	// ● worker degraded
+}
+
+// People by their initials, and whether they're around.
+func ExampleAvatar() {
+	people := bloom.Row(
+		feedback.NewAvatar("Lena Sommer").Presence(feedback.Online),
+		feedback.NewAvatar("Mika Kaur").Presence(feedback.Away),
+		feedback.NewAvatar("deploy-bot").Presence(feedback.Offline),
+	).Gap(1)
+
+	fmt.Println(trim(bloom.Render(24, 1, people)))
+	// Output:
+	//  LS  ●  MK  ◐  DB  ○
+}
+
+// A tag that sends a message when it's removed.
+func ExampleTag() {
+	t := feedback.NewTag("backend")
+	fmt.Println(trim(bloom.Render(20, 1, t)))
+	fmt.Println("remove", t.Remove()().(feedback.RemoveMsg).Text)
+	// Output:
+	// [backend ×]
+	// remove backend
+}

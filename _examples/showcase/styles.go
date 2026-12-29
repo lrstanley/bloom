@@ -31,7 +31,6 @@ type styles struct {
 	text      lipgloss.Style
 	muted     lipgloss.Style
 	logo      lipgloss.Style
-	badge     lipgloss.Style
 	raised    lipgloss.Style
 	pane      lipgloss.Style
 	lifted    lipgloss.Style
@@ -92,7 +91,6 @@ func newStyles(tn *tint.Tint, t *style.Theme, all []*style.Theme) styles {
 		text:      t.Text(),
 		muted:     t.Muted(),
 		logo:      t.ToneText(style.Primary).Bold(true),
-		badge:     t.Tone(style.Primary, style.Solid, style.Idle).Padding(0, 1),
 		raised:    raised.Fill(),
 		pane:      pane,
 		lifted:    t.Box(style.Focus).Padding(0, 1),

@@ -31,6 +31,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/overlay"
@@ -227,7 +228,7 @@ func (m *model) layout() bloom.Child {
 		return bloom.Row(bloom.Text(name+" ").Style(t.Muted()), bloom.Text(value).Style(t.Heading()))
 	}
 	head := bloom.Row(
-		bloom.Text(" bloom/key ").Style(t.Tone(style.Primary, style.Solid, style.Idle)),
+		feedback.NewBadge("bloom/key").Tone(style.Primary).Variant(style.Solid),
 		setting("keymap", keymaps[m.keymap].name),
 		setting("glyphs", glyphSets[m.glyphs].name),
 		setting("keys", kbdLooks[m.look.kbd].name),

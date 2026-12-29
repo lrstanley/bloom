@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
 )
 
@@ -47,16 +48,15 @@ type serviceList struct{ st *styles }
 func (l serviceList) Layout(bloom.Context) bloom.Child {
 	rows := make([]bloom.Child, 0, len(services)+1)
 	for _, s := range services {
-		hue, lat := l.st.good, fmt.Sprintf("%4dms", s.latency)
+		tone, lat := style.Success, fmt.Sprintf("%4dms", s.latency)
 		switch {
 		case !s.up:
-			hue, lat = l.st.bad, "  down"
+			tone, lat = style.Danger, "  down"
 		case s.latency > 200:
-			hue = l.st.warn
+			tone = style.Warning
 		}
 		rows = append(rows, bloom.Row(
-			bloom.Text("● ").Style(hue),
-			bloom.Fill(bloom.Text(s.name).Style(l.st.text).Truncate()),
+			bloom.Fill(feedback.NewDot(s.name).Tone(tone)),
 			bloom.Fixed(1, nil),
 			bloom.Fixed(6, feedback.NewProgress().Styles(l.st.meter).Total(300).Set(float64(s.latency)).Readouts(0)),
 			bloom.Text(lat).Style(l.st.dim),
