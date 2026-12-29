@@ -10,9 +10,10 @@
 //  4. Check that every page, the 404 page included, has every module's go-import and go-source meta tags in its
 //     <head>, since those are what resolve the bloomfx.dev Go import paths, and that every redirect in _redirects lands on a
 //     page.
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+//  5. Write the page of each Go module that is inside another one, which "go get" needs at the module's import path.
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { GO_META } from "../src/lib/site";
+import { GO_META, NESTED_GO_MODULES, goMeta } from "../src/lib/site";
 
 const SITE = "https://bloomfx.dev";
 const BASE = new URL(SITE).pathname.replace(/\/$/, ""); // "" when served from the root
@@ -160,6 +161,29 @@ for (const file of htmlFiles) {
             errors.push(`${page}: broken anchor ${href}`);
         }
     }
+}
+
+for (const mod of NESTED_GO_MODULES) {
+    const dir = join(OUT, mod.path.slice(mod.path.indexOf("/") + 1));
+    const reference = `https://pkg.go.dev/${mod.path}`;
+    const metas = goMeta(mod).map(({ name, content }) => `<meta name="${name}" content="${content}">`);
+    if (existsSync(join(dir, "index.html"))) errors.push(`${mod.path}: a page is in the way of its go-import meta tag`);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+        join(dir, "index.html"),
+        `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+${metas.join("\n")}
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=${reference}">
+<title>${mod.path}</title>
+</head>
+<body><a href="${reference}">${mod.path}</a></body>
+</html>
+`,
+    );
 }
 
 if (errors.length) {

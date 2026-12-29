@@ -9,18 +9,28 @@ export function withBase(path: string) {
 /** The repository the Go modules are fetched from. */
 export const REPO_URL = "https://github.com/lrstanley/bloom";
 
+interface GoModule {
+    path: string;
+    dir?: string;
+}
+
 /**
  * The Go modules in the repository, by their vanity import path. A module that isn't at the repository's root needs its
  * directory, which is also the prefix of its version tags (e.g. petals/v1.2.3).
  */
-const GO_MODULES: { path: string; dir?: string }[] = [{ path: "bloomfx.dev/bloom" }, { path: "bloomfx.dev/petals", dir: "petals" }];
+const GO_MODULES: GoModule[] = [{ path: "bloomfx.dev/bloom" }, { path: "bloomfx.dev/petals", dir: "petals" }];
 
 /**
- * The go-import and go-source meta tags, one of each for every module. Every page, the 404 page included, carries all of
- * them, which is all `go get` needs: it reads only the <head>, even of a 404, and uses the tag whose path is a prefix of
- * the one it wants. postbuild.ts fails the build if a page is missing any.
+ * The Go modules inside a module of GO_MODULES that has a directory. Go can't find them by that module's tag, as it puts
+ * the directory after the rest of the path (e.g. content/data/yaml/petals). It also rejects a page with two tags that
+ * match. So each has a page of its own at its import path, with only its own tags, which postbuild.ts writes.
  */
-export const GO_META = GO_MODULES.flatMap(({ path, dir }) => {
+export const NESTED_GO_MODULES: GoModule[] = [
+    { path: "bloomfx.dev/petals/content/data/yaml", dir: "petals/content/data/yaml" },
+];
+
+/** The go-import and go-source meta tags of a module. */
+export function goMeta({ path, dir }: GoModule) {
     const root = dir ? `/${dir}` : "";
     return [
         // go 1.25 and later read the directory, the optional last field.
@@ -30,4 +40,11 @@ export const GO_META = GO_MODULES.flatMap(({ path, dir }) => {
             content: `${path} ${REPO_URL} ${REPO_URL}/tree/master${root}{/dir} ${REPO_URL}/blob/master${root}{/dir}/{file}#L{line}`,
         },
     ];
-});
+}
+
+/**
+ * The meta tags of every module of GO_MODULES. Every page, the 404 page included, carries all of
+ * them, which is all `go get` needs: it reads only the <head>, even of a 404, and uses the tag whose path is a prefix of
+ * the one it wants. postbuild.ts fails the build if a page is missing any.
+ */
+export const GO_META = GO_MODULES.flatMap(goMeta);
