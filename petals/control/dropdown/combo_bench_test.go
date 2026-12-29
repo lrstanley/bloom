@@ -43,3 +43,21 @@ func BenchmarkComboType(b *testing.B) {
 		})
 	}
 }
+
+// BenchmarkTags measures drawing a field with more and more tags in it.
+func BenchmarkTags(b *testing.B) {
+	for _, n := range []int{5, 50} {
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			tags := make([]string, n)
+			for i := range tags {
+				tags[i] = "tag-" + strconv.Itoa(i)
+			}
+			m := NewTags(lots(100)...).Look(Boxed).SetValue(tags)
+			r := bloom.New()
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(60, 14, m)
+			}
+		})
+	}
+}

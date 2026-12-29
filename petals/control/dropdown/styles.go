@@ -10,6 +10,7 @@ import (
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/blend"
+	"bloomfx.dev/petals/internal/tones"
 	"bloomfx.dev/petals/overlay"
 	"charm.land/lipgloss/v2"
 )
@@ -215,4 +216,59 @@ func ComboStylesFor(sc style.Scope, look Look) ComboStyles {
 		Empty:      menu.Subtle().Italic(true),
 		Failed:     menu.ToneText(style.Danger),
 	}
+}
+
+// TagsStyles holds how a [Tags] looks: its field, the tags in it, and the menu
+// of suggestions. Make them from a theme with [DefaultTagsStyles] or
+// [TagsStylesFor].
+type TagsStyles struct {
+	// ComboStyles holds the styles of the field, in Input, and of the menu.
+	// Input's Counter and CounterFull draw how many tags there are.
+	ComboStyles
+
+	// Tag is a tag at rest, and TagSelected one that the keys act on.
+	// TagInvalid and TagInvalidSelected are one that [Tags.Validate] turns
+	// away. TagDisabled is a tag of a disabled field. All of them are drawn in
+	// their Idle style, and should be equally wide apart from TagDisabled.
+	Tag, TagSelected, TagInvalid, TagInvalidSelected, TagDisabled feedback.TagStyles
+
+	// Gap is the number of cells between two tags.
+	Gap int
+
+	// Notice is the style of the line under the field that says why a tag
+	// wasn't added. NoticeMark goes before its text.
+	Notice     lipgloss.Style
+	NoticeMark string
+}
+
+// DefaultTagsStyles returns the styles of tags in the [Inset] look, for drawing
+// on sc.
+func DefaultTagsStyles(sc style.Scope) TagsStyles { return TagsStylesFor(sc, Inset) }
+
+// TagsStylesFor returns the styles of tags whose field is in look, for drawing
+// on sc. The field and the menu are those of [ComboStylesFor]. An invalid tag
+// is in the danger tone and underlined, so that it can be told apart without
+// color.
+func TagsStylesFor(sc style.Scope, look Look) TagsStyles {
+	on := sc
+	if look == Inset {
+		on = sc.Theme().On(style.Inset)
+	}
+	s := TagsStyles{
+		ComboStyles:        ComboStylesFor(sc, look),
+		Tag:                feedback.TagStylesFor(on, style.Neutral, style.Soft),
+		TagSelected:        feedback.TagStylesFor(on, style.Primary, style.Solid),
+		TagInvalid:         feedback.TagStylesFor(on, style.Danger, style.Soft),
+		TagInvalidSelected: feedback.TagStylesFor(on, style.Danger, style.Solid),
+		TagDisabled:        feedback.TagStylesFor(on, style.Neutral, style.Soft),
+		Gap:                1,
+		Notice:             sc.ToneText(style.Warning),
+		NoticeMark:         tones.Glyph(style.Warning),
+	}
+	for _, t := range []*feedback.TagStyles{&s.TagInvalid, &s.TagInvalidSelected} {
+		t.Idle.Face = t.Idle.Face.Underline(true)
+	}
+	s.TagDisabled.Idle.Face = s.TagDisabled.Idle.Face.Foreground(sc.Subtle().GetForeground())
+	s.TagDisabled.Mark, s.TagDisabled.Gap = "", 0
+	return s
 }

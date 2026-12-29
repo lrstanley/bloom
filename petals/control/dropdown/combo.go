@@ -99,6 +99,16 @@ type Combo[T comparable] struct {
 
 	had bool // the combo had focus when leave last ran
 
+	// These are for a petal made of a combo, such as [Tags]. skip leaves out
+	// the options it reports true for, and locked keeps the menu closed while
+	// it reports true. Both can be nil. settle runs once the focus has left,
+	// and is commit by default. sparse keeps the menu of free text closed while
+	// it has no rows, where it would otherwise say that nothing matches.
+	skip   func(v T) bool
+	locked func() bool
+	settle func() tea.Cmd
+	sparse bool
+
 	onChange func(ChangeMsg[T]) tea.Cmd
 	onCreate func(CreateMsg) tea.Cmd
 }
@@ -132,6 +142,7 @@ func NewCombo[T comparable](opts ...Option[T]) *Combo[T] {
 	m.spinner = feedback.NewSpinner("Searching…").
 		StylesFunc(func(style.Scope) feedback.SpinnerStyles { return m.drawn.Loading })
 	m.spin = m.spinner.Start
+	m.settle = m.commit
 	m.SetID(bloom.NewID("combo"))
 	return m.SetOptions(opts...)
 }
@@ -447,7 +458,7 @@ func (m *Combo[T]) Blur() tea.Cmd {
 	closed := m.menu.Close() // first, because it gives the focus back to the combo
 	m.in.Blur()
 	m.had = false
-	return tea.Batch(closed, m.commit())
+	return tea.Batch(closed, m.settle())
 }
 
 // Focused reports whether the combo has focus.
@@ -519,7 +530,7 @@ func (m *Combo[T]) reset(s string) {
 // hasn't loaded them for what's typed, Open requests them. It does nothing
 // if the combo is disabled or [Combo.GhostOnly].
 func (m *Combo[T]) Open() tea.Cmd {
-	if m.in.IsDisabled() || m.ghostOnly {
+	if m.shut() {
 		return nil
 	}
 	m.dismissed = false
@@ -541,15 +552,19 @@ func (m *Combo[T]) Close() tea.Cmd {
 	return m.menu.Close()
 }
 
+// shut reports whether the menu can't open.
+func (m *Combo[T]) shut() bool {
+	return m.in.IsDisabled() || m.ghostOnly || m.locked != nil && m.locked()
+}
+
 // show opens the menu if there's something for it to show, and closes it
-// otherwise. It leaves the menu as it is if the user closed it without a
-// pick, if the combo isn't focused or is disabled, or if it suggests with
-// ghost text alone.
+// otherwise. It leaves the menu as it is if it can't open (see shut), if the
+// combo isn't focused, or if the user closed it without a pick.
 func (m *Combo[T]) show() tea.Cmd {
 	switch {
-	case m.ghostOnly || m.dismissed || !m.Focused() || m.in.IsDisabled():
+	case m.shut() || m.dismissed || !m.Focused():
 		return nil
-	case m.list.Len() > 0 || m.query() != "":
+	case m.list.Len() > 0 || m.query() != "" && (!m.sparse || m.strict):
 		return m.menu.Open()
 	}
 	return m.menu.Close()
@@ -647,7 +662,7 @@ func (m *Combo[T]) leave() tea.Cmd {
 	if !left {
 		return nil
 	}
-	return tea.Batch(m.menu.Close(), m.commit())
+	return tea.Batch(m.menu.Close(), m.settle())
 }
 
 // handlers returns the combo's key handlers. They go on its field before the

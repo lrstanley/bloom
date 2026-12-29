@@ -119,3 +119,42 @@ func DefaultComboKeyMap() ComboKeyMap {
 
 // Registered so that a [key.Map] knows the combo's IDs.
 var _ = key.Register(DefaultComboKeyMap())
+
+// TagsKeyMap holds the keys a [Tags] handles before those of its [Combo],
+// which move through the suggestions, and those of the text input, which edit
+// what's typed.
+//
+// The input's Submit key, enter, submits the tags while nothing is typed (see
+// [input.TextKeyMap]).
+type TagsKeyMap struct {
+	// Add makes a tag of what's typed. The characters set with
+	// [Tags.Separators] do too.
+	Add key.Binding
+	// EditLast puts the last tag back in the input, while nothing is typed.
+	EditLast key.Binding
+	// Left and Right select the tag before and after, while nothing is typed.
+	// Right goes back to the input from the last one. Edit puts the selected
+	// tag back in the input, and Remove removes it.
+	Left, Right, Edit, Remove key.Binding
+	// Cancel leaves the selected tag, or puts back a tag that's being edited as
+	// it was.
+	Cancel key.Binding
+}
+
+// DefaultTagsKeyMap returns enter to add and edit a tag, backspace to edit the
+// last one, left and right to select one, backspace and delete to remove it,
+// and esc to cancel.
+func DefaultTagsKeyMap() TagsKeyMap {
+	return TagsKeyMap{
+		Add:      key.New("tags.add", "add", "enter"),
+		EditLast: key.New("tags.edit-last", "edit last", "backspace"),
+		Left:     key.New("tags.left", "select tag", "left"),
+		Right:    key.New("tags.right", "next tag", "right").WithHidden(),
+		Edit:     key.New("tags.edit", "edit", "enter"),
+		Remove:   key.New("tags.remove", "remove", "backspace", "delete"),
+		Cancel:   key.New("tags.cancel", "cancel", "esc"),
+	}
+}
+
+// Registered so that a [key.Map] knows the tags' IDs.
+var _ = key.Register(DefaultTagsKeyMap())

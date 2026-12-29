@@ -5,6 +5,7 @@
 package dropdown_test
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -175,4 +176,47 @@ func ExampleCombo_Strict() {
 	// Output:
 	// value "", text "regression"
 	// value "feature", text "feature"
+}
+
+// A field for tags. Enter or a comma makes a tag of what's typed, and the menu
+// suggests the options that match.
+func ExampleTags() {
+	topics := dropdown.NewTags(
+		dropdown.Option[string]{Value: "lipgloss", Detail: "4,102"},
+		dropdown.Option[string]{Value: "lipgloss-v2", Detail: "310"},
+	).Styles(dropdown.TagsStylesFor(still(), dropdown.Boxed)).Label("Topics").Max(5).Counter(true)
+
+	typeInto(topics, "go,tui,lip")
+	layout := bloom.Column(bloom.Auto(topics), bloom.Fill(nil))
+	fmt.Println(show(bloom.Render(36, 7, layout)))
+
+	topics.HandleKey(tea.KeyPressMsg{Code: tea.KeyDown}, nil)
+	topics.HandleKey(tea.KeyPressMsg{Code: tea.KeyEnter}, nil)
+	fmt.Println(topics.Value())
+	// Output:
+	// ╭─ Topics ─────────────────── 2/5 ─╮
+	// │ [go ×] [tui ×] lipgloss    [tab] │
+	// ╰──────────────────────────────────╯
+	// ╭──────────────────────────────────╮
+	// │▎   lipgloss     4,102            │
+	// │    lipgloss-v2  310              │
+	// ╰──────────────────────────────────╯
+	// [go tui lipgloss-v2]
+}
+
+// A tag that isn't valid stays in the field, in the danger tone, until the user
+// edits or removes it. The error shows under the field.
+func ExampleTags_Validate() {
+	labels := dropdown.NewTags().Validate(func(tag string) error {
+		if strings.Contains(tag, " ") {
+			return errors.New("no spaces allowed")
+		}
+		return nil
+	})
+
+	typeInto(labels, "go,bubble tea,")
+	fmt.Println(show(bloom.Render(36, 2, labels)))
+	// Output:
+	// [go ×] [bubble tea ×]            ✗
+	// "bubble tea": no spaces allowed
 }

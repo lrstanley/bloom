@@ -36,7 +36,7 @@ func (m *Combo[T]) rebuild() {
 		// Show the options that complete what's typed, in the order they
 		// were given.
 		for i := range m.opts {
-			if o := &m.opts[i]; match.HasPrefixFold(o.Label, q) {
+			if o := &m.opts[i]; match.HasPrefixFold(o.Label, q) && !m.skips(o) {
 				items = append(items, item(m.okeys[i], o))
 			}
 		}
@@ -44,7 +44,9 @@ func (m *Combo[T]) rebuild() {
 		// Show the options in the order they were loaded.
 		items = make(list.Items, 0, len(m.opts)+2)
 		for i := range m.opts {
-			items = append(items, item(m.okeys[i], &m.opts[i]))
+			if o := &m.opts[i]; !m.skips(o) {
+				items = append(items, item(m.okeys[i], o))
+			}
 		}
 	default:
 		items = m.matches()
@@ -74,23 +76,27 @@ func (m *Combo[T]) rebuild() {
 func (m *Combo[T]) everything() list.Items {
 	items := make(list.Items, 0, len(m.opts)+len(m.recent)+4)
 	recent := make(map[T]bool, len(m.recent))
-	if len(m.recent) > 0 {
-		h := list.Heading("Recent")
-		h.Key = keyRecent
-		items = append(items, h)
-		for i := range m.recent {
-			recent[m.recent[i].Value] = true
-			items = append(items, item("r"+strconv.Itoa(i), &m.recent[i]))
+	for i := range m.recent {
+		o := &m.recent[i]
+		if m.skips(o) {
+			continue
 		}
+		if len(items) == 0 {
+			h := list.Heading("Recent")
+			h.Key = keyRecent
+			items = append(items, h)
+		}
+		recent[o.Value] = true
+		items = append(items, item("r"+strconv.Itoa(i), o))
 	}
 	var prev *Option[T]
 	for i := range m.opts {
 		o := &m.opts[i]
-		if recent[o.Value] {
+		if recent[o.Value] || m.skips(o) {
 			continue
 		}
 		if prev == nil || o.Group != prev.Group {
-			if prev != nil || len(m.recent) > 0 {
+			if prev != nil || len(recent) > 0 {
 				sep := list.Separator()
 				sep.Key = "sep:" + strconv.Itoa(i)
 				items = append(items, sep)
@@ -118,7 +124,7 @@ func (m *Combo[T]) matches() list.Items {
 	for i := range m.opts {
 		score, pos, ok := m.f(m.opts[i].Label, buf[:0])
 		buf = pos
-		if ok {
+		if ok && !m.skips(&m.opts[i]) {
 			hits = append(hits, hit{i, score})
 		}
 	}
@@ -130,6 +136,9 @@ func (m *Combo[T]) matches() list.Items {
 	}
 	return items
 }
+
+// skips reports whether the menu leaves out o.
+func (m *Combo[T]) skips(o *Option[T]) bool { return m.skip != nil && m.skip(o.Value) }
 
 // lit returns the positions in label that match what's typed. It's called
 // only for the rows in sight.

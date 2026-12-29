@@ -36,7 +36,7 @@
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
 //     radio buttons, checkboxes, switches, sliders and ratings.
 //   - [bloomfx.dev/petals/control/dropdown] holds fields that open a menu of
-//     options, such as a select or a combobox.
+//     options, such as a select or a combobox, and one for tags.
 //   - [bloomfx.dev/petals/control/datetime] picks a date, or a range of dates,
 //     from a calendar, and has fields for times and durations.
 //   - [bloomfx.dev/petals/control/toolbar] joins buttons into a group or a

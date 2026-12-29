@@ -10,6 +10,9 @@
 // address, and [Editable] is text that turns into a field in place to be edited.
 // They share one editing core, [bloomfx.dev/petals/input/textedit].
 //
+// A field for tags, with a menu that suggests them, is in
+// [bloomfx.dev/petals/control/dropdown].
+//
 //	port := input.NewText().Label("Port").Restrict(unicode.IsDigit).Limit(5).Counter(true).
 //		Validate(checkPort).FocusFrom(&m.focus)
 //	msg := input.NewArea().Label("Commit message").Rows(4, 10).Limit(500).Counter(true).

@@ -252,6 +252,24 @@ func looks() map[string]look {
 					Styles(dropdown.ComboStylesFor(sc, dropdown.Underline))
 			},
 		},
+		"tags": {
+			func() bloom.Child {
+				return dropdown.NewTags().Validate(func(s string) error {
+					if s == "b" {
+						return errors.New("odd")
+					}
+					return nil
+				}).SetValue([]string{"a", "b"}).Look(dropdown.Boxed)
+			},
+			func(sc style.Scope) bloom.Child {
+				return dropdown.NewTags().Validate(func(s string) error {
+					if s == "b" {
+						return errors.New("odd")
+					}
+					return nil
+				}).SetValue([]string{"a", "b"}).Styles(dropdown.TagsStylesFor(sc, dropdown.Boxed))
+			},
+		},
 		"calendar": {
 			func() bloom.Child { return datetime.NewCalendar() },
 			func(sc style.Scope) bloom.Child {
@@ -592,6 +610,7 @@ func TestHideErr(t *testing.T) {
 		"choice":    control.NewChoice(control.Option[string]{Value: "a"}).Required(true),
 		"select":    dropdown.New(dropdown.Option[string]{Value: "a"}).Required(true),
 		"combo":     dropdown.NewCombo(dropdown.Option[string]{Value: "a"}).Required(true),
+		"tags":      dropdown.NewTags().Required(true),
 		"date":      datetime.NewPicker(nil).Required(true),
 		"time":      datetime.NewTimeField().Required(true),
 		"duration":  datetime.NewDurationField().Required(true),

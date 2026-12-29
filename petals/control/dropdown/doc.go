@@ -18,6 +18,12 @@
 //	service := dropdown.NewCombo(services...).Placeholder("Search services").
 //		Recent(5).OnCreate(m.addService).FocusFrom(&m.focus)
 //
+// [Tags] is a combo for several values, each of which shows as a tag that can be
+// removed (see Tags, below):
+//
+//	topics := dropdown.NewTags(known...).Label("Topics").Max(5).Counter(true).
+//		Validate(checkTopic).FocusFrom(&m.focus)
+//
 // The sections below describe a Select, up to the section on Combos.
 //
 // # The menu
@@ -234,6 +240,60 @@
 // the styles of its input, of its menu, which are the same as a select's,
 // and of the menu's rows that aren't options. Make it with [ComboStylesFor]
 // a [Look].
+//
+// # Tags
+//
+// A [Tags] is a field with a tag for each of its values, and a text input after
+// them. The tags go on as many lines as they need, and the field grows with them.
+//
+//	╭─ Topics ───────────────────────── 3/5 ─╮
+//	│ [go ×] [tui ×] [bubble tea ×] lip      │
+//	╰────────────────────────────────────────╯
+//	╭────────────────────────────────────────╮
+//	│▎   lipgloss     4,102                  │
+//	│    lipgloss-v2  310                    │
+//	╰────────────────────────────────────────╯
+//
+// Enter makes a tag of what's typed, and so does a comma, or any other of the
+// [Tags.Separators]. Leaving the field does too. Pasted text is split at the
+// separators and at line breaks.
+//
+// The menu is that of a combo. It suggests the options that match what's typed,
+// except those added already. Enter takes the text as it is until the cursor moves
+// onto an option. With [Tags.Strict] on, only the options can be tags. [Tags.Combo]
+// gives access to the combo, for example to load the options.
+//
+// While nothing is typed, backspace puts the last tag back in the input. Left and
+// right select a tag, which enter then edits in its place, and backspace or delete
+// removes. With the mouse, a click on a tag's "×" removes it, a click on the rest
+// of it selects it, and a double click edits it.
+//
+// A tag that's there already isn't added again, whatever its case, and a line under
+// the field says so. [Tags.Max] sets how many tags there can be, and
+// [Tags.Counter] shows how many there are. At the limit, nothing more can be
+// typed until a tag is removed.
+//
+// [Tags.Validate] checks each tag. One that isn't valid stays, in the danger tone,
+// with its error under the field and in its tooltip.
+//
+// When the user changes the tags, the field runs [Tags.OnChange], or sends
+// a [TagsChangeMsg]. Enter with nothing typed submits them, which runs
+// [Tags.OnSubmit] or sends a [TagsSubmitMsg]. Pass the field every message, as for
+// a combo.
+//
+// Its bindings come before those of its combo and of its input. They are in
+// [DefaultTagsKeyMap], with these IDs:
+//
+//	tags.add        enter              make a tag of what's typed
+//	tags.edit-last  backspace          put the last tag back in the input
+//	tags.left       left               select the tag before
+//	tags.right      right              select the tag after
+//	tags.edit       enter              edit the selected tag
+//	tags.remove     backspace, delete  remove the selected tag
+//	tags.cancel     esc                leave the selected tag, or undo its edit
+//
+// [TagsStyles] holds the styles of a combo and those of the tags. Make it with
+// [TagsStylesFor] a [Look].
 //
 // [key.Run]: https://pkg.go.dev/bloomfx.dev/bloom/key#Run
 // [style.Overlay]: https://pkg.go.dev/bloomfx.dev/bloom/style#Overlay

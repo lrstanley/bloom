@@ -7,6 +7,7 @@ package form
 import (
 	"errors"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -42,7 +43,7 @@ func TestBind(t *testing.T) {
 	rating := control.NewRating().Half(true)
 	named, signed, span, toggle := input.NewText(), input.NewNumber(), control.NewRange(), control.NewSwitch("")
 	choice := control.NewChoice(control.Option[string]{Value: "a"}, control.Option[string]{Value: "b"})
-	sel, combo := dropdown.New(ab...), dropdown.NewCombo(ab...)
+	sel, combo, tags := dropdown.New(ab...), dropdown.NewCombo(ab...), dropdown.NewTags()
 	date, days := datetime.NewPicker(nil), datetime.NewPicker(datetime.NewRangeCalendar())
 
 	for name, tt := range map[string]struct {
@@ -64,6 +65,7 @@ func TestBind(t *testing.T) {
 		"choice": {Field("x", choice), "b", func() { choice.SetValue("a") }, "a"},
 		"select": {Field("x", sel), "b", func() { sel.Clear() }, ""},
 		"combo":  {Field("x", combo), "b", func() { combo.SetValue("a") }, "a"},
+		"tags":   {Field("x", tags), []string{"a", "b"}, func() { tags.SetValue([]string{"a"}) }, []string{"a"}},
 		"date":   {Field("x", date), day, func() { date.SetDate(day.AddDays(1)) }, day.AddDays(1)},
 		"dates": {
 			Field("x", days), datetime.NewRange(day, day.AddDays(3)),
@@ -75,17 +77,17 @@ func TestBind(t *testing.T) {
 
 			m, v := bound(tt.row, tt.start)
 			m.Update(nil, nil)
-			if got := v.Interface(); got != tt.start || m.Dirty() {
+			if got := v.Interface(); !reflect.DeepEqual(got, tt.start) || m.Dirty() {
 				t.Fatalf("starts as %v, dirty %v; want %v", got, m.Dirty(), tt.start)
 			}
 			tt.edit()
 			m.Update(nil, nil)
-			if got := v.Interface(); got != tt.want || !m.Dirty() {
+			if got := v.Interface(); !reflect.DeepEqual(got, tt.want) || !m.Dirty() {
 				t.Fatalf("after an edit, the variable is %v, dirty %v; want %v", got, m.Dirty(), tt.want)
 			}
 			m.Reset()
 			m.Update(nil, nil)
-			if got := v.Interface(); got != tt.start || m.Dirty() {
+			if got := v.Interface(); !reflect.DeepEqual(got, tt.start) || m.Dirty() {
 				t.Fatalf("after Reset, the variable is %v, dirty %v; want %v", got, m.Dirty(), tt.start)
 			}
 		})
@@ -706,6 +708,37 @@ func TestComboSettles(t *testing.T) {
 	r.keys("mine", "enter")
 	if len(r.held) != 1 || tag != "mine" || region != regions()[0].Value {
 		t.Errorf("%d submits with region %q and tag %q", len(r.held), region, tag)
+	}
+}
+
+// Enter makes a tag while something is typed, and goes on after that. What's typed
+// becomes a tag before the form uses its value.
+func TestTagsSettle(t *testing.T) {
+	t.Parallel()
+
+	var topics []string
+	tags, name := dropdown.NewTags(), input.NewText()
+	r := newRig(t, New(
+		Field("Topics", tags).Bind(&topics).Required(),
+		Field("Name", name),
+	).SubmitWith(func() error { return nil }), 60, 16)
+	r.hold = true
+
+	r.keys("ctrl+s")
+	if len(r.held) != 0 || !strings.Contains(r.draw(), "required") {
+		t.Fatalf("%d submits without a tag:\n%s", len(r.held), r.draw())
+	}
+	r.keys("go", "enter")
+	if !tags.Focused() || !slices.Equal(topics, []string{"go"}) {
+		t.Fatalf("topics %v, focused %v", topics, tags.Focused())
+	}
+	r.keys("enter")
+	if !name.Focused() {
+		t.Fatalf("enter doesn't go to the next field:\n%s", r.draw())
+	}
+	r.keys("shift+tab", "tui", "ctrl+s")
+	if len(r.held) != 1 || !slices.Equal(topics, []string{"go", "tui"}) {
+		t.Errorf("%d submits with topics %v", len(r.held), topics)
 	}
 }
 
