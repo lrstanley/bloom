@@ -14,13 +14,15 @@
 // Every input shares the model's focus, so tab and a click move between
 // them, and Root.Update routes keys to the focused one. Text pasted in the
 // terminal goes to the focused input through its Update. The line under the
-// fields shows the last change or submission.
+// fields shows the last change or submission. Under that is the help petal's
+// bar of the keys that work now. F1 opens a list of every key.
 //
 // Keys: tab and shift+tab move the focus. When there is ghost text, tab
 // accepts it instead, as right does at the end of the text. Enter submits,
 // esc clears the branch, ctrl+z and ctrl+y undo and redo, shift with a move
-// selects, and ctrl+c quits. A click places the caret, and a drag selects. A
-// click on the ghost text accepts it, and a click on the × clears the field.
+// selects, f1 lists every key, and ctrl+c quits. A click places the caret, and
+// a drag selects. A click on the ghost text accepts it, and a click on the ×
+// clears the field.
 package main
 
 import (
@@ -35,6 +37,7 @@ import (
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -50,7 +53,9 @@ type keys struct {
 func defaultKeys() keys {
 	return keys{
 		// This is a priority binding, so it quits from inside an input too.
-		Quit: key.New("app.quit", "quit", "ctrl+c").WithPriority(),
+		// The help bar lists it last, and leaves it out last when there is
+		// little room.
+		Quit: key.New("app.quit", "quit", "ctrl+c").WithPriority().WithOrder(1).WithWeight(1),
 	}
 }
 
@@ -81,6 +86,9 @@ type model struct {
 	command, port, branch, name *input.Text
 	inputs                      []*input.Text
 	last                        string
+
+	bar  *help.Bar     // lists the keys that work now, on the last line
+	help *help.Overlay // lists every key, on f1
 }
 
 func newModel() *model {
@@ -119,6 +127,10 @@ func newModel() *model {
 		Pattern(regexp.MustCompile(`^[a-z0-9-]*$`))
 	m.inputs = []*input.Text{m.command, m.port, m.branch, m.name}
 	m.focus.Set(fieldCommand)
+	m.bar = help.NewBar(m.ui)
+	hk := help.DefaultKeyMap()
+	hk.Toggle = hk.Toggle.WithKeys("?", "f1") // an input types "?"
+	m.help = help.NewOverlay(m.ui).KeyMap(hk)
 	return m
 }
 
@@ -126,8 +138,11 @@ func (m *model) Init() tea.Cmd { return m.ui.Init() }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmd := m.ui.Update(msg)
-	// Pass every message to the inputs too, so that the focused one gets
-	// pasted text.
+	// Text pasted while the list of keys is open goes to its filter, and
+	// otherwise to the focused input.
+	if hcmd, used := m.help.Update(msg, m.ui.Frame()); used {
+		return m, tea.Batch(cmd, hcmd)
+	}
 	for _, in := range m.inputs {
 		if icmd, used := in.Update(msg, m.ui.Frame()); used {
 			cmd = tea.Batch(cmd, icmd)
@@ -144,8 +159,6 @@ func (m *model) layout() bloom.Child {
 	caption := func(s string) bloom.Child {
 		return bloom.Text(s).Style(m.theme.Subtle().Italic(true))
 	}
-	next, quit := m.ui.FocusKeys().Next, m.keys.Quit
-	status := fmt.Sprintf("%s · %s to move · %s to %s", m.last, next.HelpKey(), quit.HelpKey(), quit.Label)
 	fields := bloom.Column(
 		caption("inset · prefix · ghost completion (tab or → accepts)"),
 		m.command,
@@ -159,10 +172,11 @@ func (m *model) layout() bloom.Child {
 		caption("inline · placeholder · lowercase, digits and dashes"),
 		m.name,
 	)
-	return bloom.Column(
+	return m.help.Attach(bloom.Column(
 		bloom.Fill(bloom.Box(lipgloss.NewStyle().Padding(1, 2), bloom.Row(bloom.Fixed(56, fields)))),
-		bloom.Fixed(1, bloom.Text(" "+status).Style(m.theme.Muted()).Truncate()),
-	).Keys(key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }))
+		bloom.Fixed(1, bloom.Text(" "+m.last).Style(m.theme.Muted()).Truncate()),
+		bloom.Fixed(1, bloom.Box(lipgloss.NewStyle().PaddingLeft(1), m.bar)),
+	).Keys(key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit })))
 }
 
 func main() {

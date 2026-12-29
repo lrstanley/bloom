@@ -15,9 +15,13 @@
 // focus to the next one. Text pasted in the terminal is spread across the
 // cells of the focused input, through its Update.
 //
+// The line under the codes shows what happened last. Under that is the help
+// petal's bar of the keys that work now. F1 opens a list of every key.
+//
 // Keys: typing fills a cell and moves to the next, and backspace steps back.
 // Left and right move between the cells, enter submits, tab and shift+tab
-// move between the codes, and ctrl+c quits. A click moves to a cell.
+// move between the codes, f1 lists every key, and ctrl+c quits. A click moves
+// to a cell.
 package main
 
 import (
@@ -31,6 +35,7 @@ import (
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -46,7 +51,9 @@ type keys struct {
 func defaultKeys() keys {
 	return keys{
 		// This is a priority binding, so it quits from inside an input too.
-		Quit: key.New("app.quit", "quit", "ctrl+c").WithPriority(),
+		// The help bar lists it last, and leaves it out last when there is
+		// little room.
+		Quit: key.New("app.quit", "quit", "ctrl+c").WithPriority().WithOrder(1).WithWeight(1),
 	}
 }
 
@@ -83,6 +90,9 @@ type model struct {
 
 	passcode, recovery, pin *input.PIN
 	last                    string
+
+	bar  *help.Bar     // lists the keys that work now, on the last line
+	help *help.Overlay // lists every key, on f1
 }
 
 func newModel() *model {
@@ -108,6 +118,10 @@ func newModel() *model {
 		}).
 		OnSubmit(func(input.SubmitMsg) tea.Cmd { return m.accept(fieldPIN, fieldPasscode) })
 	m.focus.Set(fieldPasscode)
+	m.bar = help.NewBar(m.ui)
+	hk := help.DefaultKeyMap()
+	hk.Toggle = hk.Toggle.WithKeys("?", "f1") // an input types "?"
+	m.help = help.NewOverlay(m.ui).KeyMap(hk)
 	return m
 }
 
@@ -131,8 +145,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			cmds = append(cmds, m.accept(fieldPasscode, fieldRecovery))
 		}
 	}
-	// Pass every message to the inputs too, so that the focused one gets
-	// pasted text.
+	// Text pasted while the list of keys is open goes to its filter, and
+	// otherwise to the focused input.
+	if cmd, used := m.help.Update(msg, m.ui.Frame()); used {
+		return m, tea.Batch(append(cmds, cmd)...)
+	}
 	for _, in := range []*input.PIN{m.passcode, m.recovery, m.pin} {
 		if cmd, used := in.Update(msg); used {
 			cmds = append(cmds, cmd)
@@ -148,8 +165,6 @@ func (m *model) layout() bloom.Child {
 	caption := func(s string) bloom.Child {
 		return bloom.Text(s).Style(m.theme.Subtle().Italic(true))
 	}
-	next, quit := m.ui.FocusKeys().Next, m.keys.Quit
-	status := fmt.Sprintf("%s · %s to move · %s to %s", m.last, next.HelpKey(), quit.HelpKey(), quit.Label)
 	fields := bloom.Column(
 		caption("boxed · checked by a server · try "+passcode),
 		m.passcode,
@@ -158,10 +173,11 @@ func (m *model) layout() bloom.Child {
 		caption("inset · masked · groups of three · validation"),
 		m.pin,
 	).Gap(1)
-	return bloom.Column(
+	return m.help.Attach(bloom.Column(
 		bloom.Fill(bloom.Box(lipgloss.NewStyle().Padding(1, 2), fields)),
-		bloom.Fixed(1, bloom.Text(" "+status).Style(m.theme.Muted()).Truncate()),
-	).Keys(key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }))
+		bloom.Fixed(1, bloom.Text(" "+m.last).Style(m.theme.Muted()).Truncate()),
+		bloom.Fixed(1, bloom.Box(lipgloss.NewStyle().PaddingLeft(1), m.bar)),
+	).Keys(key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit })))
 }
 
 func main() {

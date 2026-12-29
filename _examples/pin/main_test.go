@@ -21,7 +21,7 @@ func TestPIN(t *testing.T) {
 	h := steep.NewHarness(t, newModel(), demo.Options("pin", 64, 19, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	typed := reel.Delay(demo.Hold(140 * time.Millisecond))
-	h.Wait("try 482917").Wait("tab to move")
+	h.Wait("try 482917").Wait("f1 help")
 	beat(700)
 
 	// The server turns away the first passcode. The cells shake and clear, and
