@@ -27,9 +27,12 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/anim"
+	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/nav"
+	"bloomfx.dev/petals/overlay"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -47,7 +50,6 @@ const (
 	paneMain    bloom.ID = "main"
 	paneTable   bloom.ID = "table"
 	paneLogs    bloom.ID = "logs"
-	paneDialog  bloom.ID = "dialog"
 )
 
 type tickMsg time.Time
@@ -66,7 +68,7 @@ type model struct {
 
 	sidebar  sidebar
 	logs     logs
-	confirm  confirm // the restart dialog
+	confirm  *overlay.Dialog // the restart dialog
 	toast    toast
 	requests *requests
 }
@@ -77,7 +79,17 @@ func newModel() *model {
 	m.sidebar = sidebar{st: m.st, keys: defaultSidebarKeys(), open: true}
 	m.logs = logs{st: m.st}
 	m.requests = newRequests(&m.sidebar.selected)
-	m.confirm = newConfirm(m.st, &m.focus, m.closeDialog)
+	m.confirm = overlay.NewDialog(m.ui, "").
+		Tone(style.Warning).
+		Detail("In-flight requests will be drained first.").
+		Action("Restart", key.New("confirm.restart", "restart", "r"), m.restart).
+		Focus(&m.focus).
+		Decorate(func(l bloom.LayerNode) bloom.LayerNode {
+			slide := []anim.Option{anim.Duration(220 * time.Millisecond), anim.FPS(120)}
+			return l.Backdrop(fx.Dim{Amount: 0.55}, fx.Desaturate{Amount: 0.7}).
+				Shadow(2, 1, fx.Dim{Amount: 0.6}).
+				Enter(slide, fx.Slide{From: fx.Bottom}, fx.Fade{})
+		})
 	m.toast = toast{
 		st:   m.st,
 		keys: defaultToastKeys(),
@@ -113,8 +125,8 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		cmds = append(cmds, tick())
 	}
-	cmds = append(cmds, anim.Update(msg, &m.confirm.shown, &m.toast.shown))
-	return m, tea.Batch(cmds...)
+	cmd, _ := m.confirm.Update(msg, m.ui.Frame())
+	return m, tea.Batch(append(cmds, cmd, anim.Update(msg, &m.toast.shown))...)
 }
 
 func (m *model) View() tea.View {
@@ -134,8 +146,7 @@ func (m *model) handlers() []key.Handler {
 	hs := m.sidebar.handlers()
 	hs = append(hs,
 		key.Do(m.keys.Restart, func() tea.Cmd {
-			m.focus.Push(paneDialog)
-			return m.confirm.open()
+			return m.confirm.Title("Restart " + services[m.sidebar.selected] + "?").Open()
 		}),
 		key.Do(m.keys.Sidebar, func() tea.Cmd { m.sidebar.open = !m.sidebar.open; return nil }),
 	)
@@ -159,14 +170,10 @@ func (m *model) annotate(h *help.Hint) {
 	}
 }
 
-// closeDialog closes the restart dialog. If restart is true, it also restarts
-// the selected service.
-func (m *model) closeDialog(restart bool) tea.Cmd {
-	if restart {
-		m.logs.add(fmt.Sprintf("restarting %s…", services[m.sidebar.selected]))
-	}
-	m.focus.Pop()
-	return m.confirm.shown.Hide()
+// restart restarts the selected service.
+func (m *model) restart(overlay.AnswerMsg) tea.Cmd {
+	m.logs.add(fmt.Sprintf("restarting %s…", services[m.sidebar.selected]))
+	return nil
 }
 
 // layout places the components on the screen.
@@ -209,8 +216,8 @@ func (m *model) layout() bloom.Child {
 		),
 	)
 	// The help overlay goes over everything, and ? opens it from anywhere.
-	return m.help.Attach(bloom.Overlay(base, m.toast.Layer(), m.confirm.Layer(services[m.sidebar.selected])).
-		Keys(m.handlers()...))
+	page := m.confirm.Attach(bloom.Overlay(base, m.toast.Layer()))
+	return m.help.Attach(bloom.Overlay(page).Keys(m.handlers()...))
 }
 
 func ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }

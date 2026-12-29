@@ -25,9 +25,10 @@ func TestTour(t *testing.T) {
 	// border on row 1, so the sixth service, ingest, is on row 7.
 	h.LeftClick(4, 7).Wait("◆ fleet  ·  10 services  ·  ingest").Sleep(demo.Hold(400 * time.Millisecond))
 
-	// The dialog slides up over a dimmed, desaturated backdrop.
+	// The dialog slides up over a dimmed, desaturated backdrop. It starts on
+	// cancel.
 	h.Key("enter").Wait("Restart ingest?").Sleep(demo.Hold(900 * time.Millisecond))
-	h.Key("right").Sleep(demo.Hold(400 * time.Millisecond)).Key("left").Sleep(demo.Hold(400 * time.Millisecond))
+	h.Key("right").Sleep(demo.Hold(500 * time.Millisecond))
 	h.Key("enter").WaitNot("Restart ingest?").Wait("restarting ingest").Sleep(demo.Hold(500 * time.Millisecond))
 
 	// Show a toast with each effect.

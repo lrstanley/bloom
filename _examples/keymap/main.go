@@ -6,7 +6,8 @@
 // an ID, put on the node it belongs to.
 //
 // Each component declares its own bindings in its own file: the file list
-// (files.go), the filter (filter.go), and the confirm dialog (confirm.go).
+// (files.go) and the filter (filter.go). The dialog that confirms opening
+// a file is the overlay petal's, which has bindings of its own.
 // The app's bindings are on the root, in this file. Root.Update gives a key
 // press to the focused node, then to the nodes around it. The panel on the
 // right (help.go) is made from Root.Bindings, so it always shows what works
@@ -32,6 +33,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/overlay"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -59,6 +61,9 @@ func defaultAppKeys() appKeys {
 		Files:  key.New("app.files", "files", "space e"),
 	}
 }
+
+// confirm opens the file that the dialog asks about.
+var confirm = key.Register(key.New("confirm.yes", "open", "y"))
 
 var _ = key.Register(defaultAppKeys())
 
@@ -107,7 +112,8 @@ type model struct {
 
 	files  *fileList
 	filter *input.Text
-	dialog *confirmDialog
+	dialog *overlay.Dialog // asks whether to open asked
+	asked  string
 	help   *helpPanel
 	which  *help.WhichKey
 }
@@ -122,7 +128,11 @@ func newModel() *model {
 	m.ui = bloom.New(bloom.WithTheme(m.look.theme), bloom.WithFocus(&m.focus), bloom.WithKeymap(m.km))
 	m.files = newFileList(paneFiles, m.look, &m.focus, startFiles)
 	m.filter = newFilter(paneFilter, &m.focus, m.files.SetQuery)
-	m.dialog = newConfirmDialog(dialogOpen, m.look)
+	m.dialog = overlay.NewDialog(m.ui, "").SetID(dialogOpen).Rebind(m.km).Focus(&m.focus).
+		Action("Open", confirm, func(overlay.AnswerMsg) tea.Cmd { m.status = "opened " + m.asked; return nil }).
+		OnCancel(func() tea.Cmd { m.status = "didn't open " + m.asked; return nil }).
+		// Leave the panel in sight, which lists the dialog's keys.
+		Decorate(func(l bloom.LayerNode) bloom.LayerNode { return l.Anchor(bloom.Start, bloom.End).Margin(2) })
 	m.help = &helpPanel{ui: m.ui, look: m.look}
 	// The which-key goes in the corner, and draws keys the way the rest of
 	// the app does.
@@ -143,24 +153,18 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// Pass every message to the filter too, so that it gets pasted text
 	// while it has focus.
 	fcmd, _ := m.filter.Update(msg, m.ui.Frame())
+	dcmd, _ := m.dialog.Update(msg, m.ui.Frame())
 	switch msg := msg.(type) {
 	// These are the messages the components send to the app.
 	case filterDoneMsg:
 		m.focus.Set(paneFiles)
 	case openMsg:
-		m.dialog.Ask(msg.name)
-		m.focus.Push(dialogOpen)
-	case answerMsg:
-		m.dialog.Close()
-		m.focus.Pop()
-		m.status = "didn't open " + msg.name
-		if msg.yes {
-			m.status = "opened " + msg.name
-		}
+		m.asked = msg.name
+		cmd = tea.Batch(cmd, m.dialog.Title("Open "+msg.name+"?").Open())
 	case statusMsg:
 		m.status = string(msg)
 	}
-	return m, tea.Batch(cmd, fcmd)
+	return m, tea.Batch(cmd, fcmd, dcmd)
 }
 
 func (m *model) View() tea.View {
@@ -246,9 +250,6 @@ func (m *model) layout() bloom.Child {
 		bloom.Fixed(1, footer),
 	))
 
-	var layers []bloom.LayerNode
-	if m.dialog.IsOpen() {
-		layers = append(layers, m.dialog.Layer())
-	}
-	return m.which.Attach(bloom.Overlay(page, layers...).ID("app").Keys(m.handlers()...))
+	app := bloom.Overlay(m.dialog.Attach(page)).ID("app").Keys(m.handlers()...)
+	return m.which.Attach(app)
 }

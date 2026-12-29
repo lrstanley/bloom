@@ -8,20 +8,18 @@ import "bloomfx.dev/bloom/key"
 
 // keys are the app's own bindings. Quit goes on the outermost node, and
 // Settings is the settings button's own key, so both work wherever the focus
-// is. Close belongs to the cancel button of the settings dialog, and works
-// while the dialog is open.
+// is.
 //
 // The dialog is a modal layer, which stops keys from going further. Quit is
 // a priority binding, so it still works while the dialog is open.
 type keys struct {
-	Quit, Settings, Close key.Binding
+	Quit, Settings key.Binding
 }
 
 func defaultKeys() keys {
 	return keys{
 		Quit:     key.New("app.quit", "quit", "q", "ctrl+c").WithPriority(),
 		Settings: key.New("app.settings", "settings", "s"),
-		Close:    key.New("app.close", "close", "esc"),
 	}
 }
 

@@ -4,27 +4,27 @@
    / filter                                                                                     
                                     Bindings, innermost first                                   
                                                                                                 
-    Files                           confirm (modal)                                             
-    ▎ README.md                      y  /  enter            open                                
-      go.mod                         n  /  esc              cancel                              
-      bloom.go                       tab                    next                                
-      focus.go                       shift+tab              previous                            
+    Files                           confirm/action/0                                            
+    ▎ README.md                      enter  /  space        press                               
+      go.mod                                                                                    
+      bloom.go                                                                                  
+      focus.go                       y                      open                                
       keys.go                                                                                   
-      layer.go                                                                                  
-      mouse.go                       Open README.md?           map  priority                    
-      root.go                                                  phs  priority                    
-      text.go                         open  y    cancel  n      style  priority                 
-      viewport.go                                                                               
+      layer.go                      confirm (modal)                                             
+      mouse.go                       esc                    close                               
+      root.go                        enter                  submit  shadowed                    
+      text.go                        up                     scroll up  inactive                 
+      viewport.go                    down                   scroll down  inactive               
+                                     tab                    next                                
+                                     shift+tab              previous                            
                                                                                                 
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
+                                    app                                                         
+                                     ctrl+k                 keymap  priority                    
+                                     ctrl+g                 glyphs  priority                    
+  ╭─ Open README.md? ──────────╮     ctrl+l                 key style  priority                 
+  │                            │                                                                
+  │   Cancel  esc    Open  y   │                                                                
+  │                            │                                                                
+  ╰────────────────────────────╯                                                                
   tab moves the focus · the panel shows what works now                                          
                                                                                                 

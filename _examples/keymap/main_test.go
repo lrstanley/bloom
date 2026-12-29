@@ -44,9 +44,9 @@ func TestKeymap(t *testing.T) {
 
 	// While the modal dialog is open, only its own keys and priority
 	// ones work.
-	h.Key("enter").Wait("Open ").Wait("(modal)").Sleep(demo.Hold(1400 * time.Millisecond))
+	h.Key("enter").Wait("Open ").Wait("(modal)").Sleep(max(demo.Hold(1400*time.Millisecond), 400*time.Millisecond))
 	h.AssertSnapshot(snapshot.WithSuffix("dialog"))
-	h.Key("n").Wait("didn't open").Sleep(demo.Hold(500 * time.Millisecond))
+	h.Key("esc").Wait("didn't open").WaitNot("Open README.md?").Sleep(demo.Hold(500 * time.Millisecond))
 
 	// Draw keys another way, then in other glyphs. Then switch to another
 	// keymap, which rebinds keys by ID, everywhere at once.

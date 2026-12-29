@@ -11,8 +11,7 @@ import (
 
 // keys are the app's own bindings, which go on the outermost node. The
 // dialog is modal, so while it is open only Quit, a priority binding, still
-// works. The dialog's own bindings are in dialog.go, and those of the
-// screen's tabs are in screenKeys.
+// works. Those of the screen's tabs are in screenKeys.
 type keys struct {
 	Backdrop, Dialog, Pause, Quit key.Binding
 }

@@ -34,10 +34,6 @@ type styles struct {
 	hover   lipgloss.Style // any other name, under the pointer
 	status  lipgloss.Style // the screen's backdrop and state, before the keys
 
-	dialog      lipgloss.Style // the frame of the dialog
-	dialogTitle lipgloss.Style // the dialog's title
-	dialogText  lipgloss.Style // what the dialog's backdrop does, and blank lines
-
 	// fx holds the colors the effects draw in, from the palette's roles.
 	// Effects take colors rather than styles.
 	fx struct {
@@ -50,7 +46,6 @@ type styles struct {
 // dark or light.
 func newStyles(t *style.Theme) styles {
 	panel := t.On(style.Surface) // for drawing on the panel
-	raised := t.On(style.Raised) // for drawing on the dialog
 
 	dim := panel.Muted()
 	tab := func(tone style.Tone, v style.Variant, st style.State) lipgloss.Style {
@@ -68,11 +63,6 @@ func newStyles(t *style.Theme) styles {
 		pickHov: tab(style.Primary, style.Solid, style.Hover),
 		hover:   tab(style.Neutral, style.Ghost, style.Hover),
 		status:  t.Muted(),
-
-		// The dialog's border is always shown, in the primary tone.
-		dialog:      raised.Frame(style.Primary, style.Idle).Padding(1, 4),
-		dialogTitle: raised.ToneText(style.Primary).Bold(true),
-		dialogText:  raised.Fill(),
 	}
 	g := t.Palette().Background
 	s.fx.text, s.fx.primary, s.fx.info = g.Text.Color, g.Primary.Text.Color, g.Info.Text.Color

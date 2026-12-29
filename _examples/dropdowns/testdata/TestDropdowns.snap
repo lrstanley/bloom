@@ -2,23 +2,23 @@
                                                                 
                                                                 
                                                                 
-           ╭────────────────────────────────────────╮           
-    ╭──────│                                        │──────╮    
-    │      │  Settings                              │      │    
-    │  Drop│                                        │      │    
-    │      │  Theme        Frappé               ▾   │      │    
-    │  Each│                                        │s     │    
-    │  own,│  Font size    14 pt                ▾   │'s    │    
-    │  draw│                                        │in.   │    
-    │      │  Region       Frankfurt            ▴   │      │    
-    │  The │                Europe                    ves  │    
-    │  over│  Backups     ▎   Dublin     eu-west-1         │    
-    │      │                ✓ Frankfurt  eu-central-1      │    
-    ╰──────│                  Paris      eu-west-3    ─────╯    
-           │              ────────────────────────────          
+                                                                
+    ╭──────╭─ Settings ─────────────────────────────╮──────╮    
+    │      │                                        │      │    
+    │  Drop│  Theme        Frappé               ▾   │      │    
+    │      │                                        │      │    
+    │  Each│  Font size    14 pt                ▾   │s     │    
+    │  own,│                                        │'s    │    
+    │  draw│  Region       Frankfurt            ▴   │in.   │    
+    │      │                Europe                         │    
+    │  The │  Backups     ▎   Dublin     eu-west-1    ves  │    
+    │  over│                ✓ Frankfurt  eu-central-1      │    
+    │      │                  Paris      eu-west-3         │    
+    ╰──────│              ─────────────────────────────────╯    
            ╰──────────────  Asia Pacific                        
                               Mumbai     ap-south-1             
                               Seoul      ⊘ no quota             
                             Closest to most of the t…           
+                                                                
  Theme: Frappé                                                  
  settings                       Profile  presentation       × ▾ 

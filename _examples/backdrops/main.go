@@ -20,8 +20,8 @@
 // anywhere to drop a ripple.
 //
 // The keys are bloom/key bindings. The app's are on the outermost node, in
-// keys.go, and the dialog's are on its buttons, in dialog.go. The styles are
-// made from a bloom/style theme in styles.go.
+// keys.go, and the dialog's are on its buttons. The dialog is the overlay
+// petal's. The styles are made from a bloom/style theme in styles.go.
 package main
 
 import (
@@ -38,6 +38,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/nav"
+	"bloomfx.dev/petals/overlay"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
@@ -56,7 +57,7 @@ type model struct {
 	hovered bool           // whether the pointer has moved since the start
 	screens *nav.Tabs[int] // pick the screen's backdrop, by its index in screens
 	backed  int            // the dialog's backdrop, by its index in dialogs
-	dialog  *dialog
+	dialog  *overlay.Dialog
 }
 
 func newModel() *model {
@@ -71,7 +72,7 @@ func newModel() *model {
 		tabs[i] = nav.Tab[int]{Value: i, Label: s.name}
 	}
 	m.screens = nav.NewTabs(tabs...).Look(nav.Pill).Tone(style.Secondary).KeyMap(screenKeys())
-	m.dialog = newDialog(m.st, func() tea.Cmd { return m.showDialog((m.backed + 1) % len(dialogs)) })
+	m.dialog = newDialog(m)
 	m.bar = help.NewBar(m.ui)
 	return m
 }
@@ -91,7 +92,8 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.trail = m.pointer
 		}
 	}
-	return m, tea.Batch(append(cmds, anim.Update(msg, &m.clock, &m.dialog.presence))...)
+	dcmd, _ := m.dialog.Update(msg, m.ui.Frame())
+	return m, tea.Batch(append(cmds, dcmd, anim.Update(msg, &m.clock))...)
 }
 
 func (m *model) View() tea.View {
@@ -111,16 +113,41 @@ func (m *model) handlers() []key.Handler {
 		// The first press opens the dialog. While the dialog is open, its
 		// own binding for b switches its backdrop instead.
 		key.Do(m.keys.Backdrop, func() tea.Cmd { return m.showDialog(m.backed) }),
-		key.Do(m.keys.Dialog, m.dialog.presence.Show),
+		key.Do(m.keys.Dialog, func() tea.Cmd { return m.showDialog(m.backed) }),
 		key.Do(m.keys.Pause, m.clock.Toggle),
 		key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }),
 	}
 }
 
-// showDialog opens the dialog with backdrop i.
+// newDialog returns the dialog that describes one of the backdrops in dialogs.
+// That backdrop changes the screen beneath the dialog, and fades in and out
+// with it.
+func newDialog(m *model) *overlay.Dialog {
+	km := overlay.DefaultDialogKeyMap()
+	km.Close = km.Close.WithKeys("esc", "d")
+	return overlay.NewDialog(m.ui, "").
+		KeyMap(km).
+		KeepOpen(true).
+		Action("Next backdrop", key.New("app.next-backdrop", "next backdrop", "b"), func(overlay.AnswerMsg) tea.Cmd {
+			return m.showDialog((m.backed + 1) % len(dialogs))
+		}).
+		Cancel("Close").
+		StylesFunc(func(sc style.Scope) overlay.DialogStyles {
+			st := overlay.DefaultDialogStyles(sc)
+			st.Backdrop = dialogs[m.backed].effects(m)
+			st.Open = style.Transition{Duration: 350 * time.Millisecond}
+			st.Close = st.Open
+			return st
+		}).
+		// The dialog sits below the panel rather than over it, so the panel
+		// shows what the backdrop does.
+		Decorate(func(l bloom.LayerNode) bloom.LayerNode { return l.Anchor(bloom.Center, bloom.End).Margin(2) })
+}
+
+// showDialog opens the dialog with backdrop i, or switches to it.
 func (m *model) showDialog(i int) tea.Cmd {
 	m.backed = i
-	return m.dialog.presence.Show()
+	return m.dialog.Title("Backdrop: " + dialogs[i].name).Text(dialogs[i].about).Open()
 }
 
 // lens returns the radius around the pointer in which the drift gathers. It
@@ -136,7 +163,7 @@ func (m *model) lens() int {
 // bottom, and the dialog over everything.
 func (m *model) layout() bloom.Child {
 	i, _ := m.screens.Value()
-	screen, backed := screens[i], dialogs[m.backed]
+	screen := screens[i]
 
 	state := "running"
 	if !m.clock.Animating() {
@@ -159,7 +186,7 @@ func (m *model) layout() bloom.Child {
 	// effect out of it.
 	base := bloom.Transition(1, page, screen.effects(m)...)
 
-	return bloom.Overlay(base, m.dialog.Layer(backed, backed.effects(m)...)).Keys(m.handlers()...)
+	return bloom.Overlay(m.dialog.Attach(base)).Keys(m.handlers()...)
 }
 
 func main() {

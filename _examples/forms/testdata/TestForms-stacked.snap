@@ -7,14 +7,14 @@
                                                                                                     
                     ╭─ Profile ────────────────────────────────────────────────╮                    
                     │                                                          │                    
-                    │      ┏━━━┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓━━┓       │                    
-                    │      ┃   ┃                                    ┃  ┃       │                    
-                    │     E┃   ┃   Overwrite the saved profile?     ┃  ┃       │                    
-                    │      ┃   ┃   It was saved 1 time(s) before.   ┃  ┃       │                    
-                    │  Lang┃   ┃                                    ┃  ┃       │                    
-                    │      ┃   ┃          back  esc    overwrite    ┃  ┃       │                    
-                    │      ┃   ┃                                    ┃  ┃rl+s   │                    
-                    │      ┗━━━┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛━━┛       │                    
+                    │      N╭─ S╭─ Overwrite the saved profile? ───╮──╮        │                    
+                    │       │   │                                  │  │        │                    
+                    │     Em│  A│  It was saved 1 time(s) before.  │  │        │                    
+                    │       │   │                                  │  │        │                    
+                    │  Langu│   │         Back  esc    Overwrite   │  │        │                    
+                    │       │   │                                  │  │        │                    
+                    │       ╰───╰──────────────────────────────────╯──╯trl+s   │                    
+                    │                                                          │                    
                     ╰────────────────────────── tab next · shift+tab previous ─╯                    
                                                                                                     
                                                                                                     
@@ -23,4 +23,4 @@
                                                                                                     
                                                                                                     
                                                                                                     
- focus: back · in the form: false · dialogs open: 2 · saved 1 times                                 
+ focus: overwrite/cancel · in the form: false · dialogs open: 2 · saved 1 times                     

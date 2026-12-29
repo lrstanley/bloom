@@ -2,10 +2,15 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-// Package overlay holds what floats over the rest of the screen. Use a
-// [Float] to place anything that floats next to something else and keep
-// it on screen, such as a dropdown's list, a menu or submenu, a popover,
-// or completions:
+// Package overlay holds what goes over the rest of the screen: a [Float],
+// which is placed next to something, and a [Dialog], which asks a question in
+// the middle of the screen.
+//
+// # Floats
+//
+// Use a [Float] to place anything that floats next to something else and keep
+// it on screen, such as a dropdown's list, a menu or submenu, a popover, or
+// completions:
 //
 //	pop := overlay.New(m.ui, "deploy").Side(bloom.Bottom, bloom.Center).Gap(1).Arrow(true).Focus(&m.focus)
 //
@@ -34,14 +39,6 @@
 // To close when the focus moves, and to give the focus back, the float needs
 // the model's focus from [Float.Focus].
 //
-// # Keys
-//
-// The float's bindings, in [DefaultKeyMap], by ID:
-//
-//	overlay.close  esc  close the float
-//
-// # Variants
-//
 // By default a float is flush against its anchor. [Float.Gap] keeps
 // cells between them. [Float.Arrow] adds an arrow on the float's edge
 // that points at the anchor, and draws the float in its [Styles.Framed]
@@ -51,19 +48,57 @@
 //
 //	st.Arrow = bloom.Arrow{Up: "▲", Down: "▼", Left: "◀", Right: "▶", Outside: true}
 //
-// # Size
-//
 // A float has its content's natural size, but is no bigger than the room
 // beside its anchor, so a list too long for the room scrolls. [Float.Max]
 // limits the size further, as [bloom.SlotNode.Max] does for a slot. Because
 // the float limits the size and the content doesn't, the same list can be
 // ten rows in a dropdown and fill a side panel.
 //
-// # Closing
-//
 // [Float.OnDismiss] can keep a float open when the user asks to close it
 // with esc, with a click elsewhere, or by moving the focus out of it. Use
 // it, for example, for a popover with unsaved input:
 //
 //	pop.OnDismiss(func(overlay.Reason) bool { return !m.dirty })
+//
+// # Dialogs
+//
+// A [Dialog] is modal: it takes every key and click until it's answered. Put
+// it over the app's whole layout, and open it when there's something to ask:
+//
+//	m.remove = overlay.NewDialog(m.ui, "Delete service?").
+//		Tone(style.Danger).
+//		Text("Its volumes will be gone too.").
+//		Require("payments-prod"). // has to be typed first
+//		Action("Delete", key.Binding{}, m.delete).
+//		Focus(&m.focus)
+//
+//	layout := m.remove.Attach(page) // m.remove.Open() shows it
+//
+// Update it at the end of the model's Update, as a float.
+//
+// The options make it an alert, a question, a prompt for text, or a
+// confirmation that has to be typed. [Dialog] says how. In any of them, the
+// button that backs out comes first and the main action last, in the dialog's
+// [Dialog.Tone].
+//
+// An action's function runs once the dialog has closed. For work that takes
+// time or can fail, have the dialog wait for it with [Dialog.KeepOpen]. For a
+// question about the answer, open a second dialog, attached over the first.
+//
+// # Keys
+//
+// The float's bindings, in [DefaultKeyMap], by ID:
+//
+//	overlay.close  esc  close the float
+//
+// The dialog's, in [DefaultDialogKeyMap]. The actions have keys of their own:
+//
+//	dialog.close      esc     back out of the dialog
+//	dialog.submit     enter   press the main action, from the input
+//	dialog.prev       left    move to the previous button
+//	dialog.next       right   move to the next button
+//	dialog.up         up      scroll the text up
+//	dialog.down       down    scroll the text down
+//	dialog.page-up    pgup    scroll the text up a page
+//	dialog.page-down  pgdown  scroll the text down a page
 package overlay

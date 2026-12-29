@@ -44,8 +44,8 @@
 // selection; q quits.
 //
 // The styles are made from a bloom/style theme in styles.go. The app's key
-// bindings are in keys.go. The dialog and the note each have bindings of
-// their own, in their own files and on their own nodes.
+// bindings are in keys.go. The note has bindings of its own, in its own file
+// and on its own node. The dialog is the overlay petal's.
 package main
 
 import (
@@ -59,6 +59,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/petals/help"
+	"bloomfx.dev/petals/overlay"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
@@ -83,8 +84,8 @@ type model struct {
 	request  requestPane // shows the request's fields
 	notes    *reader
 	note     *input
-	dialog   dialog
-	bar      *help.Bar // the key hints, under the panes
+	dialog   *overlay.Dialog // shows an API token that was just created
+	bar      *help.Bar       // the key hints, under the panes
 	autoCopy bool
 	status   string
 }
@@ -109,7 +110,16 @@ func newModel() *model {
 	m.request = requestPane{st: m.st}
 	m.notes = &reader{lines: notesLines, numStyle: m.st.label}
 	m.note = &input{st: m.st, keys: defaultInputKeys(), id: noteText, text: "refund 1042 retried by hand"}
-	m.dialog = dialog{st: m.st, keys: defaultDialogKeys()}
+	// The whole dialog is selectable, so a selection runs across the nodes
+	// inside it.
+	m.dialog = overlay.NewDialog(m.ui, "API token created").SetID("dialog").
+		Body(bloom.Column(
+			secret{value: "blm_live_9Qk2Xv7rLp4TzW8nB3sHc6Yd", head: 9, tail: 4, style: m.st.token},
+			bloom.Fixed(1, nil),
+			bloom.Text("Drag over the token, then ctrl+c: the whole token is copied. It is not shown again.").Style(m.st.dialogText),
+		)).
+		Max(44, 0).
+		Decorate(bloom.LayerNode.Selectable)
 	m.bar = help.NewBar(m.ui)
 	return m
 }
@@ -118,6 +128,8 @@ func (m *model) Init() tea.Cmd { return m.ui.Init() }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmd := m.ui.Update(msg)
+	dcmd, _ := m.dialog.Update(msg, m.ui.Frame())
+	cmd = tea.Batch(cmd, dcmd)
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		// The notes wrap to the width they are given, and show as many rows
@@ -201,7 +213,7 @@ func (m *model) handlers() []key.Handler {
 			m.status = fmt.Sprintf("copy on select: %v", m.autoCopy)
 			return nil
 		}),
-		key.Do(km.Dialog, func() tea.Cmd { m.dialog.open = true; return nil }),
+		key.Do(km.Dialog, m.dialog.Open),
 		key.Do(km.Type, func() tea.Cmd {
 			m.note.typing = true
 			m.status = m.typingStatus()
@@ -255,11 +267,7 @@ func (m *model) layout() bloom.Child {
 		bloom.Fixed(1, bloom.Row(mouse, bloom.Fill(m.bar))),
 	)
 
-	var layers []bloom.LayerNode
-	if m.dialog.open {
-		layers = append(layers, m.dialog.Layer())
-	}
-	return bloom.Overlay(base, layers...).Keys(m.handlers()...)
+	return bloom.Overlay(m.dialog.Attach(base)).Keys(m.handlers()...)
 }
 
 func main() {

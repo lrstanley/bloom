@@ -23,9 +23,9 @@
 //     says why.
 //   - The profile can be cleared.
 //
-// The buttons are the control petal's, which handle enter, space, and clicks
-// themselves, and flash when pressed. The settings button shows its key, s,
-// as the underlined letter of its label.
+// The dialog is the overlay petal's, with the selects as its body. The settings
+// button is the control petal's. It shows its key, s, as the underlined letter
+// of its label.
 //
 // Keys: s opens the settings, tab and shift+tab move focus, and enter,
 // space, or down opens the focused select. In a menu, the arrows move
@@ -35,34 +35,27 @@
 // outside the dialog closes the dialog.
 //
 // Each key is a binding with an ID, on the node it belongs to. The app's are
-// in keys.go, and go on the outermost node, the settings button, and the
-// dialog. A select's are on its field. The styles are made from a
-// bloom/style theme in styles.go, and made again when the theme changes.
+// in keys.go, and go on the outermost node and the settings button. A select's
+// are on its field. The styles are made from a bloom/style theme in styles.go,
+// and made again when the theme changes.
 package main
 
 import (
 	"fmt"
 	"os"
-	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/_examples/internal/theme"
-	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
-	"bloomfx.dev/bloom/on"
-	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/control/dropdown"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/overlay"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
 )
-
-// scopeSettings is the ID of the settings dialog, which is a focus scope.
-// The buttons and selects make their own IDs.
-var scopeSettings = bloom.NewID("settings")
 
 // selectWidth is the width of a select's field.
 const selectWidth = 24
@@ -85,20 +78,17 @@ type model struct {
 	font    *dropdown.Select[int]
 	backups *dropdown.Select[string]
 	profile *dropdown.Select[string]
-	buttons struct{ settings, cancel, save *control.Button }
+	open    *control.Button // opens the settings
 
 	focus  bloom.Focus
 	status string
 
-	dialog anim.Presence
+	dialog *overlay.Dialog // the settings
 	saved  settings
 }
 
 func newModel() *model {
-	m := &model{
-		keys:   defaultKeys(),
-		dialog: anim.NewPresence(anim.Duration(200 * time.Millisecond)),
-	}
+	m := &model{keys: defaultKeys()}
 	m.st = newStyles(theme.New(tint.TintCatppuccinMacchiato, colorprofile.TrueColor))
 	// A click moves the focus before the handler of the clicked node runs.
 	// Tab moves it only if no binding in the layout takes the key first.
@@ -182,14 +172,14 @@ func newModel() *model {
 		return nil
 	})
 
-	button := func(label string, press func() tea.Cmd) *control.Button {
-		return control.NewButton(label).FocusFrom(&m.focus).OnPress(press)
-	}
-	m.buttons.settings = button("settings", m.openSettings).
+	m.open = control.NewButton("settings").FocusFrom(&m.focus).OnPress(m.openSettings).
 		Key(m.keys.Settings).Mnemonic(true)
-	m.buttons.cancel = button("cancel", func() tea.Cmd { return m.closeSettings(false) }).Key(m.keys.Close)
-	m.buttons.save = button("save", func() tea.Cmd { return m.closeSettings(true) }).Tone(style.Primary)
-	m.buttons.settings.Focus()
+	m.open.Focus()
+	m.dialog = overlay.NewDialog(m.ui, "Settings").Focus(&m.focus).
+		Body(bloom.LayoutFunc(m.settings)).
+		Action("Save", key.Binding{}, m.saveSettings).
+		OnCancel(m.resetSettings).
+		Decorate(func(l bloom.LayerNode) bloom.LayerNode { return l.Shadow(1, 1, fx.Dim{Amount: 0.7}) })
 	return m
 }
 
@@ -218,7 +208,7 @@ func (m *model) selects() []updater {
 func (m *model) Init() tea.Cmd { return m.ui.Init() }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	cmds := []tea.Cmd{m.ui.Update(msg), anim.Update(msg, &m.dialog)}
+	cmds := []tea.Cmd{m.ui.Update(msg)}
 	// A select closes its menu once the focus has left it, and puts back
 	// what it was previewing. The focus may have been moved by the keys
 	// handled above, by a click, or by opening the settings.
@@ -226,7 +216,8 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd, _ := s.Update(msg, m.ui.Frame())
 		cmds = append(cmds, cmd)
 	}
-	return m, tea.Batch(cmds...)
+	cmd, _ := m.dialog.Update(msg, m.ui.Frame())
+	return m, tea.Batch(append(cmds, cmd)...)
 }
 
 func (m *model) View() tea.View {
@@ -239,39 +230,34 @@ func value[T comparable](s *dropdown.Select[T]) T {
 	return v
 }
 
-// openSettings opens the settings dialog. Pushing the dialog's scope moves
-// the focus, which closes any open select menu.
+// openSettings opens the settings dialog, on the theme. Opening it moves the
+// focus, which closes any open select menu.
 func (m *model) openSettings() tea.Cmd {
 	m.saved = settings{region: value(m.region), theme: value(m.theme), font: value(m.font)}
-	m.focus.Push(scopeSettings)
+	cmd := m.dialog.Open()
 	m.focus.Set(m.theme.ID())
-	return m.dialog.Show()
+	return cmd
 }
 
-// closeSettings closes the settings dialog. It keeps what was picked in the
-// dialog when save is set, and otherwise puts back the old values.
-func (m *model) closeSettings(save bool) tea.Cmd {
-	if m.focus.Scope() != scopeSettings {
-		return nil
-	}
-	if save {
-		m.status = fmt.Sprintf("saved: %s, %s, %dpt",
-			m.region.Options()[m.region.Index()].Label, m.theme.Options()[m.theme.Index()].Label, value(m.font))
-	} else {
-		m.region.SetValue(m.saved.region)
-		m.theme.SetValue(m.saved.theme)
-		m.font.SetValue(m.saved.font)
-		m.setTheme(m.saved.theme)
-		m.status = "settings left as they were"
-	}
-	m.focus.Pop()
-	return m.dialog.Hide()
+// saveSettings keeps what was picked in the dialog.
+func (m *model) saveSettings(overlay.AnswerMsg) tea.Cmd {
+	m.status = fmt.Sprintf("saved: %s, %s, %dpt",
+		m.region.Options()[m.region.Index()].Label, m.theme.Options()[m.theme.Index()].Label, value(m.font))
+	return nil
+}
+
+// resetSettings puts back the values from before the dialog opened.
+func (m *model) resetSettings() tea.Cmd {
+	m.region.SetValue(m.saved.region)
+	m.theme.SetValue(m.saved.theme)
+	m.font.SetValue(m.saved.font)
+	m.setTheme(m.saved.theme)
+	m.status = "settings left as they were"
+	return nil
 }
 
 // layout places the about panel, the status line, and the bar, with the
 // settings dialog over them. The app's bindings go on the outermost node.
-// The dialog's go on the dialog itself, because keys don't go past a
-// modal layer.
 func (m *model) layout() bloom.Child {
 	about := bloom.Box(m.st.panel, bloom.Column(
 		bloom.Text("Dropdowns").Style(m.st.heading),
@@ -283,7 +269,7 @@ func (m *model) layout() bloom.Child {
 	))
 
 	bar := bloom.Row(
-		m.buttons.settings,
+		m.open,
 		bloom.Space(),
 		bloom.Text("Profile").Style(m.st.label),
 		bloom.Fixed(selectWidth, m.profile),
@@ -295,22 +281,18 @@ func (m *model) layout() bloom.Child {
 		bar,
 	)
 
-	body := bloom.Column(
-		bloom.Text("Settings").Style(m.st.heading),
+	return bloom.Overlay(m.dialog.Attach(base)).
+		Keys(key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }))
+}
+
+// settings lays out the body of the settings dialog.
+func (m *model) settings(bloom.Context) bloom.Child {
+	return bloom.Column(
 		m.row("Theme", m.theme),
 		m.row("Font size", m.font),
 		m.row("Region", m.region),
 		m.row("Backups", m.backups),
-		bloom.Row(bloom.Space(), m.buttons.cancel, m.buttons.save).Gap(2),
 	).Gap(1)
-	dialog := bloom.Layer(bloom.Box(m.st.dialog, body)).
-		ID(scopeSettings).
-		Modal().
-		On(on.ClickOutside(func() tea.Cmd { return m.closeSettings(false) })).
-		Backdrop(m.st.backdrop).
-		Shadow(1, 1, fx.Dim{Amount: 0.7}).
-		Presence(m.dialog, fx.Fade{})
-	return bloom.Overlay(base, dialog).Keys(key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }))
 }
 
 // row returns select s with its label, as a row of the dialog.

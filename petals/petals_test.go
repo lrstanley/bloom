@@ -30,6 +30,7 @@ import (
 	"bloomfx.dev/petals/media/fig"
 	"bloomfx.dev/petals/nav"
 	"bloomfx.dev/petals/nav/menu"
+	"bloomfx.dev/petals/overlay"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -382,6 +383,16 @@ func TestRootPetalsFollowTheTheme(t *testing.T) {
 			m := menu.New(menu.Item{Label: "Open"})
 			m.Open()
 			return func() string { return root.Render(40, 6, m.Attach(bloom.Text("page"))) }
+		},
+		"dialog": func(root *bloom.Root) func() string {
+			d := overlay.NewDialog(root, "Quit?").Text("Nothing is lost.")
+			d.Open()
+			return func() string { return root.Render(40, 12, d.Attach(bloom.Text("page"))) }
+		},
+		"dialog layer": func(root *bloom.Root) func() string {
+			d := overlay.NewDialog(root, "Quit?").Text("Nothing is lost.")
+			d.Open()
+			return func() string { return root.Render(40, 12, bloom.Overlay(bloom.Text("page"), d.Layer())) }
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

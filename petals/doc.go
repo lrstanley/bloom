@@ -16,8 +16,8 @@
 //     and can read their children when first asked for them.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
 //     as the details of something. Values can be copied, and secrets revealed.
-//   - [bloomfx.dev/petals/overlay] holds what floats over the rest of
-//     a program.
+//   - [bloomfx.dev/petals/overlay] holds what goes over the rest of
+//     a program: popovers, and dialogs that ask a question.
 //   - [bloomfx.dev/petals/feedback] shows status and progress, for example
 //     whether an action can run.
 //   - [bloomfx.dev/petals/feedback/toast] shows brief messages over

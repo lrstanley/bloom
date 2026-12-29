@@ -5,7 +5,6 @@
 package main
 
 import (
-	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/style"
 	"charm.land/lipgloss/v2"
 )
@@ -17,13 +16,11 @@ import (
 type styles struct {
 	theme *style.Theme
 
-	heading  lipgloss.Style
-	text     lipgloss.Style
-	label    lipgloss.Style
-	panel    lipgloss.Style
-	dialog   lipgloss.Style
-	status   lipgloss.Style
-	backdrop fx.Dim
+	heading lipgloss.Style
+	text    lipgloss.Style
+	label   lipgloss.Style
+	panel   lipgloss.Style
+	status  lipgloss.Style
 }
 
 // newStyles makes the example's styles from theme t. Every style asks the
@@ -33,12 +30,10 @@ func newStyles(t *style.Theme) styles {
 	return styles{
 		theme: t,
 
-		heading:  t.ToneText(style.Primary).Bold(true),
-		text:     t.Text(),
-		label:    t.Muted(),
-		panel:    t.Box(style.Idle).Padding(1, 2),
-		dialog:   t.Box(style.Focus).Padding(1, 2),
-		status:   t.Muted(),
-		backdrop: fx.Dim{Amount: 0.5},
+		heading: t.ToneText(style.Primary).Bold(true),
+		text:    t.Text(),
+		label:   t.Muted(),
+		panel:   t.Box(style.Idle).Padding(1, 2),
+		status:  t.Muted(),
 	}
 }

@@ -28,10 +28,8 @@ type styles struct {
 	message   lipgloss.Style // the status line, above the hints
 	selection lipgloss.Style // selected text, in any node
 
-	dialog      lipgloss.Style // the dialog's frame
-	dialogTitle lipgloss.Style // the dialog's title, inside it
-	dialogText  lipgloss.Style // the dialog's note, inside it
-	token       lipgloss.Style // the token in the dialog
+	dialogText lipgloss.Style // the dialog's note, inside it
+	token      lipgloss.Style // the token in the dialog
 
 	levels map[string]lipgloss.Style // the levels of the log, by name
 }
@@ -54,13 +52,9 @@ func newStyles(t *style.Theme) styles {
 		message: t.Text(),
 		// Use only the selected row's fill, which keeps the colors of the
 		// log's levels.
-		selection: t.Row(style.Selected | style.Focus),
-		// The dialog is on the raised layer, with a frame in the primary
-		// tone.
-		dialog:      raised.Frame(style.Primary, style.Idle).Padding(1, 2),
-		dialogTitle: raised.ToneText(style.Primary).Bold(true),
-		dialogText:  raised.Muted(),
-		token:       raised.ToneText(style.Success).Bold(true),
+		selection:  t.Row(style.Selected | style.Focus),
+		dialogText: raised.Muted(),
+		token:      raised.ToneText(style.Success).Bold(true),
 		levels: map[string]lipgloss.Style{
 			info:  t.ToneText(style.Info),
 			warn:  t.ToneText(style.Warning),

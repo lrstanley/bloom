@@ -10,8 +10,12 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/overlay"
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -58,6 +62,67 @@ func ExampleFloat_At() {
 	//    │Rename│
 	//    │Delete│
 	//    ╰──────╯
+}
+
+// A question before something that can't be undone. It starts on the button that
+// backs out.
+func ExampleDialog() {
+	ui := bloom.New()
+	discard := overlay.NewDialog(ui, "Discard changes?").
+		Tone(style.Warning).
+		Text("Unsaved edits in 3 files.").
+		Detail("This can't be undone.").
+		Action("Discard", key.New("discard.yes", "discard", "d"), func(overlay.AnswerMsg) tea.Cmd {
+			fmt.Println("discarded")
+			return nil
+		})
+	discard.Open()
+
+	page := bloom.Text("the rest of the screen")
+	fmt.Println(trim(ui.Render(36, 10, discard.Attach(page))))
+	ui.Update(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	// Output:
+	// the rest of the screen
+	//   ╭─ Discard changes? ──────────╮
+	//   │                             │
+	//   │  Unsaved edits in 3 files.  │
+	//   │  This can't be undone.      │
+	//   │                             │
+	//   │   Cancel esc    Discard d   │
+	//   │                             │
+	//   ╰─────────────────────────────╯
+	//
+	// discarded
+}
+
+// A dialog that asks for a name.
+func ExampleDialog_Input() {
+	ui := bloom.New()
+	rename := overlay.NewDialog(ui, "Rename file").
+		Detail("New name for config.yaml").
+		Input(input.NewText().SetValue("config.yaml")).
+		Action("Rename", key.Binding{}, func(a overlay.AnswerMsg) tea.Cmd {
+			fmt.Println("renamed to", a.Value)
+			return nil
+		})
+	rename.Open()
+
+	page := bloom.Text("the rest of the screen")
+	fmt.Println(trim(ui.Render(42, 11, rename.Attach(page))))
+	rename.Submit() // as enter does
+	// Output:
+	// the rest of the screen
+	//   ╭─ Rename file ──────────────────────╮
+	//   │                                    │
+	//   │  New name for config.yaml          │
+	//   │                                    │
+	//   │   config.yaml                      │
+	//   │                                    │
+	//   │       Cancel esc    Rename enter   │
+	//   │                                    │
+	//   ╰────────────────────────────────────╯
+	//
+	// renamed to config.yaml
 }
 
 // trim returns s without its styles or the spaces at the ends of its lines.
