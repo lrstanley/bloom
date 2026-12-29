@@ -65,5 +65,11 @@ func TestList(t *testing.T) {
 	beat(900)
 	h.Key("z").WaitSettle()
 	beat(1000)
+
+	// The incidents have a slate in place of the rows, whose key opens one.
+	h.Key("tab").WaitSettle()
+	beat(500)
+	h.Key("n").Wait("notifier is degraded")
+	beat(1000)
 	h.AssertSnapshot(snapshot.WithSuffix("end"))
 }

@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback/blank"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -493,5 +494,58 @@ func TestOwnFocusInPane(t *testing.T) {
 	}
 	if inPane(focused, false) != inPane(blurred, true) {
 		t.Fatal("drawn focused in a pane without the focus")
+	}
+}
+
+// TestEmptyView checks a view with a button in place of the rows. Its key works
+// while the list has the focus, but not while the filter is typed in, and the
+// focus is still on the list once the rows are back.
+func TestEmptyView(t *testing.T) {
+	t.Parallel()
+
+	var focus bloom.Focus
+	m := New(nil).FocusFrom(&focus).Empty("Nothing yet", "")
+	opened := 0
+	none := blank.New(blank.Empty, "No services").
+		Action("New", key.New("t.new", "new", "n"), func() tea.Cmd { opened++; return nil })
+	noMatch := blank.New(blank.NoResults, "").
+		Action("Clear", key.New("t.clear", "clear", "x"), func() tea.Cmd { m.ClearFilter(); return nil })
+	m.EmptyView(func(query string) bloom.Child {
+		switch query {
+		case "":
+			return none
+		case "plain":
+			return nil
+		}
+		return noMatch.Title("No " + query)
+	})
+	m.Focus()
+	u := newUI(t, m, bloom.WithFocus(&focus))
+
+	if got := ansi.Strip(u.draw()); !strings.Contains(got, "No services") || strings.Contains(got, "Nothing yet") {
+		t.Errorf("without items, it shows:\n%s", got)
+	}
+	u.keys("n")
+	focus.Clear()
+	u.draw()
+	u.keys("n")
+	if opened != 1 {
+		t.Errorf("the view's key ran %d times, want once, with the list focused", opened)
+	}
+
+	m.SetSource(services()).Focus()
+	u.draw()
+	u.keys("/", "z", "x")
+	if got := ansi.Strip(u.draw()); m.Query() != "zx" || !strings.Contains(got, "No zx") {
+		t.Errorf("typed zx, and the query is %q in:\n%s", m.Query(), got)
+	}
+	u.keys("enter", "x", "down")
+	if m.Query() != "" || !m.Focused() || cursorKey(m) != "router" {
+		t.Errorf("cleared by its key: query %q, focused %v, cursor on %q", m.Query(), m.Focused(), cursorKey(m))
+	}
+
+	m.Filter("plain")
+	if got := ansi.Strip(u.draw()); !strings.Contains(got, "Nothing matches plain") {
+		t.Errorf("a nil view doesn't leave the text:\n%s", got)
 	}
 }

@@ -241,6 +241,20 @@ func (m *Model) HideScrollbar(hide bool) *Model { m.sh.NoScrollbar = hide; retur
 // it, and says what to do about it. An empty hint shows nothing.
 func (m *Model) Empty(text, hint string) *Model { m.sh.Empty, m.sh.EmptyHint = text, hint; return m }
 
+// EmptyView sets fn to return what shows in place of the rows while there are
+// none, such as a [bloomfx.dev/petals/feedback/blank.Slate] with a button. query
+// is what the filter has, or "" without a filter. If fn returns nil, the text of
+// [Model.Empty] shows, or with a filter, that nothing matches. fn runs each time
+// the explorer is drawn without rows.
+//
+// With [Model.FocusFrom], the keys of the view work only while the explorer has the
+// focus. Don't give the view a focus of its own, or the focus is lost with it
+// once there are documents.
+func (m *Model) EmptyView(fn func(query string) bloom.Child) *Model {
+	m.sh.EmptyView = fn
+	return m
+}
+
 // Styles sets how the explorer looks, in place of the styles of its [Model.Look]
 // and [Model.Guides]. The styles stay the same whatever the theme is.
 func (m *Model) Styles(s Styles) *Model { m.styles.Set(s); return m }

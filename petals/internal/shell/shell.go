@@ -73,6 +73,9 @@ type Model struct {
 	// are no items, with EmptyHint under it. NoMatch is the text that goes
 	// before the query when the filter matches nothing.
 	Title, Empty, EmptyHint, NoMatch string
+	// EmptyView, if set, returns what shows in place of those texts, for the
+	// filter's query. If it returns nil, they show.
+	EmptyView func(query string) bloom.Child
 	// Info goes at the other end of the title's line, where the count goes in
 	// a multiple selection.
 	Info string
@@ -649,10 +652,16 @@ func (s *Model) Count() string {
 	return strconv.Itoa(n) + " selected"
 }
 
-// emptyView returns what shows when there are no rows, and what to do about
-// it. If the filter matched nothing, it says that clearKey clears the
+// emptyView returns what shows when there are no rows, which is the
+// program's own view if it has one. Otherwise it's text, and what to do about
+// it. If the filter matched nothing, that says that clearKey clears the
 // filter.
 func (s *Model) emptyView(st *Styles, clearKey *key.Binding) bloom.Child {
+	if s.EmptyView != nil {
+		if view := s.EmptyView(s.query()); view != nil {
+			return view
+		}
+	}
 	text, hint := bloom.Text(s.Empty).Style(st.Empty), s.EmptyHint
 	if q := s.query(); q != "" {
 		text = bloom.Text(st.Empty.Render(s.NoMatch+" ") + st.Query.Render(q))

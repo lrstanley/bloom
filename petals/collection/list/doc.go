@@ -68,6 +68,8 @@
 // typed. Enter applies the filter: it keeps what it shows, and the keys move
 // through the rows again. A click on its line opens it again. Esc clears it.
 // When nothing matches, the list says so, and how to clear the filter.
+// [Model.EmptyView] shows something else in place of the rows, here and in a
+// list without items.
 //
 // [Model.Filterable] turns filtering off, and [Model.Filter] filters from
 // the program.

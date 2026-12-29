@@ -11,7 +11,8 @@
 //     under it.
 //   - Actions are listed with their keys, with an arrow as the cursor. One
 //     of them is dangerous.
-//   - Incidents is a list with nothing in it, which says what to do next.
+//   - Incidents is a list with nothing in it. It shows a slate in place of its
+//     rows, with a button that opens the first one.
 //
 // Every list shares the model's focus, so tab and a click move between them,
 // and Root.Update routes keys to the focused one. The line at the bottom
@@ -20,8 +21,8 @@
 //
 // Keys: tab and shift+tab move the focus, the arrows (or j and k) move,
 // space marks, and / filters. Enter applies the filter, or picks, and esc
-// clears the filter. z changes the density, and q quits. A click picks, a
-// drag marks, and the wheel moves.
+// clears the filter. n opens an incident while there are none. z changes the
+// density, and q quits. A click picks, a drag marks, and the wheel moves.
 package main
 
 import (
@@ -34,6 +35,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/list"
+	"bloomfx.dev/petals/feedback/blank"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -42,11 +44,12 @@ import (
 
 // keys are the app's bindings.
 type keys struct {
-	Density, Quit, Exit key.Binding
+	Open, Density, Quit, Exit key.Binding
 }
 
 func defaultKeys() keys {
 	return keys{
+		Open:    key.New("app.open", "open one", "n"),
 		Density: key.New("app.density", "density", "z"),
 		Quit:    key.New("app.quit", "quit", "q"),
 		Exit:    key.New("app.exit", "quit", "ctrl+c").WithPriority().WithHidden(),
@@ -134,9 +137,13 @@ func newModel() *model {
 		{Key: "delete", Title: "Delete service", Danger: true, Hint: "d"},
 	}).Title("Arrow · compact").Filterable(false)
 
-	// There are no incidents, so this list shows its empty state.
+	// There are no incidents, so this list shows a slate. Its key works while
+	// the list has the focus.
+	none := blank.New(blank.Empty, "No open incidents").
+		Text("One opens when an alert fires, or by hand.").
+		Action("Open one", m.keys.Open, m.openIncident)
 	m.incidents = m.newList("incidents", list.Bar, nil).Title("Incidents").
-		Empty("No open incidents", "n opens one, from an alert")
+		EmptyView(func(string) bloom.Child { return none })
 
 	m.bar = help.NewBar(m.ui)
 	m.services.Focus()
@@ -178,6 +185,13 @@ func (m *model) View() tea.View {
 	v := m.ui.View(m.layout())
 	v.WindowTitle = "list"
 	return v
+}
+
+// openIncident opens the first incident, about the service that is degraded.
+func (m *model) openIncident() tea.Cmd {
+	m.incidents.SetSource(list.Items{{Key: "notifier", Title: "notifier is degraded", Hint: "now", Badge: "open", Tone: style.Warning}})
+	m.last = "incidents: opened one for notifier"
+	return nil
 }
 
 // toggleDensity switches between packed rows and rows with space

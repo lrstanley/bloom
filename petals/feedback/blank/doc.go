@@ -26,6 +26,18 @@
 //		return bloom.Fill(m.none)
 //	}
 //
+// A list, a tree, a table, a data explorer and a timeline show one inside their
+// frame, under the open filter, if it's what their EmptyView returns. There it
+// goes without a FocusFrom, and if the petal has one, its keys work only while the
+// petal has the focus:
+//
+//	m.list.EmptyView(func(query string) bloom.Child {
+//		if query != "" {
+//			return m.noMatch.Title("Nothing matches " + query)
+//		}
+//		return m.none
+//	})
+//
 // For a message beside content that is there, see
 // [bloomfx.dev/petals/feedback/alert].
 //

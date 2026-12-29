@@ -6,6 +6,7 @@ package petals_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -661,5 +662,26 @@ func TestHideErr(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestEmptyViews checks that each petal with rows shows the program's own view
+// when it has none, and gives it the filter's query.
+func TestEmptyViews(t *testing.T) {
+	t.Parallel()
+
+	view := func(query string) bloom.Child { return bloom.Text("none for <" + query + ">") }
+	for name, draw := range map[string]func(query string) bloom.Child{
+		"list":     func(q string) bloom.Child { return list.New(nil).EmptyView(view).Filter(q) },
+		"tree":     func(q string) bloom.Child { return tree.New(nil).EmptyView(view).Filter(q) },
+		"table":    func(q string) bloom.Child { return table.New[int]().EmptyView(view).Filter(q) },
+		"data":     func(q string) bloom.Child { return data.New().EmptyView(view).Filter(q) },
+		"timeline": func(q string) bloom.Child { return timeline.New().EmptyView(view).Filter(q) },
+	} {
+		for _, q := range []string{"", "zz"} {
+			if got := bloom.Render(40, 6, draw(q)); !strings.Contains(got, "none for <"+q+">") {
+				t.Errorf("%s, filtered by %q, shows:\n%s", name, q, got)
+			}
+		}
 	}
 }

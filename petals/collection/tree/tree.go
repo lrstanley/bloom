@@ -332,6 +332,20 @@ func (m *Model) Empty(text, hint string) *Model { m.sh.Empty, m.sh.EmptyHint = t
 // how to clear the filter.
 func (m *Model) NoMatch(text string) *Model { m.sh.NoMatch = text; return m }
 
+// EmptyView sets fn to return what shows in place of the rows while there are
+// none, such as a [bloomfx.dev/petals/feedback/blank.Slate] with a button.
+// query is what the filter has, or "" without a filter. If fn returns nil, the
+// text of [Model.Empty] or [Model.NoMatch] shows. fn runs each time the tree is
+// drawn without rows.
+//
+// With [Model.FocusFrom], the keys of the view work only while the tree has the
+// focus. Don't give the view a focus of its own, or the focus is lost with it
+// once there are items.
+func (m *Model) EmptyView(fn func(query string) bloom.Child) *Model {
+	m.sh.EmptyView = fn
+	return m
+}
+
 // OnMove sets fn to run when the cursor moves onto another item. Without
 // it, the tree sends a [MoveMsg].
 func (m *Model) OnMove(fn func(e Event) tea.Cmd) *Model { m.onMove = fn; return m }

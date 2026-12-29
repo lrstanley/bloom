@@ -407,6 +407,20 @@ func (m *Model) Empty(text, hint string) *Model { m.sh.Empty, m.sh.EmptyHint = t
 // after it.
 func (m *Model) NoMatch(text string) *Model { m.sh.NoMatch = text; return m }
 
+// EmptyView sets fn to return what shows in place of the rows while there are
+// none, such as a [bloomfx.dev/petals/feedback/blank.Slate] with a button.
+// query is what the filter has, or "" without a filter. If fn returns nil, the
+// text of [Model.Empty] or [Model.NoMatch] shows. fn runs each time the
+// timeline is drawn without rows.
+//
+// With [Model.FocusFrom], the keys of the view work only while the timeline has the
+// focus. Don't give the view a focus of its own, or the focus is lost with it
+// once there are events.
+func (m *Model) EmptyView(fn func(query string) bloom.Child) *Model {
+	m.sh.EmptyView = fn
+	return m
+}
+
 // FocusFrom has the timeline take its focus from f, the model's focus. The timeline
 // is focused while f has its ID. This also makes its node focusable, so
 // [bloom.Root] routes keys to it only while it's focused, and a click focuses it if

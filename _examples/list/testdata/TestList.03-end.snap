@@ -14,8 +14,8 @@
   ╰───────────────────────────────────────────╯  ╰───────────────────────────────────────────╯  
                                                                                                 
   ╭─ Arrow · compact ─────────────────────────╮  ╭─ Incidents ───────────────────────────────╮  
-  │   Rotate keys                          R  │  │   No open incidents                       │  
-  │                                           │  │   n opens one, from an alert              │  
+  │   Rotate keys                          R  │  │▎  notifier is degraded open          now  │  
+  │                                           │  │                                           │  
   │›  Roll back                            r  │  │                                           │  
   │                                           │  │                                           │  
   │   Scale to zero new                       │  │                                           │  
@@ -27,4 +27,4 @@
   │                                           │  │                                           │  
   ╰───────────────────────────────────────────╯  ╰───────────────────────────────────────────╯  
                                                                                                 
- actions: picked Roll back · ↑↓ move · enter open · z density · q quit · tab next               
+ incidents: opened one for notifier · ↑↓ move · enter open · / filter · z density · q quit · …  
