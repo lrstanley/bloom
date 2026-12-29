@@ -36,6 +36,7 @@ import (
 	"bloomfx.dev/petals/media/fig"
 	"bloomfx.dev/petals/media/picture"
 	"bloomfx.dev/petals/nav"
+	"bloomfx.dev/petals/nav/accordion"
 	"bloomfx.dev/petals/nav/menu"
 	"bloomfx.dev/petals/overlay"
 	tea "charm.land/bubbletea/v2"
@@ -158,6 +159,15 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return blank.New(blank.NoResults, "one").
 					Styles(blank.StylesFor(sc, blank.NoResults, blank.Compact, style.Success))
+			},
+		},
+		"accordion": {
+			func() bloom.Child {
+				return accordion.New(accordion.NewSection("one"), accordion.NewSection("two")).Look(accordion.Titled).Tone(style.Info)
+			},
+			func(sc style.Scope) bloom.Child {
+				return accordion.New(accordion.NewSection("one"), accordion.NewSection("two")).
+					Styles(accordion.StylesFor(sc, accordion.Titled, style.Info))
 			},
 		},
 		"stepper": {

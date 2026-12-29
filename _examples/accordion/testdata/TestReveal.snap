@@ -1,0 +1,12 @@
+                                            
+  web-api  3 replicas in production         
+                                            
+     │   GET /ready every 5s                
+  ──────────────────────────────────────    
+   ▸ Networking                healthy      
+  ──────────────────────────────────────    
+   ▸ Audit log                           ┃  
+  ────────────────────────────────────── ┃  
+   ▸ Danger zone             2 actions   ┃  
+  click a header, or press enter on it      
+  ↑↓ move · enter open/close · v look · …   

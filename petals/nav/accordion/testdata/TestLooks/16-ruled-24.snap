@@ -1,0 +1,26 @@
+ \x1b[34m▾\x1b[m \x1b[1;4mEnvironment\x1b[m \x1b[36m[\x1b[1m4 vars\x1b[22m]\x1b[m 
+   PORT=8080            
+   LOG_LEVEL=info       
+\x1b[90m────────────────────────\x1b[m
+ ▾ \x1b[1mResources\x1b[m      edit  
+   \x1b[90m│\x1b[m \x1b[2m▸\x1b[m limits           
+   \x1b[90m│\x1b[m \x1b[2m▾\x1b[m probes           
+   \x1b[90m│\x1b[m   GET /healthz     
+   \x1b[90m│\x1b[m   every 10s        
+\x1b[90m────────────────────────\x1b[m
+ \x1b[34m▸\x1b[m \x1b[1mNetworking\x1b[m \x1b[32m[\x1b[1mhealthy\x1b[22m]\x1b[m 
+\x1b[90m────────────────────────\x1b[m
+ \x1b[90m▸\x1b[m \x1b[90mAudit log\x1b[m            
+\x1b[90m────────────────────────\x1b[m
+ ▸ \x1b[1mDanger …\x1b[m \x1b[31m[\x1b[1m2 actions\x1b[22m]\x1b[m 
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        

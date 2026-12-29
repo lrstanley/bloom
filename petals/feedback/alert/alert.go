@@ -9,12 +9,11 @@ import (
 	"time"
 
 	"bloomfx.dev/bloom"
-	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
-	"bloomfx.dev/petals/internal/redraw"
 	"bloomfx.dev/petals/internal/styled"
+	"bloomfx.dev/petals/internal/unfold"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -56,10 +55,8 @@ type Alert struct {
 	focus *bloom.Focus
 	frame func() *bloom.Frame // the frame on screen, as of the last layout
 
-	// presence is how far the alert has unfolded, as of when it was last shown
-	// or hidden. The layout moves a copy of it on.
-	presence anim.Presence
-	now      func() time.Time
+	fold unfold.Fold
+	now  func() time.Time
 }
 
 // New returns an alert with the given title, in the [style.Info] tone and the
@@ -188,15 +185,15 @@ func (a *Alert) Dismiss() tea.Cmd {
 // that shows later. To show or hide one that's on screen, use [Alert.Show] and
 // [Alert.Hide], which unfold and fold it.
 func (a *Alert) Hidden(hidden bool) *Alert {
-	a.presence = resting(!hidden, style.Transition{}, a.now())
+	a.fold = unfold.Rest(!hidden)
 	return a
 }
 
 // Visible reports whether the alert shows. It doesn't while it folds.
-func (a *Alert) Visible() bool { return a.presence.Shown() }
+func (a *Alert) Visible() bool { return a.fold.Shown() }
 
 // Show shows the alert. It does nothing if it already shows.
-func (a *Alert) Show() tea.Cmd { return a.set(true) }
+func (a *Alert) Show() tea.Cmd { return a.fold.Set(true, a.styles.Get().Motion, a.now()) }
 
 // Hide hides the alert, without telling the program that it was dismissed. If
 // it had the focus, the focus goes to the next node that takes it.
@@ -207,39 +204,7 @@ func (a *Alert) Hide() tea.Cmd {
 	if a.Visible() && a.Focused() {
 		a.leave()
 	}
-	return a.set(false)
-}
-
-func (a *Alert) set(shown bool) tea.Cmd {
-	if a.Visible() == shown {
-		return nil
-	}
-	tr, now := a.styles.Get().Motion, a.now()
-	a.presence.Advance(now)
-	if !tr.Enabled() {
-		a.presence = resting(shown, tr, now)
-		return nil
-	}
-	if !a.presence.Animating() {
-		a.presence = resting(!shown, tr, now)
-	}
-	if shown {
-		a.presence.ShowAt(now)
-	} else {
-		a.presence.HideAt(now)
-	}
-	return redraw.Frames(0, tr.Duration)
-}
-
-// resting returns a presence that moves as tr does, and has been shown or
-// hidden for a long time.
-func resting(shown bool, tr style.Transition, now time.Time) anim.Presence {
-	p := anim.NewPresence(tr.Options()...)
-	if shown {
-		p.ShowAt(now.Add(-time.Hour))
-		p.Advance(now)
-	}
-	return p
+	return a.fold.Set(false, a.styles.Get().Motion, a.now())
 }
 
 // leave moves the focus from the alert to the next node that takes it, or

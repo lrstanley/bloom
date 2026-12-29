@@ -6,13 +6,12 @@ package alert
 
 import (
 	"cmp"
-	"math"
 	"slices"
 	"strings"
 
 	"bloomfx.dev/bloom"
-	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/petals/internal/fit"
+	"bloomfx.dev/petals/internal/unfold"
 )
 
 // Slot returns the alert for a column or a row with a gap. While the alert is
@@ -20,8 +19,7 @@ import (
 //
 //	bloom.Column(m.expired.Slot(), m.outage.Slot(), bloom.Fill(page)).Gap(1)
 func (a *Alert) Slot() bloom.SlotNode {
-	p := a.presence
-	p.Advance(a.now())
+	p := a.fold.At(a.styles.Get().Motion, a.now())
 	return bloom.Auto(bloom.Present(p, a)) // which is absent once it has folded
 }
 
@@ -32,11 +30,7 @@ func (a *Alert) Layout(ctx bloom.Context) bloom.Child {
 	st := a.styles.Ref(ctx)
 	a.drawn = st
 	a.frame = ctx.Frame
-	p := a.presence
-	p.Advance(a.now())
-	if p.Animating() && !st.Motion.Enabled() {
-		p = resting(a.Visible(), st.Motion, a.now())
-	}
+	p := a.fold.At(st.Motion, a.now())
 	if !p.Visible() {
 		return bloom.Column()
 	}
@@ -55,15 +49,8 @@ func (a *Alert) Layout(ctx bloom.Context) bloom.Child {
 		}
 		return a.block(ctx, st)
 	}))
-	if !p.Animating() {
-		return bloom.Column(body)
-	}
-	if st.Motion.Move {
-		// The rest of the page glides as the alert unfolds from its top.
-		h := fit.Size(ctx.Theme(), ctx.Width(), 0, body).H
-		body = bloom.Column(bloom.Fixed(int(math.Ceil(float64(h)*p.Progress())), bloom.Scroll(body, 0)))
-	}
-	return bloom.Column(bloom.Present(p, body, fx.Fade{}))
+	// The rest of the page glides as the alert unfolds.
+	return bloom.Column(unfold.Layout(ctx, p, st.Motion, body))
 }
 
 // titled reports whether the title goes on the top line of the alert's box.

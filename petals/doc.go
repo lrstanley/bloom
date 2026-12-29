@@ -47,6 +47,8 @@
 //     checks them, and submits them, on one page or as a wizard.
 //   - [bloomfx.dev/petals/nav] is for moving around a program with tabs,
 //     breadcrumbs, steps and pages, and for showing its state in a status bar.
+//   - [bloomfx.dev/petals/nav/accordion] has sections that fold open and shut
+//     under their headers, to save space.
 //   - [bloomfx.dev/petals/nav/menu] is a menu of actions, for a right click
 //     or a button, with submenus, and a menu bar.
 //   - [bloomfx.dev/petals/nav/palette] is a command palette, which searches

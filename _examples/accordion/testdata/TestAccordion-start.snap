@@ -1,0 +1,25 @@
+                                                                        
+  web-api  3 replicas in production                                     
+                                                                        
+   ▾ Environment                                            4 vars      
+     PORT       8080                                                    
+     LOG_LEVEL  info                                                    
+     DB_URL     postgres://web@db-1/shop                                
+     API_TOKEN  ••••••••••••  ○ show                                    
+  ──────────────────────────────────────────────────────────────────    
+   ▾ Resources                                            scale up      
+     │ ▸ limits                                                         
+     │ ▾ probes                                                         
+     │   GET /healthz every 10s                                         
+     │   GET /ready every 5s                                            
+  ──────────────────────────────────────────────────────────────────    
+   ▸ Networking                                            healthy      
+  ──────────────────────────────────────────────────────────────────    
+   ▸ Audit log                                                          
+  ──────────────────────────────────────────────────────────────────    
+   ▸ Danger zone                                         2 actions      
+                                                                        
+                                                                        
+                                                                        
+  click a header, or press enter on it                                  
+  ↑↓ move · enter open/close · v look · b boxes · s single · a all · …  
