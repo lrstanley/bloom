@@ -174,3 +174,17 @@ func TestPickerInPane(t *testing.T) {
 		t.Errorf("no cursor:\n%s", s)
 	}
 }
+
+// A popover that closes gives the focus back to the field, which Blur takes it from.
+func TestPickerBlurOpen(t *testing.T) {
+	t.Parallel()
+
+	var f bloom.Focus
+	m := NewPicker(nil).FocusFrom(&f)
+	m.Focus()
+	m.Open()
+	m.Blur()
+	if m.IsOpen() || !f.Current().IsZero() {
+		t.Fatalf("open %v, with the focus on %q", m.IsOpen(), f.Current())
+	}
+}

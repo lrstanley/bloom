@@ -528,3 +528,18 @@ func TestLabelFromValue(t *testing.T) {
 		t.Errorf("combo text %q, recent %+v", c.Text(), c.RecentOptions())
 	}
 }
+
+// A menu that closes gives the focus back to the field, which Blur takes it from.
+func TestBlurOpen(t *testing.T) {
+	t.Parallel()
+
+	r := newRig(New(regions()...), 40, 16, 1)
+	r.key("enter")
+	if !r.s.IsOpen() {
+		t.Fatal("the menu didn't open")
+	}
+	r.s.Blur()
+	if r.s.IsOpen() || !r.focus.Current().IsZero() {
+		t.Fatalf("open %v, with the focus on %q", r.s.IsOpen(), r.focus.Current())
+	}
+}

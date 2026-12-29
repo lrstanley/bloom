@@ -498,3 +498,24 @@ func TestComboDisabled(t *testing.T) {
 		t.Fatalf("disabled: open %v, text %q, focused %v", c.IsOpen(), c.Text(), c.Focused())
 	}
 }
+
+// A menu that closes gives the focus back to the field, which Blur takes it from.
+func TestComboBlurOpen(t *testing.T) {
+	t.Parallel()
+
+	for name, leave := range map[string]func(*comboRig){
+		"blur":     func(r *comboRig) { r.run(r.c.Blur()) },
+		"disabled": func(r *comboRig) { r.c.Disabled(true) },
+	} {
+		r := newComboRig(NewCombo(regions()...), 40, 16, 1)
+		r.run(r.c.Open())
+		r.draw()
+		if !r.c.IsOpen() {
+			t.Fatal("the menu didn't open")
+		}
+		leave(r)
+		if r.c.IsOpen() || !r.focus.Current().IsZero() {
+			t.Fatalf("%s: open %v, with the focus on %q", name, r.c.IsOpen(), r.focus.Current())
+		}
+	}
+}

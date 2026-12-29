@@ -230,10 +230,10 @@ func (m *Combo[T]) HideErr() { m.in.HideErr() }
 
 // Disabled stops the combo from opening or taking focus, and dims it.
 func (m *Combo[T]) Disabled(on bool) *Combo[T] {
-	m.in.Disabled(on)
 	if on {
-		m.menu.Close()
+		m.menu.Close() // first, as in Blur
 	}
+	m.in.Disabled(on)
 	return m
 }
 
@@ -444,9 +444,10 @@ func (m *Combo[T]) Focus() tea.Cmd { return m.in.Focus() }
 // Blur takes the focus from the combo and closes its menu. It then settles
 // what's typed, as described at [Combo.Strict].
 func (m *Combo[T]) Blur() tea.Cmd {
+	closed := m.menu.Close() // first, because it gives the focus back to the combo
 	m.in.Blur()
 	m.had = false
-	return tea.Batch(m.menu.Close(), m.commit())
+	return tea.Batch(closed, m.commit())
 }
 
 // Focused reports whether the combo has focus.

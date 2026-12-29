@@ -466,11 +466,11 @@ func (m *Select[T]) Focus() tea.Cmd {
 
 // Blur takes the focus from the select and closes its menu.
 func (m *Select[T]) Blur() {
+	m.menu.Close() // first, because it gives the focus back to the select
 	if m.focus != nil && m.focus.Is(m.id) {
 		m.focus.Clear()
 	}
 	m.focused = false
-	m.menu.Close()
 }
 
 // Focused reports whether the select has focus.

@@ -259,11 +259,11 @@ func (m *Picker) Focus() tea.Cmd {
 
 // Blur takes the focus from the picker and closes its popover.
 func (m *Picker) Blur() {
+	m.pop.Close() // first, because it gives the focus back to the picker
 	if m.focus != nil && m.focus.Is(m.id) {
 		m.focus.Clear()
 	}
 	m.focused = false
-	m.pop.Close()
 }
 
 // Focused reports whether the picker has focus.
