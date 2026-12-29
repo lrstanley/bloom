@@ -7,6 +7,7 @@ package bloom
 import (
 	"image"
 	"slices"
+	"strings"
 	"unicode/utf8"
 
 	"bloomfx.dev/bloom/anim"
@@ -712,7 +713,17 @@ func (r *renderer) paintFrame(i int, style lipgloss.Style, hovered bool, clip im
 			return
 		}
 	}
-	frame, _ := r.textAt(i, TextNode{style: style, styled: true}, rect.Dx(), rect.Dy())
+	n := TextNode{style: style, styled: true}
+	if f := r.frameOf(i, style); f.b > 0 && rect.Dy() == f.t+f.b {
+		// Nothing is inside the frame, but Lip Gloss draws a row there even for
+		// empty text, which would leave the bottom of the frame out. Draw that row
+		// too, and take it out.
+		frame, _ := r.textAt(i, n, rect.Dx(), rect.Dy()+1)
+		rows := strings.Split(frame, "\n")
+		r.blit(strings.Join(slices.Delete(rows, f.t, min(f.t+1, len(rows))), "\n"), rect, clip)
+		return
+	}
+	frame, _ := r.textAt(i, n, rect.Dx(), rect.Dy())
 	r.blit(frame, rect, clip)
 }
 

@@ -13,6 +13,7 @@ import (
 
 	"bloomfx.dev/bloom/flex"
 	"bloomfx.dev/bloom/fx"
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"getsteep.dev/steep/snapshot"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -211,6 +212,40 @@ func TestBoxTooSmallForItsFrame(t *testing.T) {
 	}
 	if got := Render(4, 3, Row(Fixed(2, box))); !strings.Contains(got, "╭╮") {
 		t.Fatalf("a box just big enough for its border was not drawn:\n%s", got)
+	}
+}
+
+// A frame with nothing inside it, such as that of a section that's folded, has its
+// bottom. Lip Gloss gives even empty text a row.
+func TestBoxWithNothingInside(t *testing.T) {
+	t.Parallel()
+
+	line := lipgloss.NewStyle().Border(lipgloss.RoundedBorder())
+	pattern := line.BorderStyle(lipgloss.Border{Top: "-=", Bottom: "-=", Left: "|", Right: "|", TopLeft: "+", TopRight: "+", BottomLeft: "+", BottomRight: "+"})
+	for name, tt := range map[string]struct {
+		style lipgloss.Style
+		want  string
+	}{
+		"border":    {line, "╭────╮\n╰────╯\nx     "},
+		"padding":   {line.Padding(1, 0), "╭────╮\n│    │\n│    │\n╰────╯\nx     "},
+		"margin":    {line.Margin(1, 0), "      \n╭────╮\n╰────╯\n      \nx     "},
+		"no bottom": {line.BorderTop(true).BorderLeft(true).BorderRight(true).BorderBottom(false), "╭────╮\nx     "},
+		"pattern":   {pattern, "+-=-=+\n+-=-=+\nx     "},
+	} {
+		for _, c := range []Child{nil, Column(), Column(Fixed(0, Text("y")))} {
+			tree := Column(Box(tt.style, c), Text("x"))
+			if got := ansi.Strip(Render(6, strings.Count(tt.want, "\n")+1, tree)); got != tt.want {
+				t.Errorf("%s: got:\n%s\nwant:\n%s", name, got, tt.want)
+			}
+		}
+	}
+	// The same in the box's hover style, which is drawn another way.
+	ui := New()
+	tree := Column(Box(line, nil).HoverStyle(line.BorderForeground(lipgloss.Color("1"))), Text("x"))
+	ui.Render(6, 3, tree)
+	ui.Update(tea.MouseMotionMsg{X: 1, Y: 0})
+	if got := ansi.Strip(ui.Render(6, 3, tree)); got != "╭────╮\n╰────╯\nx     " {
+		t.Errorf("hovered: got:\n%s", got)
 	}
 }
 
