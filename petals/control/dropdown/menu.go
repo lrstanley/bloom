@@ -7,6 +7,7 @@ package dropdown
 import (
 	"strings"
 
+	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/internal/match"
 
@@ -48,39 +49,52 @@ func (w *widths) columns(locked string) (label, detail int) {
 
 // rowWidth returns the width of a row of the options as rs draws it. That
 // is the label, the gap between the columns and the detail, plus the row's
-// marks and padding. If a group's heading is wider, it returns the
+// padding and what goes before the label: the cursor's lead, and the marks,
+// which are marks cells wide. If a group's heading is wider, it returns the
 // heading's width.
-func (w *widths) rowWidth(rs *list.Styles) int {
+func (w *widths) rowWidth(rs *list.Styles, marks int) int {
 	label, detail := w.columns(rs.Rows.Locked)
 	n := label
 	if detail > 0 {
 		n += 2 + detail
 	}
-	chosen := 0
-	if cw := ansi.StringWidth(rs.Rows.Chosen); cw > 0 {
-		chosen = cw + 1
-	}
-	n += ansi.StringWidth(rs.Rows.Lead) + 2*rs.Rows.Pad + chosen
+	n += ansi.StringWidth(rs.Rows.Lead) + 2*rs.Rows.Pad + marks
 	if w.group > 0 {
 		n = max(n, ansi.StringWidth(rs.Rows.Lead)+rs.Rows.Pad+w.group)
 	}
 	return n
 }
 
+// markWidth returns how many cells a row's mark takes up, with the space after
+// it. glyphs are those that can be drawn there.
+func markWidth(glyphs ...string) int {
+	n := 0
+	for _, g := range glyphs {
+		n = max(n, ansi.StringWidth(g))
+	}
+	if n == 0 {
+		return 0
+	}
+	return n + 1
+}
+
 // optionRow returns an option's row in a menu. The letters of its label at
 // pos are highlighted. Beside the label is its detail, or the reason it
 // can't be picked. The details line up in a column across the options, using
 // the widths in w.
-func optionRow[T comparable](o *Option[T], r list.Row, pos []int, w *widths, locked string) bloom.Child {
+//
+// A row can be disabled for a reason that has nothing to do with its option, for
+// example because no more can be picked. Its label isn't struck through then.
+func optionRow[T comparable](o *Option[T], r collection.Row, pos []int, w *widths, locked string) bloom.Child {
 	base := r.TextStyle()
 	if o.Disabled {
 		base = base.Strikethrough(true)
 	}
 	detail, ds := o.Detail, r.Ink.Muted
-	if o.Disabled {
+	if r.Item.Disabled {
 		ds = r.Ink.Disabled
-		if o.Why != "" {
-			detail = locked + o.Why
+		if r.Item.Reason != "" {
+			detail = locked + r.Item.Reason
 		}
 	}
 	label := o.Label
@@ -124,10 +138,16 @@ func hintLine(text string, rs *list.Styles, hs lipgloss.Style, n int) bloom.Chil
 	})))
 }
 
+// scrollable is what has the scrollbar of a menu: its list, or the collection
+// of its rows.
+type scrollable interface {
+	Scrollbar(ctx bloom.Context) bloom.ScrollbarNode
+}
+
 // menuScrollbar puts the scrollbar of l on the right border of node, the
 // menu's box. If the scrollbar's thumb has no color of its own, it takes the
 // border's color.
-func menuScrollbar(node bloom.BoxNode, ctx bloom.Context, l *list.Model, st *MenuStyles) bloom.BoxNode {
+func menuScrollbar(node bloom.BoxNode, ctx bloom.Context, l scrollable, st *MenuStyles) bloom.BoxNode {
 	bars := st.List.Rows.Scrollbar
 	if _, unset := bars.ThumbStyle.GetForeground().(lipgloss.NoColor); unset {
 		bars.ThumbStyle = bars.ThumbStyle.Foreground(st.Menu.GetBorderRightForeground())

@@ -278,6 +278,15 @@ func looks() map[string]look {
 				}).SetValue([]string{"a", "b"}).Styles(dropdown.TagsStylesFor(sc, dropdown.Boxed))
 			},
 		},
+		"multi-select": {
+			func() bloom.Child {
+				return dropdown.NewMultiSelect(dropdown.Option[int]{Label: "one"}).SetValue([]int{0}).Look(dropdown.Boxed)
+			},
+			func(sc style.Scope) bloom.Child {
+				return dropdown.NewMultiSelect(dropdown.Option[int]{Label: "one"}).SetValue([]int{0}).
+					Styles(dropdown.MultiSelectStylesFor(sc, dropdown.Boxed))
+			},
+		},
 		"calendar": {
 			func() bloom.Child { return datetime.NewCalendar() },
 			func(sc style.Scope) bloom.Child {
@@ -624,6 +633,7 @@ func TestHideErr(t *testing.T) {
 		"select":    dropdown.New(dropdown.Option[string]{Value: "a"}).Required(true),
 		"combo":     dropdown.NewCombo(dropdown.Option[string]{Value: "a"}).Required(true),
 		"tags":      dropdown.NewTags().Required(true),
+		"multi":     dropdown.NewMultiSelect(dropdown.Option[string]{Value: "a"}).Required(true),
 		"date":      datetime.NewPicker(nil).Required(true),
 		"time":      datetime.NewTimeField().Required(true),
 		"duration":  datetime.NewDurationField().Required(true),

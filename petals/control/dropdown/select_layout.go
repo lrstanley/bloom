@@ -175,7 +175,7 @@ type menuBody[T comparable] struct{ m *Select[T] }
 func (b menuBody[T]) Measure(avail bloom.Size) bloom.Size {
 	m := b.m
 	st := &m.drawn
-	rowW := m.wide.rowWidth(&st.List)
+	rowW := m.wide.rowWidth(&st.List, markWidth(st.List.Rows.Chosen))
 	rows := m.list.Len()
 	if st.MenuRows > 0 {
 		rows = min(rows, st.MenuRows)
@@ -295,5 +295,5 @@ func (m *Select[T]) row(r list.Row) bloom.Child {
 			pos = append(pos, at)
 		}
 	}
-	return optionRow(o, r, pos, &m.wide, m.drawn.List.Rows.Locked)
+	return optionRow(o, r.Row, pos, &m.wide, m.drawn.List.Rows.Locked)
 }

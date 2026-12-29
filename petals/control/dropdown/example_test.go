@@ -220,3 +220,88 @@ func ExampleTags_Validate() {
 	// [go ×] [bubble tea ×]            ✗
 	// "bubble tea": no spaces allowed
 }
+
+// A field for several of a list of options. The menu stays open while they're
+// picked, and typing searches it. What doesn't fit in the field folds into
+// a badge.
+func ExampleMultiSelect() {
+	services := dropdown.NewMultiSelect(
+		dropdown.Option[string]{Value: "api"},
+		dropdown.Option[string]{Value: "web"},
+		dropdown.Option[string]{Value: "worker"},
+		dropdown.Option[string]{Value: "billing"},
+	).Styles(dropdown.MultiSelectStylesFor(still(), dropdown.Boxed)).Label("Services").Max(3)
+	services.SetValue([]string{"api", "web"})
+
+	typeInto(services, "work") // opens the menu
+	services.HandleKey(tea.KeyPressMsg{Code: tea.KeyEnter}, nil)
+	services.HandleKey(tea.KeyPressMsg{Code: tea.KeyBackspace}, nil) // empties the search
+	layout := bloom.Column(bloom.Auto(services), bloom.Fill(nil))
+	fmt.Println(show(bloom.Render(36, 11, layout)))
+	fmt.Println(services.Value())
+	// Output:
+	// ╭─ Services ───────────────────────╮
+	// │ [api ×] [web ×] [worker ×]     ▴ │
+	// ╰──────────────────────────────────╯
+	// ╭──────────────────────────────────╮
+	// │  ⌕ filter…       3/3         all │
+	// │──────────────────────────────────│
+	// │▎ [x] api                         │
+	// │  [x] web                         │
+	// │  [x] worker                      │
+	// │  [ ] billing  ⊘ max 3            │
+	// ╰───── space toggle · ctrl+a none ─╯
+	// [api web worker]
+}
+
+// With HidePicked, an option leaves the menu once it's picked, and goes back when
+// it's taken away.
+func ExampleMultiSelect_HidePicked() {
+	reviewers := dropdown.NewMultiSelect(
+		dropdown.Option[string]{Value: "Ana"},
+		dropdown.Option[string]{Value: "Li"},
+		dropdown.Option[string]{Value: "Raj"},
+		dropdown.Option[string]{Value: "Sofia"},
+	).Styles(dropdown.MultiSelectStylesFor(still(), dropdown.Boxed)).Label("Reviewers").HidePicked(true)
+	reviewers.SetValue([]string{"Ana", "Raj", "Sofia"})
+
+	reviewers.Open()
+	reviewers.HandleKey(tea.KeyPressMsg{Code: tea.KeyLeft}, nil) // to Sofia
+	reviewers.HandleKey(tea.KeyPressMsg{Code: tea.KeyLeft}, nil) // to Raj
+	reviewers.HandleKey(tea.KeyPressMsg{Code: tea.KeyBackspace}, nil)
+	reviewers.HandleKey(tea.KeyPressMsg{Code: tea.KeyEscape}, nil) // back to the menu
+	layout := bloom.Column(bloom.Auto(reviewers), bloom.Fill(nil))
+	fmt.Println(show(bloom.Render(36, 9, layout)))
+	fmt.Println(reviewers.Value())
+	// Output:
+	// ╭─ Reviewers ──────────────────────╮
+	// │ [Ana ×] [Sofia ×]              ▴ │
+	// ╰──────────────────────────────────╯
+	// ╭──────────────────────────────────╮
+	// │  ⌕ filter…  2 picked  ctrl+a all │
+	// │──────────────────────────────────│
+	// │▎ Li                              │
+	// │  Raj                             │
+	// ╰────────────── space pick · none ─╯
+	// [Ana Sofia]
+}
+
+// Where the order matters, the options are numbered in the order that they're
+// picked.
+func ExampleMultiSelect_Ordered() {
+	stages := dropdown.NewMultiSelect(
+		dropdown.Option[string]{Value: "build"},
+		dropdown.Option[string]{Value: "lint"},
+		dropdown.Option[string]{Value: "test"},
+	).Look(dropdown.Inline).Display(dropdown.List).Ordered(true).Label("order:")
+
+	for _, s := range []string{"l", "t", "b"} {
+		typeInto(stages, s+" ")
+	}
+	stages.Close()
+	fmt.Println(show(bloom.Render(36, 1, stages)))
+	fmt.Println(stages.Value())
+	// Output:
+	// order: 1 lint  2 test  3 build     ▾
+	// [lint test build]
+}

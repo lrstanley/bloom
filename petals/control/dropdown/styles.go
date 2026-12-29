@@ -33,7 +33,8 @@ const (
 	Inline = input.Inline
 )
 
-// MenuStyles holds how the menu of options of a [Select] or a [Combo] looks.
+// MenuStyles holds how the menu of options of a [Select], a [Combo] or a
+// [MultiSelect] looks.
 type MenuStyles struct {
 	// Menu is the box the options are in. MenuRows is the most rows of
 	// options it shows before they scroll. Zero sets no limit. The scrollbar
@@ -271,4 +272,90 @@ func TagsStylesFor(sc style.Scope, look Look) TagsStyles {
 	s.TagDisabled.Idle.Face = s.TagDisabled.Idle.Face.Foreground(sc.Subtle().GetForeground())
 	s.TagDisabled.Mark, s.TagDisabled.Gap = "", 0
 	return s
+}
+
+// MultiSelectStyles holds how a [MultiSelect] looks: its field, the options
+// picked that show in it, and the menu. Make them from a theme with
+// [DefaultMultiSelectStyles] or [MultiSelectStylesFor].
+type MultiSelectStyles struct {
+	// FieldStyles is the field, and MenuStyles the menu. They're styled as those
+	// of a [Select] are. In the menu, List's Check and Uncheck go before the
+	// options, and its Separator is also the line under the search.
+	input.FieldStyles
+	MenuStyles
+
+	// Tag is an option picked, in the [Chips] display, TagSelected one that the
+	// keys act on (see [MultiSelect.HidePicked]), and TagDisabled one of a field
+	// that can't be changed. They're drawn in their Idle style. Gap is the number
+	// of cells between two of them.
+	Tag, TagSelected, TagDisabled feedback.TagStyles
+	Gap                           int
+	// Value is the style of the options picked in the [List] display, and Struck
+	// replaces it while the status keeps the menu from opening. Each is drawn
+	// onto the field's fill (see [style.Onto]).
+	Value, Struck lipgloss.Style
+	// More is the badge that says how many more are picked than fit in the field.
+	More feedback.BadgeStyles
+	// Number is the style of an option's place in the order, in the field, and
+	// RowNumber its style in the menu. See [MultiSelect.Ordered].
+	Number, RowNumber lipgloss.Style
+
+	// Arrow is drawn at the end of the field while the menu is closed, and
+	// ArrowOpen while it's open. Both are drawn in ArrowStyle.
+	Arrow, ArrowOpen string
+	ArrowStyle       lipgloss.Style
+	// Marks holds how a [MultiSelect.Status] marks the field.
+	Marks feedback.Styles
+
+	// Search is the text input at the top of the menu, with SearchMark before
+	// it. Its Counter and CounterFull draw how many are picked.
+	Search     input.Styles
+	SearchMark string
+	// Action is the style of the buttons that pick all and none, ActionHover
+	// their style under the pointer, and ActionOff their style while there's
+	// nothing for them to do. Keys is the style of the keys that the menu names.
+	Action, ActionHover, ActionOff, Keys lipgloss.Style
+}
+
+// DefaultMultiSelectStyles returns the styles of a multi-select in the [Inset]
+// look, for drawing on sc.
+func DefaultMultiSelectStyles(sc style.Scope) MultiSelectStyles {
+	return MultiSelectStylesFor(sc, Inset)
+}
+
+// MultiSelectStylesFor returns the styles of a multi-select whose field is in
+// look, for drawing on sc. The field and the menu are those of
+// [SelectStylesFor], and the tags in the field those of [TagsStylesFor].
+func MultiSelectStylesFor(sc style.Scope, look Look) MultiSelectStyles {
+	on, menu := sc, sc.Theme().On(style.Overlay)
+	if look == Inset {
+		on = sc.Theme().On(style.Inset)
+	}
+	sel, tags := SelectStylesFor(sc, look), TagsStylesFor(sc, look)
+	return MultiSelectStyles{
+		FieldStyles: sel.FieldStyles,
+		MenuStyles:  sel.MenuStyles,
+
+		Tag:         tags.Tag,
+		TagSelected: tags.TagSelected,
+		TagDisabled: tags.TagDisabled,
+		Gap:         tags.Gap,
+		Value:       sel.Value,
+		Struck:      sel.Struck,
+		More:        feedback.BadgeStylesFor(on, style.Primary, style.Soft),
+		Number:      on.ToneText(style.Primary).Bold(true),
+		RowNumber:   menu.ToneText(style.Primary).Bold(true),
+
+		Arrow:      sel.Arrow,
+		ArrowOpen:  sel.ArrowOpen,
+		ArrowStyle: sel.ArrowStyle,
+		Marks:      sel.Marks,
+
+		Search:      input.StylesFor(menu, Inline),
+		SearchMark:  "⌕",
+		Action:      menu.ToneText(style.Primary),
+		ActionHover: menu.ToneText(style.Primary).Bold(true).Underline(true),
+		ActionOff:   menu.Subtle(),
+		Keys:        menu.Subtle(),
+	}
 }

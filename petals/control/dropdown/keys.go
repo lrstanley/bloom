@@ -158,3 +158,64 @@ func DefaultTagsKeyMap() TagsKeyMap {
 
 // Registered so that a [key.Map] knows the tags' IDs.
 var _ = key.Register(DefaultTagsKeyMap())
+
+// toggleLabel is the label of [MultiSelectKeyMap] Toggle by default.
+const toggleLabel = "toggle"
+
+// MultiSelectKeyMap holds the keys of a [MultiSelect]: those of its field, and
+// those of its menu that pick. The keys that move through the options and mark
+// a range of them belong to the menu's rows (see [DefaultMultiSelectRowKeyMap]).
+type MultiSelectKeyMap struct {
+	// Open opens the menu, and Close closes it. What's picked stays picked.
+	Open, Close key.Binding
+	// Remove takes away the last of the options picked, while the menu is
+	// closed. With [MultiSelect.HidePicked], it does so in the open menu too while
+	// there's no text in the search, and it takes away the tag that Left and
+	// Right selected, if they did.
+	Remove key.Binding
+	// Left and Right select a tag in the field, with [MultiSelect.HidePicked] and
+	// while there's no text in the search. Remove or Toggle then takes it away,
+	// Close leaves it, and any other key acts on the menu again.
+	Left, Right key.Binding
+	// Toggle picks the option under the cursor, or takes it away, and leaves the
+	// menu open. While the text in the search and a space still match an option,
+	// a key that types a space types it instead.
+	Toggle key.Binding
+	// All picks every option that the search shows, as far as [MultiSelect.Max]
+	// allows, and None takes those away. If one key is bound to both, it runs
+	// None once there's nothing left for All to pick.
+	All, None key.Binding
+}
+
+// DefaultMultiSelectKeyMap returns enter, space, down and alt+down to open the
+// menu, esc to close it, backspace and delete to remove the last pick, left and
+// right to select one, space and enter to toggle an option, and ctrl+a to pick
+// all, then none.
+func DefaultMultiSelectKeyMap() MultiSelectKeyMap {
+	return MultiSelectKeyMap{
+		Open:   key.New("multiselect.open", "open", "enter", "space", "down", "alt+down"),
+		Close:  key.New("multiselect.close", "close", "esc"),
+		Remove: key.New("multiselect.remove", "remove", "backspace", "delete"),
+		Left:   key.New("multiselect.left", "select tag", "left"),
+		Right:  key.New("multiselect.right", "next tag", "right").WithHidden(),
+		Toggle: key.New("multiselect.toggle", toggleLabel, "space", "enter"),
+		All:    key.New("multiselect.all", "all", "ctrl+a"),
+		None:   key.New("multiselect.none", "none", "ctrl+a"),
+	}
+}
+
+// Registered so that a [key.Map] knows the multi-select's IDs.
+var _ = key.Register(DefaultMultiSelectKeyMap())
+
+// DefaultMultiSelectRowKeyMap returns the keys of the options in the open menu of
+// a [MultiSelect]. They are the collection's keys that move the cursor, without
+// the letters, which go to the search, and those that mark a range. While
+// there's text in the search, home and end move its caret instead.
+func DefaultMultiSelectRowKeyMap() collection.KeyMap {
+	km := DefaultRowKeyMap()
+	all := collection.DefaultKeyMap()
+	km.Activate = km.Activate.WithDisabled(true) // Toggle's keys pick
+	km.ExtendUp, km.ExtendDown = all.ExtendUp, all.ExtendDown
+	km.ExtendHome, km.ExtendEnd = all.ExtendHome, all.ExtendEnd
+	return km
+}

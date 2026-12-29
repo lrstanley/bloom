@@ -24,6 +24,12 @@
 //	topics := dropdown.NewTags(known...).Label("Topics").Max(5).Counter(true).
 //		Validate(checkTopic).FocusFrom(&m.focus)
 //
+// [MultiSelect] is a field for several of a list of options, which are checked in
+// a menu that stays open (see Multi-selects, below):
+//
+//	services := dropdown.NewMultiSelect(known...).Label("Services").Max(6).
+//		FocusFrom(&m.focus)
+//
 // The sections below describe a Select, up to the section on Combos.
 //
 // # The menu
@@ -294,6 +300,97 @@
 //
 // [TagsStyles] holds the styles of a combo and those of the tags. Make it with
 // [TagsStylesFor] a [Look].
+//
+// # Multi-selects
+//
+// A [MultiSelect] is for picking several options from a list, where a Tags is for
+// typing them. Its field stays on one line, unless its picks leave the menu. Once what's picked doesn't fit there,
+// the rest folds into a badge, whose tooltip names them.
+//
+//	╭─ Services ─────────────────────────────╮
+//	│ [api ×] [web ×] [worker ×] [+3]      ▴ │
+//	╰────────────────────────────────────────╯
+//	╭────────────────────────────────────────╮
+//	│  ⌕ filter…              6/6        all │
+//	│────────────────────────────────────────│
+//	│  [x] api                               │
+//	│▎ [x] web                               │
+//	│  [ ] billing  ⊘ max 6                  │
+//	╰─────────── space toggle · ctrl+a none ─╯
+//
+// The menu opens as a select's does, and stays open. Space, enter or a click picks
+// the option under the cursor, or takes it away. Shift with a move, or dragging
+// across the options, picks a range. Each change counts at once, so closing the
+// menu keeps it.
+//
+// Letters go to the search at the top of the menu, which leaves only the options
+// that match, best first. A pick keeps the options as they are, and the next letter
+// starts another search. Space is typed instead of picking while what's typed and
+// a space still match an option, so "New York" can be found. Enter picks then too.
+// [MultiSelect.Searchable] leaves the search out, for a few options.
+//
+// The buttons in the menu pick all of the options and none. While something is
+// typed in the search, they act only on the options that match it. Ctrl+a does
+// both: it picks all, and once there's nothing left to pick, none.
+//
+// [MultiSelect.Max] sets how many can be picked. The menu counts them, and at the
+// limit the other options are disabled and say why. Picking a range or all stops
+// there too. A [Option.Disabled] option stays as the program sets it, picked or
+// not.
+//
+// The field shows what's picked in one of these ways:
+//
+//	[api ×] [web ×] [+4]      Chips, the default: a click on "×" removes one
+//	api, web, worker [+3]     List
+//	[1 web ×] [2 api ×]       Chips with MultiSelect.Ordered
+//	1 web  2 api  3 worker    List with MultiSelect.Ordered
+//
+// With [MultiSelect.Ordered] on, the options are numbered in the order that they're
+// picked, in the field and in the menu, and [MultiSelect.Value] has them in that
+// order. Otherwise they're in the order of the options.
+//
+// [MultiSelect.HidePicked] replaces the check boxes. A pick then leaves the menu for
+// the field, and goes back to its place in the menu when it's taken away. The menu
+// holds what's left to pick, which suits a few picks out of many options.
+//
+//	╭─ Services ─────────────────────────────╮
+//	│ [web ×] [worker ×] [billing ×]       ▴ │
+//	│ [cron ×]                               │
+//	╰────────────────────────────────────────╯
+//	╭────────────────────────────────────────╮
+//	│  ⌕ filter…        4 picked  ctrl+a all │
+//	│────────────────────────────────────────│
+//	│▎ api                                   │
+//	│  db                                    │
+//	╰──────────────────── space pick · none ─╯
+//
+// Only the field shows what's picked then, so it doesn't fold any of it away. It
+// always shows tags, on as many lines as they need. While there's no text in the
+// search, left and right select a tag, which backspace, delete, enter or space takes
+// away, and esc leaves. Without one selected, backspace takes away the last, in the
+// open menu too. All and none work as with check boxes: while something is typed,
+// none takes away the picks that match it.
+//
+// When the user changes what's picked, the field runs [MultiSelect.OnChange], or
+// sends a [MultiChangeMsg]. Pass the field every message, as for a combo.
+//
+// Its bindings are in [DefaultMultiSelectKeyMap], with these IDs:
+//
+//	multiselect.open    enter, space, down, alt+down  open the menu
+//	multiselect.close   esc                           close it
+//	multiselect.remove  backspace, delete             remove the last pick, or the selected tag
+//	multiselect.left    left                          select the tag before (with HidePicked)
+//	multiselect.right   right                         select the tag after (with HidePicked)
+//	multiselect.toggle  space, enter                  pick the option under the cursor, or take it away
+//	multiselect.all     ctrl+a                        pick all
+//	multiselect.none    ctrl+a                        pick none, once all are picked
+//
+// To have a key that picks none at any time, bind multiselect.none to another one.
+// The keys that move through the options and mark a range are the collection's,
+// from [DefaultMultiSelectRowKeyMap]. The search takes the keys of a text input.
+//
+// [MultiSelectStyles] holds the styles of the field, of what's picked, and of the
+// menu. Make it with [MultiSelectStylesFor] a [Look].
 //
 // [key.Run]: https://pkg.go.dev/bloomfx.dev/bloom/key#Run
 // [style.Overlay]: https://pkg.go.dev/bloomfx.dev/bloom/style#Overlay

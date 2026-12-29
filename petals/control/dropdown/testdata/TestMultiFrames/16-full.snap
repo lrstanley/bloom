@@ -1,0 +1,19 @@
+\x1b[34m╭─\x1b[39;1m Regions \x1b[34;22m────────────────────────────────╮\x1b[m
+\x1b[34m│\x1b[m \x1b[90m[\x1b[34;1m1\x1b[39m Dublin \x1b[22;2m×\x1b[90;22m]\x1b[m \x1b[90m[\x1b[34;1m2\x1b[39m Virginia\x1b[90;22m]\x1b[m \x1b[34m[\x1b[1m+1\x1b[22m]\x1b[m        \x1b[2m ▴\x1b[m \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────╯\x1b[m
+\x1b[90m╭──────────────────────────────────────────╮\x1b[m
+\x1b[90m│\x1b[m  \x1b[2m⌕ \x1b[90;22;3mfilter…\x1b[m               \x1b[33m3/3\x1b[m         \x1b[90mall\x1b[m \x1b[90m┃\x1b[m
+\x1b[90m│──────────────────────────────────────────┃\x1b[m
+\x1b[90m│\x1b[39;1;2m  Europe\x1b[m                                  \x1b[90m┃\x1b[m
+\x1b[90m│\x1b[m  \x1b[34m[x]\x1b[m \x1b[34;1m1\x1b[m Dublin   \x1b[2m  eu-west-1\x1b[m              \x1b[90m┃\x1b[m
+\x1b[90m│\x1b[34m▎\x1b[39;7m \x1b[1m[x]\x1b[22m \x1b[34;1m3\x1b[22m \x1b[39mFrankfurt\x1b[2m  eu-central-1\x1b[22m           \x1b[90;27m┃\x1b[m
+\x1b[90m│\x1b[m  \x1b[90m[ ]\x1b[m   \x1b[90mParis\x1b[m    \x1b[90m  ⊘ max 3\x1b[m                \x1b[90m┃\x1b[m
+\x1b[90m│──────────────────────────────────────────┃\x1b[m
+\x1b[90m│\x1b[39;1;2m  Asia Pacific\x1b[m                            \x1b[90m┃\x1b[m
+\x1b[90m│\x1b[m  \x1b[90m[ ]\x1b[m   \x1b[90mMumbai\x1b[m   \x1b[90m  ⊘ max 3\x1b[m                \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m  \x1b[90m[ ]\x1b[m   \x1b[90;9mSeoul\x1b[m    \x1b[90m  ⊘ no quota\x1b[m             \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                                          \x1b[90m│\x1b[m
+\x1b[90m╰───────────── space toggle ·\x1b[m \x1b[90mctrl+a \x1b[34mnone\x1b[m \x1b[90m─╯\x1b[m
+                                            
+                                            
+                                            

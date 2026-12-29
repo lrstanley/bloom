@@ -1,0 +1,32 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                 New deploy                                                         
+                 chips · six at most · the rest fold into a badge                   
+                 ╭─ Services ─────────────────────────────────────╮                 
+                 │  api ×   web ×   worker ×   cron ×   +2      ▴ │                 
+                 ╰────────────────────────────────────────────────╯                 
+                   ⌕ filter…                       6/6         all                  
+                 ──────────────────────────────────────────────────                 
+                   Data                                                             
+                   [x] search    6 pods                                             
+                   [ ] cache     ⊘ max 6                                            
+                   [ ] ledger    ⊘ frozen                         ┃                 
+                 ─────────────────────────────────────────────────┃                 
+                   Edge                                           ┃                 
+                   [x] billing   4 pods                           ┃                 
+                 ▎ [ ] webhooks  ⊘ max 6                          ┃                 
+                   space toggle · ctrl+a none                                       
+                 ╰────────────────────────────────────────────────╯                 
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+ services: api, web, worker, cron, search, billing · ↑↓ move · space toggle · …     

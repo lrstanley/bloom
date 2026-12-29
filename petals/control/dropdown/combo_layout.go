@@ -57,10 +57,10 @@ type comboBody[T comparable] struct{ m *Combo[T] }
 func (b comboBody[T]) Measure(avail bloom.Size) bloom.Size {
 	m := b.m
 	st := &m.drawn
-	w, h := m.wide.rowWidth(&st.List), 1
+	w, h := m.wide.rowWidth(&st.List, markWidth(st.List.Rows.Chosen)), 1
 	// marks is the width of what a row has besides its text: its lead,
 	// padding and check.
-	marks := (&widths{}).rowWidth(&st.List)
+	marks := (&widths{}).rowWidth(&st.List, markWidth(st.List.Rows.Chosen))
 	if n := m.list.Len(); n > 0 {
 		rows := n
 		if st.MenuRows > 0 {
@@ -149,5 +149,5 @@ func (m *Combo[T]) row(r list.Row) bloom.Child {
 	if o == nil {
 		return nil
 	}
-	return optionRow(o, r, m.lit(o.Label), &m.wide, st.List.Rows.Locked)
+	return optionRow(o, r.Row, m.lit(o.Label), &m.wide, st.List.Rows.Locked)
 }

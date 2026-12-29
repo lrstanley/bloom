@@ -25,8 +25,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-// Option is one of the options of a [Select] or a [Combo] whose values have
-// type T.
+// Option is one of the options of a [Select], a [Combo] or a [MultiSelect]
+// whose values have type T.
 type Option[T comparable] struct {
 	// Value is the field's value once the option is picked.
 	Value T
@@ -48,8 +48,8 @@ type Option[T comparable] struct {
 	Group string
 	// Disabled shows the option but keeps it from being picked. Why says
 	// why, for example "no quota", and is shown beside the label in place of
-	// the detail. In a select, the cursor can still rest on the option. In a
-	// combo, the cursor passes over it.
+	// the detail. In a select or a multi-select, the cursor can still rest on
+	// the option. In a combo, the cursor passes over it.
 	Disabled bool
 	Why      string
 }
@@ -71,8 +71,8 @@ func labeled[T comparable](opts []Option[T]) []Option[T] {
 	return out
 }
 
-// ErrRequired is the error of a [Select.Required] select while nothing is
-// picked.
+// ErrRequired is the error of a required field while nothing is picked, for
+// example of a [Select.Required] select.
 var ErrRequired = errors.New("required")
 
 // ChangeMsg is sent when the user picks another option or clears the value.

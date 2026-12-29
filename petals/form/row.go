@@ -17,7 +17,8 @@ import (
 // C is the petal's own type, which FocusFrom returns for chaining.
 //
 // The input petals are controls, as are the toggle, choice, slider, rating and button
-// of the control petals, the select, combo and tags of dropdown, and the date picker.
+// of the control petals, the select, multi-select, combo and tags of dropdown, and the
+// date picker.
 // A component of the program's own is one too if it has these methods.
 //
 // A form uses these other methods of a control, if it has them:
@@ -238,9 +239,9 @@ func Field[C Control[C]](label string, c C) *Row {
 
 // Bind keeps the variable that p points to equal to the field's value: a *string
 // for a text input or a combo that takes free text, a *bool for a toggle, a *T for
-// a choice or a select of T, a *[]string for tags, a *datetime.Date or
-// a *datetime.Range for a date picker, a *datetime.Time or a *[time.Duration] for the
-// fields that take those.
+// a choice or a select of T, a *[]T for a multi-select of T, a *[]string for tags,
+// a *datetime.Date or a *datetime.Range for a date picker, a *datetime.Time or
+// a *[time.Duration] for the fields that take those.
 // A number input, a slider or a rating takes a pointer to any type of number, and
 // a *[2]float64 takes both ends of a slider's range. A value that nothing is picked for is the zero value.
 //

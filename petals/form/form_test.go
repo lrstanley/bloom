@@ -44,6 +44,7 @@ func TestBind(t *testing.T) {
 	named, signed, span, toggle := input.NewText(), input.NewNumber(), control.NewRange(), control.NewSwitch("")
 	choice := control.NewChoice(control.Option[string]{Value: "a"}, control.Option[string]{Value: "b"})
 	sel, combo, tags := dropdown.New(ab...), dropdown.NewCombo(ab...), dropdown.NewTags()
+	multi := dropdown.NewMultiSelect(ab...)
 	date, days := datetime.NewPicker(nil), datetime.NewPicker(datetime.NewRangeCalendar())
 
 	for name, tt := range map[string]struct {
@@ -66,6 +67,7 @@ func TestBind(t *testing.T) {
 		"select": {Field("x", sel), "b", func() { sel.Clear() }, ""},
 		"combo":  {Field("x", combo), "b", func() { combo.SetValue("a") }, "a"},
 		"tags":   {Field("x", tags), []string{"a", "b"}, func() { tags.SetValue([]string{"a"}) }, []string{"a"}},
+		"multi":  {Field("x", multi), []string{"a", "b"}, func() { multi.SetValue([]string{"b"}) }, []string{"b"}},
 		"date":   {Field("x", date), day, func() { date.SetDate(day.AddDays(1)) }, day.AddDays(1)},
 		"dates": {
 			Field("x", days), datetime.NewRange(day, day.AddDays(3)),
@@ -739,6 +741,37 @@ func TestTagsSettle(t *testing.T) {
 	r.keys("shift+tab", "tui", "ctrl+s")
 	if len(r.held) != 1 || !slices.Equal(topics, []string{"go", "tui"}) {
 		t.Errorf("%d submits with topics %v", len(r.held), topics)
+	}
+}
+
+// Picking several options doesn't leave the field, and the form has them as they're
+// picked.
+func TestMultiSelect(t *testing.T) {
+	t.Parallel()
+
+	var picked []string
+	multi, name := dropdown.NewMultiSelect(regions()...), input.NewText()
+	r := newRig(t, New(
+		Field("Regions", multi).Bind(&picked).Required(),
+		Field("Name", name),
+	).SubmitWith(func() error { return nil }), 60, 16)
+	r.hold = true
+
+	r.keys("ctrl+s")
+	if len(r.held) != 0 || !strings.Contains(r.draw(), "required") {
+		t.Fatalf("%d submits without a region:\n%s", len(r.held), r.draw())
+	}
+	r.keys("vir", "enter")
+	if !multi.IsOpen() || !multi.Focused() || !slices.Equal(picked, []string{"iad"}) {
+		t.Fatalf("picked %v, open %v, focused %v", picked, multi.IsOpen(), multi.Focused())
+	}
+	r.keys("fra", "enter", "tab")
+	if multi.IsOpen() || !name.Focused() || !slices.Equal(picked, []string{"fra", "iad"}) {
+		t.Fatalf("picked %v, open %v, name focused %v", picked, multi.IsOpen(), name.Focused())
+	}
+	r.keys("ctrl+s")
+	if len(r.held) != 1 {
+		t.Errorf("%d submits", len(r.held))
 	}
 }
 

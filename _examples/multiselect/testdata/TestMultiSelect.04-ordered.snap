@@ -1,0 +1,32 @@
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                 New deploy                                                         
+                 chips · six at most · the rest fold into a badge                   
+                 ╭─ Services ─────────────────────────────────────╮                 
+                 │  api ×   web ×   worker ×   cron ×   +2      ▾ │                 
+                 ╰────────────────────────────────────────────────╯                 
+                 picks leave the menu · the field grows                             
+                 ╭─ Reviewers ────────────────────────────────────╮                 
+                 │  Ana ×   Chidi ×   Mei ×   Sofia ×           ▾ │                 
+                 ╰────────────────────────────────────────────────╯                 
+                 numbered · in the order picked                                     
+                 ╭─ Rollout order ────────────────────────────────╮                 
+                 │  1 Virginia ×   2 Dublin ×   3 Mumbai ×      ▴ │                 
+                 ╰────────────────────────────────────────────────╯                 
+                   ⌕ filter…                  3 picked  ctrl+a all                  
+                 ──────────────────────────────────────────────────                 
+                   [x] 2 Dublin     eu-west-1                                       
+                   [ ]   Frankfurt  eu-central-1                                    
+                   [x] 1 Virginia   us-east-1                                       
+                 ▎ [x] 3 Mumbai     ap-south-1                                      
+                   [ ]   São Paulo  sa-east-1                                       
+                   space toggle · none                                              
+                                                                                    
+                                                                                    
+                                                                                    
+ order: us-east-1, eu-west-1, ap-south-1 · ↑↓ move · space toggle · ctrl+a all · …  
