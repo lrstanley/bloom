@@ -39,3 +39,15 @@ func TestRound(t *testing.T) {
 		}
 	}
 }
+
+func TestGroup(t *testing.T) {
+	t.Parallel()
+
+	for s, want := range map[string]string{
+		"0": "0", "999": "999", "-999": "-999", "1000": "1,000", "-1234567.8901": "-1,234,567.8901",
+	} {
+		if got := Group(s, ","); got != want {
+			t.Errorf("Group(%q) = %q, want %q", s, got, want)
+		}
+	}
+}

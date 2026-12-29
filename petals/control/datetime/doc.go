@@ -2,9 +2,11 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-// Package datetime holds the petals for picking dates. A [Calendar] is a grid of
-// the days in a month, to pick a date or a range of dates from. A [Picker] is
-// a field that shows what's picked, and opens a calendar in a popover:
+// Package datetime holds the petals for dates, times and durations.
+//
+// A [Calendar] is a grid of the days in a month, to pick a date or a range of
+// dates from. A [Picker] is a field that shows what's picked, and opens
+// a calendar in a popover:
 //
 //	due := datetime.NewPicker(nil).Label("Due").FocusFrom(&m.focus)
 //
@@ -13,8 +15,21 @@
 //
 //	agenda := datetime.NewCalendar().Events(m.eventsOn).FocusFrom(&m.focus)
 //
+// A [TimeField] is for a time of day, and a [DurationField] for how long
+// something takes. [Presets] is a list of times to pick from, such as "in 15m":
+//
+//	start := datetime.NewTimeField().Label("Start").Zones(berlin, time.UTC).FocusFrom(&m.focus)
+//
+//	ttl := datetime.NewDurationField().Label("TTL").Max(24 * time.Hour).FocusFrom(&m.focus)
+//
+//	soon := datetime.NewPresets(
+//		datetime.In(15*time.Minute),
+//		datetime.Tomorrow(datetime.NewTime(9, 0, 0)),
+//	).FocusFrom(&m.focus)
+//
 // A [Date] is a day without a time or a time zone, and a [Range] is the days from
-// one date to another, both included.
+// one date to another, both included. A [Time] is a time of day without a date.
+// [Time.On] puts the two together.
 //
 // # Picking
 //
@@ -78,6 +93,60 @@
 // Both send a [ChangeMsg] when the user picks something else. OnChange replaces
 // that message with a function.
 //
+// # Times
+//
+// A [TimeField] has a segment for the hour, one for the minute, and with
+// [TimeField.Seconds] and [TimeField.Hours12] one for the seconds and one for AM
+// or PM. Left and right move between them, digits type over the one the caret is
+// in, and up, down, the wheel and the buttons at the end of the field step it. It
+// has the keys of an [input.Masked], which it's made of:
+//
+//	╭─ Start ──────────────╮
+//	│ 14:30:00          ▲▼ │
+//	╰──────────────────────╯
+//	Europe/Berlin UTC+1 [z]
+//
+// [TimeField.Zones] shows the time zone under the field. A click on it, or its
+// key, switches to the next, which keeps the time that's typed and changes the
+// moment it stands for. [TimeField.When] returns that moment, today or on
+// [TimeField.Day].
+//
+// [TimeField.Between] bounds the time, also past midnight.
+//
+// # Durations
+//
+// A [DurationField] takes text such as 90m, 1h30m or "1.5 hours" (see
+// [ParseDuration]), and says under it what that amounts to. [DurationField.Readout]
+// puts that in the field instead, or leaves it out, and [DurationField.Describe]
+// changes what it says:
+//
+//	╭─ TTL ────────────────╮
+//	│ 90m                  │
+//	╰──────────────────────╯
+//	✓ 1h 30m = 5,400 s
+//
+// Up, down and the wheel step the number at the caret, within
+// [DurationField.Min] and [DurationField.Max].
+//
+// # Presets
+//
+// [Presets] lists times by how they relate to now, each beside the time and the
+// day that it works out to. [In], [Today], [Tomorrow] and [Next] make them, and
+// [Preset] makes any other:
+//
+//	▎ in 15m           14:45 today
+//	  tonight          20:00 today
+//	  tomorrow 09:00   09:00 Sat
+//
+// Picking one sends a [PresetMsg], with the time as of then. Give that to
+// a [TimeField], or use the list in a popover of its own. [Presets.Start] keeps
+// the times that are shown up to date.
+//
+// The fields and the list need every message that the program gets, after the
+// Root has had it:
+//
+//	cmd, _ := m.start.Update(msg, m.ui.Frame())
+//
 // # Keys
 //
 // These are the calendar's bindings in [DefaultCalendarKeyMap], by ID:
@@ -106,6 +175,22 @@
 //	datepicker.open   enter, space, down, alt+down  open the calendar
 //	datepicker.close  esc                           close it without picking
 //	datepicker.clear  backspace, delete             clear a clearable picker
+//
+// These are the time field's bindings in [DefaultTimeFieldKeyMap], beside those of
+// its input in [input.DefaultMaskedKeyMap]:
+//
+//	timefield.next-zone  z  the next time zone
+//	timefield.prev-zone  Z  the previous time zone
+//
+// These are the duration field's bindings in [DefaultDurationFieldKeyMap], beside
+// those of its input in [input.DefaultTextKeyMap]:
+//
+//	durationfield.up        up                  add 1 to the number at the caret
+//	durationfield.down      down                take 1 from it
+//	durationfield.big-up    shift+up, pgup      add 10 to it
+//	durationfield.big-down  shift+down, pgdown  take 10 from it
+//
+// [Presets] have the keys of a list (see [bloomfx.dev/petals/collection/list]).
 //
 // [bloom.WithTooltips]: https://pkg.go.dev/bloomfx.dev/bloom#WithTooltips
 // [bloom.Root.Update]: https://pkg.go.dev/bloomfx.dev/bloom#Root.Update

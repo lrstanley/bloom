@@ -5,9 +5,9 @@
 package datetime
 
 import (
-	"errors"
 	"time"
 
+	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/drawfocus"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/overlay"
@@ -21,9 +21,10 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-// ErrRequired is the error of a [Picker.Required] picker while nothing is
-// picked.
-var ErrRequired = errors.New("required")
+// ErrRequired is the error of a required picker while nothing is picked, and of
+// a required [TimeField] or [DurationField] while it's empty. It's that of the
+// inputs too.
+var ErrRequired = input.ErrRequired
 
 // Picker is a field that shows a date or a range of dates, and opens a
 // [Calendar] to pick another from. The calendar is in a popover that floats in

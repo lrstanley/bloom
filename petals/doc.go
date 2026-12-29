@@ -24,7 +24,7 @@
 //   - [bloomfx.dev/petals/control/dropdown] holds fields that open a menu of
 //     options, such as a select or a combobox.
 //   - [bloomfx.dev/petals/control/datetime] picks a date, or a range of dates,
-//     from a calendar.
+//     from a calendar, and has fields for times and durations.
 //   - [bloomfx.dev/petals/control/toolbar] joins buttons into a group or a
 //     toolbar, with toggles, split buttons, and a menu of what doesn't fit.
 //   - [bloomfx.dev/petals/nav] is for moving around a program with tabs, and

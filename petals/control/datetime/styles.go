@@ -5,6 +5,7 @@
 package datetime
 
 import (
+	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/blend"
@@ -156,5 +157,73 @@ func PickerStylesFor(sc style.Scope, look Look) PickerStyles {
 		Arrow:       " → ",
 		Calendar:    DefaultCalendarStyles(over),
 		Float:       float,
+	}
+}
+
+// TimeFieldStyles holds how a [TimeField] looks. Make them from a theme with
+// [DefaultTimeFieldStyles] or [TimeFieldStylesFor].
+type TimeFieldStyles struct {
+	// Styles styles the field, as that of an [input.Masked]. Its buttons that step
+	// are StepUp and StepDown.
+	input.Styles
+
+	// Zone styles the time zone under the field, and ZoneHover the zone under the
+	// pointer while there's another to switch to. Offset styles how far it is from
+	// UTC.
+	Zone, ZoneHover, Offset lipgloss.Style
+	// ZoneKey draws the key that switches the zone.
+	ZoneKey key.Kbd
+}
+
+// DefaultTimeFieldStyles returns the styles of a time field in the [Inset] look,
+// for drawing on sc.
+func DefaultTimeFieldStyles(sc style.Scope) TimeFieldStyles { return TimeFieldStylesFor(sc, Inset) }
+
+// TimeFieldStylesFor returns the styles of a time field in look, for drawing on
+// sc.
+func TimeFieldStylesFor(sc style.Scope, look Look) TimeFieldStyles {
+	return TimeFieldStyles{
+		Styles:    input.StylesFor(sc, look),
+		Zone:      sc.Muted(),
+		ZoneHover: sc.Text().Underline(true),
+		Offset:    sc.Subtle(),
+		ZoneKey:   key.Chips(sc, style.Idle),
+	}
+}
+
+// DurationFieldStyles holds how a [DurationField] looks. Make them from a theme
+// with [DefaultDurationFieldStyles] or [DurationFieldStylesFor].
+type DurationFieldStyles struct {
+	// Styles styles the field, as that of an [input.Text]. With [ReadoutInside],
+	// Suffix styles the readout.
+	input.Styles
+
+	// Valid goes before the readout under the field while the duration is valid,
+	// in ValidStyle. Empty draws none.
+	Valid      string
+	ValidStyle lipgloss.Style
+	// Value styles the duration in the readout, and Detail what goes after it (see
+	// [DurationField.Describe]).
+	Value, Detail lipgloss.Style
+	// Help styles what goes there instead while there's no duration.
+	Help lipgloss.Style
+}
+
+// DefaultDurationFieldStyles returns the styles of a duration field in the
+// [Inset] look, for drawing on sc.
+func DefaultDurationFieldStyles(sc style.Scope) DurationFieldStyles {
+	return DurationFieldStylesFor(sc, Inset)
+}
+
+// DurationFieldStylesFor returns the styles of a duration field in look, for
+// drawing on sc.
+func DurationFieldStylesFor(sc style.Scope, look Look) DurationFieldStyles {
+	return DurationFieldStyles{
+		Styles:     input.StylesFor(sc, look),
+		Valid:      "✓",
+		ValidStyle: sc.ToneText(style.Success),
+		Value:      sc.Text().Bold(true),
+		Detail:     sc.Muted(),
+		Help:       sc.Subtle(),
 	}
 }

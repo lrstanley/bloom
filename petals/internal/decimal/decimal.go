@@ -40,3 +40,24 @@ func Round(v float64, places int) float64 {
 	r, _ := strconv.ParseFloat(Text(v, places), 64) // Text always makes a number
 	return r + 0
 }
+
+// Group returns s, a number that [Text] made, with sep between its thousands.
+func Group(s, sep string) string {
+	if sep == "" {
+		return s
+	}
+	digits := strings.TrimPrefix(s, "-")
+	whole, frac, point := strings.Cut(digits, ".")
+	var b strings.Builder
+	b.WriteString(s[:len(s)-len(digits)])
+	for i := range len(whole) {
+		if i > 0 && (len(whole)-i)%3 == 0 {
+			b.WriteString(sep)
+		}
+		b.WriteByte(whole[i])
+	}
+	if point {
+		b.WriteString("." + frac)
+	}
+	return b.String()
+}

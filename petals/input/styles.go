@@ -62,6 +62,12 @@ type Styles struct {
 	Literal, Slot                                       lipgloss.Style
 	SegmentActive, SegmentInvalid, SegmentActiveInvalid lipgloss.Style
 
+	// StepUp and StepDown are the text of the buttons of a [Masked.Stepper],
+	// with the space around it. They're drawn in StepButton, and in
+	// StepButtonHover under the pointer.
+	StepUp, StepDown            string
+	StepButton, StepButtonHover lipgloss.Style
+
 	// Scrollbar styles an Area's scrollbar, which shows while the text doesn't
 	// all fit. It's on the field's right border, or in the last column if the
 	// field has none. ScrollbarHover styles it under the pointer.
@@ -237,6 +243,8 @@ func StylesFor(sc style.Scope, look Look) Styles {
 	}
 	s.ScrollbarHover = bloom.ScrollbarStyle{ThumbStyle: sc.Text()}
 	s.ClearStyle, s.ClearHover = sc.Subtle(), sc.Text().Bold(true)
+	s.StepUp, s.StepDown = " ▲", "▼"
+	s.StepButton, s.StepButtonHover = sc.Subtle(), sc.Text().Bold(true)
 	return s
 }
 

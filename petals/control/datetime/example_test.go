@@ -11,6 +11,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/control/datetime"
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -83,4 +84,77 @@ func ExampleCalendar_Disable() {
 	//  28 29 30 31
 	//
 	//  Christmas Day
+}
+
+// A time on a 12-hour clock, in a time zone that the user can switch.
+func ExampleTimeField() {
+	eastern := time.FixedZone("Eastern", -5*60*60)
+	start := datetime.NewTimeField().Look(datetime.Boxed).Label("Start").
+		Hours12(true).Zones(eastern, time.UTC).
+		Day(datetime.NewDate(2026, time.November, 27)).
+		SetTime(datetime.NewTime(14, 30, 0))
+
+	fmt.Println(show(bloom.Render(26, 4, start)))
+	fmt.Println(start.When().UTC().Format(time.DateTime))
+	// Output:
+	// ╭─ Start ────────────────╮
+	// │ 02:30 PM            ▲▼ │
+	// ╰────────────────────────╯
+	// Eastern UTC−5 [z]
+	// 2026-11-27 19:30:00
+}
+
+// A duration is typed as text, and read back.
+func ExampleDurationField() {
+	ttl := datetime.NewDurationField().Look(datetime.Boxed).Label("TTL").Max(24 * time.Hour)
+	for _, k := range "90m" {
+		ttl.HandleKey(tea.KeyPressMsg{Code: k, Text: string(k)}, nil)
+	}
+
+	fmt.Println(show(bloom.Render(26, 4, ttl)))
+	d, ok := ttl.Value()
+	fmt.Println(d, ok)
+	// Output:
+	// ╭─ TTL ──────────────────╮
+	// │ 90m                    │
+	// ╰────────────────────────╯
+	// ✓ 1h 30m = 5,400 s
+	// 1h30m0s true
+}
+
+// A list of times to pick from, with a preset of the program's own.
+func ExamplePresets() {
+	now := func() time.Time { return time.Date(2026, time.November, 27, 14, 30, 0, 0, time.UTC) }
+	hour := datetime.Preset{Label: "on the hour", At: func(now time.Time) time.Time {
+		return now.Truncate(time.Hour).Add(time.Hour)
+	}}
+	nine := datetime.NewTime(9, 0, 0)
+	list := datetime.NewPresets(
+		datetime.In(15*time.Minute), hour, datetime.Today(nine), datetime.Tomorrow(nine),
+		datetime.Next(time.Monday, nine),
+	).Zone(time.UTC).Clock(now)
+
+	fmt.Println(show(bloom.Render(36, 5, list)))
+	// Output:
+	// ▎ in 15m           14:45 today
+	//   on the hour      15:00 today
+	//   today 09:00      already past
+	//   tomorrow 09:00   09:00 Sat
+	//   Monday 09:00     09:00 Mon
+}
+
+func ExampleParseDuration() {
+	for _, s := range []string{"90m", "1h30m", "1.5 hours", "2d", "90"} {
+		d, err := datetime.ParseDuration(s)
+		fmt.Println(datetime.FormatDuration(d), err)
+	}
+	_, err := datetime.ParseDuration("2 hrs 5x")
+	fmt.Println(err)
+	// Output:
+	// 1h 30m <nil>
+	// 1h 30m <nil>
+	// 1h 30m <nil>
+	// 2d <nil>
+	// 1m 30s <nil>
+	// try 1h30m, 90m or 2d
 }

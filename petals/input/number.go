@@ -327,25 +327,7 @@ func (m *Number) fit(v float64) float64 {
 func (m *Number) text(v float64) string { return decimal.Text(v, m.places) }
 
 // grouped returns s, which text made, with separators between its thousands.
-func (m *Number) grouped(s string) string {
-	if m.group == "" {
-		return s
-	}
-	digits := strings.TrimPrefix(s, "-")
-	whole, frac, point := strings.Cut(digits, ".")
-	var b strings.Builder
-	b.WriteString(s[:len(s)-len(digits)])
-	for i := range len(whole) {
-		if i > 0 && (len(whole)-i)%3 == 0 {
-			b.WriteString(m.group)
-		}
-		b.WriteByte(whole[i])
-	}
-	if point {
-		b.WriteString("." + frac)
-	}
-	return b.String()
-}
+func (m *Number) grouped(s string) string { return decimal.Group(s, m.group) }
 
 // isNumeric reports whether r can be in a number's text. Any number can be
 // typed, whatever the bounds and the precision, and the value is then fitted

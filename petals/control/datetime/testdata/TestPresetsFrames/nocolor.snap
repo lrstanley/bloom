@@ -1,0 +1,7 @@
+  in 15m           \x1b[2m15:15 today\x1b[m      
+\x1b[1m▎\x1b[22;7m in 1h            \x1b[2m16:00 today\x1b[22m     \x1b[m 
+  \x1b[2;3mtoday 09:00\x1b[m      \x1b[2;3malready past\x1b[m     
+  tonight          \x1b[2m20:00 today\x1b[m      
+  tomorrow 09:00   \x1b[2m09:00 Sun\x1b[m        
+  Monday 09:00     \x1b[2m09:00 Mon\x1b[m        
+  in 10d           \x1b[2m15:00 Tue 8 Dec\x1b[m  

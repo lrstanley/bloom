@@ -1,0 +1,28 @@
+\x1b[2mFilled\x1b[m 14\x1b[2;3m:\x1b[m30                         \x1b[2;3m ▲▼\x1b[m
+       ─────────────────────────────────
+                                        
+\x1b[1mFocused\x1b[m \x1b[1;7m14\x1b[22;27;2;3m:\x1b[m30\x1b[2;3m:\x1b[m00                     \x1b[2;3m ▲▼\x1b[m
+        ────────────────────────────────
+        \x1b[2mCET\x1b[3m UTC+1\x1b[m \x1b[2;3m[\x1b[mz\x1b[2;3m]\x1b[m                   
+                                        
+\x1b[2mEmpty\x1b[m \x1b[2;3mhh:mm --\x1b[m                       \x1b[2;3m ▲▼\x1b[m
+      ──────────────────────────────────
+                                        
+\x1b[2m12 hours\x1b[m 02\x1b[2;3m:\x1b[m30\x1b[2;3m \x1b[mPM                  \x1b[2;3m ▲▼ ×\x1b[m
+         ───────────────────────────────
+                                        
+\x1b[2;3mDisabled\x1b[m 14:30                       \x1b[2;3m ▲▼\x1b[m
+         ───────────────────────────────
+         \x1b[2mCET\x1b[3m UTC+1\x1b[m                      
+                                        
+\x1b[1;3mWrong\x1b[m 14\x1b[2;3m:\x1b[m30                        \x1b[2;3m ▲▼\x1b[22;1m ✗\x1b[m
+      ──────────────────────────────────
+      \x1b[1;3mmust be 09:00 to 12:00\x1b[m            
+      \x1b[2mCET\x1b[3m UTC+1\x1b[m                         
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        

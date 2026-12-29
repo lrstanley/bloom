@@ -75,8 +75,50 @@ func DefaultPickerKeyMap() PickerKeyMap {
 	}
 }
 
+// TimeFieldKeyMap holds the keys that a [TimeField] handles before those of its
+// input (see [input.MaskedKeyMap]).
+type TimeFieldKeyMap struct {
+	// NextZone and PrevZone switch to the next and the previous of
+	// [TimeField.Zones]. A time has no letters but AM and PM, so other letters are
+	// free to use.
+	NextZone, PrevZone key.Binding
+}
+
+// DefaultTimeFieldKeyMap returns z to switch to the next time zone, and Z to
+// switch back.
+func DefaultTimeFieldKeyMap() TimeFieldKeyMap {
+	return TimeFieldKeyMap{
+		NextZone: key.New("timefield.next-zone", "time zone", "z"),
+		PrevZone: key.New("timefield.prev-zone", "previous time zone", "Z").WithSecondary(),
+	}
+}
+
+// DurationFieldKeyMap holds the keys that a [DurationField] handles before those
+// of its input (see [input.TextKeyMap]).
+type DurationFieldKeyMap struct {
+	// Up and Down add 1 to the number at the caret and take 1 away. BigUp and
+	// BigDown step it by 10.
+	Up, Down, BigUp, BigDown key.Binding
+}
+
+// DefaultDurationFieldKeyMap returns up and down to step a number, and with shift
+// to step it by 10. Pgup and pgdown step by 10 too.
+func DefaultDurationFieldKeyMap() DurationFieldKeyMap {
+	step := func(id, label string, keys ...string) key.Binding {
+		return key.New(id, label, keys...).WithGroup("step").WithOrder(-1)
+	}
+	return DurationFieldKeyMap{
+		Up:      step("durationfield.up", "more", "up"),
+		Down:    step("durationfield.down", "less", "down"),
+		BigUp:   step("durationfield.big-up", "a lot more", "shift+up", "pgup").WithSecondary(),
+		BigDown: step("durationfield.big-down", "a lot less", "shift+down", "pgdown").WithSecondary(),
+	}
+}
+
 // Registering the keys lets a [key.Map] recognize their IDs.
 var (
+	_ = key.Register(DefaultTimeFieldKeyMap())
+	_ = key.Register(DefaultDurationFieldKeyMap())
 	_ = key.Register(DefaultCalendarKeyMap())
 	_ = key.Register(DefaultPickerKeyMap())
 )

@@ -1,0 +1,28 @@
+\x1b[1mFocused\x1b[m \x1b[7m \x1b[3m90m                           \x1b[23m \x1b[m
+        ✓ \x1b[1m1h 30m\x1b[22;2m = 5,400 s\x1b[m              
+                                        
+\x1b[2mEmpty\x1b[m  \x1b[4m                                \x1b[m 
+      \x1b[2;3mfor example 1h30m, 90m or 2d \x1b[m     
+                                        
+\x1b[2mInside\x1b[m  \x1b[4m1h 30m                \x1b[2m=\x1b[22m \x1b[2m5,400\x1b[22m \x1b[2ms\x1b[m 
+                                        
+\x1b[2mHidden\x1b[m  \x1b[4m1h 30m                        \x1b[2;3m×\x1b[m 
+                                        
+\x1b[2;3mDisabled\x1b[m  \x1b[2;3m1h 30m                       \x1b[m 
+         ✓ \x1b[1m1h 30m\x1b[22;2m = 5,400 s\x1b[m             
+                                        
+\x1b[1;3mWrong\x1b[m  \x1b[1;3;4m2 hrs 5x                      \x1b[22;23m \x1b[1;3m✗\x1b[m 
+      \x1b[1;3mtry 1h30m, 90m or 2d\x1b[m              
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        

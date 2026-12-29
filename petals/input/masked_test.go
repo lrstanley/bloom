@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 var (
@@ -767,4 +768,57 @@ func FuzzMasked(f *testing.F) {
 			}
 		}
 	})
+}
+
+// TestMaskedStepper checks that the buttons step the segment that keys go to,
+// and that a click on one focuses the input.
+func TestMaskedStepper(t *testing.T) {
+	t.Parallel()
+
+	in := NewMasked(TimeMask("15:04")).Stepper(true).SetValue("14:59")
+	in.Blur()
+	hs := newMaskedHarness(t, in)
+	hs.want(" 14:59                     ▲▼")
+	click := func(x int) {
+		hs.send(tea.MouseClickMsg{X: x, Button: tea.MouseLeft}, tea.MouseReleaseMsg{X: x, Button: tea.MouseLeft})
+	}
+	click(27)
+	hs.wantValue("15:59")
+	if !in.Focused() {
+		t.Error("a click on a button didn't focus the input")
+	}
+	hs.send(right)
+	click(27)
+	hs.wantValue("15:00")
+	click(28)
+	hs.wantValue("15:59")
+	hs.send(ctrlZ, ctrlZ) // the steps of a segment are undone together
+	hs.wantValue("14:59")
+
+	in.Disabled(true)
+	hs.draw()
+	click(27)
+	hs.wantValue("14:59")
+
+	// With little room, the buttons go together.
+	for width, want := range map[int]string{11: " 14:59  ▲▼", 10: " 14:59"} {
+		if got := strings.TrimRight(ansi.Strip(bloom.Render(width, 1, in)), " "); got != want {
+			t.Errorf("%d cells wide, it draws %q, want %q", width, got, want)
+		}
+	}
+}
+
+func TestMaskedSetMask(t *testing.T) {
+	t.Parallel()
+
+	in := NewMasked(TimeMask("15:04:05")).SetValue("14:30:10")
+	hs := newMaskedHarness(t, in)
+	hs.send(right, right)
+	in.SetMask(TimeMask("03:04 PM"))
+	hs.draw()
+	hs.want(" _h:mm --")
+	hs.send(ctrlZ) // the history is of the other mask
+	hs.wantValue("")
+	hs.typed("230p")
+	hs.wantValue("02:30 PM")
 }

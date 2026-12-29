@@ -53,6 +53,7 @@ type Masked struct {
 	// are undone together.
 	stepping bool
 
+	stepper    bool // the field has buttons that step the segment
 	undo, redo []maskStep
 	onPaste    func() tea.Cmd
 	pasting    bool // the paste key asked for the clipboard, which hasn't arrived yet
@@ -78,18 +79,24 @@ func NewMasked(mask Mask) *Masked {
 	m := &Masked{
 		field:   newField("masked", textedit.New()),
 		keys:    key.NewKeys(DefaultMaskedKeyMap()),
-		mask:    mask.ready(),
 		bad:     -1,
 		onPaste: func() tea.Cmd { return tea.ReadClipboard },
 	}
-	m.values = make([]string, len(m.mask.Segments))
-	m.spans = make([]span, len(m.mask.Segments))
 	m.value, m.flaw, m.field.urgent = m.whole, m.findFlaw, m.urgent
 	m.errKey = func() string { return strings.Join(m.Segments(), "\n") } // the value is "" for every incomplete one
 	m.styles = styled.New(func(sc style.Scope) Styles { return StylesFor(sc, m.look) })
 	m.ed.Buffer().SetWordChars("") // a double click selects part of a date, not all of it
-	m.sync()
-	return m
+	return m.SetMask(mask)
+}
+
+// SetMask changes the template that the input is typed through, for example
+// to add the seconds of a time. The input is emptied, so set its value again
+// after it. It panics if mask has no segments.
+func (m *Masked) SetMask(mask Mask) *Masked {
+	m.mask = mask.ready()
+	m.values = make([]string, len(m.mask.Segments))
+	m.spans = make([]span, len(m.mask.Segments))
+	return m.SetValue("")
 }
 
 // SetID sets the input's ID, replacing the one [NewMasked] made. Use it to
@@ -134,6 +141,10 @@ func (m *Masked) Prefix(s string) *Masked { m.prefix = s; return m }
 // Suffix sets the text after the value in the field, for example what the
 // value amounts to.
 func (m *Masked) Suffix(s string) *Masked { m.suffix = s; return m }
+
+// Stepper sets whether buttons at the end of the field step the segment that
+// keys go to, as the Up and Down keys do.
+func (m *Masked) Stepper(show bool) *Masked { m.stepper = show; return m }
 
 // Clearable sets whether a button at the end of the field empties it. The
 // button shows only while a segment is filled in. Clearable also turns on

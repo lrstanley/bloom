@@ -6,6 +6,7 @@ package petals_test
 
 import (
 	"testing"
+	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
@@ -200,6 +201,18 @@ func looks() map[string]look {
 			func() bloom.Child { return datetime.NewPicker(nil).Look(datetime.Boxed) },
 			func(sc style.Scope) bloom.Child {
 				return datetime.NewPicker(nil).Styles(datetime.PickerStylesFor(sc, datetime.Boxed))
+			},
+		},
+		"time field": {
+			func() bloom.Child { return datetime.NewTimeField().Zones(time.UTC).Look(datetime.Boxed) },
+			func(sc style.Scope) bloom.Child {
+				return datetime.NewTimeField().Zones(time.UTC).Styles(datetime.TimeFieldStylesFor(sc, datetime.Boxed))
+			},
+		},
+		"duration field": {
+			func() bloom.Child { return datetime.NewDurationField().Look(datetime.Underline) },
+			func(sc style.Scope) bloom.Child {
+				return datetime.NewDurationField().Styles(datetime.DurationFieldStylesFor(sc, datetime.Underline))
 			},
 		},
 		"progress": {

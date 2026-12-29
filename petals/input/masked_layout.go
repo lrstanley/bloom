@@ -44,6 +44,9 @@ func (m *Masked) Layout(ctx bloom.Context) bloom.Child {
 	if !blank(m.values) {
 		d.clear = func() tea.Cmd { return m.after(ctx.Frame, m.erase(0, len(m.values))) }
 	}
+	if m.stepper {
+		d.stepper = m.stepButtons(ctx, st, ink)
+	}
 	if focused {
 		d.mouse = append(d.mouse, on.Scroll(func(_, dy int) tea.Cmd {
 			if dy == 0 || !m.steps() {
@@ -53,6 +56,23 @@ func (m *Masked) Layout(ctx bloom.Context) bloom.Child {
 		}))
 	}
 	return m.draw(st, d)
+}
+
+// stepButtons returns the buttons that step the segment. They do nothing while
+// it can't be stepped. A field that's too narrow for both has neither.
+func (m *Masked) stepButtons(ctx bloom.Context, st *Styles, ink lipgloss.Style) bloom.Child {
+	button := func(s string, by int) bloom.Child {
+		t := bloom.Text(s).Style(style.Onto(st.StepButton, ink)).NoWrap()
+		if !m.disabled && m.steps() {
+			t = t.HoverStyle(style.Onto(st.StepButtonHover, ink)).On(on.Click(func() tea.Cmd {
+				m.clicked()
+				return m.after(ctx.Frame, m.step(by))
+			}))
+		}
+		return bloom.Auto(t)
+	}
+	return bloom.Auto(bloom.Row(button(st.StepUp, 1), button(st.StepDown, -1))).
+		Min(ansi.StringWidth(st.StepUp + st.StepDown)).Collapsible(1)
 }
 
 // text returns the segments and the literal text in a viewport, scrolled

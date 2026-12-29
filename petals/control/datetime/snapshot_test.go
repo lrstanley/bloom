@@ -5,7 +5,11 @@
 package datetime
 
 import (
+	"strconv"
 	"testing"
+	"time"
+
+	"bloomfx.dev/petals/collection/list"
 
 	"bloomfx.dev/bloom"
 	"getsteep.dev/steep/snapshot"
@@ -59,15 +63,11 @@ func fields(st PickerStyles) bloom.Child {
 	f.Set(focused.ID())
 	required := pick("Required").Clear().Required(true)
 	_ = required.Check()
-	rows := []bloom.Child{
+	return stacked(
 		pick("Picked"), focused, pick("Empty").Clear(), pick("Clearable").Clearable(true),
 		NewPicker(NewRangeCalendar()).Styles(st).Label("Range").SetRange(NewRange(nov(10), nov(24))).FocusFrom(&f),
 		pick("Disabled").Disabled(true), required,
-	}
-	for i, r := range rows {
-		rows[i] = bloom.Auto(r)
-	}
-	return bloom.Column(rows...).Gap(1)
+	)
 }
 
 func TestPickerLooks(t *testing.T) {
@@ -96,4 +96,100 @@ func TestPickerOpen(t *testing.T) {
 			snapshot.RequireEqual(t, r.draw())
 		})
 	}
+}
+
+// timeFields lays out a time field in each state worth drawing, one per row.
+func timeFields(st TimeFieldStyles) bloom.Child {
+	var f bloom.Focus
+	field := func(label string) *TimeField {
+		return NewTimeField().Styles(st).Label(label).Clock(clock).SetTime(NewTime(14, 30, 0)).FocusFrom(&f)
+	}
+	cet := time.FixedZone("CET", 3600)
+	focused := field("Focused").Seconds(true).Zones(cet, time.UTC)
+	f.Set(focused.ID())
+	wrong := field("Wrong").Between(NewTime(9, 0, 0), NewTime(12, 0, 0)).Zones(cet)
+	_ = wrong.Check()
+	return stacked(
+		field("Filled"), focused, field("Empty").Clear().Hours12(true),
+		field("12 hours").Hours12(true).Clearable(true), field("Disabled").Disabled(true).Zones(cet, time.UTC), wrong,
+	)
+}
+
+// durationFields lays out a duration field in each state worth drawing.
+func durationFields(st DurationFieldStyles) bloom.Child {
+	var f bloom.Focus
+	field := func(label string) *DurationField {
+		return NewDurationField().Styles(st).Label(label).SetDuration(90 * time.Minute).FocusFrom(&f)
+	}
+	focused := field("Focused")
+	focused.Input().SetValue("90m")
+	f.Set(focused.ID())
+	wrong := field("Wrong")
+	wrong.Input().SetValue("2 hrs 5x")
+	_ = wrong.Check()
+	return stacked(
+		focused, field("Empty").Clear(), field("Inside").Readout(ReadoutInside),
+		field("Hidden").Readout(ReadoutHidden).Clearable(true), field("Disabled").Disabled(true), wrong,
+	)
+}
+
+func stacked(children ...bloom.Child) bloom.Child {
+	rows := make([]bloom.Child, len(children))
+	for i, c := range children {
+		rows[i] = bloom.Auto(c)
+	}
+	return bloom.Column(rows...).Gap(1)
+}
+
+func TestFieldLooks(t *testing.T) {
+	t.Parallel()
+
+	for name, sc := range depths() {
+		for _, look := range []Look{Inset, Boxed, Underline, Inline} {
+			t.Run("time-"+name+"-"+look.String(), func(t *testing.T) {
+				t.Parallel()
+				snapshot.RequireEqual(t, bloom.New().Render(40, 28, timeFields(TimeFieldStylesFor(sc, look))))
+			})
+			t.Run("duration-"+name+"-"+look.String(), func(t *testing.T) {
+				t.Parallel()
+				snapshot.RequireEqual(t, bloom.New().Render(40, 28, durationFields(DurationFieldStylesFor(sc, look))))
+			})
+		}
+	}
+	// With little room, the key goes first, and then the offset.
+	for _, width := range []int{24, 18, 12} {
+		t.Run("narrow-"+strconv.Itoa(width), func(t *testing.T) {
+			t.Parallel()
+			at := NewTimeField().Look(Boxed).Clock(clock).SetTime(NewTime(14, 30, 0)).
+				Zones(time.FixedZone("Europe/Berlin", 3600), time.UTC)
+			long := NewDurationField().Look(Boxed).SetDuration(90 * time.Minute)
+			snapshot.RequireEqual(t, bloom.New().Render(width, 14, stacked(
+				at, long, NewDurationField().Look(Boxed).Readout(ReadoutInside).SetDuration(90*time.Minute),
+			)))
+		})
+	}
+}
+
+func TestPresetsFrames(t *testing.T) {
+	t.Parallel()
+
+	presets := func() *Presets {
+		return NewPresets(
+			In(15*time.Minute), In(time.Hour), Today(NewTime(9, 0, 0)), Today(NewTime(20, 0, 0)).Named("tonight"),
+			Tomorrow(NewTime(9, 0, 0)), Next(time.Monday, NewTime(9, 0, 0)), In(240*time.Hour),
+		).Zone(time.UTC).Clock(clock)
+	}
+	for name, sc := range depths() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			m := presets()
+			m.List().Styles(list.DefaultStyles(sc))
+			typed(m, "down")
+			snapshot.RequireEqual(t, bloom.New().Render(36, 7, m))
+		})
+	}
+	t.Run("narrow", func(t *testing.T) {
+		t.Parallel()
+		snapshot.RequireEqual(t, bloom.New().Render(20, 4, presets()))
+	})
 }

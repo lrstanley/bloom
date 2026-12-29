@@ -1,0 +1,21 @@
+                                                                              
+  a time, in a time zone                 or start                             
+  ╭─ Start ────────────────────────╮                                          
+  │ 09:00                       ▲▼ │       in 15m           14:45 today       
+  ╰────────────────────────────────╯       in 1h            15:30 today       
+  Europe/Berlin UTC+1  z                   today 09:00      already past      
+                                           tonight          20:00 today       
+  a duration, typed as text              ▎ tomorrow 09:00   09:00 Sat         
+  ╭─ Takes ────────────────────────╮       Monday 09:00     09:00 Mon         
+  │ 152m                           │                                          
+  ╰────────────────────────────────╯                                          
+  ✓ 2h 32m until Sat 11:32                                                    
+                                                                              
+  12 hours, from 9 to 5                                                       
+  ╭─ Call me at ───────────────────╮                                          
+  │ 04:30 PM                    ▲▼ │                                          
+  ╰────────────────────────────────╯                                          
+                                                                              
+                                                                              
+ start: tomorrow 09:00, Sat 28 Nov 09:00 CET                                  
+ ↑↓ move · enter open · tab next · ctrl+c quit · ? help                       

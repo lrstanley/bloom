@@ -221,6 +221,8 @@
 // name of a month. Up and down go through them. Typing the start of one is
 // enough: "n" puts in Nov, and "ju" waits for an "n" or an "l".
 //
+// [Masked.Stepper] adds buttons to the field that step the segment too.
+//
 // Pasted text is rewritten to fit the mask, so 2026/11/28 and 20261128 are
 // both put in a date as 2026-11-28. Text that doesn't fit is ignored.
 //

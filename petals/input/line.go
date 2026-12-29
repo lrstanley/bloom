@@ -39,6 +39,7 @@ type lineDrawing struct {
 	text     bloom.Child    // the value
 	least    int            // the fewest cells text gets, or 0 for minText
 	parts    []linePart     // go after the text
+	stepper  bloom.Child    // goes after the parts, or nil
 	below    bloom.Child    // goes under the field, or nil
 	clear    func() tea.Cmd // clears the value, or nil if there's none
 	handlers func() []key.Handler
@@ -119,6 +120,9 @@ func (m *line) draw(st *Styles, d lineDrawing) bloom.Child {
 			t = t.HoverStyle(style.Onto(*p.hover, d.ink))
 		}
 		parts = append(parts, side(t, p.text, p.style, p.priority))
+	}
+	if d.stepper != nil {
+		parts = append(parts, d.stepper)
 	}
 	if m.clearable && !m.disabled && d.clear != nil && !m.ed.Empty() && st.Clear != "" {
 		s := " " + st.Clear
