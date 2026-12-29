@@ -47,14 +47,12 @@ import (
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
-	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
-	"bloomfx.dev/petals/feedback/alert"
+	"bloomfx.dev/petals/feedback/blank"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
 )
@@ -75,7 +73,7 @@ type model struct {
 	dir      string
 	patterns []string
 	prog     *program
-	failed   *alert.Alert  // why the project didn't load, or nil
+	nothing  *blank.Slate  // why there's no tree to show, or nil
 	shimmer  anim.Sequence // the loading skeleton's shimmer
 	intro    anim.Value    // the tree's entrance once loaded
 
@@ -149,11 +147,12 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case loadedMsg:
 		m.shimmer.Stop()
 		m.prog = msg.prog
-		if msg.err != nil {
-			m.failed = alert.New("couldn't load " + m.dir).Text(msg.err.Error()).
-				Tone(style.Danger).Look(alert.Bordered)
-		}
-		if m.prog != nil && len(m.prog.roots) > 0 {
+		switch {
+		case msg.err != nil:
+			m.nothing = blank.New(blank.Failed, "Couldn't load "+m.dir).Details(msg.err.Error()).SetOpen(true)
+		case len(m.prog.roots) == 0:
+			m.nothing = blank.New(blank.Empty, "No functions in "+m.dir)
+		default:
 			m.path = []int{0}
 			m.follow()
 			cmds = append(cmds, m.intro.Play(0, 1))
@@ -196,12 +195,10 @@ func (m *model) appHandlers() []key.Handler {
 // search are modal, so while one is open it keeps keys from the tree.
 func (m *model) layout() bloom.Child {
 	switch {
-	case m.failed != nil:
-		return bloom.Centered(bloom.Box(lipgloss.NewStyle().Width(min(80, m.ui.Size().W-4)), m.failed)).Keys(m.appHandlers()...)
+	case m.nothing != nil:
+		return bloom.Column(bloom.Fill(m.nothing)).Keys(m.appHandlers()...)
 	case m.prog == nil:
 		return m.loading().Keys(m.appHandlers()...)
-	case len(m.prog.roots) == 0:
-		return bloom.Centered(bloom.Text("no functions in " + m.dir).Style(m.st.muted)).Keys(m.appHandlers()...)
 	}
 
 	base := bloom.Column(

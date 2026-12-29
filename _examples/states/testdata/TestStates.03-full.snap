@@ -1,0 +1,31 @@
+╭─ pipelines ─────────────────────╮ ╭─ branches ──────────────────────╮ ╭─ runs ───────────────────────────╮
+│ build-and-test                  │ │ master                          │ │ #418 passed                      │
+│                                 │ │ release/2.x                     │ │ #417 passed                      │
+│                                 │ │ feat/runners                    │ │ #416 failed                      │
+│                                 │ │ fix/cache-keys                  │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+╰─────────────────────────────────╯ ╰─────────────────────────────────╯ ╰──────────────────────────────────╯
+╭─ secrets ───────────────────────╮ ╭─ artifacts ─────────────────────╮ ╭─ reviews ────────────────────────╮
+│           Admins only           │ │ web-api.tar.gz                  │ │                                  │
+│   Your role is viewer. Ask an   │ │ coverage.html                   │ │                                  │
+│        owner for access.        │ │                                 │ │                                  │
+│                                 │ │                                 │ │              ╭───╮               │
+│           ▾ Explain ?           │ │                                 │ │              │ ✓ │               │
+│                                 │ │                                 │ │              ╰───╯               │
+│ ╭─────────────────────────────╮ │ │                                 │ │                                  │
+│ │ Secrets need secrets:read,  │ │ │                                 │ │          All caught up           │
+│ │ which the viewer role       │ │ │                                 │ │  You reviewed 6 changes today.   │
+│ │ doesn't have. mara and joel │ │ │                                 │ │                                  │
+│ │ own this project.           │ │ │                                 │ │                                  │
+│ ╰─────────────────────────────╯ │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+╰─────────────────────────────────╯ ╰─────────────────────────────────╯ ╰──────────────────────────────────╯
+v look · b empty again · q quit · tab next                                                                  

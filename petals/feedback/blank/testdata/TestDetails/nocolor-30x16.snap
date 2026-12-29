@@ -1,0 +1,16 @@
+            \x1b[1;3m┏━━━┓\x1b[m             
+            \x1b[1;3m┃ ! ┃\x1b[m             
+            \x1b[1;3m┗━━━┛\x1b[m             
+                              
+      \x1b[1mCouldn't load runs\x1b[m      
+\x1b[2mThe server took more than ten\x1b[m 
+      \x1b[2mseconds to answer.\x1b[m      
+                              
+\x1b[1;7m Retry \x1b[22mr\x1b[1m \x1b[m  Back   ▾ Details d 
+                              
+╭────────────────────────────╮
+│ GET /runs: context         │
+│ deadline exceeded          │
+│ attempt 3 of 3             │
+╰────────────────────────────╯
+                              

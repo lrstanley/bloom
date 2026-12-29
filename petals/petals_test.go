@@ -27,6 +27,7 @@ import (
 	"bloomfx.dev/petals/control/toolbar"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/feedback/alert"
+	"bloomfx.dev/petals/feedback/blank"
 	"bloomfx.dev/petals/feedback/toast"
 	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/help"
@@ -150,6 +151,13 @@ func looks() map[string]look {
 			},
 			func(sc style.Scope) bloom.Child {
 				return alert.New("one").Text("two").Styles(alert.StylesFor(sc, alert.Bordered, alert.Comfortable, style.Danger))
+			},
+		},
+		"blank": {
+			func() bloom.Child { return blank.New(blank.NoResults, "one").Look(blank.Compact).Tone(style.Success) },
+			func(sc style.Scope) bloom.Child {
+				return blank.New(blank.NoResults, "one").
+					Styles(blank.StylesFor(sc, blank.NoResults, blank.Compact, style.Success))
 			},
 		},
 		"stepper": {

@@ -32,6 +32,7 @@ import (
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback/blank"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
@@ -80,7 +81,8 @@ type model struct {
 	border   *nav.Tabs[string] // the tabs on the box's border
 	files    *nav.Tabs[string]
 	settings *nav.Tabs[string]
-	opened   int // files opened with ctrl+n
+	opened   int          // files opened with ctrl+n
+	none     *blank.Slate // in place of a file, while none is open
 
 	bar  *help.Bar
 	last string
@@ -158,6 +160,8 @@ func newModel() *model {
 	fkm := nav.DefaultTabsKeyMap().FocusedOnly()
 	fkm.Close.Disabled = false
 	m.files.KeyMap(fkm)
+
+	m.none = blank.New(blank.Empty, "No files open").Action("New file", m.keys.Open, m.open).FocusFrom(&m.focus)
 
 	m.settings = m.newTabs("settings",
 		nav.Tab[string]{Value: "general", Label: "General"},
@@ -270,16 +274,15 @@ func (m *model) looksPage() bloom.Child {
 }
 
 func (m *model) editorPage() bloom.Child {
-	v, ok := m.files.Value()
-	text := "no files open: ctrl+n opens one"
-	if ok {
-		text = "// " + v
+	var body bloom.Child = m.none
+	if v, ok := m.files.Value(); ok {
+		body = bloom.Text("// " + v).Style(m.theme.Muted())
 	}
 	return bloom.Column(
 		m.caption("closable, with unsaved changes, more than fit"),
 		m.files,
 		bloom.Fixed(1, nil),
-		bloom.Text(text).Style(m.theme.Muted()),
+		bloom.Fill(body),
 	).Keys(key.Do(m.keys.Open, m.open))
 }
 

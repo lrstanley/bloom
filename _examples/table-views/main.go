@@ -28,6 +28,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/collection/table"
+	"bloomfx.dev/petals/feedback/blank"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -92,6 +93,7 @@ type model struct {
 
 	table   *table.Model[*service]
 	details map[*service]*kv.Model // what each service shows when it's open
+	none    *blank.Slate           // in place of the rows, while the filter matches none
 	bar     *help.Bar
 	cards   bool
 }
@@ -119,6 +121,8 @@ func newModel() *model {
 		Detail(func(s *service) bloom.Child { return m.details[s] }).Open(services[0].name, true).
 		OnActivate(func(e table.Event[*service]) tea.Cmd { return m.table.ToggleOpen(e.Key) })
 	m.table.Focus()
+	m.none = blank.New(blank.NoResults, "No services match").
+		Action("Clear filter", key.Binding{}, func() tea.Cmd { m.table.ClearFilter(); return nil })
 	m.bar = help.NewBar(m.ui)
 	return m
 }
@@ -140,7 +144,7 @@ func (m *model) view(ctx bloom.Context) bloom.Child {
 	}
 	rows := p.Rows(func(r table.Row[*service]) bloom.Child { return row(p, r) })
 	if rows == nil {
-		rows = bloom.Text("No services match").Style(m.scope().Muted())
+		rows = m.none
 	}
 	return p.Box(lipgloss.NewStyle(), bloom.Column(append(lines, bloom.Fill(rows))...))
 }

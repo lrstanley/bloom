@@ -1,0 +1,16 @@
+                                                            
+                           \x1b[31m┏━━━┓\x1b[m                            
+                           \x1b[31m┃ ! ┃\x1b[m                            
+                           \x1b[31m┗━━━┛\x1b[m                            
+                                                            
+                     \x1b[1mCouldn't load runs\x1b[m                     
+      \x1b[2mThe server took more than ten seconds to answer.\x1b[m      
+                                                            
+               \x1b[31;1;7m Retry \x1b[22mr\x1b[1m \x1b[m  Back   ▾ Details d                
+                                                            
+          \x1b[90m╭──────────────────────────────────────╮\x1b[m          
+          \x1b[90m│\x1b[m GET /runs: context deadline exceeded \x1b[90m│\x1b[m          
+          \x1b[90m│\x1b[m attempt 3 of 3                       \x1b[90m│\x1b[m          
+          \x1b[90m╰──────────────────────────────────────╯\x1b[m          
+                                                            
+                                                            

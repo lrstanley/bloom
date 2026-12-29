@@ -1,0 +1,31 @@
+╭─ pipelines ─────────────────────╮ ╭─ branches ──────────────────────╮ ╭─ runs ───────────────────────────╮
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│             ┌╌╌╌╌╌┐             │ │            ╭───╮                │ │              ┏━━━┓               │
+│             ╎  +  ╎             │ │            │   ├───             │ │              ┃ ! ┃               │
+│             └╌╌╌╌╌┘             │ │            ╰───╯                │ │              ┗━━━┛               │
+│                                 │ │                                 │ │                                  │
+│        No pipelines yet         │ │     Nothing matches "stag"      │ │        Couldn't load runs        │
+│  Pipelines run your builds and  │ │   2 filters hide 4 branches.    │ │      /runs timed out (10s).      │
+│     deploys on every push.      │ │                                 │ │                                  │
+│                                 │ │        Clear filters  x         │ │      Retry  r   ▸ Details d      │
+│         New pipeline  n         │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+╰─────────────────────────────────╯ ╰─────────────────────────────────╯ ╰──────────────────────────────────╯
+╭─ secrets ───────────────────────╮ ╭─ artifacts ─────────────────────╮ ╭─ reviews ────────────────────────╮
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│               ╭─╮               │ │           ┌──┐   ┌──┐           │ │                                  │
+│              ┌┴─┴┐              │ │           │  ├╴×╶┤  │           │ │              ╭───╮               │
+│              └───┘              │ │           └──┘   └──┘           │ │              │ ✓ │               │
+│                                 │ │                                 │ │              ╰───╯               │
+│           Admins only           │ │         You're offline          │ │                                  │
+│   Your role is viewer. Ask an   │ │   38 runs are cached. Changes   │ │          All caught up           │
+│        owner for access.        │ │        will sync later.         │ │  You reviewed 6 changes today.   │
+│                                 │ │                                 │ │                                  │
+│           ▸ Explain ?           │ │          Reconnect  c           │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+╰─────────────────────────────────╯ ╰─────────────────────────────────╯ ╰──────────────────────────────────╯
+v look · b empty again · q quit · tab next                                                                  

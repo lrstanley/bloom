@@ -1,0 +1,31 @@
+╭─ pipelines ─────────────────────╮ ╭─ branches ──────────────────────╮ ╭─ runs ───────────────────────────╮
+│                                 │ │                                 │ │        Couldn't load runs        │
+│                                 │ │                                 │ │      /runs timed out (10s).      │
+│             ┌╌╌╌╌╌┐             │ │            ╭───╮                │ │                                  │
+│             ╎  +  ╎             │ │            │   ├───             │ │      Retry  r   ▾ Details d      │
+│             └╌╌╌╌╌┘             │ │            ╰───╯                │ │                                  │
+│                                 │ │                                 │ │ ╭──────────────────────────────╮ │
+│        No pipelines yet         │ │     Nothing matches "stag"      │ │ │ GET                         ┃│ │
+│  Pipelines run your builds and  │ │   2 filters hide 4 branches.    │ │ │ https://ci.internal/api/runs┃│ │
+│     deploys on every push.      │ │                                 │ │ │ ?limit=50                   ┃│ │
+│                                 │ │        Clear filters  x         │ │ │ context deadline exceeded   ┃│ │
+│         New pipeline  n         │ │                                 │ │ │ (Client.Timeout exceeded    ┃│ │
+│                                 │ │                                 │ │ │ while awaiting headers)      │ │
+│                                 │ │                                 │ │ ╰──────────────────────────────╯ │
+╰─────────────────────────────────╯ ╰─────────────────────────────────╯ ╰──────────────────────────────────╯
+╭─ secrets ───────────────────────╮ ╭─ artifacts ─────────────────────╮ ╭─ reviews ────────────────────────╮
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+│               ╭─╮               │ │           ┌──┐   ┌──┐           │ │                                  │
+│              ┌┴─┴┐              │ │           │  ├╴×╶┤  │           │ │              ╭───╮               │
+│              └───┘              │ │           └──┘   └──┘           │ │              │ ✓ │               │
+│                                 │ │                                 │ │              ╰───╯               │
+│           Admins only           │ │         You're offline          │ │                                  │
+│   Your role is viewer. Ask an   │ │   38 runs are cached. Changes   │ │          All caught up           │
+│        owner for access.        │ │        will sync later.         │ │  You reviewed 6 changes today.   │
+│                                 │ │                                 │ │                                  │
+│           ▸ Explain ?           │ │          Reconnect  c           │ │                                  │
+│                                 │ │                                 │ │                                  │
+│                                 │ │                                 │ │                                  │
+╰─────────────────────────────────╯ ╰─────────────────────────────────╯ ╰──────────────────────────────────╯
+up/down scroll · v look · b empty again · q quit · tab next                                                 
