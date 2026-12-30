@@ -54,7 +54,7 @@ func gallery(sc style.Scope) bloom.Child {
 	rows := make([]bloom.Child, 0, len(names))
 	for _, name := range names {
 		sp := spins[name]
-		row := []bloom.Child{bloom.Fixed(9, bloom.Text(name))}
+		row := []bloom.Child{bloom.Fixed(12, bloom.Text(name))}
 		for _, tones := range [][]style.Tone{{style.Primary}, {style.Primary, style.Secondary}} {
 			for i := range 4 {
 				s, _ := clocked("", SpinnerStylesFor(sc, sp, tones...))

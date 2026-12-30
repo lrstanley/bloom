@@ -5,9 +5,11 @@
 package feedback
 
 import (
+	"math/bits"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
@@ -21,7 +23,7 @@ import (
 // onEveryPace is a time at which every spin of the package starts a step,
 // because steps follow the clock. A spinner started then changes at whole
 // multiples of its pace from its start.
-var onEveryPace = time.UnixMilli(2_402_400 * 400)
+var onEveryPace = time.UnixMilli(7_207_200 * 400)
 
 // clocked returns a spinner of label in st whose clock starts at onEveryPace
 // and stands still. The returned func moves the clock on.
@@ -104,9 +106,34 @@ func TestSpinsHoldStill(t *testing.T) {
 // allSpins returns every spin of the package, by name.
 func allSpins() map[string]Spin {
 	return map[string]Spin{
-		"dots": Dots, "braille": Braille, "line": Line, "arc": Arc, "bounce": Bounce,
+		"quad gap": QuadGap, "quad pair": QuadPair, "quad dot": QuadDot, "quad fill": QuadFill,
+		"dots": Dots, "snake": Snake, "full gap": FullGap,
+		"line": Line, "arc": Arc, "bounce": Bounce,
 		"pulse": Pulse, "clock": Clock, "grow": Grow, "meter": Meter, "points": Points,
-		"orbit": Orbit, "scanner": Scanner(6), "wave": Wave(6), "scramble": Scramble(4),
+		"ring": Ring, "orbit": Orbit, "scanner": Scanner(6), "wave": Wave(6), "scramble": Scramble(4),
+	}
+}
+
+// The quads stay on the middle two rows of the braille cell, which keeps them
+// centered, and all but the fill light as many dots in every frame.
+func TestQuadsCentered(t *testing.T) {
+	t.Parallel()
+
+	const middle = 0b0011_0110 // dots 2, 3, 5 and 6
+	for name, tt := range map[string]struct {
+		spin Spin
+		dots int
+	}{"gap": {QuadGap, 3}, "pair": {QuadPair, 2}, "dot": {QuadDot, 1}, "fill": {QuadFill, -1}} {
+		for i := range tt.spin.Len() {
+			r, _ := utf8.DecodeRuneInString(tt.spin.Text(i))
+			r -= 0x2800
+			if r&^middle != 0 {
+				t.Errorf("%s: frame %d, %q, leaves the middle rows", name, i, tt.spin.Text(i))
+			}
+			if n := bits.OnesCount32(uint32(r)); tt.dots >= 0 && n != tt.dots {
+				t.Errorf("%s: frame %d lights %d dots, want %d", name, i, n, tt.dots)
+			}
+		}
 	}
 }
 
@@ -127,8 +154,8 @@ func TestSpinnerLifecycle(t *testing.T) {
 	if !s.Spinning() {
 		t.Fatal("not spinning once started")
 	}
-	tick(80 * time.Millisecond)
-	if got := line(s, 20); got != "⠙ Building" {
+	tick(QuadGap.Every)
+	if got := line(s, 20); got != "⠦ Building" {
 		t.Errorf("one frame in: %q", got)
 	}
 
@@ -138,7 +165,7 @@ func TestSpinnerLifecycle(t *testing.T) {
 		t.Fatalf("finished: spinning %v, outcome %s", s.Spinning(), s.Outcome())
 	}
 	tick(time.Minute)
-	if got := s.Elapsed(); got != 2080*time.Millisecond {
+	if got := s.Elapsed(); got != QuadGap.Every+2*time.Second {
 		t.Errorf("Elapsed() = %s once finished, want it kept", got)
 	}
 	if got := line(s, 20); got != "✗ Building" {
@@ -189,15 +216,15 @@ func TestSpinnerElapsed(t *testing.T) {
 	s, tick := clocked("Deploying", DefaultSpinnerStyles(style.Default().Scope))
 	s.ShowElapsed(2 * time.Second).SlowAfter(time.Minute)
 	s.Start()
-	if got := line(s, 30); got != "⠋ Deploying" {
+	if got := line(s, 30); got != "⠴ Deploying" {
 		t.Errorf("before it's shown: %q", got)
 	}
 	tick(2 * time.Second)
 	if got := line(s, 30); got != "⠴ Deploying 2s" {
 		t.Errorf("once shown: %q", got)
 	}
-	tick(time.Minute + 2*time.Second + 80*time.Millisecond)
-	if got := line(s, 30); got != "⠙ Deploying 1m04s" {
+	tick(time.Minute + 2*time.Second + QuadGap.Every)
+	if got := line(s, 30); got != "⠖ Deploying 1m04s" {
 		t.Errorf("a minute in: %q", got)
 	}
 
@@ -284,7 +311,9 @@ func TestSpinnerStill(t *testing.T) {
 func TestSpinnerEllipsis(t *testing.T) {
 	t.Parallel()
 
-	st := DefaultSpinnerStyles(style.Default().Scope)
+	// The dots change with a frame of the spin, so use one that has a frame
+	// at each of their steps.
+	st := SpinnerStylesFor(style.Default().Scope, Dots)
 	st.Ellipsis = true
 	s, tick := clocked("Thinking", st)
 	s.ShowElapsed(0).Start()
@@ -378,7 +407,7 @@ func TestSpinnerUpdate(t *testing.T) {
 func TestSpinnerReverse(t *testing.T) {
 	t.Parallel()
 
-	st := DefaultSpinnerStyles(style.Default().Scope)
+	st := SpinnerStylesFor(style.Default().Scope, Dots)
 	st.Reverse = true
 	s, tick := clocked("", st)
 	s.Start()

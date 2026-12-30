@@ -98,7 +98,7 @@ func ExampleSpinner_Finish() {
 // The frames of a spin without styles, so that a button, for example, can
 // draw them in its own style.
 func ExampleSpin_Text() {
-	for _, sp := range []feedback.Spin{feedback.Dots, feedback.Meter, feedback.Scanner(5)} {
+	for _, sp := range []feedback.Spin{feedback.QuadGap, feedback.Meter, feedback.Scanner(5)} {
 		frames := make([]string, 0, 4)
 		for i := range 4 {
 			frames = append(frames, sp.Text(i))
@@ -106,7 +106,7 @@ func ExampleSpin_Text() {
 		fmt.Println(strings.Join(frames, " "))
 	}
 	// Output:
-	// ⠋ ⠙ ⠹ ⠸
+	// ⠴ ⠦ ⠖ ⠲
 	// ▱▱▱ ▰▱▱ ▰▰▱ ▰▰▰
 	// ●···· •●··· ••●·· •••●·
 }

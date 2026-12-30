@@ -402,7 +402,7 @@ func TestButtonLoading(t *testing.T) {
 	b.SetLoading(true)
 	g.SetLoading(true)
 	h.draw()
-	if h.out != "  ⠋     ⠋ Deploy" || ansi.StringWidth(h.out) != ansi.StringWidth(before) {
+	if h.out != "  ⠴     ⠴ Deploy" || ansi.StringWidth(h.out) != ansi.StringWidth(before) {
 		t.Fatalf("loading drew %q, from %q", h.out, before)
 	}
 	b.Focus()

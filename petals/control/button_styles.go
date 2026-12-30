@@ -68,7 +68,7 @@ type ButtonStyles struct {
 	HoldFill, HoldTrack lipgloss.Style
 
 	// Spinner is the animation of a loading button's spinner, for example
-	// [feedback.Dots]. It's drawn in the button's own style. With motion
+	// [feedback.QuadGap]. It's drawn in the button's own style. With motion
 	// off, only its first frame is shown.
 	Spinner feedback.Spin
 
@@ -157,7 +157,7 @@ func ButtonStylesFor(sc style.Scope, t style.Tone, v style.Variant) ButtonStyles
 		Mnemonic:        lipgloss.NewStyle().Underline(true),
 		HoldFill:        sc.Tone(t, style.Solid, style.Idle),
 		HoldTrack:       sc.Tone(t, style.Soft, style.Idle),
-		Spinner:         feedback.Dots,
+		Spinner:         feedback.QuadGap,
 		Marks:           feedback.DefaultStyles(sc),
 	}
 	if v == style.Outline {

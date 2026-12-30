@@ -46,7 +46,7 @@ func TestButtons(t *testing.T) {
 	// the deploy is done.
 	h.Locate(reel.Contains("Deploy")).LeftClick().Wait("deploying…")
 	beat(300)
-	h.AssertSnapshot(snapshot.WithSuffix("loading"))
+	h.AssertSnapshot(snapshot.WithSuffix("loading"), demo.Spinning())
 	h.Wait("deployed", steep.WithTimeout(5*time.Second))
 	beat(500)
 

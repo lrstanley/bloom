@@ -131,9 +131,9 @@ func (s *step) group(i int) bool { return s.end > i+1 }
 //
 //	✓ Checkout             0.6s
 //	✓ Install dependencies 8.2s
-//	⠹ Run tests             14s
+//	⠴ Run tests             14s
 //	  ✓ bloom/layer        3.1s
-//	  ⠹ bloom/focus         11s
+//	  ⠴ bloom/focus         11s
 //	    │ RUN TestFocusRing/wraps
 //	  ○ bloom/fx
 //	○ Publish

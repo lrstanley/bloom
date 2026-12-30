@@ -16,6 +16,7 @@
 package demo
 
 import (
+	"bytes"
 	"image/color"
 	"os"
 	"strconv"
@@ -29,6 +30,7 @@ import (
 	"getsteep.dev/steep/reel"
 	"getsteep.dev/steep/reel/effects"
 	"getsteep.dev/steep/reel/render"
+	"getsteep.dev/steep/snapshot"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -141,6 +143,18 @@ func Hold(d time.Duration) time.Duration {
 		return d
 	}
 	return 0
+}
+
+// Spinning is for a snapshot taken while a petal loads, whose spinner can be
+// at any frame. Snapshots show the glyphs of common spinners as "?", but two
+// frames of [feedback.QuadGap] aren't among them, so this replaces those too.
+//
+// [feedback.QuadGap]: https://pkg.go.dev/bloomfx.dev/petals/feedback#QuadGap
+func Spinning() snapshot.Option {
+	return snapshot.WithTransform(func(b []byte) []byte {
+		b = bytes.ReplaceAll(b, []byte("⠖"), []byte("?"))
+		return bytes.ReplaceAll(b, []byte("⠲"), []byte("?"))
+	})
 }
 
 // ResizeInBand makes h.Resize reach the program. The harness has no

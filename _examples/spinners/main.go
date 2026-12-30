@@ -113,8 +113,13 @@ func newModel() *model {
 		name string
 		spin feedback.Spin
 	}{
+		{"quad gap", feedback.QuadGap},
+		{"quad pair", feedback.QuadPair},
+		{"quad dot", feedback.QuadDot},
+		{"quad fill", feedback.QuadFill},
 		{"dots", feedback.Dots},
-		{"braille", feedback.Braille},
+		{"snake", feedback.Snake},
+		{"full gap", feedback.FullGap},
 		{"line", feedback.Line},
 		{"arc", feedback.Arc},
 		{"bounce", feedback.Bounce},
@@ -123,6 +128,7 @@ func newModel() *model {
 		{"grow", feedback.Grow},
 		{"meter", feedback.Meter},
 		{"points", feedback.Points},
+		{"ring", feedback.Ring},
 		{"orbit", feedback.Orbit},
 	} {
 		m.spins = append(m.spins, named{sp.name, m.spinner("").Spin(sp.spin)})
@@ -139,14 +145,14 @@ func newModel() *model {
 		{"scramble", grad(feedback.Scramble(10), style.Secondary, style.Primary)},
 		{"noise", grad(feedback.ScrambleOf(10, "▖▗▘▝▚▞▙▛▜▟"), style.Info, style.Success)},
 		{"orbit", grad(feedback.Orbit, style.Success, style.Info)},
-		{"braille", grad(feedback.Braille, style.Warning, style.Danger)},
+		{"snake", grad(feedback.Snake, style.Warning, style.Danger)},
 	}
 
 	m.labels = []*feedback.Spinner{
 		m.spinner("Loading"),
 		m.spinner("Thinking about your question").Spin(feedback.Pulse).Tone(style.Secondary).
 			Shimmer(true).Entrance(time.Second),
-		m.spinner("Waiting on the server").Spin(feedback.Braille).Tone(style.Primary, style.Secondary).
+		m.spinner("Waiting on the server").Spin(feedback.Snake).Tone(style.Primary, style.Secondary).
 			Ellipsis(true).ShowElapsed(0),
 	}
 
@@ -269,7 +275,7 @@ func (m *model) layout() bloom.Child {
 	}
 
 	body := bloom.Row(
-		bloom.Fixed(18, list("spins", m.spins, 9)),
+		bloom.Fixed(18, list("spins", m.spins, 10)),
 		bloom.Fixed(22, list("gradients", m.colors, 10)),
 		bloom.Fill(bloom.Column(
 			bloom.Column(labels...),

@@ -653,8 +653,8 @@ func TestChecklistDetail(t *testing.T) {
 		return bloom.Text(k + ": " + strconv.Itoa(out.Len()) + " lines\nsecond\nthird")
 	})
 	want := strings.Join([]string{
-		"⠋ Group                               0s",
-		"├ ⠋ Alpha                             0s",
+		"⠴ Group                               0s",
+		"├ ⠴ Alpha                             0s",
 		"│   a: 30 lines",
 		"│   second",
 		"│   third",

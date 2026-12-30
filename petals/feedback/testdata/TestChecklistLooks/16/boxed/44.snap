@@ -2,9 +2,9 @@
 \x1b[90m│\x1b[m \x1b[32;1m✓\x1b[m Checkout                          \x1b[2m0.6s\x1b[m \x1b[90m│\x1b[m
 \x1b[90m│\x1b[m \x1b[33;1m!\x1b[m Install dependencies              \x1b[2m8.2s\x1b[m \x1b[90m│\x1b[m
 \x1b[90m│\x1b[m \x1b[90m  \x1b[33m│ x/exp is deprecated\x1b[m                  \x1b[90m│\x1b[m
-\x1b[90m│\x1b[m \x1b[34;1m⠦\x1b[m \x1b[1mRun tests\x1b[m                          \x1b[2m14s\x1b[m \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[34;1m⠖\x1b[m \x1b[1mRun tests\x1b[m                          \x1b[2m14s\x1b[m \x1b[90m│\x1b[m
 \x1b[90m│\x1b[m \x1b[90m  \x1b[32;1m✓\x1b[m bloom/layer                     \x1b[2m3.1s\x1b[m \x1b[90m│\x1b[m
-\x1b[90m│\x1b[m \x1b[90m  \x1b[34;1m⠦\x1b[m \x1b[1mbloom/focus\x1b[m                      \x1b[2m11s\x1b[m \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[90m  \x1b[34;1m⠖\x1b[m \x1b[1mbloom/focus\x1b[m                      \x1b[2m11s\x1b[m \x1b[90m│\x1b[m
 \x1b[90m│\x1b[m \x1b[90m    │ \x1b[39;2m=== RUN   TestFocusRing\x1b[m            \x1b[90m│\x1b[m
 \x1b[90m│\x1b[m \x1b[90m    │ \x1b[39;2m=== RUN   TestFocusRing/wraps\x1b[m      \x1b[90m│\x1b[m
 \x1b[90m│\x1b[m \x1b[90m  ○\x1b[m \x1b[2mbloom/fx\x1b[m                             \x1b[90m│\x1b[m

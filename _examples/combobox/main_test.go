@@ -46,7 +46,7 @@ func TestCombobox(t *testing.T) {
 
 	// The image's options come from the registry once typing pauses.
 	h.Key("tab").Type("post", reel.Delay(110*time.Millisecond)).Wait("│ post ").Wait("searching registry")
-	h.AssertSnapshot(snapshot.WithSuffix("loading"))
+	h.AssertSnapshot(snapshot.WithSuffix("loading"), demo.Spinning())
 	h.Wait("postgres:16-alpine").WaitNot("searching registry")
 	beat(800)
 	h.Key("down").Sleep(demo.Hold(400 * time.Millisecond))

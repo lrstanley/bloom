@@ -17,7 +17,7 @@
 // A [Spinner] is a small animated glyph with an optional label and the time
 // spent. When the work ends, a mark of how it went replaces the glyph:
 //
-//	⠹ Building bloom 12s
+//	⠴ Building bloom 12s
 //	✓ Built bloom 14s
 //
 //	m.build = feedback.NewSpinner("Building bloom").ShowElapsed(0).Delay(150 * time.Millisecond)
@@ -32,9 +32,10 @@
 //
 // The frames of a spinner's animation are a [Spin]. The package has these:
 //
-//   - One cell wide: [Dots], [Braille], [Line], [Arc], [Bounce], [Pulse],
-//     [Clock] and [Grow].
-//   - Several cells wide: [Meter], [Points] and [Orbit].
+//   - One cell wide: [QuadGap], which is the default, [QuadPair], [QuadDot],
+//     [QuadFill], [Dots], [Snake], [FullGap], [Line], [Arc], [Bounce],
+//     [Pulse], [Clock] and [Grow].
+//   - Several cells wide: [Meter], [Points], [Ring] and [Orbit].
 //   - Any width: [Scanner], [Wave], [Scramble] and [ScrambleOf].
 //
 // [Scanner] is a light that sweeps along a track with a fading trail. [Wave]
@@ -158,9 +159,9 @@
 //
 //	╭─ CI ──────────────────── running ─╮
 //	│ ✓ Checkout                   0.6s │
-//	│ ⠹ Run tests                   14s │
+//	│ ⠴ Run tests                   14s │
 //	│   ✓ bloom/layer              3.1s │
-//	│   ⠹ bloom/focus               11s │
+//	│   ⠴ bloom/focus               11s │
 //	│     │ === RUN TestFocusRing/wraps │
 //	│ ○ Publish                         │
 //	╰───────────────────────────────────╯

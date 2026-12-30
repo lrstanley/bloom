@@ -16,7 +16,7 @@ import (
 // TestSpinners plays the tour. The spinners and times change with the clock,
 // so the test waits for text to appear rather than comparing whole frames.
 func TestSpinners(t *testing.T) {
-	h := steep.NewHarness(t, newModel(), demo.Options("spinners", 96, 17)...)
+	h := steep.NewHarness(t, newModel(), demo.Options("spinners", 96, 22)...)
 	t.Cleanup(func() { anim.SetMotion(anim.Full) })
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 

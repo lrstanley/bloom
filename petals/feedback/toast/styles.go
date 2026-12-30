@@ -129,7 +129,7 @@ func StylesFor(t *style.Theme, v Variant) Styles {
 		Tones:     make(map[style.Tone]Look, len(style.Tones())),
 		Close:     "×",
 		More:      sc.Filled(sc.Muted()).Padding(0, 1),
-		Spinner:   feedback.SpinnerStylesFor(sc, feedback.Dots, style.Primary),
+		Spinner:   feedback.DefaultSpinnerStyles(sc),
 		Countdown: true,
 		Gap:       1,
 		MinWidth:  28,

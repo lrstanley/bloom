@@ -101,7 +101,7 @@ func ExampleModel_OnLoad() {
 	fmt.Println(show(files, 30, 3))
 	// Output:
 	// asked for vendor
-	// ▎ ⠋ vendor/  loading…
+	// ▎ ⠴ vendor/  loading…
 	//     go.mod
 	// ▎ ✗ vendor/  permission denied  r retry
 	//     go.mod

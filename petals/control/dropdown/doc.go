@@ -181,7 +181,7 @@
 //	╭──────────────────────────────╮
 //	│▎   k8s-bundle-ctl  svc       │
 //	│    kube-bench      job       │
-//	│    ⠹ Searching…              │
+//	│    ⠴ Searching…              │
 //	│    + Create "kbn"            │
 //	╰──────────────────────────────╯
 //

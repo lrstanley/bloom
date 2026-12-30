@@ -127,7 +127,7 @@ func DefaultChecklistStyles(sc style.Scope) ChecklistStyles {
 // are marked:
 //
 //	○ pending      subtle, its label muted
-//	⠹ running      a spinner in the primary tone, its label bold
+//	⠴ running      a spinner in the primary tone, its label bold
 //	✓ done         the success tone
 //	! warned       the warning tone, with what it warned of in it
 //	✗ failed       the danger tone, with what it printed in it

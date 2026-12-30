@@ -357,9 +357,9 @@
 // [StatusBar.Look] picks one of three [StatusBarLook]s, by default
 // [StatusFlat]:
 //
-//	flat       [NORMAL] main │ main.go    ⠹ 2 tasks       Ln 142 │ 14:02
-//	powerline  [NORMAL]▶ main ▶ main.go ▶  ⠹ 2 tasks   ◀ Ln 142 ◀ 14:02
-//	pills      [NORMAL] [main] [main.go]  [⠹ 2 tasks]   [Ln 142] [14:02]
+//	flat       [NORMAL] main │ main.go    ⠴ 2 tasks       Ln 142 │ 14:02
+//	powerline  [NORMAL]▶ main ▶ main.go ▶  ⠴ 2 tasks   ◀ Ln 142 ◀ 14:02
+//	pills      [NORMAL] [main] [main.go]  [⠴ 2 tasks]   [Ln 142] [14:02]
 //
 // As the bar gets narrower, the segments with a [Segment.MinWidth] are cut
 // first. Then segments switch to their [Segment.Short] text, and then they are

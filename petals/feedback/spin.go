@@ -16,7 +16,7 @@ import (
 // Spin holds the frames of a [Spinner]'s animation, which show in turn.
 // Every frame is a row of cells of the same width, so what follows the
 // spinner doesn't move. Make one with [NewSpin], or use one of the
-// package's, such as [Dots] or [Scanner].
+// package's, such as [QuadGap] or [Scanner].
 type Spin struct {
 	// Every is how long each frame shows.
 	Every time.Duration
@@ -137,10 +137,28 @@ func lit(sp Spin, levels ...float64) Spin {
 // Spins one cell wide, made of glyphs that most terminal fonts have. With a
 // [SpinnerStyles.Gradient], they change color over time.
 var (
-	// Dots is a dot that runs around a braille cell: ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏.
+	// QuadGap is a gap that runs around a square of four dots: ⠴ ⠦ ⠖ ⠲. It's
+	// the default. The square is in the middle of the braille cell, so it's
+	// centered beside text, as are the other quads.
+	QuadGap = NewSpin(120*time.Millisecond, "⠴", "⠦", "⠖", "⠲")
+	// QuadPair is two dots that run around the same square as [QuadGap]:
+	// ⠒ ⠰ ⠤ ⠆.
+	QuadPair = NewSpin(120*time.Millisecond, "⠒", "⠰", "⠤", "⠆")
+	// QuadDot is one dot that runs around the same square as [QuadGap]:
+	// ⠂ ⠐ ⠠ ⠄.
+	QuadDot = NewSpin(120*time.Millisecond, "⠂", "⠐", "⠠", "⠄")
+	// QuadFill fills the same square as [QuadGap] a dot at a time, then
+	// empties it: ⠂ ⠒ ⠲ ⠶ ⠴ ⠤ ⠄, then blank.
+	QuadFill = NewSpin(110*time.Millisecond, "⠂", "⠒", "⠲", "⠶", "⠴", "⠤", "⠄", "⠀")
+	// Dots is a few dots that run around the top three rows of a braille
+	// cell: ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏. It sits a little high beside text.
 	Dots = NewSpin(80*time.Millisecond, "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
-	// Braille is a gap that runs around a full braille cell: ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷.
-	Braille = NewSpin(80*time.Millisecond, "⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷")
+	// Snake is a line of four dots that runs around a full braille cell:
+	// ⡇ ⠏ ⠛ ⠹ ⢸ ⣰ ⣤ ⣆.
+	Snake = NewSpin(80*time.Millisecond, "⡇", "⠏", "⠛", "⠹", "⢸", "⣰", "⣤", "⣆")
+	// FullGap is a gap that runs around a full braille cell, the heaviest of
+	// the braille spins: ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷.
+	FullGap = NewSpin(80*time.Millisecond, "⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷")
 	// Line is a line that turns, in plain ASCII: | / - \.
 	Line = NewSpin(110*time.Millisecond, "|", "/", "-", `\`)
 	// Arc is an arc that runs around a circle: ◜ ◠ ◝ ◞ ◡ ◟.
@@ -168,6 +186,9 @@ var (
 	// Points is a lit dot that steps along a row of three, with the other
 	// two dim: ●∙∙ ∙●∙ ∙∙●.
 	Points = points()
+	// Ring is an arc that runs around a circle of braille two cells wide:
+	// ⢎⠀ ⠎⠁ ⠊⠑ ⠈⠱ ⠀⡱ ⢀⡰ ⢄⡠ ⢆⡀.
+	Ring = NewSpin(90*time.Millisecond, "⢎⠀", "⠎⠁", "⠊⠑", "⠈⠱", "⠀⡱", "⢀⡰", "⢄⡠", "⢆⡀")
 	// Orbit is a dot that circles a ring of braille two cells wide, with a
 	// tail fading behind it.
 	Orbit = orbit()

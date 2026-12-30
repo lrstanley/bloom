@@ -108,7 +108,7 @@ func EditableStylesFor(sc style.Scope, look Look, cue Cue) EditableStyles {
 		SaveStyle:   sc.ToneText(style.Success),
 		CancelStyle: sc.Muted(),
 
-		Spinner: feedback.SpinnerStylesFor(sc, feedback.Dots, style.Info),
+		Spinner: feedback.SpinnerStylesFor(sc, feedback.QuadGap, style.Info),
 		Saving:  "saving…", Saved: "✓ saved",
 		SavedStyle: sc.ToneText(style.Success),
 	}

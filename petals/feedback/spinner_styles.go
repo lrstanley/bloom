@@ -64,7 +64,7 @@ type SpinnerStyles struct {
 	Shimmer      time.Duration
 	ShimmerWidth int
 	// Reverse runs the spinner's motion backwards. The spin's frames go from
-	// last to first, so [Dots] turns the other way and a [Wave] travels
+	// last to first, so [QuadGap] turns the other way and a [Wave] travels
 	// left. The gradient flows the other way, and the shimmer sweeps from
 	// the right.
 	Reverse bool
@@ -98,10 +98,10 @@ type SpinnerStyles struct {
 	Motion anim.MotionLevel
 }
 
-// DefaultSpinnerStyles returns the styles of [Dots] in the [style.Primary]
+// DefaultSpinnerStyles returns the styles of [QuadGap] in the [style.Primary]
 // tone, for drawing on sc.
 func DefaultSpinnerStyles(sc style.Scope) SpinnerStyles {
-	return SpinnerStylesFor(sc, Dots, style.Primary)
+	return SpinnerStylesFor(sc, QuadGap, style.Primary)
 }
 
 // SpinnerStylesFor returns the styles of spin in tones, for drawing on sc.

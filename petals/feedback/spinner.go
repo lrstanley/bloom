@@ -88,7 +88,7 @@ type Spinner struct {
 // it's started.
 func NewSpinner(label string) *Spinner {
 	s := &Spinner{label: label, now: time.Now, after: -1}
-	s.look.spin = Dots
+	s.look.spin = QuadGap
 	s.styles = styled.New(s.look.styles)
 	return s
 }
@@ -122,8 +122,8 @@ func (s *Spinner) Label(label string) *Spinner { s.label = label; return s }
 // Text returns the label.
 func (s *Spinner) Text() string { return s.label }
 
-// Spin sets the frames the spinner turns through, such as [Braille] or
-// [Scanner](6). The default is [Dots].
+// Spin sets the frames the spinner turns through, such as [Snake] or
+// [Scanner](6). The default is [QuadGap].
 func (s *Spinner) Spin(sp Spin) *Spinner { s.look.spin = sp; return s.restyle() }
 
 // Tone sets the tone of the spin. Given more than one tone, it colors

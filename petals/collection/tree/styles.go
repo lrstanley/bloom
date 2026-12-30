@@ -170,7 +170,7 @@ func StylesFor(sc style.Scope, guides Guides, look Look, density Density) Styles
 		Icon:         icon,
 		CursorIcon:   cursor,
 		BoldBranches: true,
-		Spinner:      feedback.Dots,
+		Spinner:      feedback.QuadGap,
 		Loading:      sc.ToneText(style.Info),
 		FailedMark:   "✗",
 		Failed:       sc.ToneText(style.Danger),

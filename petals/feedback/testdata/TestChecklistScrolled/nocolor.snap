@@ -1,5 +1,5 @@
-\x1b[1m⠋\x1b[m \x1b[1mGroup\x1b[m                               \x1b[2m0s\x1b[m
-├ \x1b[1m⠋\x1b[m \x1b[1mAlpha\x1b[m                             \x1b[2m0s\x1b[m
+\x1b[1m⠴\x1b[m \x1b[1mGroup\x1b[m                               \x1b[2m0s\x1b[m
+├ \x1b[1m⠴\x1b[m \x1b[1mAlpha\x1b[m                             \x1b[2m0s\x1b[m
 │   │ \x1b[2mline 20 of what it printed, long \x1b[m 
 │   │ \x1b[2menough to wrap                   \x1b[m 
 │   │ \x1b[2mline 21 of what it printed, long \x1b[m┃
