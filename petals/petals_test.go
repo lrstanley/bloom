@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/chart"
+	"bloomfx.dev/petals/chart/treemap"
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/files"
 	"bloomfx.dev/petals/collection/kv"
@@ -78,6 +79,7 @@ func newMap() *minimap.Map {
 
 func looks() map[string]look {
 	services := []string{"api", "web"}
+	sizes := treemap.Item{Text: "all", Children: []treemap.Item{{Text: "a", Value: 3}, {Text: "b", Value: 1}}}
 	column := func() table.Column[string] {
 		return table.NewColumn("NAME", func(s string) string { return s })
 	}
@@ -439,6 +441,12 @@ func looks() map[string]look {
 			func() bloom.Child { return chart.NewPlot().Marker(chart.HalfBlock) },
 			func(sc style.Scope) bloom.Child {
 				return chart.NewPlot().Styles(chart.PlotStylesFor(sc, chart.HalfBlock))
+			},
+		},
+		"treemap": {
+			func() bloom.Child { return treemap.New(sizes).Look(treemap.Soft) },
+			func(sc style.Scope) bloom.Child {
+				return treemap.New(sizes).Styles(treemap.StylesFor(sc, treemap.Soft))
 			},
 		},
 		"picture": {

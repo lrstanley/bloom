@@ -100,3 +100,32 @@ func TestInk(t *testing.T) {
 		})
 	}
 }
+
+func TestReadable(t *testing.T) {
+	t.Parallel()
+	black, white := lipgloss.Color("#101010"), lipgloss.Color("#f0f0f0")
+	for bg, want := range map[string]color.Color{"#ffe060": black, "#303060": white} {
+		for _, in := range [][]color.Color{{black, white}, {white, black}} {
+			if got := Readable(lipgloss.Color(bg), in...); got != want {
+				t.Errorf("on %s: got %v, want %v", bg, got, want)
+			}
+		}
+	}
+}
+
+func TestLegible(t *testing.T) {
+	t.Parallel()
+	page, text := lipgloss.Color("#1a1b26"), lipgloss.Color("#c0caf5")
+	red := lipgloss.Color("#f7768e")
+	if got := Legible(page, red, text); !Same(got, red) {
+		t.Errorf("a color that's easy to see became %v", got)
+	}
+	for _, c := range []color.Color{page, lipgloss.Color("#2f3549"), lipgloss.Color("#553340")} {
+		if got := contrast(luminance(Legible(page, c, text)), luminance(page)); got < legible {
+			t.Errorf("%v has a contrast of %.1f, want at least %d", c, got, legible)
+		}
+	}
+	if got := Legible(page, page, page); !Same(got, page) {
+		t.Errorf("without anything to see, got %v", got)
+	}
+}

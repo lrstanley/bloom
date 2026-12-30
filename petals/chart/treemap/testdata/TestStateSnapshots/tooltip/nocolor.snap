@@ -1,0 +1,14 @@
+╭─ \x1b[1mdutch/\x1b[m  \x1b[2m298k\x1b[m ───────────────────────╮
+┝ \x1b[1mcache/\x1b[m \x1b[2m137k\x1b[m \x1b[1m━━━━┳━━━━━━━━━━┳\x1b[m \x1b[1msrc/\x1b[m \x1b[1m━━━\x1b[m┥
+├\x1b[1m─────────────────┨\x1b[m          \x1b[1m┠─────────\x1b[m┤
+│                 \x1b[1m┃\x1b[m          \x1b[1m┃\x1b[m         │
+│                 \x1b[1m┃\x1b[m          \x1b[1m┃\x1b[m \x1b[1mviews/\x1b[m  │
+│    \x1b[1mab12.bin\x1b[m     \x1b[1m┃\x1b[m \x1b[1mlogo.png\x1b[m \x1b[1m┃\x1b[m   \x1b[2m35k\x1b[m   │
+│       \x1b[2m84k\x1b[m     ╭───────────╮\x1b[1m┃\x1b[m         │
+│               │ \x1b[1mstore.go\x1b[m  │\x1b[1m┣━━━━━┱───\x1b[m┤
+│               │ \x1b[2msrc/\x1b[m      │\x1b[1m┃\x1b[7mstor…\x1b[27m┃\x1b[m   │
+├\x1b[1m─────────────┬─\x1b[m│ 12k · 21% │\x1b[1m┃\x1b[22;7m 12k \x1b[27;1m┃\x1b[m   │
+│  \x1b[1mcd34.bin\x1b[m   \x1b[1m│\x1b[m ╰───────────╯\x1b[1m┻━━━━━┻\x1b[22;2m┳━━\x1b[m┥
+│     \x1b[2m41k\x1b[m     \x1b[1m│\x1b[m   \x1b[1m┃\x1b[m     \x1b[1mgo.sum\x1b[m      \x1b[2m┃\x1b[22;1m+2\x1b[m│
+│             \x1b[1m│\x1b[m   \x1b[1m┃\x1b[m       \x1b[2m38k\x1b[m       \x1b[2m┃\x1b[m  │
+╰─────────────┴───┸─────────────────┸──╯

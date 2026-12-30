@@ -1,0 +1,14 @@
+ \x1b[1mdutch/\x1b[m  \x1b[2m298k\x1b[m                                               
+ \x1b[1mcache/\x1b[m \x1b[2m137k\x1b[m                \x1b[7m▏\x1b[1m                      \x1b[22m▏\x1b[1m        \x1b[m
+\x1b[1;7m┏━━━━━━━━━━━━━━━┓\x1b[22m▏\x1b[1m          \x1b[22m▏\x1b[1mlogo.png              \x1b[22m▏\x1b[1mgo.sum  \x1b[m
+\x1b[1;7m┃ab12.bin       ┃\x1b[22m▏\x1b[1mcd34.bin  \x1b[22m▏61k\x1b[1m                   \x1b[22m▏38k\x1b[1m     \x1b[m
+\x1b[1;7m┃\x1b[22m84k\x1b[1m            ┃\x1b[22m▏41k\x1b[1m       \x1b[22m▏\x1b[1m                      \x1b[22m▏\x1b[1m        \x1b[m
+\x1b[1;7m┃               ┃\x1b[22m▏\x1b[1m          \x1b[22m▏\x1b[1m                      \x1b[22m▏\x1b[1m        \x1b[m
+\x1b[1;7m┃               ┃\x1b[22m▏\x1b[1m          \x1b[22m▏\x1b[1m                      \x1b[22m▏\x1b[1m        \x1b[m
+\x1b[1;7m┃               ┃\x1b[22m▏\x1b[1m          \x1b[22m▏▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏\x1b[1m        \x1b[m
+\x1b[1;7m┃               ┃\x1b[22m▏\x1b[1m          \x1b[m \x1b[1msrc/\x1b[m \x1b[2m56k\x1b[m              \x1b[7m▏\x1b[1m        \x1b[m
+\x1b[1;7m┃               ┃\x1b[22m▏\x1b[1m          \x1b[22m▏\x1b[1m             \x1b[22m▏\x1b[1m        \x1b[22m▏\x1b[1m        \x1b[m
+\x1b[1;7m┃               ┃\x1b[22m▏▁▁▁▁▁▁▁▁▁▁▏\x1b[1mviews/       \x1b[22m▏\x1b[1mstore.… \x1b[22m▏\x1b[1m        \x1b[m
+\x1b[1;7m┃               ┃\x1b[22m▏\x1b[1m          \x1b[22m▏35k\x1b[1m          \x1b[22m▏▁▁▁▁▁▁▁▁▏▁▁▁▁▁▁▁▁\x1b[m
+\x1b[1;7m┃               ┃\x1b[22m▏\x1b[1mef56.bin  \x1b[22m▏\x1b[1m             \x1b[22m▏\x1b[1mmain.go \x1b[22m▏\x1b[1mREAD… \x1b[22m▏\x1b[1m \x1b[m
+\x1b[1;7m┗━━━━━━━━━━━━━━━┛\x1b[22m▏\x1b[1m          \x1b[22m▏\x1b[1m             \x1b[22m▏\x1b[1m        \x1b[22m▏\x1b[1m      \x1b[22m▏\x1b[1m \x1b[m

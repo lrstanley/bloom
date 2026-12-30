@@ -10,7 +10,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
-	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/cells"
 	"bloomfx.dev/petals/internal/drawfocus"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -119,7 +119,7 @@ func (p *painter) Draw(scr uv.Screen, area uv.Rectangle) {
 		if glyph == "" {
 			return
 		}
-		cell = uv.Cell{Content: glyph, Width: 1, Style: cellStyle(look)}
+		cell = uv.Cell{Content: glyph, Width: 1, Style: cells.Style(look)}
 		scr.SetCell(area.Min.X+x, area.Min.Y+y, &cell)
 	}
 	for y := range h {
@@ -186,7 +186,7 @@ func (p *painter) text(scr uv.Screen, area image.Rectangle, pl plan) {
 	}
 	// Dots without a background keep the one under them, so the fill goes first.
 	var cell uv.Cell
-	if fill := cellStyle(st.InSight).Bg; fill != nil {
+	if fill := cells.Style(st.InSight).Bg; fill != nil {
 		for y := pl.from; y < pl.to; y++ {
 			for x := area.Min.X; x < area.Max.X; x++ {
 				cell = uv.Cell{Content: " ", Width: 1, Style: uv.Style{Bg: fill}}
@@ -202,7 +202,7 @@ func (p *painter) text(scr uv.Screen, area image.Rectangle, pl plan) {
 		if g, _ := m.marked(pl.cell(y)); g != nil {
 			_, look = st.mark(g)
 		}
-		attrs := cellStyle(look).Attrs
+		attrs := cells.Style(look).Attrs
 		if attrs == 0 {
 			continue
 		}
@@ -214,28 +214,4 @@ func (p *painter) text(scr uv.Screen, area image.Rectangle, pl plan) {
 			}
 		}
 	}
-}
-
-// cellStyle returns the colors and the attributes of st for a cell.
-func cellStyle(st lipgloss.Style) uv.Style {
-	var out uv.Style
-	if c := st.GetForeground(); style.HasColor(c) {
-		out.Fg = c
-	}
-	if c := st.GetBackground(); style.HasColor(c) {
-		out.Bg = c
-	}
-	if st.GetBold() {
-		out.Attrs |= uv.AttrBold
-	}
-	if st.GetFaint() {
-		out.Attrs |= uv.AttrFaint
-	}
-	if st.GetItalic() {
-		out.Attrs |= uv.AttrItalic
-	}
-	if st.GetReverse() {
-		out.Attrs |= uv.AttrReverse
-	}
-	return out
 }

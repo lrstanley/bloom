@@ -1,0 +1,14 @@
+\x1b[90m╭─\x1b[m \x1b[1mdutch/\x1b[m  \x1b[2m298k\x1b[m \x1b[90m───────────────────────────────────────────╮\x1b[m
+\x1b[90m┝\x1b[m \x1b[34;1mcache/\x1b[m \x1b[2m137k\x1b[m \x1b[34m━━━━━━━━━━━━━\x1b[32m┳━━━━━━━━━━━━━━━━━━━━━━\x1b[35m┳━━━━━━━━\x1b[90m┥\x1b[m
+\x1b[90m├\x1b[34m────────────────┬─────────\x1b[32m┨\x1b[m                      \x1b[35m┃\x1b[m        \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[34m│\x1b[m         \x1b[32m┃\x1b[m       \x1b[1mlogo.png\x1b[m       \x1b[35m┃\x1b[m        \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m             \x1b[90m┏━\x1b[m \x1b[2m‹ \x1b[22;1msrc/\x1b[m  \x1b[2m56k\x1b[m \x1b[90m━━━━━━━━━━━━━━━━━━━━━┻━━━\x1b[35m┓\x1b[m    \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m             \x1b[34;1m┣━━━━━━━━━━━━━━┳\x1b[22m━━━━━━━━━\x1b[35m┳━━━━━━━━━━━━━━┫\x1b[39;1msum\x1b[m \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m             \x1b[34;1m┃\x1b[39;22;7m              \x1b[34;27;1m┃\x1b[m         \x1b[35m┃\x1b[m              \x1b[35m┃\x1b[39;2mk\x1b[m   \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m    \x1b[1mab12.bin\x1b[m \x1b[34;1m┃\x1b[39;22;7m              \x1b[34;27;1m┃\x1b[m         \x1b[35m┃\x1b[m   \x1b[1mstore.go\x1b[m   \x1b[35m┃\x1b[m    \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m      \x1b[2m84k\x1b[m    \x1b[34;1m┃\x1b[39;22;7m   \x1b[1mtable.go\x1b[22m   \x1b[34;27;1m┃\x1b[m \x1b[1mtree.go\x1b[m \x1b[35m┃\x1b[m     \x1b[2m12k\x1b[m      \x1b[35m┃\x1b[m    \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m             \x1b[34;1m┃\x1b[39;22;7m     21k      \x1b[34;27;1m┃\x1b[m   \x1b[2m14k\x1b[m   \x1b[35m┃\x1b[m              \x1b[35m┃\x1b[m    \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m             \x1b[34;1m┃\x1b[39;22;7m              \x1b[34;27;1m┃\x1b[m         \x1b[33m┣━━━━━━━━━━━━━━\x1b[35m┫\x1b[m    \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m             \x1b[34;1m┃\x1b[39;22;7m              \x1b[34;27;1m┃\x1b[m         \x1b[33m┃\x1b[m   \x1b[1mmain.go\x1b[m    \x1b[36m┣\x1b[31m┳━━━\x1b[90m┥\x1b[m
+\x1b[90m│\x1b[m             \x1b[34;1m┃\x1b[39;22;7m              \x1b[34;27;1m┃\x1b[m         \x1b[33m┃\x1b[m     \x1b[2m9000\x1b[m     \x1b[36m┃\x1b[31m┃\x1b[m   \x1b[90m│\x1b[m
+\x1b[90m╰─────────────\x1b[34;1m┺━━━━━━━━━━━━━━┹\x1b[90;22m─────────┸──────────────┸┸───╯\x1b[m

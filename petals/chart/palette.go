@@ -23,10 +23,7 @@ func PenFor(sc style.Scope, tone style.Tone) Pen {
 		return Pen{}
 	}
 	p := Pen{Color: c, Fill: c}
-	bg := sc.Fill().GetBackground()
-	if !style.HasColor(bg) {
-		bg = sc.Theme().Palette().Page // the terminal draws it
-	}
+	bg := blend.PageOf(sc)
 	if blend.Mixable(bg, c) {
 		p.Fill = blend.Mix(bg, c, fillMix)
 	} else if soft := sc.Tone(tone, style.Soft, style.Idle).GetBackground(); blend.Mixable(soft) {
@@ -49,7 +46,7 @@ const tellApart = 0.08
 // those.
 func SeriesPens(sc style.Scope) []Pen {
 	var colors []Pen
-	for _, t := range seriesTones(sc) {
+	for _, t := range SeriesTones(sc) {
 		colors = append(colors, PenFor(sc, t))
 	}
 	if len(colors) == 0 {
@@ -67,8 +64,9 @@ func SeriesPens(sc style.Scope) []Pen {
 	return pens
 }
 
-// seriesTones returns the tones of a chart's series, in order.
-func seriesTones(sc style.Scope) []style.Tone {
+// SeriesTones returns the tones that [SeriesPens] has the colors of, in order, for
+// a chart that draws with more than pens. There are none without colors.
+func SeriesTones(sc style.Scope) []style.Tone {
 	// In this order, neighbors have hues far apart with the terminal's 16
 	// colors: blue, yellow, magenta, green, cyan and red.
 	left := []style.Tone{style.Primary, style.Warning, style.Secondary, style.Success, style.Info}

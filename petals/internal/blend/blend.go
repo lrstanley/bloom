@@ -25,6 +25,15 @@ func Tones(sc style.Scope, tones []style.Tone) []color.Color {
 	return out
 }
 
+// PageOf returns the color of what sc draws on, or the theme's guess at it if
+// the terminal draws it.
+func PageOf(sc style.Scope) color.Color {
+	if bg := sc.Fill().GetBackground(); style.HasColor(bg) {
+		return bg
+	}
+	return sc.Theme().Palette().Page
+}
+
 // Mixable reports whether every one of cs is a color with a known value, so
 // that it can be mixed with another. The terminal's 16 colors aren't,
 // because the terminal decides what they look like.
@@ -153,6 +162,21 @@ func Mix(a, b color.Color, t float64) color.Color {
 	case t >= 1:
 		return b
 	}
+	return Between(a, b).At(t)
+}
+
+// Steps are the colors on the way from one color to another.
+type Steps []color.Color
+
+// At returns the color that's t of the way, which is limited to between 0
+// and 1.
+func (s Steps) At(t float64) color.Color {
+	return s[int(math.Round(min(max(t, 0), 1)*float64(len(s)-1)))]
+}
+
+// Between returns the colors from a to b that [Mix] picks from. It's for
+// mixing the same two many times. Both must have a color.
+func Between(a, b color.Color) Steps {
 	key := [2]rgba{channels(a), channels(b)}
 	ramps.mu.Lock()
 	ramp, ok := ramps.m[key]
@@ -168,7 +192,7 @@ func Mix(a, b color.Color, t float64) color.Color {
 		ramps.m[key] = ramp
 	}
 	ramps.mu.Unlock()
-	return ramp[int(math.Round(t*(mixSteps-1)))]
+	return ramp
 }
 
 // Ink returns the color of text on bg that is on its way from color a to
@@ -185,6 +209,35 @@ func Ink(a, b, mixed, bg color.Color) color.Color {
 		return a
 	}
 	return b
+}
+
+// Readable returns whichever of colors is easiest to read on bg. All must be
+// [Mixable].
+func Readable(bg color.Color, colors ...color.Color) color.Color {
+	var best color.Color
+	most, l := 0.0, luminance(bg)
+	for _, c := range colors {
+		if r := contrast(luminance(c), l); r > most {
+			best, most = c, r
+		}
+	}
+	return best
+}
+
+// legible is the least contrast of [Legible], that of WCAG for large text and lines.
+const legible = 3
+
+// Legible returns c as it is if it's easy to see on bg, and otherwise on its way to
+// text, as far as it takes. All must be [Mixable].
+func Legible(bg, c, text color.Color) color.Color {
+	const steps = 8
+	l := luminance(bg)
+	for i := range steps {
+		if m := Mix(c, text, float64(i)/steps); contrast(luminance(m), l) >= legible {
+			return m
+		}
+	}
+	return text
 }
 
 // luminance returns roughly how bright c is, from 0 to 1. It's the relative
