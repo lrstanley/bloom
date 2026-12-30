@@ -138,12 +138,12 @@ func TestMarkGroup(t *testing.T) {
 	if !slices.Equal(sel.Keys, want) {
 		t.Fatalf("OnSelect had %v, want %v", sel.Keys, want)
 	}
-	if screen := u.draw(); !strings.Contains(screen, "3 selected") || !strings.Contains(screen, "■  ▾ eu-west") {
+	if screen := u.draw(); !strings.Contains(screen, "3 selected") || !strings.Contains(screen, "■ ▾ eu-west") {
 		t.Fatalf("not 3 selected, with the heading marked:\n%s", screen)
 	}
 	// Unmarking one of the rows leaves the heading partly marked.
 	u.keys("down", "space")
-	if screen := u.draw(); !strings.Contains(screen, "▪  ▾ eu-west") || !strings.Contains(screen, "2 selected") {
+	if screen := u.draw(); !strings.Contains(screen, "▪ ▾ eu-west") || !strings.Contains(screen, "2 selected") {
 		t.Fatalf("heading not partly marked:\n%s", screen)
 	}
 }
@@ -437,5 +437,40 @@ func TestStickyDetail(t *testing.T) {
 	if !strings.Contains(strings.Split(screen, "\n")[2], "▾ api-gateway") || strings.Contains(screen, "about") ||
 		!strings.Contains(screen, "ledger-sync") {
 		t.Fatalf("want api-gateway at the top, without its details:\n%s", screen)
+	}
+}
+
+func TestGroupAligned(t *testing.T) {
+	t.Parallel()
+
+	// A group's name starts where the first column's title and values do, and
+	// its arrow is where the arrows of rows that open are.
+	sc := style.Default().Scope
+	for name, st := range map[string]Styles{
+		"compact":     StylesFor(sc, Bar, Compact),
+		"comfortable": StylesFor(sc, Bar, Comfortable),
+		"arrow":       StylesFor(sc, Arrow, Compact),
+	} {
+		for _, mode := range []SelectionMode{SelectNone, SelectSingle, SelectMultiple} {
+			for _, opens := range []bool{false, true} {
+				m := newTable().GroupBy(byRegion).Styles(st).Selection(mode)
+				if opens {
+					m.Detail(func(*svc) bloom.Child { return bloom.Text("details") })
+				}
+				screen := newUI(t, m, 64, 24).draw()
+				want, _ := at(screen, "NAME")
+				group, y := at(screen, "eu-west · 3")
+				row, _ := at(screen, "billing-worker")
+				if group != want || row != want {
+					t.Errorf("%s, selection %v, opens %v: the title starts at %d, the group at %d, and the row at %d:\n%s",
+						name, mode, opens, want, group, row, screen)
+				}
+				lines := strings.Split(screen, "\n")
+				arrow := strings.Index(lines[y], "▾")
+				if _, ry := at(screen, "billing-worker"); opens && arrow != strings.Index(lines[ry], "▸") {
+					t.Errorf("%s, selection %v: the arrows aren't in one column:\n%s", name, mode, screen)
+				}
+			}
+		}
 	}
 }

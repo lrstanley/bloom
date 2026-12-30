@@ -118,15 +118,15 @@ func ExampleModel_GroupBy() {
 		GroupBy(func(f fruit) string { return f.Color })
 	fmt.Println(show(t, 24, 9))
 	// Output:
-	//   NAME    WEIGHT
+	//     NAME    WEIGHT
 	// ───────────────────────
 	//   ▾ red · 2
-	// ▎ apple     180g
-	//   cherry      8g
+	// ▎   apple     180g
+	//     cherry      8g
 	//   ▾ yellow · 1
-	//   banana    120g
+	//     banana    120g
 	//   ▾ green · 1
-	//   lime       60g
+	//     lime       60g
 }
 
 // Rows can have other rows inside them, which the first column draws as a

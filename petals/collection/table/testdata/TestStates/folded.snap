@@ -1,12 +1,12 @@
                                                   \x1b[34m1 selected\x1b[m
-    \x1b[1;2mNAME\x1b[m            \x1b[1;2mSTATUS\x1b[m     \x1b[1;2mOWNER\x1b[m  \x1b[1;2mREGION\x1b[m       \x1b[1;2mCPU\x1b[m      
+     \x1b[1;2mNAME\x1b[m            \x1b[1;2mSTATUS\x1b[m     \x1b[1;2mOWNER\x1b[m  \x1b[1;2mREGION\x1b[m       \x1b[1;2mCPU\x1b[m     
 \x1b[90m───────────────────────────────────────────────────────────\x1b[m 
-\x1b[34m▎\x1b[39;1;7m□\x1b[22m  \x1b[1m▸ eu-west · 3\x1b[22m                                          \x1b[m 
- \x1b[34m▪\x1b[m  \x1b[1;2m▾ us-east · 2\x1b[m                                           
- \x1b[90m□\x1b[m  auth-service    \x1b[32mrunning\x1b[m    joel   us-east      34%      
- \x1b[34m■\x1b[m  notifier        \x1b[32mstopped\x1b[m    -      us-east       0%      
- \x1b[90m□\x1b[m  \x1b[1;2m▾ ap-south · 1\x1b[m                                          
- \x1b[90m□\x1b[m  search-index    \x1b[32mdeploying\x1b[m  tomas  ap-south     48%      
+\x1b[34m▎\x1b[39;1;7m□\x1b[22m \x1b[2m▸\x1b[22m \x1b[1meu-west · 3\x1b[22m                                           \x1b[m 
+ \x1b[34m▪\x1b[m \x1b[2m▾\x1b[m \x1b[1;2mus-east · 2\x1b[m                                            
+ \x1b[90m□\x1b[m   auth-service    \x1b[32mrunning\x1b[m    joel   us-east      34%     
+ \x1b[34m■\x1b[m   notifier        \x1b[32mstopped\x1b[m    -      us-east       0%     
+ \x1b[90m□\x1b[m \x1b[2m▾\x1b[m \x1b[1;2map-south · 1\x1b[m                                           
+ \x1b[90m□\x1b[m   search-index    \x1b[32mdeploying\x1b[m  tomas  ap-south     48%     
                                                             
 \x1b[90m───────────────────────────────────────────────────────────\x1b[m 
-    \x1b[2m6 rows\x1b[m                                      \x1b[2mΣ 247%\x1b[m      
+     \x1b[2m6 rows\x1b[m                                      \x1b[2mΣ 247%\x1b[m     

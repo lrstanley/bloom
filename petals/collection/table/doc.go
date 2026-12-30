@@ -74,8 +74,8 @@
 // # Groups
 //
 // [Model.GroupBy] puts rows in groups under headings, in the order the
-// groups first appear. Each heading has an arrow and the number of rows in
-// its group.
+// groups first appear. Each heading has the number of rows in its group, and
+// an arrow left of the columns, so that its name lines up with the rows.
 //
 // The cursor stops on headings. There, enter, z, or a click folds the group
 // to hide its rows, or shows them again. Left folds the group and right

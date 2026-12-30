@@ -326,11 +326,11 @@ func (s *Styles) gutterWidth(mode SelectionMode) int {
 }
 
 // sizes returns the room that the table's own look puts around the values,
-// for the selection mode. opens is set when rows can open, and nested when
-// they have children.
-func (s *Styles) sizes(mode SelectionMode, opens, nested bool) Sizes {
+// for the selection mode. arrows is set when rows can open or are in groups,
+// whose arrows go in the gutter, and nested when they have children.
+func (s *Styles) sizes(mode SelectionMode, arrows, nested bool) Sizes {
 	sz := Sizes{Gutter: s.gutterWidth(mode), Gap: s.sepWidth(), Pad: s.Pad}
-	if aw := s.arrowWidth(); opens && aw > 0 {
+	if aw := s.arrowWidth(); arrows && aw > 0 {
 		if sz.Gutter == ansi.StringWidth(s.Rows.Lead) {
 			sz.Gutter++ // keep the arrow apart from the lead, as the check's space does
 		}

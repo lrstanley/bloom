@@ -39,7 +39,7 @@ func (m *Model[T]) Layout(ctx bloom.Context) bloom.Child {
 	if !m.sh.NoScrollbar && m.rows.Len() > 0 && st.Frame.GetBorderRightSize() == 0 {
 		w--
 	}
-	m.settle(st.sizes(m.mode, m.detail != nil, m.nested()), max(w, 0))
+	m.settle(st.sizes(m.mode, m.detail != nil || m.grouped(), m.nested()), max(w, 0))
 
 	around := shell.Around{Head: m.titles(st), HeadLines: 1}
 	if st.Rule != "" {
@@ -232,27 +232,24 @@ func (m *Model[T]) drawRow(cr *collection.Row, e entry) bloom.Child {
 	return node
 }
 
-// heading draws the heading of group e: the gutter, the arrow that shows
-// whether the group is folded, the group's name, and how many rows it has. r
-// is the collection's row for it.
+// heading draws the heading of group e: the gutter, with the arrow that shows
+// whether the group is folded, then the group's name and how many rows it
+// has. The name lines up with the values of the first column under it. r is
+// the collection's row for the heading.
 func (m *Model[T]) heading(st *Styles, r *collection.Row, e entry) bloom.Child {
 	fill := r.Fill
 	ts := style.Onto(st.Rows.Heading, fill)
 	if r.Cursor && r.Focused {
 		ts = r.Ink.Text.Bold(true)
 	}
-	arrow := pick(r.Expanded, st.Rows.Expanded, st.Rows.Collapsed)
-	if arrow != "" {
-		arrow += " "
-	}
-	text := bloom.Text(arrow + e.group + " · " + strconv.Itoa(e.size)).Style(ts).Truncate()
-	kids := []bloom.Child{bloom.Fixed(m.laid.gutter, m.gutter(st, r, e, fill)), bloom.Fixed(min(st.Pad, 1), nil), bloom.Fill(text)}
+	text := bloom.Text(e.group + " · " + strconv.Itoa(e.size)).Style(ts).Truncate()
+	kids := []bloom.Child{bloom.Fixed(m.laid.gutter, m.gutter(st, r, e, fill)), bloom.Fixed(st.Pad, nil), bloom.Fill(text)}
 	return bloom.Box(fill, bloom.Row(kids...))
 }
 
 // gutter draws the gutter of row r, whose entry is e, on fill. It holds the
-// cursor's lead, the selection's check, and the arrow of a row that can
-// open.
+// cursor's lead, the selection's check, and the arrow of a group's heading or
+// of a row that can open.
 func (m *Model[T]) gutter(st *Styles, r *collection.Row, e entry, fill lipgloss.Style) bloom.Child {
 	rs := &st.Rows
 	parts := make([]bloom.Child, 0, 3)
@@ -288,11 +285,12 @@ func (m *Model[T]) gutter(st *Styles, r *collection.Row, e entry, fill lipgloss.
 	}
 	if aw := m.laid.gutter - st.gutterWidth(m.mode); aw > 0 {
 		var arrow bloom.Child
-		if m.openable(e) {
-			as := pick(r.Cursor && r.Focused, rs.CursorBranchStyle, rs.BranchStyle)
-			arrow = bloom.Text(pick(m.open[r.Key], rs.Expanded, rs.Collapsed)).
-				Style(style.Onto(as, fill).Align(lipgloss.Right)).
-				On(m.openHandlers(r.Key)...)
+		as := style.Onto(pick(r.Cursor && r.Focused, rs.CursorBranchStyle, rs.BranchStyle), fill).Align(lipgloss.Right)
+		switch {
+		case e.row < 0:
+			arrow = bloom.Text(pick(r.Expanded, rs.Expanded, rs.Collapsed)).Style(as)
+		case m.openable(e):
+			arrow = bloom.Text(pick(m.open[r.Key], rs.Expanded, rs.Collapsed)).Style(as).On(m.openHandlers(r.Key)...)
 		}
 		parts = append(parts, bloom.Fixed(aw, arrow))
 	}
