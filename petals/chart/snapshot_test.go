@@ -94,3 +94,28 @@ func TestBarSnapshots(t *testing.T) {
 		}
 	}
 }
+
+func TestLineSnapshots(t *testing.T) {
+	t.Parallel()
+	latency := func() *Plot {
+		return NewPlot(NewSeries("p99", NewLine(wave(90, 340, 0).ys...)), NewSeries("p50", NewLine(wave(90, 120, 2).ys...))).
+			Titles("", "ms").Zoom(ZoomAlong)
+	}
+	for depth, tm := range terminals() {
+		for name, p := range map[string]*Plot{
+			"lines":  latency(),
+			"zoomed": latency().ZoomTo(20, 44),
+			"last":   latency().X(Linear().Last(120)),
+			"steps": NewPlot(NewSeries("pool", NewLine(2, 2, 5, 9, 9, 6, 3, 2).Step(true).Area(true)),
+				NewSeries("limit", NewLine(8, 8, 8, 8, 8, 8, 8, 8)).Tone(style.Danger)),
+			"log": NewPlot(NewSeries("slow", NewPoints(0.05, 2, 0.4, 9, 0.12, 0.7, 0.03).At(3, 1, 7, 5, 2, 9, 6)),
+				NewSeries("all", NewPoints(wave(80, 1, 0).ys...).At(wave(80, 10, 2).ys...).Dots(true))).Y(Log()).Reach(ReachNear),
+		} {
+			t.Run(depth+"-"+name, func(t *testing.T) {
+				t.Parallel()
+				p.aim = aim{by: aimKeys, at: hit{x: 30}}
+				snapshot.RequireEqual(t, tm.render(64, 14, p), snapshot.WithSpinners(true))
+			})
+		}
+	}
+}

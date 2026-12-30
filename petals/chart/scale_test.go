@@ -51,6 +51,7 @@ func TestTicks(t *testing.T) {
 		{"log with little room", Log(), 1, 1e8, 3, "1 1k 1M"},
 		{"log below one", Log(), 0.001, 1, 4, "0.001 0.01 0.1 1"},
 		{"log of less than a decade", Log(), 20, 60, 5, "20 30 40 50 60"},
+		{"log of more than a decade", Log(), 1200, 70_000, 6, "2k 5k 10k 20k 50k"},
 		{"durations", Duration(), 0, 120, 5, "0s 30s 1m 1m30s 2m"},
 		{"short durations", Duration(), 0, 0.02, 5, "0s 5ms 10ms 15ms 20ms"},
 		{"days", Duration(), 0, 4 * day, 5, "0s 1d 2d 3d 4d"},

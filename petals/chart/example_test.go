@@ -25,31 +25,14 @@ func show(c bloom.Child, w, h int) string {
 	return strings.TrimRight(strings.Join(lines, "\n"), "\n")
 }
 
-// line draws a line through its values.
-type line []float64
-
-func (l line) Extent(x, y *chart.Extent) {
-	x.Add(0, float64(len(l)-1))
-	y.Add(l...)
-}
-
-func (l line) Draw(a *chart.Area) {
-	for i, v := range l {
-		if i > 0 {
-			a.Canvas.Line(a.X(float64(i-1)), a.Y(l[i-1]), a.X(float64(i)), a.Y(v), a.Pen)
-		}
-		a.Hit(i, float64(i), v)
-	}
-}
-
-// Two lines on the same axes, whose mark is the line type of this example.
+// Two lines on the same axes.
 func Example() {
-	var in, out line
+	var in, out []float64
 	for i := range 50 {
 		in = append(in, 40+30*math.Sin(float64(i)/8))
 		out = append(out, 20+10*math.Cos(float64(i)/5))
 	}
-	p := chart.NewPlot(chart.NewSeries("in", in), chart.NewSeries("out", out)).
+	p := chart.NewPlot(chart.NewSeries("in", chart.NewLine(in...)), chart.NewSeries("out", chart.NewLine(out...))).
 		Titles("seconds", "MB/s").Axes(chart.AxisX | chart.AxisY)
 	fmt.Println(show(p, 50, 12))
 	// Output:
@@ -65,6 +48,67 @@ func Example() {
 	//     └┬───┬────┬───┬────┬───┬────┬────┬───┬────┬───
 	//      0   5    10  15   20  25   30   35  40   45
 	//                         seconds
+}
+
+// Values that come in one by one. Only the last 30 seconds are in sight.
+func ExampleLine_Push() {
+	load := chart.NewLine().Keep(1000)
+	p := chart.NewPlot(chart.NewSeries("load", load)).
+		X(chart.Time().In(time.UTC).Last(30)).Y(chart.Linear().Range(0, 100))
+	at := time.Date(2026, time.March, 9, 13, 10, 0, 0, time.UTC)
+	for i := range 90 {
+		load.Push(chart.Unix(at.Add(time.Duration(i)*time.Second)), 50+40*math.Sin(float64(i)/6))
+	}
+	fmt.Println(show(p, 50, 9))
+	// Output:
+	// 100 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⣀⣀⣀⣀⣀⣀⣀┈┈┈
+	//     │                             ⢀⡠⠤⠒⠊⠉       ⠉⠑⠒
+	//     │                          ⣀⠤⠊⠁
+	//  50 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⢀⡠⠔⠉┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+	//     │⠤⣀                 ⢀⡠⠔⠊
+	//     │  ⠉⠒⠤⢄⣀⡀      ⣀⣀⠤⠔⠊⠁
+	//   0 ┤       ⠈⠉⠉⠉⠉⠉⠉
+	//     └─┬──────────────┬──────────────┬─────────────
+	//    13:11:00       13:11:10       13:11:20
+}
+
+// Each value stays the same until the next one.
+func ExampleLine_Step() {
+	p := chart.NewPlot(chart.NewSeries("workers", chart.NewLine(2, 2, 5, 9, 4, 4, 3).Step(true)))
+	fmt.Println(show(p, 50, 9))
+	// Output:
+	// 10 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⣀⣀⣀⣀⣀⣀⣀⣀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+	//    │                       ⡇      ⢸
+	//    │                       ⡇      ⢸
+	//  5 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⡤⠤⠤⠤⠤⠤⠤⠤⠇┈┈┈┈┈┈⢸┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+	//    │               ⡇              ⠈⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⢹
+	//    │⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠇
+	//  0 ┤
+	//    └┬──────┬───────┬───────┬──────┬───────┬──────┬
+	//     0      1       2       3      4       5      6
+}
+
+// The duration of requests by their size, both on scales where every power of ten
+// takes the same room.
+func ExamplePoints() {
+	sizes := []float64{120, 90_000, 2_500, 700, 14_000, 400_000, 1_100, 33_000}
+	durations := []float64{0.002, 0.31, 0.02, 0.004, 0.09, 2.4, 0.3, 0.12}
+	p := chart.NewPlot(chart.NewSeries("requests", chart.NewPoints(durations...).At(sizes...))).
+		X(chart.Log()).Y(chart.Log()).Titles("bytes", "seconds").Reach(chart.ReachNear)
+	fmt.Println(show(p, 50, 12))
+	// Output:
+	// seconds
+	//      │
+	//      │                                           ●
+	//    1 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+	//      │            ●                 ●    ●
+	//      │                         ●
+	// 0.01 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈●┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+	//      │         ●
+	//      │●
+	//      └───────────┬───────────┬────────────┬───────
+	//                  1k         10k          100k
+	//                          bytes
 }
 
 // Bars of two series for each day, side by side.

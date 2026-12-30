@@ -93,6 +93,8 @@ type barGroup struct {
 
 	written []written // the values so far
 	crowded bool      // one is too wide, or two touch
+
+	lo, hi float64 // the places in sight
 }
 
 // written is the value of a bar, and the cells it takes.
@@ -172,27 +174,35 @@ func (g *barGroup) arrange() {
 	}
 }
 
-// extent adds what the bars cover.
+// extent adds what the bars cover, and along them only what the bars in sight do.
 func (g *barGroup) extent(x, y *Extent) {
 	if g.sideways {
 		x, y = y, x
 	}
+	g.lo, g.hi = x.Within()
 	for _, ps := range g.pieces {
 		for _, p := range ps {
 			if !math.IsNaN(p.to) {
 				x.Add(p.at-g.step/2, p.at+g.step/2)
+			}
+			if g.shows(p) {
 				y.Add(0, p.to)
 			}
 		}
 	}
 }
 
-// farthest returns the highest and the lowest end of a bar, or 0.
+// shows reports whether p is a bar in sight.
+func (g *barGroup) shows(p piece) bool {
+	return !math.IsNaN(p.to) && p.at+g.step/2 > g.lo && p.at-g.step/2 < g.hi
+}
+
+// farthest returns the highest and the lowest end of a bar in sight, or 0.
 func (g *barGroup) farthest() [2]float64 {
 	var lo, hi float64
 	for _, ps := range g.pieces {
 		for _, p := range ps {
-			if !math.IsNaN(p.to) {
+			if g.shows(p) {
 				lo, hi = min(lo, p.to), max(hi, p.to)
 			}
 		}

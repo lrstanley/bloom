@@ -111,6 +111,7 @@ func (c *Canvas) bar(lane, width, from, to int, p paint) {
 				cell = i*c.cols + at/eighths
 			}
 			l.parts[cell*eighths+at%eighths] = ink
+			c.owners[cell] = c.series
 		}
 	}
 }

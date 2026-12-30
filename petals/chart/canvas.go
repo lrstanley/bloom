@@ -44,10 +44,16 @@ type Canvas struct {
 	// has behind added if [Canvas.Fill] drew it.
 	dots, top []uint16
 	inks      []color.Color
-	lines     []bool // whether each ink drew more than fills
+	known     map[color.Color]uint16 // the ink of each color
+	lines     []bool                 // whether each ink drew more than fills
 
 	// points has the shape in each cell, if there is one.
 	points []point
+
+	// owners has the series that last drew in each cell, other than fills, plus
+	// one, or 0 for none. series is the one that draws now.
+	owners []uint16
+	series uint16
 
 	bars barLayer
 }
@@ -84,11 +90,15 @@ func (c *Canvas) Reset(cols, rows int, m Marker) {
 	n := c.cols * c.rows
 	c.top = slices.Grow(c.top[:0], n)[:n]
 	c.points = slices.Grow(c.points[:0], n)[:n]
+	c.owners = slices.Grow(c.owners[:0], n)[:n]
 	c.dots = slices.Grow(c.dots[:0], n*c.across*c.down)[:n*c.across*c.down]
 	clear(c.top)
 	clear(c.points)
+	clear(c.owners)
+	c.series = 0
 	clear(c.dots)
 	clear(c.inks)
+	clear(c.known)
 	c.inks, c.lines = c.inks[:0], c.lines[:0]
 	c.bars.reset()
 }
@@ -110,24 +120,31 @@ func (c *Canvas) ink(col color.Color) uint16 {
 	case !reflect.TypeOf(col).Comparable():
 		col = color.RGBA64Model.Convert(col)
 	}
-	// There are few inks, and the last one is the likeliest.
-	for i, ink := range slices.Backward(c.inks) {
-		if ink == col {
-			return uint16(i + 1) //nolint:gosec // limited below
+	last := len(c.inks)
+	if last > 0 && c.inks[last-1] == col { // which is the likeliest
+		return uint16(last) //nolint:gosec // limited below
+	}
+	if ink, ok := c.known[col]; ok {
+		return ink
+	}
+	if last < behind-1 {
+		if c.known == nil {
+			c.known = map[color.Color]uint16{}
 		}
-	}
-	if len(c.inks) < behind-1 {
+		last++
 		c.inks, c.lines = append(c.inks, col), append(c.lines, false)
+		c.known[col] = uint16(last) //nolint:gosec // limited above
 	}
-	return uint16(len(c.inks)) //nolint:gosec // limited above
+	return uint16(last) //nolint:gosec // limited above
 }
 
 // set draws the dot at x, y, which must be on the canvas.
 func (c *Canvas) set(x, y int, ink uint16) {
+	cell := y/c.down*c.cols + x/c.across
 	if ink&behind == 0 {
 		c.lines[ink-1] = true
+		c.owners[cell] = c.series
 	}
-	cell := y/c.down*c.cols + x/c.across
 	if p := &c.points[cell]; p.ink != 0 && p.ink != ink && ink&behind == 0 {
 		*p = point{}
 	}
@@ -155,12 +172,27 @@ func (c *Canvas) Point(x, y float64, pen Pen) {
 	col, _, ok := span(x, x, w)
 	row, _, ok2 := span(y, y, h)
 	if ok && ok2 {
-		c.points[row/c.down*c.cols+col/c.across] = point{ink: c.ink(pen.Color), shape: pen.Shape}
+		cell := row/c.down*c.cols + col/c.across
+		c.points[cell] = point{ink: c.ink(pen.Color), shape: pen.Shape}
+		c.owners[cell] = c.series
 	}
 }
 
 // pointed reports whether there's a shape in a cell, which must be on the canvas.
 func (c *Canvas) pointed(cell image.Point) bool { return c.points[cell.Y*c.cols+cell.X].ink != 0 }
+
+// ownerAt returns the series that's drawn at a cell, or right beside it, since
+// lines are thin. It's -1 if there's none.
+func (c *Canvas) ownerAt(x, y int) int {
+	for _, by := range [...]image.Point{{}, {Y: -1}, {Y: 1}, {X: -1}, {X: 1}} {
+		if p := by.Add(image.Pt(x, y)); p.In(image.Rect(0, 0, c.cols, c.rows)) {
+			if o := c.owners[p.Y*c.cols+p.X]; o != 0 {
+				return int(o) - 1
+			}
+		}
+	}
+	return -1
+}
 
 // At reports whether there's a dot at x, y, and its color.
 func (c *Canvas) At(x, y int) (col color.Color, ok bool) {

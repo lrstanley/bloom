@@ -38,20 +38,11 @@ func (m *Plot) find(out []hit) []hit {
 			}
 		}
 	}
-	best, least := -1, math.Inf(1)
-	for i := range d.area.hits {
-		h := &d.area.hits[i]
-		if !d.inSight(h) {
-			continue
-		}
-		if dist := m.distance(h, at); dist < least {
-			best, least = i, dist
-		}
-	}
-	if best < 0 {
+	best, least := d.nearest(func(h *hit) float64 { return m.distance(h, at) })
+	if best == nil {
 		return out
 	}
-	first, main := d.area.hits[best], d.main
+	first, main := *best, d.main
 	if m.reach == ReachNear {
 		if m.aim.by == aimPointer && least > near {
 			return out
@@ -77,9 +68,23 @@ func (m *Plot) find(out []hit) []hit {
 	return out
 }
 
-// place returns the value of h on the axis that the data go along.
-func (h *hit) place(main int) float64 {
-	if main == 1 {
+// nearest returns the hit in sight that's the least far away, and how far that is.
+// It's nil if none has a distance.
+func (d *drawn) nearest(distance func(*hit) float64) (best *hit, least float64) {
+	least = math.Inf(1)
+	for i := range d.area.hits {
+		if h := &d.area.hits[i]; d.inSight(h) {
+			if dist := distance(h); dist < least {
+				best, least = h, dist
+			}
+		}
+	}
+	return best, least
+}
+
+// place returns the value of h on an axis, 0 for x or 1 for y.
+func (h *hit) place(axis int) float64 {
+	if axis == 1 {
 		return h.y
 	}
 	return h.x
@@ -89,22 +94,30 @@ func (h *hit) place(main int) float64 {
 // it's the pointer. It's in columns, unless the aim is a value on the axis that
 // the data go along.
 func (m *Plot) distance(h *hit, at [2]float64) float64 {
-	c, main := m.drawn.area.Canvas, m.drawn.main
+	d := &m.drawn
 	switch {
 	case m.reach == ReachColumn && m.aim.by == aimKeys:
-		return math.Abs(h.place(main) - m.aim.at.place(main))
-	case m.reach == ReachColumn:
-		if h.boxed && h.box[main] <= at[main] && at[main] <= h.box[main+2] {
-			return 0
-		}
-		return math.Abs(h.at[main]-at[main]) / float64([2]int{c.across, c.down}[main])
-	case m.aim.by == aimKeys:
+		return math.Abs(h.place(d.main) - m.aim.at.place(d.main))
+	case m.reach == ReachNear && m.aim.by == aimKeys:
 		if a := &m.aim.at; h.series == a.series && h.index == a.index {
 			return -1 // the same datum, wherever it is now
 		}
 		at = m.aim.at.at
 	}
-	return math.Hypot((h.at[0]-at[0])/float64(c.across), 2*(h.at[1]-at[1])/float64(c.down))
+	return d.distance(h, at, m.reach == ReachColumn)
+}
+
+// distance returns how far h is from a place in dots, in columns. If along is set,
+// only the axis that the data go along counts.
+func (d *drawn) distance(h *hit, at [2]float64, along bool) float64 {
+	c, main := d.area.Canvas, d.main
+	if !along {
+		return math.Hypot((h.at[0]-at[0])/float64(c.across), 2*(h.at[1]-at[1])/float64(c.down))
+	}
+	if h.boxed && h.box[main] <= at[main] && at[main] <= h.box[main+2] {
+		return 0
+	}
+	return math.Abs(h.at[main]-at[main]) / float64([2]int{c.across, c.down}[main])
 }
 
 // before reports whether the keys get to a before b.
@@ -122,7 +135,8 @@ func (m *Plot) before(a, b *hit) bool {
 }
 
 // step moves the crosshair to the next data, or to the ones before if back is
-// set. If far is set, it goes to the last or the first.
+// set. If far is set, it goes to the last or the first. In a plot that's zoomed in,
+// it brings them into sight.
 func (m *Plot) step(back, far bool) tea.Cmd {
 	d := &m.drawn
 	var from, to *hit
@@ -137,7 +151,7 @@ func (m *Plot) step(back, far bool) tea.Cmd {
 	last := back != far
 	for i := range d.area.hits {
 		h := &d.area.hits[i]
-		if !d.inSight(h) {
+		if !m.reachable(h) {
 			continue
 		}
 		if from != nil && (back && !m.before(h, from) || !back && !m.before(from, h)) {
@@ -149,6 +163,7 @@ func (m *Plot) step(back, far bool) tea.Cmd {
 	}
 	if to != nil {
 		m.aim = aim{by: aimKeys, at: *to}
+		return m.act(m.reveal(to))
 	}
 	return nil
 }
@@ -178,6 +193,11 @@ func (m *Plot) pick(hits []hit) tea.Cmd {
 func (m *Plot) onMouse(e on.Event) tea.Cmd {
 	if _, ok := e.Msg.(tea.MouseMotionMsg); ok && e.Inside {
 		m.aim = aim{by: aimPointer, cell: [2]int{e.X, e.Y}}
+		if m.onHoverPart != nil {
+			if cmd := m.hover(m.partAt(e.X, e.Y)); cmd != nil {
+				return cmd
+			}
+		}
 	}
 	return on.Pass
 }
@@ -186,7 +206,31 @@ func (m *Plot) onHover(over bool) tea.Cmd {
 	if !over && m.aim.by == aimPointer {
 		m.aim = aim{}
 	}
+	if !over && m.part.Kind != PartLegend {
+		return m.hover(Part{})
+	}
 	return nil
+}
+
+// onName follows the pointer over the names in the legend.
+func (m *Plot) onName(i int, over bool) tea.Cmd {
+	switch {
+	case over:
+		m.over = i
+		return m.hover(m.legendPart(i))
+	case m.over == i:
+		m.over = -1
+	}
+	if m.part.Kind == PartLegend && m.part.Series == i {
+		return m.hover(Part{})
+	}
+	return nil
+}
+
+// toggle hides series i or shows it again, as a click on its name does.
+func (m *Plot) toggle(i int) tea.Cmd {
+	m.Show(i, !m.Shown(i))
+	return m.click(m.legendPart(i))
 }
 
 // onClick picks the data under the pointer. A tap has no motion before it, so
@@ -196,7 +240,16 @@ func (m *Plot) onClick(e on.Event) tea.Cmd {
 	if m.focus == nil {
 		m.focused = true
 	}
-	return m.pick(m.find(nil))
+	hits := m.find(nil)
+	if m.onClickPart != nil {
+		if p := m.partAt(e.X, e.Y); p.Kind != NoPart {
+			if m.onPick == nil || len(hits) == 0 {
+				return m.click(p)
+			}
+			return tea.Batch(m.pick(hits), m.click(p))
+		}
+	}
+	return m.pick(hits)
 }
 
 // handlers returns the plot's key handlers, for while it has focus.
@@ -212,18 +265,31 @@ func (m *Plot) handlers() []key.Handler {
 	step := func(b key.Binding, back, far bool) key.Handler {
 		return key.Do(b, func() tea.Cmd { return m.step(back, far) }).When(func() bool { return m.reach < ReachNone })
 	}
-	return []key.Handler{
+	hs := []key.Handler{
 		step(km.Prev, true, false), step(km.Next, false, false),
 		step(km.First, true, true), step(km.Last, false, true),
 		key.Do(km.SeriesUp, func() tea.Cmd { return m.stepSeries(-1) }).When(m.legendary),
 		key.Do(km.SeriesDown, func() tea.Cmd { return m.stepSeries(1) }).When(m.legendary),
-		key.Do(km.Toggle, func() tea.Cmd { m.Show(m.chosen(), !m.Shown(m.chosen())); return nil }).
+		key.Do(km.Toggle, func() tea.Cmd { return m.toggle(m.chosen()) }).
 			When(func() bool { return m.legendary() && m.chosen() >= 0 }),
 		key.Do(km.Pick, func() tea.Cmd { return m.pick(m.drawn.found) }).
 			When(func() bool { return m.onPick != nil && len(m.drawn.found) > 0 }),
 		key.Do(km.Clear, func() tea.Cmd { m.aim, m.front = aim{}, -1; return nil }).
 			When(func() bool { return m.aim.by != aimNone || m.front >= 0 }),
 	}
+	if m.zoom == NoZoom {
+		return hs
+	}
+	return append(hs,
+		key.Do(km.ZoomIn, func() tea.Cmd { return m.zoomKeys(1 / zoomStep) }),
+		key.Do(km.ZoomOut, func() tea.Cmd { return m.zoomKeys(zoomStep) }).
+			When(func() bool { return m.partial(0) || m.partial(1) }),
+		key.Do(km.Back, func() tea.Cmd { return m.panKeys(-3 * panStep) }).
+			When(func() bool { return m.partial(m.drawn.main) }),
+		key.Do(km.Forward, func() tea.Cmd { return m.panKeys(3 * panStep) }).
+			When(func() bool { return m.partial(m.drawn.main) }),
+		key.Do(km.ResetZoom, m.reset).When(func() bool { _, _, ok := m.Zoomed(); return ok }),
+	)
 }
 
 // HandleKey handles the keys of the plot's [PlotKeyMap] while it has focus, as

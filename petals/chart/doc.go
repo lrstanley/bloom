@@ -4,15 +4,46 @@
 
 // Package chart draws data. Its [Plot] is what charts have in common: scales,
 // axes with ticks, a grid, a legend, and a crosshair that shows the values
-// under the pointer. What it shows are its marks, such as lines or bars, which
-// only say which values they cover and draw themselves.
+// under the pointer. What it shows are its marks, such as lines, points or bars,
+// which only say which values they cover and draw themselves.
 //
 //	m.load = chart.NewPlot(
-//		chart.NewSeries("api", &line{m.api}),
-//		chart.NewSeries("web", &line{m.web}),
+//		chart.NewSeries("api", chart.NewLine(api...).At(times...)),
+//		chart.NewSeries("web", chart.NewLine(web...).At(times...)),
 //	).X(chart.Time()).Titles("", "requests/s").FocusFrom(&m.focus)
 //
 // Place it in a layout like any other child. It fills the room it has.
+//
+// # Lines
+//
+// A [Line] joins values. [Line.Area] fills what's under it, and [Line.Step] draws
+// it as steps. A value that isn't a number leaves a gap. Lines with a hundred
+// thousand values are fine.
+//
+// # Live data
+//
+// [Line.Push] adds a value to the end of a line, and [Line.Keep] limits how many
+// there are. With [Scale.Last], the plot shows only the last of the data, which
+// move on to the left as more come in:
+//
+//	m.cpu = chart.NewLine().Keep(10_000)
+//	m.plot = chart.NewPlot(chart.NewSeries("cpu", m.cpu)).
+//		X(chart.Time().Last((5 * time.Minute).Seconds())).Zoom(chart.ZoomAlong)
+//
+//	case sampleMsg: // in Update
+//		m.cpu.Push(chart.Unix(msg.at), msg.load)
+//
+// With [Plot.Zoom], the user can go back to the older data, which then stay where
+// they are. [Plot.Live] reports whether the plot is at the end, for example to say
+// so in a title.
+//
+// # Zooming
+//
+// [Plot.Zoom] lets the user zoom into the data: with the wheel, around the pointer.
+// A drag moves what's in sight, and so does the wheel sideways or with shift. A
+// double click goes back to the start. With [ZoomAlong], that's along the data, and
+// the other axis fits what's in sight. [ZoomBoth] zooms into both axes, for points.
+// [Plot.ZoomTo] does it from the program, and [Plot.OnZoom] says what the user did.
 //
 // # Bars
 //
@@ -80,10 +111,19 @@
 //
 // # Points
 //
-// [Canvas.Point] draws single values, as in a scatter plot. Each takes a whole
-// cell, whatever the marker, and has the [Shape] of its series: ● ▲ ◆ ■ ✕ ★. So
-// they can be told apart without colors too. A mark of points has a Key method,
-// which puts the shape in the legend (see [Keyed]):
+// [Points] are a mark of single values that aren't joined, as in a scatter plot.
+// They suit [ReachNear], and often a [Log] scale:
+//
+//	chart.NewPlot(chart.NewSeries("requests", chart.NewPoints(durations...).At(sizes...))).
+//		X(chart.Log()).Y(chart.Log()).Reach(chart.ReachNear).Zoom(chart.ZoomBoth)
+//
+// [Points.Color] gives each a color of its own, and [Points.Dots] draws them as
+// small as the marker allows, for thousands of them.
+//
+// Otherwise they're drawn with [Canvas.Point]. Each takes a whole cell, whatever the
+// marker, and has the [Shape] of its series: ● ▲ ◆ ■ ✕ ★. So they can be told apart
+// without colors too. A mark of yours can do the same. Its Key method puts the shape
+// in the legend (see [Keyed]):
 //
 //	a.Canvas.Point(a.X(x), a.Y(y), a.Pen)
 //
@@ -123,6 +163,9 @@
 // other series keep their colors, and the scales fit what's left. Pointing at
 // a name brings its series to the front, and fades the others.
 //
+// [Plot.OnHover] and [Plot.OnClick] are for the parts of the plot: an axis, with the
+// value there, a line or a bar, with its nearest datum, or a name in the legend.
+//
 // # Keys
 //
 // A plot with [Plot.FocusFrom] can do the same with keys (see [PlotKeyMap]):
@@ -136,6 +179,15 @@
 //	plot.toggle       space  hide the series at the front, or show it
 //	plot.pick         enter  pick the data at the crosshair
 //	plot.clear        esc    remove the crosshair, and fade no series
+//
+// With [Plot.Zoom], it also has these. The keys that move the crosshair bring data
+// into sight that aren't.
+//
+//	plot.zoom-in      +            zoom in around the crosshair (also =)
+//	plot.zoom-out     -            zoom out (also _)
+//	plot.back         shift+left   go back to data before (also H)
+//	plot.forward      shift+right  go on to later data (also L)
+//	plot.reset-zoom   0            go back to the start
 //
 // In a plot with [Categories] on the y-axis, the data are one below the other. Up
 // and down, and k and j, then go to the data before and after, and left and

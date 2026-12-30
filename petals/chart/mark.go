@@ -15,7 +15,7 @@ import (
 // Mark is the data of a series, and how it's drawn. A [Plot] does the rest:
 // the scales, the axes, the legend, and finding what's under the pointer.
 //
-// This one draws a line through values at 0, 1, 2 and so on:
+// This one draws a line through values at 0, 1, 2 and so on, as a [Line] does:
 //
 //	type line []float64
 //
@@ -109,7 +109,8 @@ type Area struct {
 	// outside.
 	XScale, YScale Scale
 
-	w, h   int // in dots
+	full   section // of the x-axis, with what's out of sight
+	w, h   int     // in dots
 	series int
 	faded  bool // another series is at the front
 	bars   *barGroup

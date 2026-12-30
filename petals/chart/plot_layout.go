@@ -56,8 +56,13 @@ type drawn struct {
 	plot  image.Rectangle // where the marks are, in cells
 	main  int             // the axis that the data go along: 0 for x, 1 for y
 	found []hit           // the data at the crosshair
-	order []int           // the series from back to front
-	out   string
+	axes  Axes            // the ones that there was room for
+
+	// Of each axis, sight is the part in sight, home the part without zooming, and
+	// full all that there is, which is zero without data.
+	sight, home, full [2]section
+	order             []int // the series from back to front
+	out               string
 
 	behind []color.Color // for over
 }
@@ -81,7 +86,12 @@ func (d *drawn) inBox(h *hit, at [2]float64) bool {
 
 // inSight reports whether h, or a part of its box, is on the canvas.
 func (d *drawn) inSight(h *hit) bool {
-	return h.box[2] > -0.5 && h.box[0] < float64(d.area.w)-0.5 && h.box[3] > -0.5 && h.box[1] < float64(d.area.h)-0.5
+	return d.inSightAlong(0, h) && d.inSightAlong(1, h)
+}
+
+// inSightAlong is inSight for only one axis.
+func (d *drawn) inSightAlong(axis int, h *hit) bool {
+	return h.box[axis+2] > -0.5 && h.box[axis] < float64([2]int{d.area.w, d.area.h}[axis])-0.5
 }
 
 // cellOf returns the cell of h, from the top left of the plot with its axes. The
@@ -97,8 +107,9 @@ func (d *drawn) cellOf(h *hit) image.Point {
 // little room, it leaves out the titles first, then the legend, and then the
 // axes.
 //
-// Layout keeps what it drew, to draw the next frame faster. It doesn't change
-// the plot otherwise. The handlers it makes do, when they run.
+// Layout keeps what it drew, to draw the next frame faster, and carries out the
+// last [Plot.ZoomTo]. It doesn't change the plot otherwise. The handlers it makes
+// do, when they run.
 func (m *Plot) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.Ref(ctx)
 	focused := drawfocus.Visible(ctx, m.Focused(), m.focus)
@@ -148,15 +159,8 @@ func (m *Plot) legendNode(st *PlotStyles) bloom.Child {
 		}
 		text := s.key(pen) + " " + name.Render(s.name)
 		names = append(names, bloom.Text(text).Truncate().ID(m.id.Sub("series").Sub(i)).On(
-			on.Click(func() tea.Cmd { return m.Show(i, !m.Shown(i)).Focus() }),
-			on.Hover(func(over bool) tea.Cmd {
-				if over {
-					m.over = i
-				} else if m.over == i {
-					m.over = -1
-				}
-				return nil
-			}),
+			on.Click(func() tea.Cmd { return tea.Batch(m.Focus(), m.toggle(i)) }),
+			on.Hover(func(over bool) tea.Cmd { return m.onName(i, over) }),
 		))
 	}
 	if m.legend == LegendRight {
@@ -180,10 +184,20 @@ func (m *Plot) body(ctx bloom.Context, st *PlotStyles, focused bool) bloom.Child
 	m.draw(st, focused, w, h)
 	id := m.id.Sub("body")
 	node := bloom.Text(m.drawn.out).NoWrap().ID(id)
-	if m.reach >= ReachNone {
-		return node
+	if m.reach < ReachNone || m.onHoverPart != nil {
+		node = node.On(on.Hover(m.onHover), on.Mouse(m.onMouse))
 	}
-	node = node.On(on.Hover(m.onHover), on.Mouse(m.onMouse), on.ClickAt(m.onClick))
+	if m.reach < ReachNone || m.onClickPart != nil {
+		node = node.On(on.ClickAt(m.onClick))
+	}
+	if m.zoom != NoZoom {
+		node = node.On(on.ScrollAt(m.onWheel), on.Drag(m.onDrag), on.DoubleClick(func() tea.Cmd {
+			if _, _, ok := m.Zoomed(); !ok {
+				return on.Pass
+			}
+			return m.reset()
+		}))
+	}
 	tip := m.tipNode(st)
 	if tip == nil {
 		return node
@@ -312,25 +326,17 @@ func (m *Plot) draw(st *PlotStyles, focused bool, w, h int) {
 	if m.bars.sideways {
 		d.main = 1
 	}
-	xe, ye := m.x.Extent(), m.y.Extent()
 	m.bars.reset()
 	m.bars.label, a.bars = st.Value, &m.bars
 	for i := range m.series {
-		s := &m.series[i]
-		if s.hidden || s.mark == nil {
-			continue
+		if b, ok := m.series[i].mark.(*Bars); ok && !m.series[i].hidden {
+			m.bars.add(i, b)
 		}
-		if b, ok := s.mark.(*Bars); ok {
-			m.bars.add(i, b) // where they go depends on the others
-			continue
-		}
-		s.mark.Extent(&xe, &ye)
 	}
 	m.bars.arrange()
-	m.bars.extent(&xe, &ye)
-	a.XScale, a.YScale = m.x.Fit(xe), m.y.Fit(ye)
-	a.YScale.flip = m.y.kind == categoryScale // so that the first is at the top
+	m.fit()
 	f := m.arrange(st, w, h)
+	d.axes, a.full = f.axes, d.full[0]
 
 	a.Canvas.Reset(d.plot.Dx(), d.plot.Dy(), st.Marker)
 	a.w, a.h = a.Canvas.Size()
@@ -350,6 +356,95 @@ func (m *Plot) draw(st *PlotStyles, focused bool, w, h int) {
 	// Keeping the last string makes an unchanged plot cheaper to compare.
 	if out := d.cells.Render(); out != d.out {
 		d.out = out
+	}
+}
+
+// extents returns what the marks cover on each axis, given what's in sight of the
+// one that the data go along.
+func (m *Plot) extents(sight section) [2]Extent {
+	es := [2]Extent{m.x.Extent(), m.y.Extent()}
+	es[m.drawn.main].within(sight.lo, sight.hi)
+	for i := range m.series {
+		s := &m.series[i]
+		if s.hidden || s.mark == nil {
+			continue
+		}
+		if _, ok := s.mark.(*Bars); !ok { // which are all in m.bars
+			s.mark.Extent(&es[0], &es[1])
+		}
+	}
+	m.bars.extent(&es[0], &es[1])
+	return es
+}
+
+// fit fits the scales to the data, or to the part that's in sight.
+func (m *Plot) fit() {
+	d := &m.drawn
+	main, along := d.main, m.scale(d.main)
+	everything := section{math.Inf(-1), math.Inf(1)}
+	part := along.fixed || along.last > 0 || m.viewOf(main).on || m.asked != nil
+
+	in := everything
+	if part {
+		in = section{in.hi, in.lo} // only how far the data go
+	}
+	es := m.extents(in)
+	home := along.Fit(es[main])
+	all := *along
+	all.last = 0
+	all = all.Fit(es[main])
+	m.show(main, &home, section{min(all.lo, home.lo), max(all.hi, home.hi)})
+	if part {
+		if in = d.sight[main]; m.zoom == ZoomBoth {
+			// The other axis has a zoom of its own, so it stays as it is, with room for
+			// all that this one can go to.
+			if in = d.home[main]; m.viewOf(main).on {
+				in = d.full[main]
+			}
+		}
+		if es = m.extents(in); !es[1-main].any {
+			es = m.extents(everything)
+		}
+	}
+	other := m.scale(1 - main).Fit(es[1-main])
+	if d.area.XScale, d.area.YScale = home, other; main == 1 {
+		d.area.XScale, d.area.YScale = other, home
+	}
+	d.area.YScale.flip = m.y.kind == categoryScale // so that the first is at the top
+}
+
+// show narrows s, the scale of an axis without zooming, to what the user zoomed
+// into. full is all that there is of it.
+func (m *Plot) show(axis int, s *Scale, full section) {
+	d := &m.drawn
+	d.home[axis] = section{s.lo, s.hi}
+	d.full[axis], d.sight[axis] = full, d.home[axis]
+	if s.empty {
+		d.full[axis] = section{}
+		return
+	}
+	if m.asked != nil && axis == d.main {
+		m.look(axis, *m.asked)
+		m.asked = nil
+	}
+	if v := m.viewOf(axis); v.on {
+		d.sight[axis] = v.within(m.whole(axis))
+		*s = s.Range(d.sight[axis].lo, d.sight[axis].hi)
+	}
+}
+
+// settle gives the scale of an axis its ends, once it's known that there's room for
+// about n labels on so many cells.
+func (m *Plot) settle(axis int, s *Scale, n, cells int) {
+	fixed := m.scale(axis).fixed
+	if axis != m.drawn.main {
+		if !fixed {
+			*s = m.valueScale(*s, n, cells)
+		}
+		m.show(axis, s, section{s.lo, s.hi})
+	}
+	if !fixed && !m.viewOf(axis).on {
+		*s = s.even(cells)
 	}
 }
 
@@ -382,9 +477,7 @@ func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 	if m.y.kind == categoryScale {
 		n = max(rows, 1)
 	}
-	if !m.y.fixed {
-		*ys = m.valueScale(*ys, n, rows).even(rows)
-	}
+	m.settle(1, ys, n, rows)
 	f.ys = ys.Ticks(n)
 	if f.axes.Has(AxisY) {
 		if ys.kind == categoryScale {
@@ -405,12 +498,7 @@ func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 	if d.main == 1 {
 		most = max(d.plot.Dx()/10, 2)
 	}
-	if !m.x.fixed {
-		if d.main == 1 {
-			*xs = m.valueScale(*xs, most, d.plot.Dx())
-		}
-		*xs = xs.even(d.plot.Dx())
-	}
+	m.settle(0, xs, most, d.plot.Dx())
 	if f.axes&(AxisX|GridX) != 0 {
 		across, _ := st.Marker.Dots()
 		f.xs = fitTicks(*xs, most, func(ts []Tick) bool {
@@ -517,6 +605,7 @@ func (m *Plot) drawMarks(st *PlotStyles) {
 			pen.Color, pen.Fill = st.Faded.Color, st.Faded.Fill
 		}
 		d.area.Pen, d.area.series = pen, i
+		d.area.Canvas.series = uint16(i + 1) //nolint:gosec // there are far fewer
 		s.mark.Draw(&d.area)
 	}
 	m.bars.show(&d.area)

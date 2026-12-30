@@ -1,0 +1,135 @@
+// Copyright (c) Liam Stanley <liam@liam.sh>. All rights reserved. Use of
+// this source code is governed by the MIT license that can be found in
+// the LICENSE file.
+
+package chart
+
+import (
+	"slices"
+	"sort"
+)
+
+// samples are the values of a [Line] or of [Points], and where each of them is.
+type samples struct {
+	xs, ys []float64 // xs is nil if the values are at 0, 1, 2 and so on
+	keep   int       // the most values, or 0 for no limit
+	gone   int       // how many were dropped
+	late   int       // xs are in order once this many are dropped
+}
+
+// loose reports whether xs aren't in order.
+func (s *samples) loose() bool { return s.gone < s.late }
+
+// check notes whether place i of xs breaks their order.
+func (s *samples) check(i int) {
+	switch {
+	case !finite(s.xs[i]):
+		s.late = s.gone + i + 1
+	case i > 0 && s.xs[i] < s.xs[i-1]:
+		s.late = s.gone + i
+	}
+}
+
+// set replaces the values. It copies them, because push and trim change them.
+func (s *samples) set(ys []float64) {
+	s.ys, s.gone, s.late = append(s.ys[:0], ys...), 0, max(s.late-s.gone, 0)
+	s.trim()
+}
+
+func (s *samples) place(xs []float64) {
+	s.late = 0
+	if xs == nil {
+		s.xs = nil
+		return
+	}
+	if len(xs) == len(s.ys)+s.gone {
+		xs = xs[s.gone:] // the others are those of values that were dropped
+	}
+	s.xs = slices.Clone(xs)
+	for i := range s.xs {
+		s.check(i)
+	}
+	s.trim()
+}
+
+func (s *samples) push(x, y float64) {
+	n := s.len()
+	if s.xs == nil {
+		s.xs = make([]float64, n, n+1)
+		for i := range s.xs {
+			s.xs[i] = float64(s.gone + i)
+		}
+	}
+	s.xs, s.ys = append(s.xs[:n], x), append(s.ys[:n], y)
+	s.check(n)
+	s.trim()
+}
+
+func (s *samples) limit(n int) {
+	s.keep = max(n, 0)
+	s.trim()
+}
+
+// trim drops the first values if there are more than the limit.
+func (s *samples) trim() {
+	n := s.len()
+	if s.keep == 0 || n <= s.keep || s.xs != nil && len(s.xs) != len(s.ys) { // which are still being set
+		return
+	}
+	// An append to what's left copies only that once it needs more memory.
+	drop := n - s.keep
+	s.ys, s.gone = s.ys[drop:], s.gone+drop
+	if s.xs != nil {
+		s.xs = s.xs[drop:]
+	}
+}
+
+func (s *samples) len() int {
+	if s.xs == nil {
+		return len(s.ys)
+	}
+	return min(len(s.xs), len(s.ys))
+}
+
+func (s *samples) x(i int) float64 {
+	if s.xs == nil {
+		return float64(s.gone + i)
+	}
+	return s.xs[i]
+}
+
+// between returns the values from lo to hi, as the index of the first and of the
+// one after the last. If the values aren't in order, that's all of them.
+func (s *samples) between(lo, hi float64) (from, to int) {
+	n := s.len()
+	if s.loose() {
+		return 0, n
+	}
+	from = sort.Search(n, func(i int) bool { return s.x(i) >= lo })
+	return from, from + sort.Search(n-from, func(i int) bool { return s.x(from+i) > hi })
+}
+
+// extent adds the values to x, and to y those that x has in sight.
+func (s *samples) extent(x, y *Extent) {
+	n := s.len()
+	if n == 0 {
+		return
+	}
+	if s.loose() || x.positive {
+		for i := range n {
+			x.Add(s.x(i))
+		}
+	} else {
+		x.Add(s.x(0), s.x(n-1))
+	}
+	lo, hi := x.Within()
+	if lo > hi {
+		return
+	}
+	from, to := s.between(lo, hi)
+	for i := from; i < to; i++ {
+		if at := s.x(i); !s.loose() || lo <= at && at <= hi {
+			y.Add(s.ys[i])
+		}
+	}
+}

@@ -45,8 +45,18 @@ func TestPlot(t *testing.T) {
 	h.Key("y").Wait("100 ┤")
 	beat(1300)
 
+	h.Key("y").Wait("1000 ┤")
+
+	// The wheel zooms in at the pointer, and a drag goes back.
+	h.Wheel(vt.MouseWheelUp, 58, 9, reel.Repeat(5), reel.Delay(demo.Hold(150*time.Millisecond)))
+	beat(500)
+	h.LeftDrag(30, 9, 78, 9).Wait("history")
+	beat(1200)
+	h.Key("0").Wait("live")
+	beat(600)
+
 	// Points and bars.
-	h.Key("p")
+	h.Key("p").Wait("paused")
 	point(8, 26).Wait("812")
 	beat(1000)
 	h.Key("b").Wait("1052")

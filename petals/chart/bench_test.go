@@ -5,6 +5,7 @@
 package chart
 
 import (
+	"image/color"
 	"strconv"
 	"testing"
 
@@ -34,6 +35,51 @@ func BenchmarkPlot(b *testing.B) {
 				i++
 			}
 		})
+	}
+}
+
+// BenchmarkLine measures drawing three lines of the petal's own, and zooming in on
+// a part of them.
+func BenchmarkLine(b *testing.B) {
+	for _, n := range []int{100, 10_000, 100_000} {
+		p := NewPlot(NewSeries("api", NewLine(wave(n, 940, 0).ys...).Area(true)),
+			NewSeries("web", NewLine(wave(n, 410, 2).ys...)), NewSeries("old", NewLine(wave(n, 700, 4).ys...).Step(true)))
+		r := bloom.New()
+		draw := func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(120, 30, p)
+			}
+		}
+		b.Run("all/"+strconv.Itoa(n), draw)
+		p.ZoomTo(float64(n)*0.5, float64(n)*0.5+60)
+		b.Run("zoomed/"+strconv.Itoa(n), draw)
+	}
+}
+
+// BenchmarkPointsColor measures points that each have a color of their own.
+func BenchmarkPointsColor(b *testing.B) {
+	for _, colors := range []int{1, 2, 10_000} {
+		p := NewPlot(NewSeries("", NewPoints(wave(100_000, 940, 0).ys...).Dots(true).Color(func(i int, _ float64) color.Color {
+			i %= colors
+			return color.RGBA{uint8(i), uint8(i >> 8), 0, 255} //nolint:gosec // the low bits
+		})))
+		r := bloom.New()
+		b.Run(strconv.Itoa(colors), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(120, 30, p)
+			}
+		})
+	}
+}
+
+// BenchmarkPush measures a line that new values push on.
+func BenchmarkPush(b *testing.B) {
+	l := NewLine().Keep(10_000)
+	b.ReportAllocs()
+	for i := 0; b.Loop(); i++ {
+		l.Push(float64(i), 1)
 	}
 }
 

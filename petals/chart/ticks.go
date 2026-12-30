@@ -186,12 +186,16 @@ func (s Scale) categoryTicks(n int) []Tick {
 }
 
 // decades returns the ticks of a log scale: powers of ten, with 2 and 5 times
-// each if there's room. It returns nil if the scale covers fewer than two
-// powers, which even steps suit better.
+// each if there's room. It returns nil if the scale covers so little that even steps
+// suit it better.
 func (s Scale) decades(n int) []Tick {
 	from, to := multiples(math.Log10(s.lo), math.Log10(s.hi), 1)
 	count := int(to-from) + 1
 	if count < 2 {
+		// Even steps would all be at the end of a scale that's zoomed in.
+		if out := s.powers(from, to, 1, 1, 2, 5); len(out) >= 3 && len(out) <= n {
+			return out
+		}
 		return nil
 	}
 	if count <= n/2 {

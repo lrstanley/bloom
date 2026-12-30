@@ -34,6 +34,7 @@ type Scale struct {
 	fixed  bool      // Range or Fit set lo and hi
 	empty  bool      // it was fitted to no data at all
 	keep   []float64 // values from Include
+	last   float64   // how much of the end it fits, or 0 for everything
 	format func(v float64) string
 	loc    *time.Location
 	names  []string // of categories
@@ -131,6 +132,22 @@ func (s Scale) Include(vs ...float64) Scale {
 	return s
 }
 
+// Last makes the scale fit only the last span of the data, such as ten minutes
+// with [Time]:
+//
+//	chart.Time().Last((10 * time.Minute).Seconds())
+//
+// As new data come in at the end, the older data move on and out of sight. The
+// scale is as long before there's enough to fill it, so they always move at the
+// same pace. With [Plot.Zoom], the user can go back to what's out of sight.
+// A span of 0 fits all of the data.
+func (s Scale) Last(span float64) Scale {
+	if s.last = 0; finite(span) {
+		s.last = max(span, 0)
+	}
+	return s
+}
+
 // Format sets fn to write a value, for the ticks and for the value under the
 // pointer. By default, numbers are written like 2.5 or 12k, times like 14:05
 // or Mar 4, and durations like 250ms or 1h30m.
@@ -160,6 +177,9 @@ func (s Scale) Fit(e Extent) Scale {
 		s = s.Range(1, 10)
 		s.empty = true
 		return s
+	}
+	if s.last > 0 {
+		lo = hi - s.last
 	}
 	return s.Range(lo, hi)
 }
@@ -240,7 +260,27 @@ type Extent struct {
 	// categories is whether its scale has names, so that bars know which way
 	// they go.
 	categories bool
+
+	limited  bool // from and to are known
+	from, to float64
 }
+
+// Within returns the part of the axis that's in sight, where that's known before
+// the scales are fitted, as when the user has zoomed in. Otherwise it's from
+// negative to positive infinity. A mark should add to the other extent only the
+// values that are in this part, so that the other scale fits what's in sight.
+//
+// lo can be more than hi, which nothing is within. The plot then only wants to
+// know what the mark covers along this axis.
+func (e *Extent) Within() (lo, hi float64) {
+	if !e.limited {
+		return math.Inf(-1), math.Inf(1)
+	}
+	return e.from, e.to
+}
+
+// within limits what the marks add to the other extent.
+func (e *Extent) within(lo, hi float64) { e.limited, e.from, e.to = true, lo, hi }
 
 // Add widens the extent to cover vs. It skips infinite values, those that
 // aren't a number, and those that its scale has no place for.

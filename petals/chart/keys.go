@@ -23,11 +23,16 @@ type PlotKeyMap struct {
 	Pick key.Binding
 	// Clear takes the crosshair and the mark in the legend away.
 	Clear key.Binding
+	// ZoomIn and ZoomOut zoom around the crosshair, or without one, the middle.
+	// Back and Forward move along the data, and ResetZoom goes back to the start.
+	// They're left to the nodes around the plot without [Plot.Zoom].
+	ZoomIn, ZoomOut, Back, Forward, ResetZoom key.Binding
 }
 
 // DefaultPlotKeyMap returns left and right, and h and l, to move the crosshair,
 // home and end to go to the ends, up and down, and k and j, to go through the
-// legend, space to hide or show a series, enter to pick, and esc to clear.
+// legend, space to hide or show a series, enter to pick, and esc to clear. To zoom,
+// it has + and -, shift with left and right, and H and L, to pan, and 0 to reset.
 func DefaultPlotKeyMap() PlotKeyMap {
 	return PlotKeyMap{
 		Prev:       key.New("plot.prev", "previous", "left", "h").WithGroup("move").WithOrder(-1),
@@ -39,6 +44,11 @@ func DefaultPlotKeyMap() PlotKeyMap {
 		Toggle:     key.New("plot.toggle", "show or hide series", "space"),
 		Pick:       key.New("plot.pick", "pick", "enter"),
 		Clear:      key.New("plot.clear", "clear", "esc").WithSecondary(),
+		ZoomIn:     key.New("plot.zoom-in", "zoom", "+", "=").WithHelp("+/-"),
+		ZoomOut:    key.New("plot.zoom-out", "zoom out", "-", "_").WithSecondary(),
+		Back:       key.New("plot.back", "pan back", "shift+left", "H").WithSecondary(),
+		Forward:    key.New("plot.forward", "pan forward", "shift+right", "L").WithSecondary(),
+		ResetZoom:  key.New("plot.reset-zoom", "reset zoom", "0").WithSecondary(),
 	}
 }
 

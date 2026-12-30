@@ -51,7 +51,10 @@ const (
 	NoLegend
 )
 
-var legendNames = [...]string{"top", "bottom", "right", "none"}
+// none is the name of what isn't there.
+const none = "none"
+
+var legendNames = [...]string{"top", "bottom", "right", none}
 
 // String returns the place's name, such as "top".
 func (l Legend) String() string {
@@ -77,7 +80,7 @@ const (
 	ReachNone
 )
 
-var reachNames = [...]string{"column", "near", "none"}
+var reachNames = [...]string{"column", "near", none}
 
 // String returns the reach's name, such as "column".
 func (r Reach) String() string {
@@ -108,12 +111,21 @@ type Plot struct {
 	focus   *bloom.Focus
 	focused bool
 
+	zoom  Zoom
+	views [2]window // of x and y
+	asked *section  // by ZoomTo, since the plot was last drawn
+	drag  *drag     // the one that's going on
+	part  Part      // what's under the pointer
+
 	aim   aim
 	front int // the series that the keys brought to the front, or -1
 	over  int // the series whose name is under the pointer, or -1
 
 	tip    func([]Datum) bloom.Child
 	onPick func([]Datum) tea.Cmd
+	onZoom func(lo, hi float64) tea.Cmd
+
+	onHoverPart, onClickPart func(Part) tea.Cmd
 
 	drawn drawn
 }
@@ -239,6 +251,20 @@ func (m *Plot) Legend(l Legend) *Plot { m.legend = l; return m }
 // [ReachColumn].
 func (m *Plot) Reach(r Reach) *Plot { m.reach = r; m.aim = aim{}; return m }
 
+// Zoom sets which axes the user can zoom into: with the wheel, around the pointer,
+// or with keys. A drag moves the plot, and so does the wheel sideways or with
+// shift. A double click goes back to the start. The default is [NoZoom].
+//
+// The wheel is left to the nodes around the plot while there's nothing to zoom
+// out of. If the scale has a [Scale.Last], the user can also go back to older
+// data (see [Plot.Live]).
+func (m *Plot) Zoom(z Zoom) *Plot {
+	if z != m.zoom {
+		m.zoom, m.drag = z, nil
+	}
+	return m
+}
+
 // EmptyText sets what the plot says when there's no data. The default is "No
 // data".
 func (m *Plot) EmptyText(s string) *Plot { m.empty = s; return m }
@@ -273,6 +299,23 @@ func (m *Plot) Tip(fn func([]Datum) bloom.Child) *Plot { m.tip = fn; return m }
 // OnPick sets fn to run when the user clicks on data, or presses enter with the
 // crosshair on it. Without it, a click is left to the nodes around the plot.
 func (m *Plot) OnPick(fn func([]Datum) tea.Cmd) *Plot { m.onPick = fn; return m }
+
+// OnZoom sets fn to run when the user zooms or pans, with the part of the axis
+// that the data go along that's now in sight. It can load more of the data, or
+// zoom another plot to the same part with [Plot.ZoomTo]. New data that move the
+// plot on don't run it.
+func (m *Plot) OnZoom(fn func(lo, hi float64) tea.Cmd) *Plot { m.onZoom = fn; return m }
+
+// OnHover sets fn to run when another part of the plot comes under the pointer: an
+// axis, a series or a name in the legend. Along a line or an axis, that's each
+// value. It's [NoPart] if there's none.
+func (m *Plot) OnHover(fn func(Part) tea.Cmd) *Plot { m.onHoverPart = fn; return m }
+
+// OnClick sets fn to run when the user clicks on an axis, a series or a name in
+// the legend. A name still hides its series or shows it, before fn runs, also with
+// the key for that. To find data wherever the click is, use [Plot.OnPick]. A plot
+// can have both.
+func (m *Plot) OnClick(fn func(Part) tea.Cmd) *Plot { m.onClickPart = fn; return m }
 
 // FocusFrom makes the plot take its focus from f, the model's focus. The plot
 // is then focused while f has its ID, and with [bloom.WithFocus], tab and
