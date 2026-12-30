@@ -334,6 +334,7 @@ type meta struct {
 	id         ID
 	focusable  bool
 	scope      bool
+	muted      bool // keys go into the node only while the focus is in it; see BoxNode.MuteKeys
 	selectable bool
 	noTip      bool // text cut to fit in the node shows no tooltip; inherited by every box inside it
 	tipOpen    bool // the node's tooltip is pinned open

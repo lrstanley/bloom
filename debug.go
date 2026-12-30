@@ -113,6 +113,9 @@ func (e *engine) debugTree(sb *strings.Builder, i int, clip image.Rectangle, lea
 	if b.meta.scope {
 		attrs = append(attrs, "scope")
 	}
+	if b.meta.muted {
+		attrs = append(attrs, "muted")
+	}
 	if b.meta.cursor != nil {
 		attrs = append(attrs, "cursor")
 	}

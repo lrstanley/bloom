@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // keyPress returns the key press for s, which is written as in a binding.
@@ -1029,6 +1030,83 @@ func TestKeyUnfocusable(t *testing.T) {
 	}
 	if !slices.Contains(ids, "table") || !slices.Contains(ids, "inner") {
 		t.Errorf("Bindings scopes = %v", ids)
+	}
+}
+
+// TestKeyMuted checks a box with [BoxNode.MuteKeys]. What is in it takes keys
+// only while the focus is in it too, and takes the mouse either way.
+func TestKeyMuted(t *testing.T) {
+	t.Parallel()
+	h := newKeyHarness(t)
+	cursor := 0
+	clicked := ""
+	h.layout = func() Child {
+		var rows []Child
+		for i, name := range []string{"a", "b"} {
+			row := Row(
+				Text("x").Keys(h.log.do(kbDel, name+".delete")).On(on.Click(func() tea.Cmd { clicked = name; return nil })),
+				Text("in").ID(ID(name)).Focusable(),
+			)
+			rows = append(rows, Box(lipgloss.NewStyle(), row).MuteKeys(i != cursor).Keys(h.log.do(kbClose, name+".close")))
+		}
+		return Column(rows...).ID("list").Focusable()
+	}
+
+	h.focus.Set("list")
+	h.key("d", "esc")
+	h.want("a.delete", "a.close")
+	cursor = 1
+	h.draw()
+	h.key("d", "esc")
+	h.want("b.delete", "b.close")
+	listed := 0
+	for _, s := range h.r.Bindings() {
+		for _, b := range s.Bindings {
+			if b.ID == kbDel.ID {
+				listed++
+			}
+		}
+	}
+	if listed != 1 {
+		t.Errorf("Bindings lists the key %d times, want 1", listed)
+	}
+
+	// With the focus in a muted box, what is in it takes keys, before the row
+	// under the cursor does.
+	h.focus.Set("a")
+	h.key("d", "esc")
+	h.want("a.delete", "a.close")
+
+	h.r.Update(tea.MouseClickMsg{Button: tea.MouseLeft})
+	h.r.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft})
+	if clicked != "a" {
+		t.Errorf("clicked %q, want the muted a", clicked)
+	}
+}
+
+// TestFrameKeysIn checks that [Frame.KeysIn] returns what [Root.Key] gives keys to
+// inside a focused node, innermost first, without the node's own.
+func TestFrameKeysIn(t *testing.T) {
+	t.Parallel()
+	h := newKeyHarness(t)
+	h.layout = func() Child {
+		return Column(
+			Column(
+				Box(lipgloss.NewStyle(), Text("a").Keys(h.log.do(kbDel, "a"))).Keys(h.log.do(kbDel, "around a")),
+				Box(lipgloss.NewStyle(), Text("b").Keys(h.log.do(kbDel, "muted"))).MuteKeys(true),
+				Row(Text("c").Keys(h.log.do(kbDel, "in a focusable"))).ID("field").Focusable(),
+			).ID("list").Focusable().Keys(h.log.do(kbDel, "own")),
+			Text("d").Keys(h.log.do(kbDel, "outside")),
+		)
+	}
+	h.draw()
+	f := h.r.Frame()
+	for _, k := range f.KeysIn("list") {
+		k.Run()
+	}
+	h.want("a", "around a")
+	if hs := f.KeysIn("nowhere"); hs != nil {
+		t.Errorf("KeysIn of no node = %v", hs)
 	}
 }
 

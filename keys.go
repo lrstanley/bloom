@@ -161,7 +161,7 @@ type keyHintMsg struct {
 //
 // A node that can't take focus, such as a table, a banner or a popup menu,
 // takes keys wherever the focus is, unless it is inside a focusable node
-// that isn't on that path. It joins the path just before the nearest node
+// or a muted box (see [BoxNode.MuteKeys]) that isn't on that path. It joins the path just before the nearest node
 // around it that is on the path. With nothing focused, only nodes like these
 // take keys, and only those inside the topmost modal layer if one is open.
 //
@@ -737,7 +737,7 @@ func (r *Root) keyRoute(f *Frame) keyRoute {
 
 // unfocusable finds the nodes with keys that take them wherever the focus
 // is, such as a table, a banner or a popup menu. These can't take focus, and
-// aren't inside a focusable node that is off the path.
+// aren't in a muted box or inside a focusable node that is off the path.
 //
 // chain is the focused node and the nodes around it, and stop is how many of
 // them ordinary keys reach. The result groups the nodes by where they join
@@ -749,7 +749,7 @@ func (f *Frame) unfocusable(chain []int, stop, modal int) [][]int {
 	joins := make([][]int, stop+1)
 	for _, i := range slices.Backward(f.keyed) {
 		e := &f.entries[i]
-		if e.focusable || e.leaving || slices.Contains(chain, i) || (modal >= 0 && !f.within(i, modal)) {
+		if e.focusable || e.muted || e.leaving || slices.Contains(chain, i) || (modal >= 0 && !f.within(i, modal)) {
 			continue
 		}
 		at := stop
@@ -758,7 +758,7 @@ func (f *Frame) unfocusable(chain []int, stop, modal int) [][]int {
 				at = n
 				break
 			}
-			if f.entries[p].focusable {
+			if f.entries[p].focusable || f.entries[p].muted {
 				at = -1
 				break
 			}
@@ -768,6 +768,33 @@ func (f *Frame) unfocusable(chain []int, stop, modal int) [][]int {
 		}
 	}
 	return joins
+}
+
+// KeysIn returns the key handlers of the nodes inside the node with id that take
+// keys while it has the focus. Those are the nodes that can't take focus
+// themselves, and aren't inside another node that can or in a muted box (see
+// [BoxNode.MuteKeys]). They're in the order that [Root.Key] gives them keys. The
+// node's own handlers aren't among them.
+//
+// Use it in the HandleKey method of a component that shows what the program gives
+// it, so that keys bound there also work in a program that routes keys itself
+// (see [key.Run]):
+//
+//	func (l *List) HandleKey(k tea.KeyPressMsg, f *bloom.Frame) (tea.Cmd, bool) {
+//		return key.Run(k, append(f.KeysIn(l.id), l.handlers()...)...)
+//	}
+//
+// It returns nil when no node has the ID.
+func (f *Frame) KeysIn(id ID) []key.Handler {
+	at := f.index(id)
+	if at < 0 || f.entries[at].leaving {
+		return nil
+	}
+	var out []key.Handler
+	for _, i := range f.unfocusable([]int{at}, 1, -1)[0] {
+		out = append(out, f.keys[i]...)
+	}
+	return out
 }
 
 // keyStep is a handler and its place in the order in which handlers get

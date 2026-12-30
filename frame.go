@@ -24,11 +24,12 @@ type entry struct {
 	block                   image.Rectangle // for a modal layer, the area it blocks events in
 	parent                  int             // index of the nearest ancestor entry, or -1
 	focusable, scope, modal bool
+	muted                   bool // keys go into the node only while the focus is in it
 	hoverable               bool // the node has a hover style
 	selectable              bool
 	cut                     bool // a truncated text node that was cut to fit
 	leaving                 bool // inert, or animating out of a presence, so it takes no events
-	keysOnly                bool // it is an entry only for its key handlers, so the mouse passes through it
+	keysOnly                bool // it is an entry only for keys, so the mouse passes through it
 	list                    ListView
 	isList                  bool
 	vp                      ViewportView
@@ -65,10 +66,10 @@ func (r *renderer) addEntry(i int, vis, clip image.Rectangle, parent int) int {
 	b := &r.boxes[i]
 	e := entry{
 		id: b.meta.id, key: b.key(), rect: b.rect, vis: vis, parent: parent,
-		focusable: b.meta.focusable, scope: b.meta.scope, modal: b.modal,
+		focusable: b.meta.focusable, scope: b.meta.scope, muted: b.meta.muted, modal: b.modal,
 		hoverable: b.meta.hover != nil, selectable: b.meta.selectable,
 	}
-	e.keysOnly = len(b.meta.keys) > 0 && e.id.IsZero() && !b.modal && len(b.meta.handlers) == 0 &&
+	e.keysOnly = (len(b.meta.keys) > 0 || e.muted) && e.id.IsZero() && !b.modal && len(b.meta.handlers) == 0 &&
 		!e.hoverable && !e.selectable && (b.meta.tip == nil || !r.tipsOn)
 	if _, ok := b.child.(ListNode); ok {
 		e.list, e.isList = b.list, true
@@ -118,7 +119,7 @@ func scrollOf(b *box) (at image.Point, ok, sideways bool) {
 // is added while the text is painted, once the text is known to be cut. See
 // [renderer.noteCut].
 func (r *renderer) hasEntry(b *box) bool {
-	return !b.meta.id.IsZero() || b.modal || len(b.meta.handlers) > 0 || len(b.meta.keys) > 0 ||
+	return !b.meta.id.IsZero() || b.modal || b.meta.muted || len(b.meta.handlers) > 0 || len(b.meta.keys) > 0 ||
 		b.meta.hover != nil || b.meta.selectable || (r.tipsOn && b.meta.tip != nil)
 }
 

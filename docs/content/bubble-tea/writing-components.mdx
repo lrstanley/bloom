@@ -346,6 +346,16 @@ and the one key, so it does less:
   takes it first.
 - The bindings are used as the component has them. A keymap given to the root with `WithKeymap` doesn't rebind them.
 
+A component that shows what the program gives it, such as a list with rows of the program's own, can pass along the
+keys bound in there too. [`Frame.KeysIn`](https://pkg.go.dev/bloomfx.dev/bloom#Frame.KeysIn) returns them. Have `HandleKey`
+take the frame, which the parent gets from `m.ui.Frame()`:
+
+```go
+func (l *List) HandleKey(msg tea.KeyPressMsg, frame *bloom.Frame) (tea.Cmd, bool) {
+	return key.Run(msg, append(frame.KeysIn(l.id), l.handlers()...)...)
+}
+```
+
 ## Follow the theme
 
 A component can take its styles from the program's theme, rather than being given them.

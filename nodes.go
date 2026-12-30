@@ -283,6 +283,19 @@ type boxEdge struct {
 // box that is [BoxNode.Opaque].
 func Box(st lipgloss.Style, child Child) BoxNode { return BoxNode{style: st, child: child} }
 
+// MuteKeys sets whether the box keeps keys from what is in it while the focus is
+// elsewhere. Without it, a node that can't take focus takes keys wherever the
+// focus is, or whenever the focusable node around it has the focus (see
+// [Root.Key]). Use it where many parts of a component can bind the same key, and
+// only one of them should get it, such as the row under a list's cursor:
+//
+//	bloom.Box(st, row).MuteKeys(i != m.cursor)
+//
+// Muted keys aren't in [Root.Bindings], so help doesn't list them. A node in the
+// box can still be focused, and then takes keys as it otherwise would. The mouse
+// isn't affected.
+func (n BoxNode) MuteKeys(mute bool) BoxNode { n.muted = mute; return n }
+
 // Theme makes the components in the box draw with sc, which [Context.Theme]
 // then returns to them. Pass the styles for the layer the box is filled
 // with. For example, a list on a panel then shades its rows from the panel's
