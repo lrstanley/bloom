@@ -79,9 +79,10 @@
 //	slow := feedback.NewMetronome().FPS(10)
 //	s := feedback.NewSpinner("Indexing").Metronome(slow)
 //
-// With motion reduced or off, the spin is replaced by a still "…". With
-// motion reduced, it also fades in and out, if colors can be mixed. The time
-// spent still counts up.
+// With motion reduced, a spin one cell wide still turns, because it stays in
+// place. A wider one, such as [Scanner] or [Wave], is replaced by a "…" that
+// fades in and out, if colors can be mixed. With motion off, every spin is
+// replaced by a still "…". The time spent counts up either way.
 //
 // # Progress bars
 //

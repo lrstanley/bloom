@@ -27,9 +27,9 @@ type OutcomeMark struct {
 type SpinnerStyles struct {
 	// Spin holds the frames of the glyph.
 	Spin Spin
-	// Still shows in place of the spin while motion is off or reduced, such
-	// as "…". While motion is reduced, it also fades in and out, if colors
-	// can be mixed.
+	// Still shows in place of the spin, such as "…", while motion is off. It
+	// also does while motion is reduced, for a spin more than one cell wide,
+	// and then fades in and out if colors can be mixed.
 	Still string
 
 	// Glyph draws the cells of the spin that are fully lit, and Dim those
@@ -92,9 +92,10 @@ type SpinnerStyles struct {
 	Succeeded, Failed, Warned, Canceled OutcomeMark
 
 	// Motion is how much the spinner moves. With [anim.Full], it spins. With
-	// [anim.Reduced] and [anim.Off], Still shows in place of the spin. If
-	// the program's level, set with [anim.SetMotion], allows less motion,
-	// that level applies instead.
+	// [anim.Reduced], only a spin one cell wide does, because it turns in
+	// place, and Still shows in place of a wider one. With [anim.Off], Still
+	// shows in place of any spin. If the program's level, set with
+	// [anim.SetMotion], allows less motion, that level applies instead.
 	Motion anim.MotionLevel
 }
 

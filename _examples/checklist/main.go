@@ -23,8 +23,8 @@
 // hides the sub-steps, which fold away on their own once the step is done.
 //
 // v changes the look: boxed, a tree, or plain. m steps the motion down from
-// full to reduced, where the spinners breathe, to off, where they are still,
-// and then back to full.
+// full to reduced, where the spinners still turn, to off, where they are
+// still, and then back to full.
 //
 // Keys: tab, the arrows, enter, page up and down, r runs the pipelines
 // again, v changes the look, m changes the motion, and q or ctrl+c quits.

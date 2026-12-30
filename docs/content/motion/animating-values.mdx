@@ -206,7 +206,8 @@ anim.SetMotion(anim.Reduced) // or anim.Off, or anim.Full, the default
 `anim.Reduced` keeps motion without movement. Values still animate, so things still fade, but layout snaps to
 where it goes rather than gliding, and a node whose effects move its cells, such as `fx.Fly`, `fx.Slide`, and
 `fx.Shake`, fades instead, its other effects still running. An effect declares that it moves cells by having a
-`Moves` method that reports true, as [custom effects](/motion/custom-effects) can.
+`Moves` method that reports true, as [custom effects](/motion/custom-effects) can. Spinners one cell wide keep
+turning, since they stay in place, and wider ones fade in and out instead.
 
 `anim.Off` turns animation off, including layout animation and the copy flash. Animations then jump to where they
 are going. A `Sequence` you play still waits out its `Hold` steps, so a toast is

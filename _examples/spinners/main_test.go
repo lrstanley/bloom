@@ -36,8 +36,8 @@ func TestSpinners(t *testing.T) {
 	h.Key("v").Wait("forward")
 	beat(500)
 
-	// With motion reduced, the spinners stand still and breathe. With it
-	// off, they are still, but their time still counts up.
+	// With motion reduced, the wide spinners stand still and breathe. With it
+	// off, all of them are still, but their time still counts up.
 	h.Key("m").Wait("motion: reduced")
 	beat(1800)
 	h.Key("m").Wait("motion: off")

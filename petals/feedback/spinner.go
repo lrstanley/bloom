@@ -44,7 +44,7 @@ func (o Outcome) String() string {
 }
 
 // breathe is how long one cycle of fading in and out takes, which
-// [SpinnerStyles.Still] does while motion is reduced.
+// [SpinnerStyles.Still] does in place of a wide spin while motion is reduced.
 const breathe = 1600 * time.Millisecond
 
 // breathAt returns how lit a breathing glyph is at el. It goes from floor to

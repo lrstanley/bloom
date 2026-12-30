@@ -252,20 +252,6 @@ func (c *Checklist) mark(d *drawing, state StepState, onFill func(lipgloss.Style
 	return pad(spinGlyph(&sp, Running, true, d.level, el, sp.Spin.Width(), nil))
 }
 
-// spinPace returns how often the glyph of a spinner without a label changes,
-// or 0 if it holds still. A spin that turns changes with each of its frames.
-// If only its gradient flows, or if it breathes because motion is reduced,
-// it changes 15 times a second.
-func spinPace(st *SpinnerStyles, level anim.MotionLevel) time.Duration {
-	switch {
-	case level == anim.Full && st.Spin.Len() > 1 && st.Spin.Every > 0:
-		return st.Spin.Every
-	case level == anim.Full && len(st.Gradient) > 1 && st.Flow > 0, level == anim.Reduced && st.Blend:
-		return time.Second / 15
-	}
-	return 0
-}
-
 // stepTime formats el, how long a step took. A finished step that took under
 // ten seconds is shown to a tenth of a second, such as "0.6s". Any other
 // time is formatted by [formatElapsed], such as "14s" or "1m04s". A running

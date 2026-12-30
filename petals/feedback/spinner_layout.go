@@ -90,20 +90,20 @@ const dotEvery = 400 * time.Millisecond
 //
 //   - A spin that turns changes with each of its frames.
 //   - A gradient that flows, an entrance under way, or a glyph that breathes
-//     because motion is reduced changes 15 times a second.
+//     in place of a wide spin while motion is reduced changes 15 times a
+//     second.
 //   - The ellipsis changes with each dot it adds.
 //   - The time changes each second.
 //
 // It returns 0 if nothing changes.
 func (s *Spinner) pace(st *SpinnerStyles, level anim.MotionLevel, el time.Duration) time.Duration {
-	label := s.label != ""
+	if p := spinPace(st, level); p > 0 {
+		return p
+	}
 	switch {
-	case level == anim.Full && st.Spin.Len() > 1 && st.Spin.Every > 0:
-		return st.Spin.Every
-	case level == anim.Full && (len(st.Gradient) > 1 && st.Flow > 0 || el-s.delay < st.Entrance),
-		level == anim.Reduced && st.Blend:
+	case level == anim.Full && el-s.delay < st.Entrance:
 		return time.Second / 15
-	case level == anim.Full && label && st.Ellipsis:
+	case level == anim.Full && s.label != "" && st.Ellipsis:
 		return dotEvery
 	case s.after >= 0:
 		return time.Second
@@ -225,8 +225,8 @@ func (s *Spinner) glyph(st *SpinnerStyles, level anim.MotionLevel, el time.Durat
 
 // spinGlyph draws the frame of a spin, sw cells wide, that shows after el,
 // or what replaces it. A finished spin is replaced by the mark of outcome.
-// A spin that isn't spinning, or can't move because of level, is replaced
-// by [SpinnerStyles.Still].
+// A spin that isn't spinning, or can't move because of level (see
+// [SpinnerStyles.moves]), is replaced by [SpinnerStyles.Still].
 func spinGlyph(st *SpinnerStyles, outcome Outcome, spinning bool, level anim.MotionLevel, el time.Duration, sw int,
 	enter func(int) bool,
 ) string {
@@ -238,7 +238,7 @@ func spinGlyph(st *SpinnerStyles, outcome Outcome, spinning bool, level anim.Mot
 		sb.WriteString(m.Style.Render(m.Glyph))
 		w = max(w, ansi.StringWidth(m.Glyph))
 		padRight(&sb, w-ansi.StringWidth(m.Glyph))
-	case spinning && level == anim.Full && st.Spin.Len() > 0:
+	case spinning && st.Spin.Len() > 0 && st.moves(level):
 		i := st.Spin.Index(el)
 		if st.Reverse {
 			i = st.Spin.Len() - 1 - i
@@ -256,6 +256,28 @@ func spinGlyph(st *SpinnerStyles, outcome Outcome, spinning bool, level anim.Mot
 		padRight(&sb, w-ansi.StringWidth(st.Still))
 	}
 	return sb.String()
+}
+
+// moves reports whether the spin may move at level. With motion reduced, only
+// a spin one cell wide does: it turns in place, where a wider one moves across
+// its cells.
+func (s *SpinnerStyles) moves(level anim.MotionLevel) bool {
+	return level == anim.Full || level == anim.Reduced && s.Spin.Width() == 1
+}
+
+// spinPace returns how often the glyph of a running spinner changes, or 0 if it
+// holds still. A spin that turns changes with each of its frames.
+// If only its gradient flows, or if it breathes in place of a wide spin while
+// motion is reduced, it changes 15 times a second.
+func spinPace(st *SpinnerStyles, level anim.MotionLevel) time.Duration {
+	moves := st.moves(level)
+	switch {
+	case moves && st.Spin.Len() > 1 && st.Spin.Every > 0:
+		return st.Spin.Every
+	case moves && len(st.Gradient) > 1 && st.Flow > 0, !moves && level == anim.Reduced && st.Blend:
+		return time.Second / 15
+	}
+	return 0
 }
 
 func padRight(sb *strings.Builder, n int) {

@@ -273,27 +273,31 @@ func TestSpinnerDelay(t *testing.T) {
 	}
 }
 
-// With motion reduced or off, the spin is replaced by "…" and doesn't move.
+// With motion off, or reduced for a spin wider than a cell, the spin is
+// replaced by "…" and doesn't move.
 func TestSpinnerStill(t *testing.T) {
 	t.Parallel()
 
-	for _, level := range []anim.MotionLevel{anim.Reduced, anim.Off} {
-		st := SpinnerStylesFor(style.Default().Scope, Dots)
-		st.Motion, st.Ellipsis, st.Shimmer = level, true, time.Second
+	for _, tt := range []struct {
+		level anim.MotionLevel
+		spin  Spin
+	}{{anim.Reduced, Scanner(3)}, {anim.Off, Scanner(3)}, {anim.Off, Dots}} {
+		st := SpinnerStylesFor(style.Default().Scope, tt.spin)
+		st.Motion, st.Ellipsis, st.Shimmer = tt.level, true, time.Second
 		s, tick := clocked("Thinking", st)
 		s.Start()
 		tick(450 * time.Millisecond)
-		if got := line(s, 20); got != "… Thinking…" {
-			t.Errorf("motion %d: %q", level, got)
+		if got, want := line(s, 20), "…"+strings.Repeat(" ", tt.spin.Width())+"Thinking…"; got != want {
+			t.Errorf("motion %d: %q", tt.level, got)
 		}
 		if d := s.metronome().dueIn(); d < parkFor-time.Second {
-			t.Errorf("motion %d: beats in %s, where nothing moves", level, d)
+			t.Errorf("motion %d: beats in %s, where nothing moves", tt.level, d)
 		}
 	}
 
 	// Where colors can be mixed, "…" fades in and out while motion
 	// is reduced.
-	st := SpinnerStylesFor(truecolor(), Dots)
+	st := SpinnerStylesFor(truecolor(), Scanner(2))
 	st.Motion = anim.Reduced
 	s, tick := clocked("", st)
 	s.Start()
@@ -304,6 +308,31 @@ func TestSpinnerStill(t *testing.T) {
 	tick(breathe / 2)
 	if b := bloom.Render(1, 1, s); a == b || ansi.Strip(b) != "…" {
 		t.Errorf("a breath doesn't change its color: %q, then %q", a, b)
+	}
+}
+
+// With motion reduced, a spin one cell wide turns as it does with full motion.
+// The ellipsis and shimmer of its label stay still.
+func TestSpinnerReducedTurns(t *testing.T) {
+	t.Parallel()
+
+	for name, sp := range allSpins() {
+		if sp.Width() != 1 {
+			continue
+		}
+		st := SpinnerStylesFor(truecolor(), sp)
+		st.Motion, st.Ellipsis, st.Shimmer = anim.Reduced, true, time.Second
+		s, tick := clocked("Thinking", st)
+		s.Start()
+		for i := range sp.Len() {
+			if got, want := line(s, 20), sp.Text(i)+" Thinking…"; got != want {
+				t.Errorf("%s: frame %d is %q, want %q", name, i, got, want)
+			}
+			if d := s.metronome().dueIn(); d > sp.Every {
+				t.Errorf("%s: the next beat is in %s, want at most %s", name, d, sp.Every)
+			}
+			tick(sp.Every)
+		}
 	}
 }
 
@@ -486,7 +515,7 @@ func TestSpinnerEntrance(t *testing.T) {
 	st.Motion = anim.Reduced
 	s, _ = clocked("Tuning in", st)
 	s.Start()
-	if got := line(s, 30); got != "… Tuning in" {
+	if got := line(s, 30); got != "⠴ Tuning in" {
 		t.Errorf("reduced motion: %q", got)
 	}
 }

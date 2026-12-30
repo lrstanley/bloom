@@ -15,11 +15,11 @@
 // in a program share their beats. The page is therefore drawn once when they
 // change together, rather than once for each spinner.
 //
-// m steps the motion down from full to reduced, where the spinners stand
-// still and breathe, to off, where they are still, and then back to full. v
-// reverses every spinner, so its frames, its gradient's flow, and its
-// shimmer run backwards. The line at the bottom shows the keys that work
-// now, listed by the help petal.
+// m steps the motion down from full to reduced, where the spinners wider than
+// a cell stand still and breathe, to off, where all of them are still, and
+// then back to full. v reverses every spinner, so its frames, its gradient's
+// flow, and its shimmer run backwards. The line at the bottom shows the keys
+// that work now, listed by the help petal.
 //
 // Keys: r runs the build again, canceling what is left of it, m changes the
 // motion, v reverses the spinners, and q or ctrl+c quits.
