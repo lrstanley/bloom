@@ -142,6 +142,11 @@ func (m *Masked) Prefix(s string) *Masked { m.prefix = s; return m }
 // value amounts to.
 func (m *Masked) Suffix(s string) *Masked { m.suffix = s; return m }
 
+// OnSuffix sets fn to run when [Masked.Suffix] is clicked, for example to open
+// a calendar or a color picker. Without it, or with nil, a click there does
+// nothing but focus the input.
+func (m *Masked) OnSuffix(fn func() tea.Cmd) *Masked { m.onSuffix = fn; return m }
+
 // Stepper sets whether buttons at the end of the field step the segment that
 // keys go to, as the Up and Down keys do.
 func (m *Masked) Stepper(show bool) *Masked { m.stepper = show; return m }

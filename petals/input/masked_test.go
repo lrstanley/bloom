@@ -506,6 +506,35 @@ func TestMaskedMouse(t *testing.T) {
 	hs.want(" _yyy-mm-dd")
 }
 
+// TestMaskedSuffix checks that a click on the suffix runs OnSuffix, and that one on
+// the value doesn't.
+func TestMaskedSuffix(t *testing.T) {
+	var focus bloom.Focus
+	ran := 0
+	in := NewMasked(DateMask()).SetID("date").FocusFrom(&focus).SetValue("2026-11-28").
+		Suffix("▦").OnSuffix(func() tea.Cmd { ran++; return nil })
+	hs := newMaskedHarness(t, in, bloom.WithFocus(&focus))
+	hs.want(" 2026-11-28                 ▦")
+	click := func(x int) {
+		hs.send(tea.MouseClickMsg{X: x, Y: 0, Button: tea.MouseLeft}, tea.MouseReleaseMsg{X: x, Y: 0, Button: tea.MouseLeft})
+	}
+	click(7)
+	if ran != 0 {
+		t.Fatal("a click on the value ran OnSuffix")
+	}
+	focus.Clear()
+	click(28)
+	if ran != 1 || !focus.Is("date") {
+		t.Fatalf("ran %d times, the focus is on %q", ran, focus.Current())
+	}
+	in.Disabled(true)
+	hs.draw()
+	click(28)
+	if ran != 1 {
+		t.Fatal("OnSuffix ran in a disabled input")
+	}
+}
+
 // TestMaskedFocus checks that leaving the input tidies what's typed, and that
 // coming back starts from the first segment.
 func TestMaskedFocus(t *testing.T) {

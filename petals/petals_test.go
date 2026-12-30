@@ -24,6 +24,7 @@ import (
 	"bloomfx.dev/petals/content/data"
 	"bloomfx.dev/petals/content/timeline"
 	"bloomfx.dev/petals/control"
+	"bloomfx.dev/petals/control/colors"
 	"bloomfx.dev/petals/control/datetime"
 	"bloomfx.dev/petals/control/dropdown"
 	"bloomfx.dev/petals/control/toolbar"
@@ -130,6 +131,16 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return toolbar.New(toolbar.Item{Label: "one", Kind: menu.Radio, On: true}, toolbar.Item{Label: "two"}).
 					Styles(toolbar.StylesFor(sc, toolbar.Icons, style.Success))
+			},
+		},
+		"color picker": {
+			func() bloom.Child { return colors.NewPicker() },
+			func(sc style.Scope) bloom.Child { return colors.NewPicker().Styles(colors.DefaultPickerStyles(sc)) },
+		},
+		"color field": {
+			func() bloom.Child { return colors.NewField(nil).Look(input.Boxed).Label("one") },
+			func(sc style.Scope) bloom.Child {
+				return colors.NewField(nil).Label("one").Styles(colors.FieldStylesFor(sc, input.Boxed))
 			},
 		},
 		"tabs": {
@@ -669,6 +680,7 @@ func TestHideErr(t *testing.T) {
 		"date":      datetime.NewPicker(nil).Required(true),
 		"time":      datetime.NewTimeField().Required(true),
 		"duration":  datetime.NewDurationField().Required(true),
+		"color":     colors.NewField(nil).Required(true),
 		"from code": input.NewText().Required(true).SetErr(errors.New("taken")),
 	} {
 		t.Run(name, func(t *testing.T) {

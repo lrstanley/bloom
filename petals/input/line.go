@@ -26,6 +26,7 @@ type line struct {
 	field
 
 	prefix, suffix string
+	onSuffix       func() tea.Cmd // runs when the suffix is clicked, or nil
 	clearable      bool
 }
 
@@ -131,7 +132,11 @@ func (m *line) draw(st *Styles, d lineDrawing) bloom.Child {
 	}
 	if m.suffix != "" {
 		s := " " + m.suffix
-		parts = append(parts, side(bloom.Text(s), s, st.Suffix, 2))
+		t := bloom.Text(s)
+		if m.onSuffix != nil && !m.disabled {
+			t = t.On(on.Click(m.onSuffix))
+		}
+		parts = append(parts, side(t, s, st.Suffix, 2))
 	}
 	if m.counter && !edged {
 		s, cs := m.count(st)

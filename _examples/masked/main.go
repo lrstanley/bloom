@@ -14,7 +14,7 @@
 //   - a MAC address, in hexadecimal
 //   - how long the lease lasts, with the seconds it amounts to beside it
 //   - a rack, in a template of the example's own
-//   - the color of its tag, with a sample beside it
+//   - the color of its tag, whose sample opens a color picker when it's clicked
 //
 // Every input shares the model's focus, so tab and a click move between
 // them, and Root.Update routes keys to the focused one. The model also
@@ -27,6 +27,7 @@
 // Keys: type the digits, with or without what separates them, and the first
 // letters of a month, AM or PM. Left and right move between segments. Up and
 // down step a number or go through a list, and with shift they step by 10.
+// Space opens the color picker of the tag.
 // The wheel steps too. Backspace deletes, ctrl+z undoes, tab and shift+tab
 // move the focus, f1 lists every key, and ctrl+c quits. A click goes to the
 // segment under it. Text pasted in another form is rewritten to fit, for
@@ -43,6 +44,7 @@ import (
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/control/colors"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	tea "charm.land/bubbletea/v2"
@@ -67,6 +69,12 @@ func defaultKeys() keys {
 
 var _ = key.Register(defaultKeys())
 
+// field is an input of the form.
+type field interface {
+	bloom.Child
+	Update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool)
+}
+
 type model struct {
 	ui    *bloom.Root
 	focus bloom.Focus
@@ -74,7 +82,7 @@ type model struct {
 	keys  keys
 
 	labels []string
-	inputs []*input.Masked // one for each label
+	fields []field // one for each label
 	last   string
 
 	bar  *help.Bar     // lists the keys that work now, on the last line
@@ -105,10 +113,10 @@ func newModel() *model {
 				return nil
 			})
 		m.labels = append(m.labels, label)
-		m.inputs = append(m.inputs, in)
+		m.fields = append(m.fields, in)
 		return in
 	}
-	add("Starts", input.TimeMask("02 Jan 2006")).Required(true)
+	first := add("Starts", input.TimeMask("02 Jan 2006")).Required(true)
 	add("At", input.TimeMask("03:04 PM -07:00"))
 	add("Address", input.IPv4Mask())
 	add("Subnet", input.CIDRMask()).SetValue("10.0.4.0/24")
@@ -124,16 +132,18 @@ func newModel() *model {
 		return nil
 	})
 	add("Rack", rackMask())
-	tag := add("Tag", input.HexColorMask())
-	tag.OnChange(func(msg input.ChangeMsg) tea.Cmd {
-		m.last = fmt.Sprintf("Tag is %q", msg.Value)
-		tag.Suffix("")
-		if msg.Value != "" {
-			tag.Suffix(lipgloss.NewStyle().Foreground(lipgloss.Color(msg.Value)).Render("███"))
-		}
-		return nil
-	})
-	m.focus.Set(m.inputs[0].ID())
+
+	// The color field is a masked input too, with a color picker in a popover.
+	m.labels = append(m.labels, "Tag")
+	m.fields = append(m.fields, colors.NewField(nil).SetID("Tag").FocusFrom(&m.focus).
+		OnChange(func(msg colors.ChangeMsg) tea.Cmd {
+			m.last = "Tag is empty"
+			if msg.OK {
+				m.last = fmt.Sprintf("Tag is %q", msg.Color)
+			}
+			return nil
+		}))
+	m.focus.Set(first.ID())
 	m.bar = help.NewBar(m.ui)
 	hk := help.DefaultKeyMap()
 	hk.Toggle = hk.Toggle.WithKeys("?", "f1") // an input types "?"
@@ -150,7 +160,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if hcmd, used := m.help.Update(msg, m.ui.Frame()); used {
 		return m, tea.Batch(cmd, hcmd)
 	}
-	for _, in := range m.inputs {
+	for _, in := range m.fields {
 		icmd, _ := in.Update(msg, m.ui.Frame())
 		cmd = tea.Batch(cmd, icmd)
 	}
@@ -162,8 +172,8 @@ func (m *model) View() tea.View {
 }
 
 func (m *model) layout() bloom.Child {
-	rows := make([]bloom.Child, len(m.inputs))
-	for i, in := range m.inputs {
+	rows := make([]bloom.Child, len(m.fields))
+	for i, in := range m.fields {
 		rows[i] = bloom.Row(
 			bloom.Fixed(10, bloom.Text(m.labels[i]).Style(m.theme.Muted())),
 			bloom.Fixed(36, in),

@@ -1,0 +1,23 @@
+                                                                    
+  Starts     28 Jan 2026                                            
+        ╭─ Keys ──────────────── type to filter          ─╮         
+  At    │ Colorfield                         App          ┃         
+        │ up          more                   f1      help ┃         
+  Addres│ down        less                   ctrl+c  quit ┃         
+        │ shift+up    a lot more                          ┃         
+  Subnet│ shift+down  a lot less                          ┃         
+        │ space       pick a color                        ┃         
+  Relay │ ∅ esc       cancel                              ┃         
+        │ enter       submit                              ┃         
+  MAC   │ ∅ esc       clear                               ┃         
+        │ alt+a       select all                          ┃         
+  Lease │ ctrl+w      delete word back                    ┃         
+        │ ctrl+u      delete to line start                ┃         
+  Rack  │ ∅ ctrl+z    undo                                ┃         
+        │ ∅ ctrl+y    redo                                ┃         
+  Tag   │ ctrl+v      paste                               ┃         
+        │                                                 │         
+        │ Focus                                           │         
+        ╰─────────────────────────────────────────────────╯         
+ Tag is "#1b509f"                                                   
+ esc close · tab next · ? help                                      

@@ -1,0 +1,25 @@
+\x1b[2mFilled\x1b[m \x1b[90m#\x1b[mff6f91                  \x1b[2m \x1b[38;2;255;111;145m███\x1b[m
+                                    
+\x1b[1mFocused\x1b[m \x1b[90m#\x1b[34;1;7mff\x1b[m6f91                 \x1b[2m \x1b[38;2;255;111;145m███\x1b[m
+                                    
+\x1b[2mEmpty\x1b[m \x1b[90m#rrggbb\x1b[m                   \x1b[2m ░░░\x1b[m
+                                    
+\x1b[2mClearable\x1b[m \x1b[90m#\x1b[mff6f91             \x1b[90m ×\x1b[39;2m \x1b[38;2;255;111;145m███\x1b[m
+                                    
+\x1b[90mDisabled\x1b[m \x1b[90m#ff6f91                \x1b[2m \x1b[38;2;158;158;158m███\x1b[m
+                                    
+\x1b[31mRequired\x1b[m \x1b[90m#rrggbb\x1b[31m              \x1b[2m ░░░\x1b[22;1m ✗\x1b[m
+         \x1b[31mrequired\x1b[m                   
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    

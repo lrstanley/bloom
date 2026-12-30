@@ -41,7 +41,7 @@ func TestMasked(t *testing.T) {
 	// into its range.
 	h.Key("tab").Type("10.0.300.12", typed).Wait("octet must be 0–255").Wait(`Address is "10.0.300.12"`)
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("invalid"))
+	h.AssertSnapshot(snapshot.WithSuffix("invalid"), snapshot.WithSpinners(true))
 	h.Key("left").Key("up").WaitNot("octet must be").Wait(`Address is "10.0.255.12"`)
 	beat(600)
 
@@ -63,7 +63,7 @@ func TestMasked(t *testing.T) {
 
 	h.Key("tab").Type("fra-7-1", typed).Wait("FRA-07-U1")
 	beat(400)
-	h.AssertSnapshot(snapshot.WithSuffix("typing"))
+	h.AssertSnapshot(snapshot.WithSuffix("typing"), snapshot.WithSpinners(true))
 	h.Type("2", typed).Wait(`Rack is "FRA-07-U12"`)
 	beat(500)
 	h.Key("tab").Paste("#F69")
@@ -71,9 +71,21 @@ func TestMasked(t *testing.T) {
 	beat(900)
 	h.AssertSnapshot(snapshot.WithSuffix("filled"), snapshot.WithSpinners(true))
 
+	// A click on the color's sample opens a picker to change it.
+	h.Locate(reel.Contains("███")).LeftClick()
+	h.Wait("enter pick")
+	beat(700)
+	h.LeftDrag(20, 5, 34, 7, typed).WaitNot(`Tag is "#ff6699"`)
+	beat(500)
+	h.LeftDrag(38, 13, 27, 13, typed)
+	beat(700)
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("color"), snapshot.WithSpinners(true))
+	h.Key("enter").WaitNot("enter pick").WaitSettle()
+	beat(700)
+
 	h.Key("f1").Wait("a lot more")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSuffix("help"), snapshot.WithSpinners(true))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("help"), snapshot.WithSpinners(true))
 	h.Key("esc").WaitNot("a lot more")
 	beat(500)
 

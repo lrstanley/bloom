@@ -42,6 +42,8 @@
 //     options, such as a select, a multi-select or a combobox, and one for tags.
 //   - [bloomfx.dev/petals/control/datetime] picks a date, or a range of dates,
 //     from a calendar, and has fields for times and durations.
+//   - [bloomfx.dev/petals/control/colors] picks a color, in a panel or in
+//     a field that opens one.
 //   - [bloomfx.dev/petals/control/toolbar] joins buttons into a group or a
 //     toolbar, with toggles, split buttons, and a menu of what doesn't fit.
 //   - [bloomfx.dev/petals/form] arranges inputs and controls as labeled fields,
