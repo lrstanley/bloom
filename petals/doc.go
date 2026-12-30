@@ -35,6 +35,8 @@
 //     a callout or a banner, with buttons to do something about them.
 //   - [bloomfx.dev/petals/feedback/blank] shows what goes where there's
 //     nothing to show, such as in an empty list or after an error.
+//   - [bloomfx.dev/petals/feedback/gauge] shows how full things are and what
+//     they're made of, as meters, a split bar or an arc.
 //   - [bloomfx.dev/petals/input] is for entering text and numbers.
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
 //     radio buttons, checkboxes, switches, sliders and ratings.

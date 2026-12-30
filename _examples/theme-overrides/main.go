@@ -10,7 +10,7 @@
 //   - The root's theme is a palette of the program's own. The page has it, and
 //     so does any host that no rule matches.
 //   - "prod" hosts are red, with a tinted fill, a thick border and heavier
-//     progress bars.
+//     meters.
 //   - "staging" hosts are amber.
 //   - "dev" hosts are plain: gray, with a thin border.
 //
@@ -31,6 +31,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/feedback/gauge"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -73,9 +74,9 @@ var rules = []rule{
 		style.WithTone(style.Primary, style.Danger),
 		style.WithTint(style.Danger, 0.25),
 		style.WithBorder(lipgloss.ThickBorder()),
-		// This changes every progress bar in the row.
-		style.WithStyles(func(_ style.Scope, st *feedback.ProgressStyles) {
-			st.Bar, st.TrackFill = feedback.BlockBar, true
+		// This changes every meter in the row.
+		style.WithStyles(func(_ style.Scope, st *gauge.MetersStyles) {
+			st.Bar.Bar, st.Bar.TrackFill = feedback.BlockBar, true
 		}),
 	)},
 	{regexp.MustCompile(`\bstaging\d*\b`), style.NewOverride(
@@ -105,7 +106,7 @@ type server struct {
 	host, role, os, ip string
 	uptime             string
 	status             status
-	cpu, mem, disk     *feedback.Progress
+	cpu, mem, disk     *gauge.Meters
 	selected           bool
 }
 
@@ -121,12 +122,12 @@ var (
 )
 
 func newServer(host, role, distro, ip, uptime string, st status, cpu, mem, disk float64) *server {
-	usage := func(n float64) *feedback.Progress {
-		return feedback.NewProgress().Bar(feedback.LineBar).Set(n)
+	usage := func(label string, n float64) *gauge.Meters {
+		return gauge.NewMeters(gauge.Meter{Label: label, Value: n}).Bar(feedback.LineBar)
 	}
 	return &server{
 		host: host, role: role, os: distro, ip: ip, uptime: uptime, status: st,
-		cpu: usage(cpu), mem: usage(mem), disk: usage(disk),
+		cpu: usage("cpu", cpu), mem: usage("mem", mem), disk: usage("disk", disk),
 	}
 }
 
@@ -138,9 +139,6 @@ func (s *server) Layout(ctx bloom.Context) bloom.Child {
 		t = t.On(style.SelectedRow)
 		title = t.Tone(style.Primary, style.Solid, style.Idle)
 	}
-	meter := func(label string, p *feedback.Progress) bloom.Child {
-		return bloom.Fill(bloom.Row(bloom.Text(label).Style(t.Muted()), bloom.Fill(p)).Gap(1))
-	}
 	return bloom.Box(t.Frame(style.Primary, style.Idle).Padding(0, 1), bloom.Column(
 		bloom.Row(
 			bloom.Auto(bloom.Text(s.host).Style(title.Bold(true).Padding(0, 1)).Truncate()),
@@ -148,7 +146,7 @@ func (s *server) Layout(ctx bloom.Context) bloom.Child {
 			feedback.NewDot(s.status.text).Tone(s.status.tone),
 		).Gap(1),
 		bloom.Text(fmt.Sprintf("%s · %s · up %s", s.os, s.ip, s.uptime)).Style(t.Muted()).Truncate(),
-		bloom.Row(meter("cpu", s.cpu), meter("mem", s.mem), meter("disk", s.disk)).Gap(2),
+		bloom.Row(bloom.Fill(s.cpu), bloom.Fill(s.mem), bloom.Fill(s.disk)).Gap(2),
 	)).Theme(t)
 }
 

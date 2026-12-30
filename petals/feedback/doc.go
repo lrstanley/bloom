@@ -14,6 +14,9 @@
 //   - [Badge], [Tag], [Dot] and [Avatar] are small labels, for counts,
 //     filters, the state of a service, and people.
 //
+// For how full something is, such as a disk, see
+// [bloomfx.dev/petals/feedback/gauge].
+//
 // # Spinners
 //
 // A [Spinner] is a small animated glyph with an optional label and the time

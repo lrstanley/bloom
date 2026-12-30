@@ -32,6 +32,7 @@ import (
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/feedback/alert"
 	"bloomfx.dev/petals/feedback/blank"
+	"bloomfx.dev/petals/feedback/gauge"
 	"bloomfx.dev/petals/feedback/toast"
 	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/help"
@@ -395,6 +396,27 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return feedback.NewProgress().Set(0.5).
 					Styles(feedback.ProgressStylesFor(sc, feedback.LineBar, style.Primary, style.Info))
+			},
+		},
+		"meters": {
+			func() bloom.Child {
+				return gauge.NewMeters(gauge.Meter{Label: "disk", Value: 0.5}).Bar(feedback.LineBar).Tone(style.Info, style.Danger)
+			},
+			func(sc style.Scope) bloom.Child {
+				return gauge.NewMeters(gauge.Meter{Label: "disk", Value: 0.5}).
+					Styles(gauge.MetersStylesFor(sc, feedback.LineBar, style.Info, style.Danger))
+			},
+		},
+		"split": {
+			func() bloom.Child { return gauge.NewSplit(gauge.Part{Label: "used", Value: 1}).Total(2) },
+			func(sc style.Scope) bloom.Child {
+				return gauge.NewSplit(gauge.Part{Label: "used", Value: 1}).Total(2).Styles(gauge.SplitStylesFor(sc))
+			},
+		},
+		"arc": {
+			func() bloom.Child { return gauge.NewArc("cpu").Set(0.5).Tone(style.Info) },
+			func(sc style.Scope) bloom.Child {
+				return gauge.NewArc("cpu").Set(0.5).Styles(gauge.ArcStylesFor(sc, style.Info))
 			},
 		},
 		"display": {

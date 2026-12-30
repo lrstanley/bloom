@@ -2,16 +2,16 @@
   ╭─ Services ─────────────────────────────────────────────────────────────────────────────────────────────╮  
   │     NAME                  STATUS       OWNER    REGION                       CPU ▼      MEM  UPDATED   │  
   ├────────────────────────────────────────────────────────────────────────────────────────────────────────┤  
-  │▎□ ▸ billing-worker        ▲ degraded   priya    eu-west   ???????????????????  91%     3.1G  1h ago    │  
-  │ □ ▸ scheduler             ▲ degraded   mara     eu-west   ???????????????????  77%     1.8G  9m ago    │  
-  │ □ ▸ api-gateway           ? running    mara     eu-west   ???????????????????  62%     1.2G  2m ago    │  
-  │ □ ▸ web                   ◐ deploying  joel     us-west   ???????????????????  55%     912M  just now  │  
-  │ □ ▸ search-index          ◐ deploying  tomas    ap-south  ???????????????????  48%     2.4G  just now  │  
-  │ □ ▸ auth-service          ? running    joel     us-east   ???????????????????  34%     640M  14m ago   │  
-  │ □ ▸ payments              ? running    amara    us-west   ???????????????????  27%     1.5G  3m ago    │  
-  │ □ ▸ ledger-sync           ? running    priya    eu-west   ???????????????????  12%     820M  5m ago    │  
-  │ □ ▸ mailer                ? running    tomas    ap-south  ???????????????????   8%     256M  1d ago    │  
-  │ □ ▸ notifier              ○ stopped    -        us-east   ???????????????????   0%       0M  3d ago    │  
+  │▎□ ▸ billing-worker        ▲ degraded   priya    eu-west   ?????????????????▎   91%     3.1G  1h ago    │  
+  │ □ ▸ scheduler             ▲ degraded   mara     eu-west   ??????????????▋      77%     1.8G  9m ago    │  
+  │ □ ▸ api-gateway           ? running    mara     eu-west   ???????????▊         62%     1.2G  2m ago    │  
+  │ □ ▸ web                   ◐ deploying  joel     us-west   ??????????▍          55%     912M  just now  │  
+  │ □ ▸ search-index          ◐ deploying  tomas    ap-south  ?????????            48%     2.4G  just now  │  
+  │ □ ▸ auth-service          ? running    joel     us-east   ??????▍              34%     640M  14m ago   │  
+  │ □ ▸ payments              ? running    amara    us-west   ?????▏               27%     1.5G  3m ago    │  
+  │ □ ▸ ledger-sync           ? running    priya    eu-west   ??▎                  12%     820M  5m ago    │  
+  │ □ ▸ mailer                ? running    tomas    ap-south  ?▌                    8%     256M  1d ago    │  
+  │ □ ▸ notifier              ○ stopped    -        us-east                         0%       0M  3d ago    │  
   │                                                                                                        │  
   │                                                                                                        │  
   │                                                                                                        │  

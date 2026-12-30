@@ -40,6 +40,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/table"
+	"bloomfx.dev/petals/feedback/gauge"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -214,25 +215,18 @@ func menuFor(cols []table.Column[*service], msg table.ContextMsg[*service]) stri
 	return "the table"
 }
 
-// cpuBar draws the CPU use as a bar followed by its percent. The tone goes
-// from success to warning to danger as the use rises.
+// cpuBar draws the CPU use as a meter, colored by how high it is.
 func cpuBar(c table.Cell[*service]) bloom.Child {
-	tone := style.Success
-	switch {
-	case c.Row.cpu >= 85:
-		tone = style.Danger
-	case c.Row.cpu >= 60:
-		tone = style.Warning
+	meter := gauge.NewMeters(gauge.Meter{Value: float64(c.Row.cpu), Max: 100})
+	if !c.Current || !c.Focused {
+		return meter.Thresholds(0.6, 0.85)
 	}
-	ts := c.ToneStyle(tone)
-	return bloom.Row(
-		bloom.Fill(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-			w := ctx.Width()
-			full := w * c.Row.cpu / 100
-			return bloom.Text(strings.Repeat("█", full) + strings.Repeat("░", max(w-full, 0))).Style(ts).NoWrap()
-		})),
-		bloom.Fixed(5, bloom.Text(c.Value).Style(ts.Align(lipgloss.Right))),
-	)
+	// Only the cell's own ink is readable under the cell cursor.
+	return meter.StylesFunc(func(sc style.Scope) gauge.MetersStyles {
+		st := gauge.DefaultMetersStyles(sc)
+		st.Bar.Fill, st.Bar.Track, st.Bar.TrackFill, st.Value = c.Ink.Text, c.Ink.Text, false, c.Ink.Text
+		return st
+	})
 }
 
 func statusGlyph(s string) string {

@@ -28,7 +28,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/kv"
-	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/feedback/gauge"
 	"bloomfx.dev/petals/help"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -58,7 +58,7 @@ type model struct {
 	keys  keys
 
 	deploy, runtime *kv.Model
-	cpu             *feedback.Progress
+	cpu             *gauge.Meters
 	minor           int // of the version that's deployed
 	rolling         bool
 	wrap, right     bool
@@ -71,7 +71,7 @@ func newModel() *model {
 	t := theme.New(tint.TintTokyoNight, colorprofile.TrueColor)
 	m := &model{theme: t, keys: defaultKeys(), minor: 4, last: "click a value to copy it"}
 	m.ui = bloom.New(bloom.WithTheme(t), bloom.WithFocus(&m.focus), bloom.WithTooltips(bloom.Tooltips{}))
-	m.cpu = feedback.NewProgress().Set(0.62)
+	m.cpu = gauge.NewMeters(gauge.Meter{Value: 0.62})
 
 	m.deploy = kv.New().FocusFrom(&m.focus).OnCopy(m.copy)
 	m.runtime = kv.New(

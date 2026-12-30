@@ -1,0 +1,22 @@
+\x1b[2mdisk\x1b[m   \x1b[33m█████████████▋\x1b[90m░░░░░\x1b[m  \x1b[33;1m72%\x1b[m  \x1b[2mdisk\x1b[m   \x1b[32m█████\x1b[33m████████▋\x1b[90m░░░░░\x1b[m  \x1b[1m72%\x1b[m
+\x1b[2mmemory\x1b[m \x1b[32m███████▊\x1b[90m░░░░░░░░░░░\x1b[m  \x1b[32;1m41%\x1b[m  \x1b[2mmemory\x1b[m \x1b[32m█████\x1b[33m██▊\x1b[90m░░░░░░░░░░░\x1b[m  \x1b[1m41%\x1b[m
+\x1b[2mswap\x1b[m   \x1b[31m█████████████████▋\x1b[90m░\x1b[m  \x1b[31;1m93%\x1b[m  \x1b[2mswap\x1b[m   \x1b[32m█████\x1b[33m█████████\x1b[31m███▋\x1b[90m░\x1b[m  \x1b[1m93%\x1b[m
+                                                                
+                                                                
+                                                                
+                                                                
+\x1b[2mdisk\x1b[m   \x1b[33m━━━━━━━━━━━━━╾\x1b[90m─────\x1b[m  \x1b[33;1m72%\x1b[m  \x1b[2mdisk\x1b[m   \x1b[32m━━━━━\x1b[33m━━━━━━━━╾\x1b[90m─────\x1b[m  \x1b[1m72%\x1b[m
+\x1b[2mmemory\x1b[m \x1b[32m━━━━━━━╾\x1b[90m───────────\x1b[m  \x1b[32;1m41%\x1b[m  \x1b[2mmemory\x1b[m \x1b[32m━━━━━\x1b[33m━━╾\x1b[90m───────────\x1b[m  \x1b[1m41%\x1b[m
+\x1b[2mswap\x1b[m   \x1b[31m━━━━━━━━━━━━━━━━━╾\x1b[90m─\x1b[m  \x1b[31;1m93%\x1b[m  \x1b[2mswap\x1b[m   \x1b[32m━━━━━\x1b[33m━━━━━━━━━\x1b[31m━━━╾\x1b[90m─\x1b[m  \x1b[1m93%\x1b[m
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+\x1b[2mdisk\x1b[m   \x1b[33m■ ■ ■ ■ ■ ■ ■\x1b[m \x1b[90m□ □ □\x1b[m  \x1b[33;1m72%\x1b[m  \x1b[2mdisk\x1b[m   \x1b[32m■ ■\x1b[m \x1b[33m■ ■ ■ ■ ■\x1b[m \x1b[90m□ □ □\x1b[m  \x1b[1m72%\x1b[m
+\x1b[2mmemory\x1b[m \x1b[32m■ ■ ■ ■\x1b[m \x1b[90m□ □ □ □ □ □\x1b[m  \x1b[32;1m41%\x1b[m  \x1b[2mmemory\x1b[m \x1b[32m■ ■\x1b[m \x1b[33m■ ■\x1b[m \x1b[90m□ □ □ □ □ □\x1b[m  \x1b[1m41%\x1b[m
+\x1b[2mswap\x1b[m   \x1b[31m■ ■ ■ ■ ■ ■ ■ ■ ■\x1b[m \x1b[90m□\x1b[m  \x1b[31;1m93%\x1b[m  \x1b[2mswap\x1b[m   \x1b[32m■ ■\x1b[m \x1b[33m■ ■ ■ ■ ■\x1b[m \x1b[31m■ ■\x1b[m \x1b[90m□\x1b[m  \x1b[1m93%\x1b[m
+                                                                
+                                                                
+                                                                
+                                                                
