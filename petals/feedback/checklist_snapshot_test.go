@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/style"
 	"getsteep.dev/steep/snapshot"
 )
 
@@ -45,6 +46,38 @@ func TestChecklistCursor(t *testing.T) {
 			c.Focus()
 			c.cursor = 1
 			snapshot.RequireEqual(t, bloom.New().Render(36, 8, c))
+		})
+	}
+}
+
+// TestChecklistSummaryLooks draws steps with summaries: a bar, text and nothing. The
+// cursor is on one of them, and the pointer over another, so that their fills
+// show behind the summaries.
+func TestChecklistSummaryLooks(t *testing.T) {
+	t.Parallel()
+
+	for name, sc := range spinDepths() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			c := ci(ChecklistStylesFor(sc, ChecklistBoxed))
+			bar := NewProgress().Styles(ProgressStylesFor(sc, BlockBar)).Set(0.4)
+			c.Summary(func(s StepInfo) bloom.Child {
+				switch s.Key {
+				case "test/focus":
+					return bar
+				case "checkout":
+					return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+						return bloom.Text("0e62bb8").Style(ctx.Theme().Muted()).Truncate()
+					})
+				case "publish":
+					return bloom.Row(bloom.Space(), bloom.Text("needs approval").Style(sc.ToneText(style.Warning)).Truncate())
+				}
+				return nil
+			})
+			c.Focus()
+			c.cursor, c.hovered = 0, len(c.steps)-1
+			ui := bloom.New(bloom.WithTheme(sc.Theme()))
+			snapshot.RequireEqual(t, ui.Render(44, 12, c), snapshot.WithSpinners(true))
 		})
 	}
 }

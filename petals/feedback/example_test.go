@@ -227,6 +227,42 @@ func ExampleChecklist() {
 	// failed false
 }
 
+// More about each step on its own row: how a step went, how far one is, and what
+// another waits for.
+func ExampleChecklist_Summary() {
+	c := feedback.NewChecklist(
+		feedback.Step{Label: "Checkout"},
+		feedback.Step{Label: "Install"},
+		feedback.Step{Label: "Publish"},
+	)
+	// Without motion, the spinner is still.
+	st := feedback.DefaultChecklistStyles(style.Default().Scope)
+	st.Spinner.Motion = anim.Off
+	c.Styles(st)
+
+	bar := feedback.NewProgress().Set(0.5)
+	c.Summary(func(s feedback.StepInfo) bloom.Child {
+		switch {
+		case s.Key == "Checkout" && s.State == feedback.StepDone:
+			return bloom.Text("0e62bb8").Truncate()
+		case s.Key == "Install" && s.State == feedback.StepRunning:
+			return bar
+		case s.Key == "Publish" && s.State == feedback.StepPending:
+			return bloom.Row(bloom.Space(), bloom.Text("needs approval").Truncate())
+		}
+		return nil
+	})
+	c.Start("Checkout")
+	c.Done("Checkout")
+	c.Start("Install")
+
+	fmt.Println(trim(bloom.Render(40, 3, c)))
+	// Output:
+	// ✓ Checkout 0e62bb8                  0.0s
+	// … Install ███████████░░░░░░░░░░░  50% 0s
+	// ○ Publish                 needs approval
+}
+
 // Sub-steps joined to their step as a tree. The step is done once its
 // sub-steps have all finished. A step that's done hides its sub-steps until
 // it's expanded, for example by a click on it.

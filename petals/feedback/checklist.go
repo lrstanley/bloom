@@ -78,8 +78,30 @@ type Step struct {
 	// above them, for as long as they show.
 	//
 	// The checklist only draws it. The program still passes it messages, and
-	// says when the step is done.
+	// says when the step is done. Keys bound in it work while the cursor is on
+	// the step, as in [Checklist.Summary].
 	Body bloom.Child
+}
+
+// StepInfo is how a step of a [Checklist] is going, as returned by
+// [Checklist.Cursor], and as given to what [Checklist.Summary] and
+// [Checklist.Detail] set.
+type StepInfo struct {
+	// Key and Label are the step's, as in [Step].
+	Key, Label string
+	// State is the step's state. That of a step with sub-steps comes from
+	// theirs.
+	State StepState
+	// Elapsed is how long the step took, or how long it has run so far.
+	Elapsed time.Duration
+	// Err is why it failed, and Warning what it warned of.
+	Err, Warning string
+	// Output is what it printed, as returned by [Checklist.Output].
+	Output *bloom.Buffer
+	// Cursor is set while the cursor shows on the step, which it only does
+	// while the checklist has focus. Hovered is set while the pointer is over
+	// its row.
+	Cursor, Hovered bool
 }
 
 // openState is whether a step's output and sub-steps show under it.
@@ -164,7 +186,8 @@ func (s *step) filled() bool {
 // A click on a step, or enter on it while the checklist has focus, shows or
 // hides everything it printed, scrolled to the end. On a step with
 // sub-steps, it shows or hides the sub-steps. Use [Checklist.Detail] to show
-// something else in place of the output.
+// something else in place of the output, and [Checklist.Summary] to show more
+// on a step's own row, such as a progress bar.
 //
 // A step can have another petal under it while it runs, such as [Tasks] for
 // what it does at once: see [Step.Body].
@@ -188,8 +211,9 @@ type Checklist struct {
 	cursor  int // the step under the cursor, or -1 for none
 	hovered int // the step under the pointer, or -1 for none
 
-	detail func(k string, out *bloom.Buffer) bloom.Child
-	frame  func() *bloom.Frame // the frame on screen, from the last layout
+	summary func(s StepInfo) bloom.Child
+	detail  func(s StepInfo) bloom.Child
+	frame   func() *bloom.Frame // the frame on screen, from the last layout
 
 	now func() time.Time
 }
@@ -265,19 +289,74 @@ func (c *Checklist) add(steps []Step, parent, depth int) {
 	}
 }
 
+// Summary sets fn to make what shows on a step's own row, between its label and
+// its time. For example, fn can return a progress bar while the step runs, what
+// it's waiting for, how it went once it's done, or a button that cancels it.
+//
+// fn is given how the step is going, and is called each time the checklist is
+// drawn. If it returns nil, the row has only the label and the time. A nil fn goes
+// back to that for every step.
+//
+// The summary is one row tall, and gets all of the space that the label and the
+// time leave. It starts beside the label. A [bloom.Row] with a [bloom.Space] puts
+// it elsewhere, for example beside the time:
+//
+//	c.Summary(func(s feedback.StepInfo) bloom.Child {
+//		if s.State != feedback.StepRunning {
+//			return nil
+//		}
+//		return bloom.Row(bloom.Space(), bloom.Auto(m.cancel[s.Key]))
+//	})
+//
+// The label and the time never give up space for the summary. As the row gets
+// narrower, the summary shrinks first, and is left out once it has under 8 cells,
+// or less than it needs if that's fewer. For text, use [bloom.TextNode.Truncate],
+// so that it's cut with "…" rather than wrapped. To leave out part of a summary
+// sooner, such as a button that would be cut, give it a [bloom.Fixed] slot that's
+// [bloom.SlotNode.Collapsible].
+//
+// The fill of the row, while it's under the cursor or the pointer, is drawn behind
+// the summary. A click on the summary is a click on the step, unless something in
+// the summary handles it, such as a button.
+//
+// Keys bound in the summary work while the checklist has focus and its cursor is on
+// the step. They come before the checklist's own, and help lists them. So every
+// step can bind the same key:
+//
+//	c.Summary(func(s feedback.StepInfo) bloom.Child {
+//		if s.State != feedback.StepRunning {
+//			return nil // and no key
+//		}
+//		return bloom.Row(bloom.Fill(m.bar)).Keys(key.Do(m.keys.Cancel, func() tea.Cmd {
+//			m.ci.Skip(s.Key)
+//			return nil
+//		}))
+//	})
+//
+// A button's own key works the same way (see bloom's Root.Key). A summary that's
+// left out takes no keys. For a key that works at any width, use
+// [Checklist.Cursor].
+func (c *Checklist) Summary(fn func(s StepInfo) bloom.Child) *Checklist {
+	c.summary = fn
+	return c
+}
+
 // Detail sets fn to make what shows under an expanded step, in place of the
 // viewport of what it printed. For example, fn can return a log viewer with
 // a search. A click on a step expands it.
 //
-// fn is given the step's key and what it printed. If it returns nil, the
-// step shows the viewport. What it returns is drawn under the step's label
+// fn is given how the step is going, with what it printed. If it returns nil,
+// the step shows the viewport. What it returns is drawn under the step's label
 // at its own height, beside the lines that join sub-steps to their step. A
 // nil fn goes back to the viewport for every step.
 //
 // fn is also called to find out whether there's anything to expand, so a step
 // it returns something for can be expanded even if it printed nothing. It isn't
 // called for a step with a [Step.Body].
-func (c *Checklist) Detail(fn func(k string, out *bloom.Buffer) bloom.Child) *Checklist {
+//
+// Keys bound in what it returns work while the cursor is on the step, as in
+// [Checklist.Summary].
+func (c *Checklist) Detail(fn func(s StepInfo) bloom.Child) *Checklist {
 	c.detail = fn
 	return c
 }
@@ -353,6 +432,40 @@ func (c *Checklist) Focused() bool {
 		return c.focus.Is(c.id)
 	}
 	return c.focused
+}
+
+// Cursor returns the step under the cursor, and whether there is one. There is
+// none only if the checklist has no steps. Use it for a key of the program's own
+// that acts on a step, such as one that cancels it. A key bound in what
+// [Checklist.Summary] or [Checklist.Detail] returns, or in a [Step.Body], doesn't
+// need it.
+//
+//	key.Do(m.keys.Cancel, func() tea.Cmd {
+//		if s, ok := m.ci.Cursor(); ok && s.State == feedback.StepRunning {
+//			m.ci.Skip(s.Key)
+//		}
+//		return nil
+//	})
+//
+// The cursor shows only while the checklist has focus, but keeps its step
+// without it.
+func (c *Checklist) Cursor() (StepInfo, bool) {
+	i := c.cursorAt()
+	if i < 0 {
+		return StepInfo{}, false
+	}
+	return c.info(i, c.Focused()), true
+}
+
+// info returns how the step at i is going. cursor is set if the cursor shows
+// on it.
+func (c *Checklist) info(i int, cursor bool) StepInfo {
+	s := &c.steps[i]
+	took, _ := c.elapsed(i)
+	return StepInfo{
+		Key: s.key, Label: s.label, State: c.stateOf(i), Elapsed: took, Err: s.err, Warning: s.warning,
+		Output: s.out, Cursor: cursor, Hovered: i == c.hovered,
+	}
 }
 
 // lookup returns the index of the step keyed k.
@@ -771,17 +884,17 @@ func (c *Checklist) expandable(i int) bool {
 		return false
 	}
 	s := &c.steps[i]
-	return s.group(i) || s.filled() || c.own(s) != nil
+	return s.group(i) || s.filled() || c.own(i, c.Focused() && i == c.cursorAt()) != nil
 }
 
-// own returns what shows under s, when it's expanded, in place of what it
-// printed: its [Step.Body], or else what [Checklist.Detail] makes. It returns
-// nil without either.
-func (c *Checklist) own(s *step) bloom.Child {
-	if s.body == nil && c.detail != nil {
-		return c.detail(s.key, s.out)
+// own returns what shows under the step at i, when it's expanded, in place of
+// what it printed: its [Step.Body], or else what [Checklist.Detail] makes. It
+// returns nil without either. cursor is whether the cursor shows on the step.
+func (c *Checklist) own(i int, cursor bool) bloom.Child {
+	if b := c.steps[i].body; b != nil || c.detail == nil {
+		return b
 	}
-	return s.body
+	return c.detail(c.info(i, cursor))
 }
 
 // Toggle shows what's under step k, or hides it if it shows, as a click on
@@ -811,10 +924,16 @@ func (c *Checklist) Update(msg tea.Msg) (tea.Cmd, bool) {
 
 // HandleKey handles the checklist's keys while it has focus, as
 // [key.Run] does. Use it in a program that routes keys itself rather
-// than with [bloom.Root.Update].
+// than with [bloom.Root.Update]. Keys bound in the [Step.Body] of the step
+// under the cursor, or in what [Checklist.Summary] or [Checklist.Detail]
+// returned for it, come first. They work as they were last drawn.
 func (c *Checklist) HandleKey(k tea.KeyPressMsg) (tea.Cmd, bool) {
 	if !c.Focused() {
 		return nil, false
 	}
-	return key.Run(k, c.handlers()...)
+	var hs []key.Handler
+	if c.frame != nil {
+		hs = c.frame().KeysIn(c.id)
+	}
+	return key.Run(k, append(hs, c.handlers()...)...)
 }

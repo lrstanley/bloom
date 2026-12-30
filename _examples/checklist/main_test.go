@@ -24,6 +24,8 @@ func TestChecklist(t *testing.T) {
 	// The install step writes a progress meter, which starts its line over
 	// as it goes.
 	h.Wait("go: downloading modules")
+	// A finished step's row has its result.
+	h.Wait("Checkout 0e62bb8")
 	// The tests print as they run. The release fails to compile, which stops
 	// it and skips its remaining steps.
 	h.Wait("=== RUN   TestLayerOrder")
@@ -31,6 +33,8 @@ func TestChecklist(t *testing.T) {
 	h.Caption("A failure stops the run: the rest is skipped")
 	h.Wait("TestFocusRing/wraps")
 	h.EndCaption()
+	// The row of a step with sub-steps counts those that are done.
+	h.Wait("Run tests 1 of 3 done")
 	// One test warns, which doesn't stop CI. The run finishes as warned, and
 	// its tests stay open to show which one warned.
 	h.Wait("─ warned ─").Wait("TestSixel needs")

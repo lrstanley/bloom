@@ -13,13 +13,17 @@ import (
 	"unicode/utf8"
 
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
+	"bloomfx.dev/bloom/canvas"
+	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -33,7 +37,8 @@ type drawing struct {
 	markW   int // the width of the widest mark or spin
 	indentW int
 	focused bool
-	cur     int
+	cur     int // the step the cursor is drawn on, or -1
+	keyed   int // the step whose summary, body and detail take keys, or -1
 }
 
 // nextChange keeps how long it takes until something of what's drawn changes.
@@ -69,12 +74,16 @@ func (c *Checklist) Layout(ctx bloom.Context) bloom.Child {
 		indentW: ansi.StringWidth(st.Indent),
 		focused: drawfocus.Shown(ctx, c.Focused(), c.focus),
 		cur:     -1,
+		keyed:   -1,
 	}
 	d.markW = max(st.Spinner.Spin.Width(), ansi.StringWidth(st.Spinner.Still), ansi.StringWidth(st.Pending.Glyph),
 		ansi.StringWidth(st.Done.Glyph), ansi.StringWidth(st.Warned.Glyph), ansi.StringWidth(st.Failed.Glyph),
 		ansi.StringWidth(st.Skipped.Glyph))
 	if d.focused {
 		d.cur = c.cur()
+	}
+	if c.focus != nil || c.focused {
+		d.keyed = c.cursorAt()
 	}
 	// The page keys scroll a step's output from its position in this frame.
 	c.frame = ctx.Frame
@@ -83,7 +92,7 @@ func (c *Checklist) Layout(ctx bloom.Context) bloom.Child {
 	if c.title != "" && !st.boxed() {
 		rows = append(rows, bloom.Fixed(1, bloom.Row(
 			bloom.Fill(bloom.Text(st.Title.Render(c.title)).Truncate()),
-			bloom.Auto(c.summary(&st)),
+			bloom.Auto(c.overall(&st)),
 		).Gap(st.Gap)))
 	}
 	for i := 0; i < len(c.steps); {
@@ -104,7 +113,7 @@ func (c *Checklist) Layout(ctx bloom.Context) bloom.Child {
 		if c.title != "" {
 			b = b.Edge(bloom.Top, bloom.Start, bloom.Text(" "+st.Title.Render(c.title)+" ").Truncate())
 		}
-		body = b.Edge(bloom.Top, bloom.End, bloom.Row(bloom.Text(" "), c.summary(&st), bloom.Text(" ")))
+		body = b.Edge(bloom.Top, bloom.End, bloom.Row(bloom.Text(" "), c.overall(&st), bloom.Text(" ")))
 	}
 	node := bloom.Box(lipgloss.NewStyle(), body).ID(c.id)
 	if c.focus != nil || c.focused {
@@ -118,11 +127,11 @@ func (c *Checklist) Layout(ctx bloom.Context) bloom.Child {
 	return bloom.Column(bloom.Auto(node))
 }
 
-// summary returns the state of the whole checklist as text, such as
+// overall returns the state of the whole checklist as text, such as
 // "running".
-func (c *Checklist) summary(st *ChecklistStyles) bloom.TextNode {
+func (c *Checklist) overall(st *ChecklistStyles) bloom.TextNode {
 	s := c.Status()
-	return bloom.Text(st.summary(s).Render(s.String())).NoWrap()
+	return bloom.Text(st.status(s).Render(s.String())).NoWrap()
 }
 
 // guideParts returns the guide lines in the indent of the step at i. There's
@@ -186,11 +195,12 @@ func (c *Checklist) fill(d *drawing, i int) lipgloss.Style {
 	return lipgloss.NewStyle()
 }
 
-// row lays out the row of the step at i: its guides, mark, label and time.
+// row lays out the row of the step at i: its guides, mark, label, summary and
+// time. The summary gets what the others leave (see [Checklist.Summary]).
 //
 // Each cell of the row, blanks included, is drawn with the fill itself,
 // instead of drawing the fill under the text. With 16 colors or none, the
-// fill is reverse video, which wouldn't show in the blank cells.
+// fill can be an underline, which wouldn't show in the blank cells.
 func (c *Checklist) row(d *drawing, i int) bloom.Child {
 	s := &c.steps[i]
 	st := &d.st
@@ -208,11 +218,24 @@ func (c *Checklist) row(d *drawing, i int) bloom.Child {
 		lead = onFill(st.GuideStyle).Render(g) + lead
 	}
 	text, w := onFill(label).Render(s.label), ansi.StringWidth(s.label)
+	var sum bloom.Child
+	if c.summary != nil {
+		sum = c.summary(c.info(i, i == d.cur))
+	}
 	parts := make([]bloom.Child, 0, 3)
 	parts = append(parts,
 		bloom.Text(lead).NoWrap(),
 		bloom.Fill(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-			if n := ctx.Width() - w; n > 0 {
+			n := ctx.Width() - w
+			sc := ctx.Theme()
+			if i == d.cur {
+				sc = sc.Theme().On(style.SelectedRow)
+			}
+			if sum != nil && summaryFits(sc, sum, n-st.Gap) {
+				return bloom.Row(bloom.Fixed(w+st.Gap, bloom.Text(text+blank(st.Gap)).NoWrap()),
+					bloom.Fill(onRow(sc, sum, fill, i == d.keyed)))
+			}
+			if n > 0 {
 				return bloom.Text(text + blank(n)).NoWrap()
 			}
 			return bloom.Text(text).Truncate()
@@ -226,6 +249,42 @@ func (c *Checklist) row(d *drawing, i int) bloom.Child {
 		}
 	}
 	return bloom.Fixed(1, bloom.Row(parts...).ID(c.id.Sub(i)).On(c.events(i)...))
+}
+
+// minSummary is the fewest cells of a step's summary that show, unless all of
+// it takes less.
+const minSummary = 8
+
+// summaryFits reports whether sum shows in room cells, drawn on sc.
+func summaryFits(sc style.Scope, sum bloom.Child, room int) bool {
+	return room >= minSummary || room > 0 && fit.Size(sc, minSummary, 1, sum).W <= room
+}
+
+// onRow draws sum, a step's summary, on sc over the fill of the step's row. It
+// takes keys only if keyed is set.
+func onRow(sc style.Scope, sum bloom.Child, fill lipgloss.Style, keyed bool) bloom.Child {
+	box := bloom.Box(fill, sum).Theme(sc).MuteKeys(!keyed)
+	// The nodes are the same with any fill. Otherwise, a button in sum would lose a
+	// click when the fill changes while it's pressed.
+	var effects []fx.Effect
+	if fill.GetUnderline() {
+		effects = append(effects, underlined{})
+	}
+	return bloom.Transition(1, box, effects...)
+}
+
+// underlined is an effect that underlines cells without a background of their
+// own. With 16 colors or none, the fill of a row under the pointer is an
+// underline, which a box doesn't draw.
+type underlined struct{}
+
+// Apply implements [fx.Effect].
+func (underlined) Apply(s *canvas.Surface, _ float64) {
+	for _, c := range s.Cells() {
+		if c.Style.Bg == nil && c.Style.Underline == uv.UnderlineNone {
+			c.Style.Underline = uv.UnderlineSingle
+		}
+	}
 }
 
 // mark draws the mark of a step in state, padded to the width of the widest
@@ -334,7 +393,8 @@ func (c *Checklist) outID(i int) bloom.ID { return c.id.Sub(i).Sub("out") }
 func (c *Checklist) expanded(d *drawing, i int, lead string, text lipgloss.Style) bloom.Child {
 	s := &c.steps[i]
 	st := &d.st
-	if v := c.own(s); v != nil {
+	if v := c.own(i, i == d.cur); v != nil {
+		v = bloom.Box(lipgloss.NewStyle(), v).MuteKeys(i != d.keyed)
 		for _, part := range slices.Backward(c.underParts(d, i)) {
 			v = besideGuide(part, st.GuideStyle, v)
 		}

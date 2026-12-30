@@ -15,6 +15,8 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
+	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -533,6 +535,157 @@ func TestChecklistKeys(t *testing.T) {
 	}
 }
 
+// Cursor returns the step the cursor is on, or where it would show, and doesn't
+// move it there.
+func TestChecklistCursorKey(t *testing.T) {
+	t.Parallel()
+
+	c, _ := clockedList(
+		Step{Key: "a"},
+		Step{Key: "g", Steps: []Step{{Key: "g1"}, {Key: "g2"}}},
+	)
+	want := func(when, want string) {
+		t.Helper()
+		if got, ok := c.Cursor(); !ok || got.Key != want || got.Cursor != c.Focused() {
+			t.Errorf("%s: Cursor() = %+v, %v; want %q", when, got, ok, want)
+		}
+	}
+	want("before anything runs", "a")
+	c.Start("g1")
+	want("once a step runs", "g1") // asking before didn't put the cursor on a
+	c.Focus()
+	c.HandleKey(tea.KeyPressMsg{Code: tea.KeyDown})
+	want("after down", "g2")
+	c.Expand("g", false)
+	want("hidden", "g")
+	c.Expand("g", true)
+	want("shown again", "g2")
+	c.Blur()
+	want("without focus", "g2")
+
+	if s, ok := NewChecklist().Cursor(); ok || s != (StepInfo{}) {
+		t.Errorf("without steps: Cursor() = %+v, %v", s, ok)
+	}
+}
+
+// Keys bound in a summary, a body or a detail go to the step under the cursor, and to none
+// while the focus is outside the checklist.
+func TestChecklistChildKeys(t *testing.T) {
+	t.Parallel()
+
+	for _, own := range []bool{false, true} { // whether the checklist keeps its own focus
+		var focus bloom.Focus
+		ui := bloom.New(bloom.WithFocus(&focus))
+		c := NewChecklist()
+		if !own {
+			c.FocusFrom(&focus)
+		}
+		var ran []string
+		bind := func(k, what string, s StepInfo) bloom.Child {
+			return bloom.Text(what).Keys(key.Do(key.New("test."+what, what, k), func() tea.Cmd {
+				ran = append(ran, what+" "+s.Key)
+				return nil
+			}))
+		}
+		c.Summary(func(s StepInfo) bloom.Child { return bind("x", "sum", s) })
+		c.Detail(func(s StepInfo) bloom.Child { return bind("z", "detail", s) })
+		c.SetSteps(Step{Key: "a", Label: "a"}, Step{Key: "b", Label: "b"},
+			Step{Key: "c", Label: "c", Body: bind("z", "body", StepInfo{Key: "c"})})
+		c.Expand("a", true)
+		c.Expand("c", true)
+
+		width := 30
+		press := func(want ...string) {
+			t.Helper()
+			page := bloom.Column(bloom.Auto(c), bloom.Auto(bloom.Text("other").ID("other").Focusable()))
+			ui.Render(width, 8, page)
+			ran = nil
+			for _, k := range "xz" {
+				ui.Key(tea.KeyPressMsg{Code: k, Text: string(k)})
+			}
+			if !slices.Equal(ran, want) {
+				t.Errorf("own focus %v: ran %q, want %q", own, ran, want)
+			}
+			ran = nil // the same in a program that routes keys itself
+			for _, k := range "xz" {
+				c.HandleKey(tea.KeyPressMsg{Code: k, Text: string(k)})
+			}
+			if !slices.Equal(ran, want) {
+				t.Errorf("own focus %v: HandleKey ran %q, want %q", own, ran, want)
+			}
+			listed := 0
+			for _, s := range ui.Bindings() {
+				for _, b := range s.Bindings {
+					if strings.HasPrefix(b.ID, "test.") {
+						listed++
+					}
+				}
+			}
+			if listed != len(want) {
+				t.Errorf("own focus %v: %d of the keys are listed, want %d", own, listed, len(want))
+			}
+		}
+		down := func() { ui.Key(tea.KeyPressMsg{Code: tea.KeyDown}) }
+
+		press() // without focus
+		c.Focus()
+		press("sum a", "detail a")
+		down()
+		press("sum b") // which isn't expanded
+		down()
+		press("sum c", "body c")
+		width = 4 // no room for the summary
+		press("body c")
+		width = 30
+		c.Blur()
+		press()
+	}
+}
+
+// What makes a summary is given how its step is going, and whether the cursor or
+// the pointer is on it.
+func TestChecklistStepInfo(t *testing.T) {
+	t.Parallel()
+
+	c, tick := clockedList(
+		Step{Key: "a", Label: "Alpha"},
+		Step{Key: "g", Label: "Group", Steps: []Step{{Key: "g1", Label: "One"}}},
+	)
+	got := map[string]StepInfo{}
+	c.Summary(func(s StepInfo) bloom.Child {
+		got[s.Key] = s
+		return nil
+	})
+	c.Start("a")
+	tick(2 * time.Second)
+	c.Warn("a", "slow")
+	c.Start("g1")
+	tick(time.Second)
+	c.Fail("g1", errors.New("no"))
+	c.cursor, c.hovered = 0, 1
+	want := map[string]StepInfo{
+		"a":  {Label: "Alpha", State: StepWarned, Elapsed: 2 * time.Second, Warning: "slow"},
+		"g":  {Label: "Group", State: StepFailed, Elapsed: time.Second, Hovered: true},
+		"g1": {Label: "One", State: StepFailed, Elapsed: time.Second, Err: "no"},
+	}
+	check := func() {
+		t.Helper()
+		plain(c, 40, 8)
+		for k, w := range want {
+			w.Key, w.Output = k, c.Output(k)
+			if got[k] != w {
+				t.Errorf("%s: got %+v, want %+v", k, got[k], w)
+			}
+		}
+	}
+	check()
+	c.Focus()
+	a := want["a"]
+	a.Cursor = true
+	want["a"] = a
+	check()
+}
+
 // A click on a step puts the cursor on it, and shows or hides what's under
 // it.
 func TestChecklistMouse(t *testing.T) {
@@ -646,11 +799,11 @@ func TestChecklistDetail(t *testing.T) {
 	t.Parallel()
 
 	c := expandedList(noColor())
-	c.Detail(func(k string, out *bloom.Buffer) bloom.Child {
-		if k != "a" {
+	c.Detail(func(s StepInfo) bloom.Child {
+		if s.Key != "a" {
 			return nil
 		}
-		return bloom.Text(k + ": " + strconv.Itoa(out.Len()) + " lines\nsecond\nthird")
+		return bloom.Text(s.Key + ": " + strconv.Itoa(s.Output.Len()) + " lines\nsecond\nthird")
 	})
 	want := strings.Join([]string{
 		"⠴ Group                               0s",
@@ -676,8 +829,8 @@ func TestChecklistDetailWithoutOutput(t *testing.T) {
 	t.Parallel()
 
 	c, _ := clockedList(Step{Key: "a"}, Step{Key: "b"})
-	c.Styles(DefaultChecklistStyles(noColor())).Detail(func(k string, _ *bloom.Buffer) bloom.Child {
-		if k != "a" {
+	c.Styles(DefaultChecklistStyles(noColor())).Detail(func(s StepInfo) bloom.Child {
+		if s.Key != "a" {
 			return nil
 		}
 		return bloom.Text("detail")
@@ -708,7 +861,7 @@ func TestChecklistBody(t *testing.T) {
 			{Key: "b", Label: "Beta"},
 		}},
 	)
-	c.Styles(ChecklistStylesFor(noColor(), ChecklistTree)).Detail(func(string, *bloom.Buffer) bloom.Child {
+	c.Styles(ChecklistStylesFor(noColor(), ChecklistTree)).Detail(func(StepInfo) bloom.Child {
 		return bloom.Text("detail")
 	})
 	c.Print("a", "printed")
@@ -766,6 +919,108 @@ func TestChecklistBody(t *testing.T) {
 	c.SetSteps(Step{Key: "g", Label: "Group", Body: bloom.Text("all"), Steps: []Step{{Key: "a"}, {Key: "b"}}})
 	if got := plain(c, 30, 8); strings.Contains(got, "one") || !strings.Contains(got, "s\n│ all\n├ ✗") {
 		t.Errorf("after SetSteps:\n%s", got)
+	}
+}
+
+// Summary fills the row between a step's label and its time. It shrinks before
+// the label does, then goes.
+func TestChecklistSummary(t *testing.T) {
+	t.Parallel()
+
+	c, tick := clockedList(
+		Step{Key: "g", Label: "Group", Steps: []Step{{Key: "a", Label: "Alpha"}, {Key: "b", Label: "Beta"}}},
+		Step{Key: "z", Label: "Zed"},
+	)
+	c.Styles(ChecklistStylesFor(noColor(), ChecklistTree))
+	c.Start("a")
+	tick(3 * time.Second)
+	c.Done("a")
+	stop := bloom.Fixed(6, bloom.Text("[stop]")).Collapsible(1)
+	c.Summary(func(s StepInfo) bloom.Child {
+		switch s.Key {
+		case "a":
+			return bloom.Text("4 packages built").Truncate()
+		case "b":
+			return bloom.Row(bloom.Fill(bloom.Text("next in line").Truncate()).Min(4), stop).Gap(1)
+		case "z":
+			return bloom.Row(bloom.Space(), bloom.Text("✕"))
+		}
+		return nil
+	})
+	for _, tc := range []struct {
+		w    int
+		want []string
+	}{
+		{40, []string{
+			"⠦ Group                               3s",
+			"├ ✓ Alpha 4 packages built          3.0s",
+			"└ ○ Beta next in line             [stop]",
+			"○ Zed                                  ✕",
+		}},
+		{23, []string{
+			"⠦ Group              3s",
+			"├ ✓ Alpha 4 packa… 3.0s",
+			"└ ○ Beta next i… [stop]",
+			"○ Zed                 ✕",
+		}},
+		// The text of a has under 8 cells, so it goes. So does the button of
+		// b, which would be cut.
+		{18, []string{
+			"⠦ Group         3s",
+			"├ ✓ Alpha     3.0s",
+			"└ ○ Beta next in …",
+			"○ Zed            ✕",
+		}},
+		// One that needs less than 8 cells shows for as long as it fits.
+		{7, []string{"○ Zed ✕"}},
+		{6, []string{"○ Zed"}},
+	} {
+		got := strings.Split(plain(c, tc.w, 5), "\n")
+		if len(tc.want) == 1 {
+			got = got[3:]
+		}
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("%d wide:\n%s\nwant:\n%s", tc.w, strings.Join(got, "\n"), strings.Join(tc.want, "\n"))
+		}
+	}
+
+	c.Summary(nil)
+	if got := plain(c, 40, 5); strings.Contains(got, "packages") {
+		t.Errorf("without Summary:\n%s", got)
+	}
+}
+
+// A click on what handles it in a summary doesn't reach the step, and any other
+// click on the summary does.
+func TestChecklistSummaryMouse(t *testing.T) {
+	t.Parallel()
+
+	c, _ := clockedList(Step{Key: "a", Label: "Alpha"})
+	c.Styles(DefaultChecklistStyles(noColor())).Start("a")
+	c.Print("a", "hello")
+	stopped := 0
+	c.Summary(func(StepInfo) bloom.Child {
+		return bloom.Row(bloom.Fill(bloom.Text("building")), bloom.Text("stop").On(on.Click(func() tea.Cmd {
+			stopped++
+			return nil
+		})))
+	})
+	r := bloom.New(bloom.WithClickDelay(false))
+	r.Render(30, 3, c)
+	click := func(x int) {
+		// The row has the fill of the pointer by the time the button comes up.
+		r.Update(tea.MouseClickMsg{X: x, Button: tea.MouseLeft})
+		r.Render(30, 3, c)
+		r.Update(tea.MouseReleaseMsg{X: x, Button: tea.MouseLeft})
+		r.Render(30, 3, c)
+	}
+	click(25)
+	if stopped != 1 || !c.Expanded("a") || c.cursor != -1 {
+		t.Errorf("a click on stop: stopped %d times, expanded %v, cursor %d", stopped, c.Expanded("a"), c.cursor)
+	}
+	click(10)
+	if stopped != 1 || c.Expanded("a") || c.cursor != 0 {
+		t.Errorf("a click beside it: stopped %d times, expanded %v, cursor %d", stopped, c.Expanded("a"), c.cursor)
 	}
 }
 

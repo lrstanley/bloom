@@ -16,6 +16,10 @@
 // [io.Writer]. The meter starts its line over as it goes, and is shown as a
 // terminal would show it.
 //
+// Some steps show more on their own row, before the time. The install step has a
+// bar, the tests count how many are done, and other steps show how they went.
+// Make the window narrower, and these are the first to go.
+//
 // Tab moves between the two checklists, and the arrows between a checklist's
 // steps. Enter, or a click on a step, shows what the step printed, scrolled
 // to its end, or hides it. The wheel, a drag of the scrollbar, and page up
@@ -34,6 +38,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"bloomfx.dev/bloom"
@@ -72,18 +78,22 @@ const every = 150 * time.Millisecond
 
 // task describes how the tour plays a step. A step takes some time, and
 // along the way prints lines, or writes a progress meter to its output. It
-// may then fail or warn, for the reason given.
+// may then fail or warn, for the reason given. Once it's done, its row shows
+// its result.
 type task struct {
 	takes time.Duration
 	lines []string
 	meter string
 	fails string
 	warns string
+
+	result string
 }
 
 // pipeline is a checklist and the tasks its steps play, by step key.
 type pipeline struct {
 	list  *feedback.Checklist
+	bar   *feedback.Progress // how far a step with a meter is
 	tasks map[string]task
 	ran   time.Duration // how long the running step has run
 	shown int           // how many of the running step's lines are printed
@@ -105,8 +115,11 @@ func ci() *pipeline {
 			feedback.Step{Key: "publish", Label: "Publish"},
 		).Title("CI").SetID("ci"),
 		tasks: map[string]task{
-			"checkout": {takes: 600 * time.Millisecond, lines: []string{"Fetching origin", "HEAD is now at 0e62bb8"}},
-			"install":  {takes: 2400 * time.Millisecond, meter: "go: downloading modules"},
+			"checkout": {
+				takes: 600 * time.Millisecond, lines: []string{"Fetching origin", "HEAD is now at 0e62bb8"},
+				result: "0e62bb8",
+			},
+			"install": {takes: 2400 * time.Millisecond, meter: "go: downloading modules"},
 			"test/layer": {takes: 1500 * time.Millisecond, lines: []string{
 				"=== RUN   TestLayerOrder", "--- PASS: TestLayerOrder (0.01s)",
 				"=== RUN   TestLayerClip", "--- PASS: TestLayerClip (0.00s)",
@@ -115,7 +128,7 @@ func ci() *pipeline {
 			"test/fx": {takes: 1800 * time.Millisecond, lines: []string{
 				"=== RUN   TestChase", "--- PASS: TestChase (0.03s)", "=== RUN   TestSixel", "--- SKIP: TestSixel (0.00s)",
 			}, warns: "1 skipped: TestSixel needs a sixel terminal"},
-			"publish": {takes: 1200 * time.Millisecond, lines: []string{"pushing bloom v0.1.0", "published"}},
+			"publish": {takes: 1200 * time.Millisecond, lines: []string{"pushing bloom v0.1.0", "published"}, result: "v0.1.0"},
 		},
 	}
 }
@@ -142,7 +155,7 @@ func release() *pipeline {
 			feedback.Step{Key: "push", Label: "Publish"},
 		).Title("Release").SetID("release"),
 		tasks: map[string]task{
-			"lint": {takes: 1800 * time.Millisecond, lines: []string{"golangci-lint run ./...", "0 issues."}},
+			"lint": {takes: 1800 * time.Millisecond, lines: []string{"golangci-lint run ./...", "0 issues."}, result: "0 issues"},
 			"compile": {
 				takes: 2100 * time.Millisecond,
 				lines: []string{"go build ./...", "# bloomfx.dev/bloom"},
@@ -152,6 +165,41 @@ func release() *pipeline {
 	}
 }
 
+// summary returns what shows between the label and the time of step s, or nil
+// for nothing.
+func (p *pipeline) summary(s feedback.StepInfo) bloom.Child {
+	t := p.tasks[s.Key]
+	switch {
+	case t.meter != "" && s.State == feedback.StepRunning:
+		return p.bar
+	case t.result != "" && s.State == feedback.StepDone:
+		return note(t.result)
+	case s.State != feedback.StepRunning:
+		return nil
+	}
+	// A step with sub-steps counts those that are done.
+	done, all := 0, 0
+	for sub := range p.tasks {
+		if strings.HasPrefix(sub, s.Key+"/") {
+			all++
+			if p.list.State(sub).Finished() {
+				done++
+			}
+		}
+	}
+	if all == 0 {
+		return nil
+	}
+	return note(strconv.Itoa(done) + " of " + strconv.Itoa(all) + " done")
+}
+
+// note returns text for a step's row, in the muted color of what it's drawn on.
+func note(text string) bloom.Child {
+	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		return bloom.Text(text).Style(ctx.Theme().Muted()).Truncate()
+	})
+}
+
 // start starts p's next step, if there is one.
 func (p *pipeline) start() tea.Cmd {
 	k, ok := p.list.Next()
@@ -159,6 +207,7 @@ func (p *pipeline) start() tea.Cmd {
 		return nil
 	}
 	p.ran, p.shown = 0, 0
+	p.bar.Set(0)
 	return p.list.Start(k)
 }
 
@@ -170,6 +219,7 @@ func (p *pipeline) step() tea.Cmd {
 	if !ok {
 		return nil
 	}
+	var cmd tea.Cmd
 	t := p.tasks[k]
 	p.ran += every
 	if t.meter != "" {
@@ -179,13 +229,14 @@ func (p *pipeline) step() tea.Cmd {
 		if p.ran >= t.takes {
 			fmt.Fprintln(p.list.Output(k))
 		}
+		cmd = p.bar.To(float64(p.ran) / float64(t.takes))
 	}
 	for p.shown < len(t.lines) && time.Duration(p.shown+1)*t.takes/time.Duration(len(t.lines)+1) <= p.ran {
 		p.list.Print(k, t.lines[p.shown])
 		p.shown++
 	}
 	if p.ran < t.takes {
-		return nil
+		return cmd
 	}
 	switch {
 	case t.fails != "":
@@ -233,7 +284,8 @@ func newModel() *model {
 	m.pipes = []*pipeline{ci(), release()}
 	for _, p := range m.pipes {
 		// An expanded step's output scrolls once it is over 8 rows.
-		p.list.FocusFrom(&m.focus).Look(m.look).OutputRows(8)
+		p.list.FocusFrom(&m.focus).Look(m.look).OutputRows(8).Summary(p.summary)
+		p.bar = feedback.NewProgress().Readouts(0)
 	}
 	m.focus.Set(m.pipes[0].list.ID())
 	m.bar = help.NewBar(m.ui)
@@ -275,6 +327,9 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// Pass everything else to the checklists, for their animations.
 	for _, p := range m.pipes {
 		if pcmd, used := p.list.Update(msg); used {
+			cmd = tea.Batch(cmd, pcmd)
+		}
+		if pcmd, used := p.bar.Update(msg); used {
 			cmd = tea.Batch(cmd, pcmd)
 		}
 	}

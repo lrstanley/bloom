@@ -105,28 +105,32 @@ func (c *Checklist) shown(i int) bool {
 	return true
 }
 
-// cur returns the index of the step under the cursor, or -1 if there are no
-// steps. If the cursor is on a hidden step, cur first moves it to the
-// closest parent that shows. If the cursor is on no step, cur moves it to
-// the running step that shows first, or else to the first step.
+// cur puts the cursor where [Checklist.cursorAt] says it is, and returns that.
 func (c *Checklist) cur() int {
+	c.cursor = c.cursorAt()
+	return c.cursor
+}
+
+// cursorAt returns the index of the step under the cursor, or -1 if there are
+// no steps. If the cursor is on a hidden step, that's the closest parent that
+// shows. If the cursor is on no step, it's the running step that shows first,
+// or else the first step.
+func (c *Checklist) cursorAt() int {
 	if len(c.steps) == 0 {
 		return -1
 	}
-	if c.cursor >= 0 && c.cursor < len(c.steps) {
-		for !c.shown(c.cursor) {
-			c.cursor = c.steps[c.cursor].parent
+	if i := c.cursor; i >= 0 && i < len(c.steps) {
+		for !c.shown(i) {
+			i = c.steps[i].parent
 		}
-		return c.cursor
+		return i
 	}
-	c.cursor = 0
 	for i := range c.steps {
 		if c.steps[i].state == StepRunning && c.shown(i) {
-			c.cursor = i
-			break
+			return i
 		}
 	}
-	return c.cursor
+	return 0
 }
 
 // nextShown returns the closest step that shows after i for dir 1, or before

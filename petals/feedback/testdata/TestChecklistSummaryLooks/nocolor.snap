@@ -1,0 +1,12 @@
+╭─ \x1b[1mCI\x1b[m ─────────────────────────── \x1b[2mrunning\x1b[m ─╮
+│ \x1b[1;7m✓\x1b[22m Checkout \x1b[2m0e62bb8\x1b[22m                  \x1b[2m0.6s\x1b[m │
+│ \x1b[1m!\x1b[m Install dependencies              \x1b[2m8.2s\x1b[m │
+│   \x1b[1m│ x/exp is deprecated\x1b[m                  │
+│ \x1b[1m⠖\x1b[m \x1b[1mRun tests\x1b[m                          \x1b[2m14s\x1b[m │
+│   \x1b[1m✓\x1b[m bloom/layer                     \x1b[2m3.1s\x1b[m │
+│   \x1b[1m⠖\x1b[m \x1b[1mbloom/focus\x1b[m \x1b[1m██████\x1b[m░░░░░░░░░ \x1b[1m 40%\x1b[m \x1b[2m11s\x1b[m │
+│     │ \x1b[2m=== RUN   TestFocusRing\x1b[m            │
+│     │ \x1b[2m=== RUN   TestFocusRing/wraps\x1b[m      │
+│   \x1b[2;3m○\x1b[m \x1b[2mbloom/fx\x1b[m                             │
+│ \x1b[2;3;4m○\x1b[22;23m \x1b[2mPublish\x1b[22m                 \x1b[1mneeds approval\x1b[m │
+╰──────────────────────────────────────────╯

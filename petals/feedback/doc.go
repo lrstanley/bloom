@@ -215,6 +215,25 @@
 // of its own. [Checklist.Detail] replaces the viewport under a step with
 // something else, for example a log viewer with a search.
 //
+// [Checklist.Summary] shows something on a step's own row, between its label and
+// its time. For example, it can be a progress bar, what the step is waiting for,
+// or how it went. It's the first to go where there's little room:
+//
+//	✓ Checkout  0e62bb8                0.6s
+//	⠴ Install   ██████████▋░░░░░  64%    4s
+//	○ Publish   waiting for approval
+//
+//	m.ci.Summary(func(s feedback.StepInfo) bloom.Child {
+//		if s.Key == "install" && s.State == feedback.StepRunning {
+//			return m.bar // a Progress
+//		}
+//		return nil
+//	})
+//
+// Keys bound in these, or in a step's body, work while the checklist has focus
+// and its cursor is on the step. So every step can bind the same one, for example
+// to cancel it.
+//
 // [Checklist.Look] sets the layout, a [ChecklistLook]:
 //
 //   - [ChecklistPlain] indents sub-steps under their step.

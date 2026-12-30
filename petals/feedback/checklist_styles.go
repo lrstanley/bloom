@@ -68,8 +68,8 @@ type ChecklistStyles struct {
 	Label, Running, Waiting, Off lipgloss.Style
 	// Time draws how long a step took.
 	Time lipgloss.Style
-	// Gap is the number of cells between a step's mark and its label, and
-	// between its label and its time.
+	// Gap is the number of cells between a step's mark, its label, its
+	// summary if it has one (see [Checklist.Summary]), and its time.
 	Gap int
 
 	// Indent sets how far in each level of sub-steps is drawn, by its width.
@@ -100,10 +100,10 @@ type ChecklistStyles struct {
 	// it while it's under the pointer.
 	Scrollbar, ScrollbarHover bloom.ScrollbarStyle
 
-	// Title draws the checklist's title. Summary draws the state of the
+	// Title draws the checklist's title. Status draws the state of the
 	// whole checklist beside it. Once the checklist is done, warned or
 	// failed, the state takes the color of that state's mark.
-	Title, Summary lipgloss.Style
+	Title, Status lipgloss.Style
 	// Box is drawn around the steps if it has a top border. The title and
 	// the state of the whole checklist are drawn on that border. BoxFocused
 	// is used instead while the checklist has focus.
@@ -170,7 +170,7 @@ func ChecklistStylesFor(sc style.Scope, look ChecklistLook) ChecklistStyles {
 		Scrollbar:      bloom.ScrollbarStyle{ThumbStyle: sc.LineStrong()},
 		ScrollbarHover: bloom.ScrollbarStyle{ThumbStyle: sc.Text()},
 		Title:          sc.Heading(),
-		Summary:        sc.Muted(),
+		Status:         sc.Muted(),
 		Cursor:         sc.Row(style.Selected | style.Focus),
 		CursorHover:    sc.Row(style.Selected | style.Focus | style.Hover),
 		Hover:          sc.Row(style.Hover),
@@ -219,18 +219,18 @@ func (s *ChecklistStyles) label(st StepState) lipgloss.Style {
 	return s.Label
 }
 
-// summary returns the style for the state of the whole checklist, st.
-func (s *ChecklistStyles) summary(st StepState) lipgloss.Style {
+// status returns the style for the state of the whole checklist, st.
+func (s *ChecklistStyles) status(st StepState) lipgloss.Style {
 	switch st {
 	case StepDone:
-		return s.Summary.Foreground(s.Done.Style.GetForeground())
+		return s.Status.Foreground(s.Done.Style.GetForeground())
 	case StepWarned:
-		return s.Summary.Foreground(s.Warned.Style.GetForeground())
+		return s.Status.Foreground(s.Warned.Style.GetForeground())
 	case StepFailed:
-		return s.Summary.Foreground(s.Failed.Style.GetForeground())
+		return s.Status.Foreground(s.Failed.Style.GetForeground())
 	case StepPending, StepRunning, StepSkipped:
 	}
-	return s.Summary
+	return s.Status
 }
 
 // boxed reports whether the steps are drawn in a box.
