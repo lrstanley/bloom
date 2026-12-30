@@ -283,6 +283,24 @@ func TestInfo(t *testing.T) {
 	}
 }
 
+func TestInert(t *testing.T) {
+	t.Parallel()
+
+	for name, tt := range map[string]struct {
+		item Item
+		want bool
+	}{
+		"heading":       {Heading("Staging"), true},
+		"separator":     {Separator(), true},
+		"item":          {Item{Title: "api"}, false},
+		"disabled item": {Item{Title: "api", Disabled: true}, false},
+	} {
+		if got := tt.item.Inert(); got != tt.want {
+			t.Errorf("%s: Inert() = %v, want %v", name, got, tt.want)
+		}
+	}
+}
+
 func TestSelectSpaceTypesInFilter(t *testing.T) {
 	t.Parallel()
 

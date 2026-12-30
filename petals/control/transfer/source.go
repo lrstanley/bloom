@@ -4,10 +4,7 @@
 
 package transfer
 
-import (
-	"bloomfx.dev/petals/collection"
-	"bloomfx.dev/petals/collection/list"
-)
+import "bloomfx.dev/petals/collection/list"
 
 // view is the source of one side: some of the items of src. at is where each of
 // them is there.
@@ -34,15 +31,15 @@ func ordered(src list.Source, at map[string]int, keys []string) view {
 
 // grouped returns a view of the items of src that in reports true for, in the
 // order of src. It has the headings of the groups that still have items, and
-// the separators between them. all is src as a collection reads it.
-func grouped(src list.Source, all collection.Source, in func(i int) bool) view {
+// the separators between them.
+func grouped(src list.Source, in func(i int) bool) view {
 	v := view{src: src}
 	// The heading and the separator since the last item that is in the view.
 	// They show once another one does.
 	heading, separator := -1, -1
-	for i := range all.Len() {
-		if it := all.Item(i); it.Inert {
-			if it.Text == "" {
+	for i := range src.Len() {
+		if it := src.Item(i); it.Inert() {
+			if it.Title == "" {
 				heading, separator = -1, i
 			} else {
 				heading = i

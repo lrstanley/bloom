@@ -57,6 +57,10 @@ type Item struct {
 	inert bool
 }
 
+// Inert reports whether the item is a [Heading] or a [Separator], which the
+// cursor passes over. A separator has no title.
+func (it Item) Inert() bool { return it.inert }
+
 // Heading returns the heading of a group of items. The group is the items
 // after it, up to the next heading or separator. The cursor passes over it.
 // A filter keeps it above the items that match in its group.

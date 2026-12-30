@@ -56,11 +56,8 @@ type Model struct {
 	id  bloom.ID
 	src list.Source
 
-	// all reads the source as a collection does, which says what the key of an
-	// item is, and which items are headings and separators. at is where each
-	// key is in the source.
-	all collection.Source
-	at  map[string]int
+	// at is where each key is in the source.
+	at map[string]int
 
 	// value is the keys of the chosen items, in order. It can have keys that
 	// the source has no item for, until the user changes it.
@@ -178,23 +175,22 @@ func (m *Model) SetSource(src list.Source) *Model {
 	if src == nil {
 		m.src = list.Items(nil)
 	}
-	m.all = list.New(m.src).Collection().Source()
-	n := m.all.Len()
+	n := m.src.Len()
 	m.at = make(map[string]int, n)
 	for i := range n {
-		if it := m.all.Item(i); !it.Inert {
+		if it := m.src.Item(i); !it.Inert() {
 			m.at[keyOf(&it)] = i
 		}
 	}
 	return m.split()
 }
 
-// keyOf returns the key of an item as a collection reads it.
-func keyOf(it *collection.Item) string {
+// keyOf returns the key of an item, as a list reads it.
+func keyOf(it *list.Item) string {
 	if it.Key != "" {
 		return it.Key
 	}
-	return it.Text
+	return it.Title
 }
 
 // Source returns the items, both those available and those chosen.
@@ -236,9 +232,9 @@ func (m *Model) split() *Model {
 	in := func(want bool) func(int) bool {
 		return func(i int) bool { _, ok := picked[i]; return ok == want }
 	}
-	m.lists[available].SetSource(grouped(m.src, m.all, in(false)))
+	m.lists[available].SetSource(grouped(m.src, in(false)))
 	if m.bySource {
-		m.lists[chosen].SetSource(grouped(m.src, m.all, in(true)))
+		m.lists[chosen].SetSource(grouped(m.src, in(true)))
 	} else {
 		m.lists[chosen].SetSource(ordered(m.src, m.at, m.shown))
 	}
@@ -490,7 +486,7 @@ func (m *Model) move(from side, keys []string) tea.Cmd {
 	moving := make([]int, 0, len(keys))
 	for _, k := range keys {
 		i, ok := m.at[k]
-		if _, in := picked[k]; !ok || in != (from == chosen) || m.all.Item(i).Disabled {
+		if _, in := picked[k]; !ok || in != (from == chosen) || m.src.Item(i).Disabled {
 			continue
 		}
 		moving = append(moving, i)
@@ -502,7 +498,7 @@ func (m *Model) move(from side, keys []string) tea.Cmd {
 	moving = slices.Compact(moving)
 	moved := make([]string, len(moving))
 	for n, i := range moving {
-		it := m.all.Item(i)
+		it := m.src.Item(i)
 		moved[n] = keyOf(&it)
 		delete(picked, moved[n])
 	}
