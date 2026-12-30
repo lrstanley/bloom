@@ -110,8 +110,11 @@ type task struct {
 // fails stays where it is, with why. It doesn't stop the others. With
 // [Tasks.OnRetry], the user can run it again.
 //
+// The last row is named "total". [Tasks.OverallLabel] renames it, or leaves it
+// out, with the line above it, if it's given an empty name.
+//
 // For steps that run one after another, and that print output, use a
-// [Checklist] instead.
+// [Checklist] instead. To show tasks under one of its steps, set [Step.Body].
 //
 // It fills the width it's given. If that's too narrow for its columns, it drops
 // those at the end first. If there isn't room for every task, those that failed

@@ -193,6 +193,12 @@
 // next step to run. A step can also finish with a warning, !, which doesn't
 // stop the checklist.
 //
+// A step's [Step.Body] is another petal that's drawn under it while it runs,
+// such as [Tasks] for what the step does at once. It's hidden once the step is
+// done, and a click on the step shows it again:
+//
+//	feedback.Step{Key: "pull", Label: "Pull layers", Body: m.layers}
+//
 // A running step shows the last line it printed. A step that warned shows
 // its warning. A failed step shows its last lines and why it failed. A click
 // on a step shows or hides everything it printed, in a viewport that starts
@@ -259,6 +265,7 @@
 // [Task.Total] is how much there is to do. While it isn't known, light sweeps
 // across the task's bar, and across the last one. If no task has a total, the
 // last row counts the tasks that are done. [Tasks.Overall] has its numbers.
+// An empty [Tasks.OverallLabel] leaves the row out.
 //
 // [Tasks.Look] draws the bars with blocks or as thin lines, or leaves them out:
 // see [TasksLook]. [Tasks.Columns] sets what's after each name, from

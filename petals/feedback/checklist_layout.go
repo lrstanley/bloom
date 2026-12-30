@@ -280,10 +280,11 @@ func stepTime(el time.Duration, running bool) string {
 // output appends to rows what goes under the label of the step at i, with
 // the gutter before each line, and returns rows.
 //
-// An expanded step shows everything it printed in a viewport, or what
-// [Checklist.Detail] returns in place of the viewport. Any other step shows
-// its last lines, as many as its state allows. After either comes why the
-// step failed or what it warned of.
+// A step with a [Step.Body] shows that. Otherwise, an expanded step shows
+// everything it printed in a viewport, or what [Checklist.Detail] returns in
+// place of the viewport. Any other step shows its last lines, as many as its
+// state allows. After any of these comes why the step failed or what it warned
+// of.
 func (c *Checklist) output(d *drawing, i int, rows []bloom.Child) []bloom.Child {
 	s := &c.steps[i]
 	st := &d.st
@@ -293,7 +294,7 @@ func (c *Checklist) output(d *drawing, i int, rows []bloom.Child) []bloom.Child 
 	gutter := pick(failed, st.ErrorGutter, st.GutterStyle).Render(st.Gutter)
 	text := pick(failed, st.Error, st.Output)
 
-	if s.open == openShown {
+	if s.open == openShown || s.body != nil {
 		if v := c.expanded(d, i, pre+gutter, text); v != nil {
 			rows = append(rows, bloom.Auto(v))
 		}
@@ -326,20 +327,18 @@ func (c *Checklist) output(d *drawing, i int, rows []bloom.Child) []bloom.Child 
 func (c *Checklist) outID(i int) bloom.ID { return c.id.Sub(i).Sub("out") }
 
 // expanded returns what shows under the step at i when it's expanded, or nil
-// for nothing. If [Checklist.Detail] returns something for the step, that
-// shows beside the guides. Otherwise it's a viewport of what the step
-// printed, drawn in text, with lead before each line. lead is the guides and
-// the gutter.
+// for nothing. The step's [Step.Body], or else what [Checklist.Detail] returns
+// for it, shows beside the guides. Without either, it's a viewport of what the
+// step printed, drawn in text, with lead before each line. lead is the guides
+// and the gutter.
 func (c *Checklist) expanded(d *drawing, i int, lead string, text lipgloss.Style) bloom.Child {
 	s := &c.steps[i]
 	st := &d.st
-	if c.detail != nil {
-		if v := c.detail(s.key, s.out); v != nil {
-			for _, part := range slices.Backward(c.underParts(d, i)) {
-				v = besideGuide(part, st.GuideStyle, v)
-			}
-			return v
+	if v := c.own(s); v != nil {
+		for _, part := range slices.Backward(c.underParts(d, i)) {
+			v = besideGuide(part, st.GuideStyle, v)
 		}
+		return v
 	}
 	if s.out.Len() == 0 {
 		return nil

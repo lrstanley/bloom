@@ -670,6 +670,105 @@ func TestChecklistDetail(t *testing.T) {
 	}
 }
 
+// A step that printed nothing can still be expanded if Detail makes something
+// for it, and only then.
+func TestChecklistDetailWithoutOutput(t *testing.T) {
+	t.Parallel()
+
+	c, _ := clockedList(Step{Key: "a"}, Step{Key: "b"})
+	c.Styles(DefaultChecklistStyles(noColor())).Detail(func(k string, _ *bloom.Buffer) bloom.Child {
+		if k != "a" {
+			return nil
+		}
+		return bloom.Text("detail")
+	})
+	for _, k := range []string{"a", "b"} {
+		c.Start(k)
+		// While it runs, it shows only what it printed, which is nothing yet. So
+		// the first toggle shows the detail, rather than hiding nothing.
+		if got := plain(c, 20, 6); c.Expanded(k) || strings.Contains(got, "detail") {
+			t.Errorf("%s shows something before it's expanded:\n%s", k, got)
+		}
+		c.Toggle(k)
+		if got := plain(c, 20, 6); c.Expanded(k) != (k == "a") || strings.Contains(got, "detail") != (k == "a") {
+			t.Errorf("%s toggled: expanded %v:\n%s", k, c.Expanded(k), got)
+		}
+		c.Expand(k, false)
+	}
+}
+
+// A step's body shows beside the guides while the step runs, in place of what
+// it prints. It hides once the step is done, until the step is toggled.
+func TestChecklistBody(t *testing.T) {
+	t.Parallel()
+
+	c, _ := clockedList(
+		Step{Key: "g", Label: "Group", Steps: []Step{
+			{Key: "a", Label: "Alpha", Body: bloom.Text("one\ntwo")},
+			{Key: "b", Label: "Beta"},
+		}},
+	)
+	c.Styles(ChecklistStylesFor(noColor(), ChecklistTree)).Detail(func(string, *bloom.Buffer) bloom.Child {
+		return bloom.Text("detail")
+	})
+	c.Print("a", "printed")
+	body := func() bool {
+		t.Helper()
+		got := plain(c, 30, 8)
+		if strings.Contains(got, "printed") || strings.Contains(got, "detail") {
+			t.Errorf("shows more than the body:\n%s", got)
+		}
+		return strings.Contains(got, "one")
+	}
+	if body() {
+		t.Error("shows before the step starts")
+	}
+	c.Toggle("a")
+	if !body() {
+		t.Error("a pending step doesn't show it when toggled")
+	}
+	c.Reset()
+
+	c.Start("a")
+	c.Print("a", "printed")
+	want := strings.Join([]string{
+		"⠴ Group                     0s",
+		"├ ⠴ Alpha                   0s",
+		"│   one",
+		"│   two",
+		"└ ○ Beta",
+	}, "\n")
+	if got := plain(c, 30, 8); got != want {
+		t.Errorf("running:\n%s\nwant:\n%s", got, want)
+	}
+	c.Toggle("a")
+	if body() {
+		t.Error("shows after a toggle hid it")
+	}
+	c.Reset().Start("a")
+	c.Done("a")
+	if body() {
+		t.Error("shows once the step is done")
+	}
+	c.Toggle("a")
+	if !body() {
+		t.Error("a toggle doesn't show it once the step is done")
+	}
+
+	// A step that fails keeps it, over the reason.
+	c.Reset().Start("a")
+	c.Fail("a", errors.New("no space left"))
+	if got := plain(c, 30, 8); !strings.Contains(got, "│   two\n│   │ no space left") {
+		t.Errorf("failed:\n%s", got)
+	}
+	// SetSteps can take it away, and give one to a step with sub-steps, which
+	// shows it above them.
+	c.SetSteps(Step{Key: "g", Label: "Group", Body: bloom.Text("all"), Steps: []Step{{Key: "a"}, {Key: "b"}}})
+	if got := plain(c, 30, 8); strings.Contains(got, "one") || !strings.Contains(got, "s\n│ all\n├ ✗") {
+		t.Errorf("after SetSteps:\n%s", got)
+	}
+}
+
 // Running a step again clears the failure or warning of the step it's under,
 // so the checklist can go on.
 func TestChecklistRunAgain(t *testing.T) {

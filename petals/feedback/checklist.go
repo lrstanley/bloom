@@ -71,6 +71,15 @@ type Step struct {
 	// Its time runs from when the first sub-step starts to when the last
 	// one ends.
 	Steps []Step
+	// Body is drawn under the step in place of what it prints, such as [Tasks]
+	// that run at once. It shows while the step runs, and hides once it's done,
+	// unless the user shows it again. If the step fails, or warns of something,
+	// it still shows, with the reason under it. A step with sub-steps shows it
+	// above them, for as long as they show.
+	//
+	// The checklist only draws it. The program still passes it messages, and
+	// says when the step is done.
+	Body bloom.Child
 }
 
 // openState is whether a step's output and sub-steps show under it.
@@ -96,7 +105,8 @@ type step struct {
 	end        int // the index past its last sub-step, at any depth
 	last       bool
 
-	out *bloom.Buffer
+	body bloom.Child // or nil
+	out  *bloom.Buffer
 }
 
 // progress is what changes about a step during a run. [Checklist.SetSteps]
@@ -120,6 +130,12 @@ var notRun = progress{at: bloom.ViewportEnd}
 
 // group reports whether the step, which is at index i, has sub-steps.
 func (s *step) group(i int) bool { return s.end > i+1 }
+
+// filled reports whether the step has something of its own to show under it,
+// besides what [Checklist.Detail] makes.
+func (s *step) filled() bool {
+	return s.body != nil || s.out.Len() > 0 || s.err != "" || s.warning != ""
+}
 
 // Checklist shows a list of steps as they run. Each step shows its state,
 // how long it took, and what it printed. Its state is pending, running,
@@ -149,6 +165,9 @@ func (s *step) group(i int) bool { return s.end > i+1 }
 // hides everything it printed, scrolled to the end. On a step with
 // sub-steps, it shows or hides the sub-steps. Use [Checklist.Detail] to show
 // something else in place of the output.
+//
+// A step can have another petal under it while it runs, such as [Tasks] for
+// what it does at once: see [Step.Body].
 //
 // Pass the checklist every message. Its spinners and times move on beats
 // shared with the program's other spinners (see [Metronome]).
@@ -236,7 +255,7 @@ func (c *Checklist) add(steps []Step, parent, depth int) {
 		i := len(c.steps)
 		c.steps = append(c.steps, step{
 			key: k, label: st.Label, parent: parent, depth: depth, last: n == len(steps)-1,
-			out: &bloom.Buffer{}, progress: notRun,
+			body: st.Body, out: &bloom.Buffer{}, progress: notRun,
 		})
 		if _, dup := c.index[k]; !dup {
 			c.index[k] = i
@@ -254,6 +273,10 @@ func (c *Checklist) add(steps []Step, parent, depth int) {
 // step shows the viewport. What it returns is drawn under the step's label
 // at its own height, beside the lines that join sub-steps to their step. A
 // nil fn goes back to the viewport for every step.
+//
+// fn is also called to find out whether there's anything to expand, so a step
+// it returns something for can be expanded even if it printed nothing. It isn't
+// called for a step with a [Step.Body].
 func (c *Checklist) Detail(fn func(k string, out *bloom.Buffer) bloom.Child) *Checklist {
 	c.detail = fn
 	return c
@@ -711,6 +734,7 @@ func (c *Checklist) Expand(k string, open bool) *Checklist {
 //   - A running step shows the last line it printed.
 //   - A step that warned shows its warning.
 //   - A failed step shows its last lines and why it failed.
+//   - A step with a [Step.Body] shows that instead of what it printed.
 //   - A step that's pending, done or skipped shows nothing.
 //   - A step with sub-steps shows them until it's done. If it warned, they
 //     still show, so the one that warned can be seen.
@@ -736,17 +760,28 @@ func (c *Checklist) opened(i int) bool {
 	if s.group(i) {
 		return st != StepDone
 	}
-	return st == StepRunning || st == StepFailed || st == StepWarned && s.warning != ""
+	return s.filled() && (st == StepRunning || st == StepFailed || st == StepWarned && s.warning != "")
 }
 
 // expandable reports whether the step at i has anything under it to show or
-// hide: sub-steps, output, or why it failed or warned.
+// hide: sub-steps, a body, output, why it failed or warned, or what
+// [Checklist.Detail] makes.
 func (c *Checklist) expandable(i int) bool {
 	if i < 0 || i >= len(c.steps) {
 		return false
 	}
 	s := &c.steps[i]
-	return s.group(i) || s.out.Len() > 0 || s.err != "" || s.warning != ""
+	return s.group(i) || s.filled() || c.own(s) != nil
+}
+
+// own returns what shows under s, when it's expanded, in place of what it
+// printed: its [Step.Body], or else what [Checklist.Detail] makes. It returns
+// nil without either.
+func (c *Checklist) own(s *step) bloom.Child {
+	if s.body == nil && c.detail != nil {
+		return c.detail(s.key, s.out)
+	}
+	return s.body
 }
 
 // Toggle shows what's under step k, or hides it if it shows, as a click on
