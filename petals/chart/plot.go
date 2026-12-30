@@ -99,6 +99,8 @@ type Plot struct {
 	x, y           Scale
 	xTitle, yTitle string
 	axes           Axes
+	axesSet        bool // by Axes, rather than the default
+	bars           barGroup
 	legend         Legend
 	reach          Reach
 	empty          string
@@ -197,11 +199,14 @@ func (m *Plot) SetSeries(series ...Series) *Plot {
 }
 
 // X sets the scale of the x-axis, for example [Time]. The default is [Linear].
-// It fits the data exactly, unless it has a [Scale.Range].
+// It fits the data exactly, unless it has a [Scale.Range] or the bars go across.
 func (m *Plot) X(s Scale) *Plot { m.x = s; return m }
 
 // Y sets the scale of the y-axis, for example [Log]. The default is [Linear].
 // It fits the data and goes on to the next tick, unless it has a [Scale.Range].
+//
+// With [Categories], the plot is sideways: its bars go across, the grid is up
+// from the x-axis, and the crosshair goes from one row to the next.
 func (m *Plot) Y(s Scale) *Plot { m.y = s; return m }
 
 // Titles says what the axes show, such as "requests/s". The y-axis has its
@@ -209,8 +214,22 @@ func (m *Plot) Y(s Scale) *Plot { m.y = s; return m }
 func (m *Plot) Titles(x, y string) *Plot { m.xTitle, m.yTitle = x, y; return m }
 
 // Axes sets which axes and gridlines are drawn. The default is [AxisX] |
-// [AxisY] | [GridY].
-func (m *Plot) Axes(a Axes) *Plot { m.axes = a; return m }
+// [AxisY] | [GridY], or [GridX] in place of GridY if the y-axis has
+// [Categories], which have no gridlines.
+func (m *Plot) Axes(a Axes) *Plot { m.axes, m.axesSet = a, true; return m }
+
+// Stacked puts the [Bars] of the series on top of each other, rather than side
+// by side. Values below zero go down from it. It suits parts of a whole.
+func (m *Plot) Stacked(stacked bool) *Plot { m.bars.stacked = stacked; return m }
+
+// BarSize sets how many cells wide [Bars] are at most, and how many are between
+// those side by side. With a width of 0, the default, they fill about two thirds
+// of the room.
+func (m *Plot) BarSize(width, gap int) *Plot { m.bars.width, m.bars.gap = width, gap; return m }
+
+// Values writes the value of each of the [Bars] at its end, or the sum of
+// a stack. If there isn't room for all of them, none show.
+func (m *Plot) Values(show bool) *Plot { m.bars.values = show; return m }
 
 // Legend sets where the legend goes. It shows once there are two series with
 // names. The default is [LegendTop].
@@ -317,6 +336,12 @@ func (m *Plot) data(hits []hit) []Datum {
 	}
 	return out
 }
+
+// sideways reports whether the data go down the y-axis, rather than along the
+// x-axis.
+func (m *Plot) sideways() bool { return sideways(&m.x, &m.y) }
+
+func sideways(x, y *Scale) bool { return y.kind == categoryScale && x.kind != categoryScale }
 
 // legendary reports whether the plot has a legend.
 func (m *Plot) legendary() bool {

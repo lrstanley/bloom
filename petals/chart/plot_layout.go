@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/drawfocus"
 	tea "charm.land/bubbletea/v2"
@@ -53,6 +54,7 @@ type drawn struct {
 	cells *canvas.Canvas
 	area  Area
 	plot  image.Rectangle // where the marks are, in cells
+	main  int             // the axis that the data go along: 0 for x, 1 for y
 	found []hit           // the data at the crosshair
 	order []int           // the series from back to front
 	out   string
@@ -186,11 +188,26 @@ func (m *Plot) body(ctx bloom.Context, st *PlotStyles, focused bool) bloom.Child
 	if tip == nil {
 		return node
 	}
-	// Beside the point, with a cell between them.
-	at := m.drawn.cellOf(&m.drawn.found[0])
 	return bloom.Overlay(node, bloom.Layer(tip).
-		AnchorTo(id, bloom.Right).AnchorIn(image.Rect(at.X-1, at.Y, at.X+2, at.Y+1)).AnchorAlign(bloom.Center).
+		AnchorTo(id, bloom.Right).AnchorIn(m.tipAnchor()).AnchorAlign(bloom.Center).
 		Float().Inert())
+}
+
+// tipAnchor returns what the box with the values goes beside: the first datum
+// at the crosshair, with a cell on either side, or all of the bars there.
+func (m *Plot) tipAnchor() image.Rectangle {
+	d := &m.drawn
+	first := &d.found[0]
+	at := d.cellOf(first)
+	if first.banded() && d.main == 0 {
+		return image.Rect(d.plot.Min.X+first.band[0], at.Y, d.plot.Min.X+first.band[1], at.Y+1)
+	}
+	for i := range d.found {
+		if h := &d.found[i]; h.banded() && d.main == 1 {
+			at.X = max(at.X, d.cellOf(h).X)
+		}
+	}
+	return image.Rect(at.X-1, at.Y, at.X+2, at.Y+1)
 }
 
 // tipNode returns the box with the values at the crosshair, or nil for none.
@@ -206,13 +223,19 @@ func (m *Plot) tipNode(st *PlotStyles) bloom.Child {
 		return nil
 	}
 	xs, ys := &m.drawn.area.XScale, &m.drawn.area.YScale
+	// The title says where the data are, and the rows what they are there.
+	place := func(d Datum) string { return xs.Text(d.X) }
+	value := func(d Datum) string { return ys.Text(d.Y) }
+	if m.drawn.main == 1 {
+		place, value = value, place
+	}
 	var title string
 	rows := make([]tipRow, 0, len(data))
 	keyOf := func(i int) string {
 		s := &m.series[i]
 		return s.key(st.pen(i, s)) + " "
 	}
-	if m.reach == ReachNear {
+	if m.reach == ReachNear && !m.drawn.found[0].banded() {
 		if title = data[0].Name; title != "" {
 			title = keyOf(data[0].Series) + st.TipTitle.Render(title)
 		}
@@ -220,9 +243,9 @@ func (m *Plot) tipNode(st *PlotStyles) bloom.Child {
 			tipRow{name: cmp.Or(m.xTitle, "x"), value: xs.Text(data[0].X)},
 			tipRow{name: cmp.Or(m.yTitle, "y"), value: ys.Text(data[0].Y)})
 	} else {
-		title = st.TipTitle.Render(xs.Text(data[0].X))
+		title = st.TipTitle.Render(place(data[0]))
 		for _, d := range data {
-			r := tipRow{name: d.Name, value: ys.Text(d.Y)}
+			r := tipRow{name: d.Name, value: value(d)}
 			if len(m.series) > 1 {
 				r.lead = keyOf(d.Series)
 			}
@@ -285,13 +308,28 @@ func (m *Plot) draw(st *PlotStyles, focused bool, w, h int) {
 	d := &m.drawn
 	a := &d.area
 	a.hits, a.labels = a.hits[:0], a.labels[:0]
-	xe, ye := m.x.Extent(), m.y.Extent()
-	for i := range m.series {
-		if s := &m.series[i]; !s.hidden && s.mark != nil {
-			s.mark.Extent(&xe, &ye)
-		}
+	d.main, m.bars.sideways = 0, m.sideways()
+	if m.bars.sideways {
+		d.main = 1
 	}
+	xe, ye := m.x.Extent(), m.y.Extent()
+	m.bars.reset()
+	m.bars.label, a.bars = st.Value, &m.bars
+	for i := range m.series {
+		s := &m.series[i]
+		if s.hidden || s.mark == nil {
+			continue
+		}
+		if b, ok := s.mark.(*Bars); ok {
+			m.bars.add(i, b) // where they go depends on the others
+			continue
+		}
+		s.mark.Extent(&xe, &ye)
+	}
+	m.bars.arrange()
+	m.bars.extent(&xe, &ye)
 	a.XScale, a.YScale = m.x.Fit(xe), m.y.Fit(ye)
+	a.YScale.flip = m.y.kind == categoryScale // so that the first is at the top
 	f := m.arrange(st, w, h)
 
 	a.Canvas.Reset(d.plot.Dx(), d.plot.Dy(), st.Marker)
@@ -302,6 +340,7 @@ func (m *Plot) draw(st *PlotStyles, focused bool, w, h int) {
 	d.cells.Resize(w, h)
 	m.drawGrid(st, &f)
 	a.Canvas.Draw(d.cells, d.plot)
+	m.drawBand(st)
 	m.drawLabels(st)
 	axis := st.Axis
 	if focused {
@@ -319,6 +358,9 @@ func (m *Plot) draw(st *PlotStyles, focused bool, w, h int) {
 func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 	d := &m.drawn
 	f := frame{axes: m.axes}
+	if !m.axesSet && d.main == 1 {
+		f.axes = f.axes&^GridY | GridX
+	}
 	top, bottom, left := 0, 0, 0
 	if f.axes.Has(AxisX) && h < minHeight+axisRows {
 		f.axes &^= AxisX
@@ -334,14 +376,24 @@ func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 	}
 	rows := h - top - bottom
 
-	// A label every three rows or so.
+	// A label every three rows or so, or one for each category.
 	n := max((rows+2)/3, 2)
-	ys := &d.area.YScale
+	xs, ys := &d.area.XScale, &d.area.YScale
+	if m.y.kind == categoryScale {
+		n = max(rows, 1)
+	}
 	if !m.y.fixed {
-		*ys = ys.Nice(n)
+		*ys = m.valueScale(*ys, n, rows).even(rows)
 	}
 	f.ys = ys.Ticks(n)
 	if f.axes.Has(AxisY) {
+		if ys.kind == categoryScale {
+			// Long names make way for the bars. The box at the crosshair has all
+			// of a name.
+			for i := range f.ys {
+				f.ys[i].Label = ansi.Truncate(f.ys[i].Label, max(w/3, 1), ellipsis)
+			}
+		}
 		left = widest(f.ys) + axisColumns
 		if w-left < minWidth || rows < 2 {
 			f.axes &^= AxisY
@@ -349,13 +401,22 @@ func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 		}
 	}
 	d.plot = image.Rect(left, top, w, top+rows)
+	most := d.plot.Dx() / 4 // labels
+	if d.main == 1 {
+		most = max(d.plot.Dx()/10, 2)
+	}
+	if !m.x.fixed {
+		if d.main == 1 {
+			*xs = m.valueScale(*xs, most, d.plot.Dx())
+		}
+		*xs = xs.even(d.plot.Dx())
+	}
 	if f.axes&(AxisX|GridX) != 0 {
-		xs := &d.area.XScale
 		across, _ := st.Marker.Dots()
-		f.xs = fitTicks(*xs, d.plot.Dx(), func(ts []Tick) bool {
+		f.xs = fitTicks(*xs, most, func(ts []Tick) bool {
 			end := -labelGap
 			for _, t := range ts {
-				x := labelStart(d.plot.Min.X+tickCell(xs.At(t.Value), d.plot.Dx(), across), t.Label, w)
+				x := xs.labelStart(t, d.plot, across, w)
 				if x < end+labelGap {
 					return false
 				}
@@ -365,6 +426,30 @@ func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 		})
 	}
 	return f
+}
+
+// valueScale returns s with its ends at one of n ticks. If the plot writes the
+// values of its bars, there's room for them past the longest, on an axis so many
+// cells long.
+func (m *Plot) valueScale(s Scale, n, cells int) Scale {
+	nice := s.Nice(n)
+	if !m.bars.values {
+		return nice
+	}
+	// Room at one end makes the bars shorter, and so the room at the other. A few
+	// rounds settle that.
+	for range 4 {
+		for _, v := range m.bars.farthest() {
+			need := 1
+			if m.bars.sideways {
+				need = ansi.StringWidth(nice.Text(v)) + 1
+			}
+			if v != 0 {
+				nice = nice.room(v, need, cells)
+			}
+		}
+	}
+	return nice
 }
 
 func widest(ts []Tick) int {
@@ -377,15 +462,36 @@ func widest(ts []Tick) int {
 
 // tickCell returns the cell of a place along an axis that's n cells long, with
 // so many dots to a cell.
-func tickCell(at float64, n, dots int) int {
-	return min(max(int(math.Round(at*float64(n*dots-1)))/dots, 0), n-1)
+func (s Scale) tickCell(at float64, n, dots int) int {
+	cell := int(math.Round(at*float64(n*dots-1))) / dots
+	if s.kind == categoryScale { // in the middle of its bars, which are whole cells
+		cell = int(math.Floor(at*float64(n) + cellSlack))
+	}
+	return min(max(cell, 0), n-1)
 }
 
-// labelStart returns where a label centered on cell x starts, moved in from the
-// sides of w cells.
-func labelStart(x int, text string, w int) int {
-	tw := ansi.StringWidth(text)
-	return max(min(x-(tw-1)/2, w-tw), 0)
+// labelStart returns where the label of a tick on the x-axis starts. It's
+// centered, but moved in from the sides of w cells.
+func (s Scale) labelStart(t Tick, plot image.Rectangle, dots, w int) int {
+	tw := ansi.StringWidth(t.Label)
+	at := s.At(t.Value)
+	x := s.tickCell(at, plot.Dx(), dots) - (tw-1)/2
+	if s.kind == categoryScale { // over the middle of its bars, which can be between cells
+		x = roundCell(at*float64(plot.Dx()) - float64(tw)/2)
+	}
+	return max(min(plot.Min.X+x, w-tw), 0)
+}
+
+// tickRow returns the row of a tick on the y-axis, in rows from the top.
+func (d *drawn) tickRow(t Tick) int {
+	ys := &d.area.YScale
+	return ys.tickCell(1-ys.At(t.Value), d.plot.Dy(), d.area.Canvas.down)
+}
+
+// tickCol returns the column of a tick on the x-axis, from the left of the plot.
+func (d *drawn) tickCol(t Tick) int {
+	xs := &d.area.XScale
+	return xs.tickCell(xs.At(t.Value), d.plot.Dx(), d.area.Canvas.across)
 }
 
 // drawMarks draws the series, with the one at the front last.
@@ -407,12 +513,13 @@ func (m *Plot) drawMarks(st *PlotStyles) {
 			continue
 		}
 		pen := st.pen(i, s)
-		if raised >= 0 && i != raised {
+		if d.area.faded = raised >= 0 && i != raised; d.area.faded {
 			pen.Color, pen.Fill = st.Faded.Color, st.Faded.Fill
 		}
 		d.area.Pen, d.area.series = pen, i
 		s.mark.Draw(&d.area)
 	}
+	m.bars.show(&d.area)
 }
 
 // put writes text at x, y in st, cut off at the edge of the plot.
@@ -447,12 +554,11 @@ func (d *drawn) over(x, y int, text string, st lipgloss.Style) {
 // crosshair.
 func (m *Plot) drawGrid(st *PlotStyles, f *frame) {
 	d := &m.drawn
-	c := d.area.Canvas
 	p := d.plot
 	line := newPainter(d.cells, st.Grid)
-	if f.axes.Has(GridY) {
+	if f.axes.Has(GridY) && d.area.YScale.kind != categoryScale {
 		for _, t := range f.ys {
-			y := p.Min.Y + tickCell(1-d.area.YScale.At(t.Value), p.Dy(), c.down)
+			y := p.Min.Y + d.tickRow(t)
 			if y == p.Max.Y-1 && f.axes.Has(AxisX) {
 				continue // the axis is right below it
 			}
@@ -461,9 +567,9 @@ func (m *Plot) drawGrid(st *PlotStyles, f *frame) {
 			}
 		}
 	}
-	if f.axes.Has(GridX) {
+	if f.axes.Has(GridX) && d.area.XScale.kind != categoryScale {
 		for _, t := range f.xs {
-			x := p.Min.X + tickCell(d.area.XScale.At(t.Value), p.Dx(), c.across)
+			x := p.Min.X + d.tickCol(t)
 			if x == p.Min.X && f.axes.Has(AxisY) {
 				continue
 			}
@@ -476,13 +582,62 @@ func (m *Plot) drawGrid(st *PlotStyles, f *frame) {
 			}
 		}
 	}
-	if m.reach == ReachColumn && len(d.found) > 0 {
+	if m.reach == ReachColumn && len(d.found) > 0 && d.bar() == nil {
 		cross := newPainter(d.cells, st.Cross)
-		x := d.cellOf(&d.found[0]).X
+		at := d.cellOf(&d.found[0])
+		if d.main == 1 {
+			for x := p.Min.X; x < p.Max.X; x++ {
+				cross.put(x, at.Y, axisAcross)
+			}
+			return
+		}
+		x := at.X
 		for y := p.Min.Y; y < p.Max.Y; y++ {
 			cross.put(x, y, crosshair)
 		}
 	}
+}
+
+// bar returns the first of the bars at the crosshair, or nil if there are none.
+func (d *drawn) bar() *hit {
+	for i := range d.found {
+		if d.found[i].banded() {
+			return &d.found[i]
+		}
+	}
+	return nil
+}
+
+// drawBand fills the place of the bars at the crosshair, behind them.
+func (m *Plot) drawBand(st *PlotStyles) {
+	d := &m.drawn
+	h, back := d.bar(), st.Band.GetBackground()
+	if h == nil || !style.HasColor(back) {
+		return
+	}
+	band := image.Rect(h.band[0], 0, h.band[1], d.plot.Dy())
+	if d.main == 1 {
+		band = image.Rect(0, h.band[0], d.plot.Dx(), h.band[1])
+	}
+	band = band.Add(d.plot.Min).Intersect(d.plot)
+	for y := band.Min.Y; y < band.Max.Y; y++ {
+		for x := band.Min.X; x < band.Max.X; x++ {
+			if c := d.cells.CellAt(x, y); c != nil && c.Style.Bg == nil {
+				filled := *c
+				filled.Style.Bg = back
+				d.cells.SetCell(x, y, &filled)
+			}
+		}
+	}
+}
+
+// labelStyle returns the style of a tick's label, on the axis that the data go
+// along or on the other one.
+func (d *drawn) labelStyle(st *PlotStyles, t Tick, main bool) lipgloss.Style {
+	if h := d.bar(); main && h != nil && t.Value == h.place(d.main) {
+		return st.LabelPointed
+	}
+	return st.Label
 }
 
 // painter puts glyphs in cells in one style.
@@ -557,7 +712,6 @@ func (m *Plot) drawLabels(st *PlotStyles) {
 // drawAxes draws the axes with their ticks, labels and titles.
 func (m *Plot) drawAxes(st *PlotStyles, axis lipgloss.Style, f *frame, w, h int) {
 	d := &m.drawn
-	c := d.area.Canvas
 	p := d.plot
 	line := newPainter(d.cells, axis)
 	if f.axes.Has(AxisY) {
@@ -566,9 +720,9 @@ func (m *Plot) drawAxes(st *PlotStyles, axis lipgloss.Style, f *frame, w, h int)
 			line.put(x, y, axisDown)
 		}
 		for _, t := range f.ys {
-			y := p.Min.Y + tickCell(1-d.area.YScale.At(t.Value), p.Dy(), c.down)
+			y := p.Min.Y + d.tickRow(t)
 			line.put(x, y, tickDown)
-			d.put(x-1-ansi.StringWidth(t.Label), y, t.Label, st.Label)
+			d.put(x-1-ansi.StringWidth(t.Label), y, t.Label, d.labelStyle(st, t, d.main == 1))
 		}
 	}
 	if f.axes.Has(AxisX) {
@@ -580,9 +734,8 @@ func (m *Plot) drawAxes(st *PlotStyles, axis lipgloss.Style, f *frame, w, h int)
 			line.put(x, y, axisAcross)
 		}
 		for _, t := range f.xs {
-			x := p.Min.X + tickCell(d.area.XScale.At(t.Value), p.Dx(), c.across)
-			line.put(x, y, tickAcross)
-			d.put(labelStart(x, t.Label, w), y+1, t.Label, st.Label)
+			line.put(p.Min.X+d.tickCol(t), y, tickAcross)
+			d.put(d.area.XScale.labelStart(t, p, d.area.Canvas.across, w), y+1, t.Label, d.labelStyle(st, t, d.main == 0))
 		}
 	}
 	if f.yTitle {

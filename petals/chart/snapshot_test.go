@@ -65,3 +65,32 @@ func TestMarkerSnapshots(t *testing.T) {
 		}
 	}
 }
+
+func TestBarSnapshots(t *testing.T) {
+	t.Parallel()
+	days := Categories("Mon", "Tue", "Wed", "Thu", "Fri")
+	services := Categories("api", "billing", "search")
+	week := func() *Plot {
+		return NewPlot(NewSeries("requests", NewBars(420, 610, 910, 560, 340)), NewSeries("errors", NewBars(80, 160, 310, 120, 3)))
+	}
+	health := func() *Plot {
+		return NewPlot(NewSeries("ok", NewBars(420, 300, 520)).Tone(style.Success),
+			NewSeries("slow", NewBars(80, 160, 40)).Tone(style.Warning), NewSeries("failed", NewBars(30, 90, 20)).Tone(style.Danger))
+	}
+	for depth, tm := range terminals() {
+		for name, p := range map[string]*Plot{
+			"grouped":          week().X(days).Values(true),
+			"stacked":          week().X(days).Stacked(true),
+			"thin":             week().X(days).BarSize(1, 1).Legend(LegendRight),
+			"sideways-grouped": health().Y(services).Values(true),
+			"sideways-stacked": health().Y(services).Stacked(true).Values(true).Legend(LegendBottom),
+			"below-zero":       NewPlot(NewSeries("in", NewBars(5, 3, 2.5, 6)), NewSeries("out", NewBars(-2, -1, -4, -3))).Stacked(true),
+		} {
+			t.Run(depth+"-"+name, func(t *testing.T) {
+				t.Parallel()
+				p.aim = aim{by: aimKeys, at: hit{x: 1, y: 1}}
+				snapshot.RequireEqual(t, tm.render(60, 14, p), snapshot.WithSpinners(true))
+			})
+		}
+	}
+}

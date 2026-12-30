@@ -111,6 +111,8 @@ type Area struct {
 
 	w, h   int // in dots
 	series int
+	faded  bool // another series is at the front
+	bars   *barGroup
 	hits   []hit
 	labels []label
 }
@@ -122,7 +124,12 @@ type hit struct {
 	at            [2]float64
 	box           [4]float64 // left, top, right and bottom
 	boxed         bool       // or else box is only the place
+	// band is the cells across that belong to the place of a bar, from the first
+	// to the one after the last. Only the hits of bars have one.
+	band [2]int
 }
+
+func (h *hit) banded() bool { return h.band[1] > h.band[0] }
 
 // label is a text in the plot. Its place is in dots.
 type label struct {

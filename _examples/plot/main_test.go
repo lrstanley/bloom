@@ -5,6 +5,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -35,7 +36,7 @@ func TestPlot(t *testing.T) {
 	// A click in the legend hides a service, and the scale fits the rest.
 	h.Locate(reel.Contains("api")).Hover()
 	beat(900)
-	h.Locate(reel.Contains("api")).LeftClick().WaitNot("1000 ┤┈┈┈┈┈┈")
+	h.Locate(reel.Contains("api")).LeftClick().WaitNot("1000 ┤" + strings.Repeat("┈", 40))
 	beat(1200)
 	h.Locate(reel.Contains("api")).LeftClick()
 	beat(500)
@@ -46,8 +47,13 @@ func TestPlot(t *testing.T) {
 
 	// Points and bars.
 	h.Key("p")
-	point(8, 24).Wait("812")
+	point(8, 26).Wait("812")
 	beat(1000)
+	h.Key("b").Wait("1052")
+	beat(1200)
+	h.Key("b").Wait("across")
+	point(10, 24).Wait("not cached   90")
+	beat(1200)
 	point(78, 24)
 	beat(700)
 

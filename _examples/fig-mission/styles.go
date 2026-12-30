@@ -5,11 +5,11 @@
 package main
 
 import (
-	"image/color"
 	"math"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/chart"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/media/fig"
 	"charm.land/lipgloss/v2"
@@ -40,10 +40,8 @@ type styles struct {
 	// counts as slow.
 	meter feedback.ProgressStyles
 
-	// calm and alarm are the ends of the chart's range, from the bottom row
-	// to the top. The chart blends them, so they must be colors rather than
-	// styles.
-	calm, alarm color.Color
+	// heat colors the chart's bars by how high they are.
+	heat chart.Ramp
 
 	toastPaint fig.Paint
 }
@@ -70,8 +68,7 @@ func newStyles(t *style.Theme) styles {
 		warn:  t.Filled(t.ToneText(style.Warning)),
 		meter: meter,
 
-		calm:  t.ToneText(style.Success).GetForeground(),
-		alarm: t.ToneText(style.Danger).GetForeground(),
+		heat: chart.Heat(t.Scope),
 
 		toastPaint: fig.Tones(t.Scope, style.Success, style.Warning),
 	}
@@ -83,12 +80,4 @@ func (st *styles) card(title, note string, child bloom.Child) bloom.BoxNode {
 	return bloom.Box(st.panel, child).
 		Edge(bloom.Top, bloom.Start, bloom.Text(" "+title+" ").Style(st.title)).
 		Edge(bloom.Top, bloom.End, bloom.Text(" "+note+" ").Style(st.dim))
-}
-
-// blend returns the color t of the way from a to b.
-func blend(a, b color.Color, t float64) color.Color {
-	ar, ag, ab, _ := a.RGBA()
-	br, bg, bb, _ := b.RGBA()
-	mix := func(x, y uint32) uint8 { return uint8((float64(x) + (float64(y)-float64(x))*t) / 257) }
-	return color.RGBA{R: mix(ar, br), G: mix(ag, bg), B: mix(ab, bb), A: 255}
 }

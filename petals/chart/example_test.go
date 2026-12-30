@@ -67,6 +67,47 @@ func Example() {
 	//                         seconds
 }
 
+// Bars of two series for each day, side by side.
+func ExampleBars() {
+	p := chart.NewPlot(
+		chart.NewSeries("requests", chart.NewBars(420, 610, 910, 560)),
+		chart.NewSeries("errors", chart.NewBars(80, 160, 310, 120)),
+	).X(chart.Categories("Mon", "Tue", "Wed", "Thu"))
+	fmt.Println(show(p, 50, 12))
+	// Output:
+	// ■ requests  ■ errors
+	// 1000 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▂▂▂┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+	//      │                         ███
+	//      │                         ███
+	//      │              ▄▄▄        ███
+	//  500 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈███┈┈┈┈┈┈┈┈███┈┈┈┈┈┈┈┈███┈┈┈┈┈
+	//      │   ▆▆▆        ███        ███        ███
+	//      │   ███        ███        ███▆▆▆     ███
+	//      │   ███        ███▄▄▄     ██████     ███▁▁▁
+	//    0 ┤   ███▆▆▆     ██████     ██████     ██████
+	//      └─────┬──────────┬──────────┬──────────┬─────
+	//           Mon        Tue        Wed        Thu
+}
+
+// With the categories on the y-axis, the bars go across.
+func ExamplePlot_Stacked() {
+	p := chart.NewPlot(
+		chart.NewSeries("ok", chart.NewBars(420, 300, 520)),
+		chart.NewSeries("failed", chart.NewBars(80, 160, 40)),
+	).Y(chart.Categories("api", "billing", "search")).Stacked(true).Values(true)
+	fmt.Println(show(p, 50, 9))
+	// Output:
+	// ■ ok  ■ failed
+	//         │             ┊            ┊            ┊
+	//     api ┤███████████████████████████▊█████ 500  ┊
+	//         │             ┊            ┊            ┊
+	// billing ┤███████████████████▉██████████▍ 460    ┊
+	//         │             ┊            ┊            ┊
+	//  search ┤██████████████████████████████████▍██ 560
+	//         └┬────────────┬────────────┬────────────┬─
+	//          0           200          400          600
+}
+
 // The dots of a canvas are smaller than a cell, for shapes of any kind.
 func ExampleNewCanvas() {
 	for _, m := range chart.Markers() {

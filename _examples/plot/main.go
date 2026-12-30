@@ -4,11 +4,14 @@
 
 // Command plot is a tour of the chart petal's plot, which gives a chart its
 // scales, axes, legend and crosshair. The chart only says what its marks are.
-// The marks here, lines, areas, bars and points, are in marks.go.
+// The petal has bars. The other marks here, lines, areas and points, are in
+// marks.go.
 //
 // The plot at the top has the requests to three services over time, and gets new
-// ones as they come. Below are bars, and the size and duration of requests as
-// points, both on logarithmic scales. Each kind of point has a shape.
+// ones as they come. Below are the requests of each region as bars, which are
+// side by side, stacked, or stacked and across. Beside them are the size and
+// duration of requests as points, both on logarithmic scales. Each kind of point
+// has a shape.
 //
 // Point at a plot to see the values there. Click a name in a legend to hide its
 // series, or point at it to bring that to the front. The keys do the same in the
@@ -16,12 +19,13 @@
 //
 // v changes the marker: braille, octants, sextants, quadrants, half blocks, or
 // whole cells. Not every terminal draws octants and sextants. y changes the
-// scale of the requests between linear and logarithmic. g goes through the
-// grids. p stops new requests from coming in.
+// scale of the requests between linear and logarithmic. b arranges the bars in
+// another way. g goes through the grids. p stops new requests from coming in.
 //
 // Keys: tab goes to the next plot, left and right move the crosshair, up and
 // down go through the legend, where space hides a series, esc clears both, v
-// changes the marker, y the scale, g the grid, p pauses, and q or ctrl+c quits.
+// changes the marker, y the scale, b the bars, g the grid, p pauses, and q or
+// ctrl+c quits.
 package main
 
 import (
@@ -45,13 +49,14 @@ import (
 
 // keys are the app's bindings.
 type keys struct {
-	Marker, Scale, Grid, Pause, Quit, Exit key.Binding
+	Marker, Scale, Bars, Grid, Pause, Quit, Exit key.Binding
 }
 
 func defaultKeys() keys {
 	return keys{
 		Marker: key.New("app.marker", "marker", "v"),
 		Scale:  key.New("app.scale", "scale", "y"),
+		Bars:   key.New("app.bars", "bars", "b"),
 		Grid:   key.New("app.grid", "grid", "g"),
 		Pause:  key.New("app.pause", "pause", "p"),
 		Quit:   key.New("app.quit", "quit", "q"),
@@ -82,6 +87,9 @@ var services = []struct {
 // grids are the grids that g goes through.
 var grids = []chart.Axes{chart.GridY, chart.GridX | chart.GridY, chart.NoAxes}
 
+// arrangements are the ways to arrange bars that b goes through.
+var arrangements = []string{"side by side", "stacked", "across"}
+
 // tickMsg brings in new requests.
 type tickMsg struct{}
 
@@ -97,6 +105,7 @@ type model struct {
 	n                        int // values so far
 
 	marker chart.Marker
+	bars   int
 	grid   int
 	log    bool
 	paused bool
@@ -120,15 +129,11 @@ func newModel() *model {
 	}
 	m.requests = chart.NewPlot(series...).X(chart.Time().In(time.UTC)).Titles("", "requests/s")
 
-	names := []string{"iad", "fra", "sin", "gru", "syd"}
-	m.regions = chart.NewPlot(chart.NewSeries("", &bars{
-		values: []float64{812, 655, 298, 124, 76}, label: t.Muted(),
-	})).Titles("", "requests by region").X(chart.Linear().Format(func(v float64) string {
-		if i := int(v); v == float64(i) && i >= 0 && i < len(names) {
-			return names[i]
-		}
-		return ""
-	}))
+	m.regions = chart.NewPlot(
+		chart.NewSeries("cached", chart.NewBars(812, 655, 298, 124, 76)),
+		chart.NewSeries("not cached", chart.NewBars(240, 310, 122, 90, 41)),
+	).Values(true).OnPick(m.pickRegion)
+	m.arrange()
 
 	// The same points in every run.
 	rnd := rand.New(rand.NewPCG(7, 11)) //nolint:gosec // not for security
@@ -155,6 +160,35 @@ func milliseconds(v float64) string {
 }
 
 func (m *model) plots() []*chart.Plot { return []*chart.Plot{m.requests, m.regions, m.sizes} }
+
+// arrange puts the bars in the arrangement that's on.
+func (m *model) arrange() {
+	regions := chart.Categories("iad", "fra", "sin", "gru", "syd")
+	m.regions.Stacked(m.bars > 0).X(regions).Y(chart.Linear()).Titles("", "requests by region")
+	if m.bars == 2 {
+		m.regions.X(chart.Linear()).Y(regions).Titles("requests by region", "")
+	}
+}
+
+func (m *model) nextBars() tea.Cmd {
+	m.bars = (m.bars + 1) % len(arrangements)
+	m.arrange()
+	m.picked = arrangements[m.bars]
+	return nil
+}
+
+// pickRegion says how many requests the bars that were clicked stand for.
+func (m *model) pickRegion(data []chart.Datum) tea.Cmd {
+	total := 0.0
+	for _, d := range data {
+		if m.bars == 2 {
+			d.Y = d.X
+		}
+		total += d.Y
+	}
+	m.picked = fmt.Sprintf("%.0f requests", total)
+	return nil
+}
 
 // pick says which point was clicked.
 func (m *model) pick(data []chart.Datum) tea.Cmd {
@@ -235,6 +269,7 @@ func (m *model) layout() bloom.Child {
 	).Keys(
 		key.Do(m.keys.Marker, m.nextMarker),
 		key.Do(m.keys.Scale, m.nextScale),
+		key.Do(m.keys.Bars, m.nextBars),
 		key.Do(m.keys.Grid, m.nextGrid),
 		key.Do(m.keys.Pause, func() tea.Cmd { m.paused = !m.paused; return nil }),
 		key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }),

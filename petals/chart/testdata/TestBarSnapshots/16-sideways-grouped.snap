@@ -1,0 +1,14 @@
+\x1b[32m■\x1b[m ok  \x1b[33m■\x1b[m slow  \x1b[31m■\x1b[m failed                                      
+        │\x1b[32m███████████████████████████████████▊\x1b[m 420          \x1b[90m┊\x1b[m
+    \x1b[2mapi\x1b[m ┤\x1b[33m██████▊\x1b[m 80       \x1b[90m┊\x1b[m               \x1b[90m┊\x1b[m                \x1b[90m┊\x1b[m
+        │\x1b[31m██▌\x1b[m 30           \x1b[90m┊\x1b[m         \x1b[90m╭───────────────╮\x1b[m      \x1b[90m┊\x1b[m
+        │                 \x1b[90m┊\x1b[m         \x1b[90m│\x1b[m \x1b[2mbilling\x1b[m       \x1b[90m│\x1b[m      \x1b[90m┊\x1b[m
+        │\x1b[32m█████████████████████████▌\x1b[m \x1b[90m│\x1b[m \x1b[32m■\x1b[m ok      \x1b[1m300\x1b[m \x1b[90m│\x1b[m      \x1b[90m┊\x1b[m
+\x1b[1mbilling\x1b[m ┤\x1b[33m█████████████▋\x1b[m 160         \x1b[90m│\x1b[m \x1b[33m■\x1b[m slow    \x1b[1m160\x1b[m \x1b[90m│\x1b[m      \x1b[90m┊\x1b[m
+        │\x1b[31m███████▋\x1b[m 90      \x1b[90m┊\x1b[m         \x1b[90m│\x1b[m \x1b[31m■\x1b[m failed   \x1b[1m90\x1b[m \x1b[90m│\x1b[m      \x1b[90m┊\x1b[m
+        │                 \x1b[90m┊\x1b[m         \x1b[90m╰───────────────╯\x1b[m      \x1b[90m┊\x1b[m
+        │\x1b[32m████████████████████████████████████████████▎\x1b[m 520 \x1b[90m┊\x1b[m
+ \x1b[2msearch\x1b[m ┤\x1b[33m███▍\x1b[m 40          \x1b[90m┊\x1b[m               \x1b[90m┊\x1b[m                \x1b[90m┊\x1b[m
+        │\x1b[31m█▊\x1b[m 20            \x1b[90m┊\x1b[m               \x1b[90m┊\x1b[m                \x1b[90m┊\x1b[m
+        └┬────────────────┬───────────────┬────────────────┬
+         \x1b[2m0\x1b[m               \x1b[2m200\x1b[m             \x1b[2m400\x1b[m             \x1b[2m600\x1b[m

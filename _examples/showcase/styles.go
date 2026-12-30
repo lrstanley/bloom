@@ -8,6 +8,7 @@ import (
 	"image/color"
 
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/chart"
 	"charm.land/lipgloss/v2"
 	tint "github.com/lrstanley/bubbletint/v2"
 )
@@ -46,7 +47,7 @@ type styles struct {
 	tour      lipgloss.Style
 	status    [3]lipgloss.Style // indexed by a service's status
 	shadow    color.Color
-	bars      []color.Color       // the activity bars' gradient
+	bars      chart.Ramp          // the activity bars' gradient
 	swatches  [2][]lipgloss.Style // the theme's tones, solid, then soft
 	dots      [][]lipgloss.Style  // a few tones of each tint, indexed like tints
 }
@@ -108,7 +109,7 @@ func newStyles(tn *tint.Tint, t *style.Theme, all []*style.Theme) styles {
 		// The shadow under a dragged pane is the color of an inset, which is
 		// a step darker than the background.
 		shadow:   pal.Inset.Fill.Color,
-		bars:     []color.Color{pal.Background.Info.Text.Color, pal.Background.Secondary.Text.Color, pal.Background.Danger.Text.Color},
+		bars:     chart.NewRamp(pal.Background.Info.Text.Color, pal.Background.Secondary.Text.Color, pal.Background.Danger.Text.Color),
 		swatches: swatches,
 		dots:     dots,
 	}

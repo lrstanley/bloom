@@ -51,7 +51,7 @@ func (m *Plot) find(out []hit) []hit {
 	if best < 0 {
 		return out
 	}
-	first := d.area.hits[best]
+	first, main := d.area.hits[best], d.main
 	if m.reach == ReachNear {
 		if m.aim.by == aimPointer && least > near {
 			return out
@@ -59,17 +59,17 @@ func (m *Plot) find(out []hit) []hit {
 		return append(out, first)
 	}
 	// The other series have a value here too if one is in the same column.
-	across := float64(d.area.Canvas.across)
+	cell := float64([2]int{d.area.Canvas.across, d.area.Canvas.down}[main])
 	for i := range d.area.hits {
 		h := &d.area.hits[i]
-		if !d.inSight(h) || math.Abs(h.at[0]-first.at[0]) >= across {
+		if !d.inSight(h) || math.Abs(h.at[main]-first.at[main]) >= cell {
 			continue
 		}
 		j := slices.IndexFunc(out, func(o hit) bool { return o.series == h.series })
 		switch {
 		case j < 0:
 			out = append(out, *h)
-		case math.Abs(h.x-first.x) < math.Abs(out[j].x-first.x):
+		case math.Abs(h.place(main)-first.place(main)) < math.Abs(out[j].place(main)-first.place(main)):
 			out[j] = *h
 		}
 	}
@@ -77,18 +77,27 @@ func (m *Plot) find(out []hit) []hit {
 	return out
 }
 
+// place returns the value of h on the axis that the data go along.
+func (h *hit) place(main int) float64 {
+	if main == 1 {
+		return h.y
+	}
+	return h.x
+}
+
 // distance returns how far h is from the plot's aim, which is at in dots if
-// it's the pointer. It's in columns, unless the aim is a value on the x-axis.
+// it's the pointer. It's in columns, unless the aim is a value on the axis that
+// the data go along.
 func (m *Plot) distance(h *hit, at [2]float64) float64 {
-	c := m.drawn.area.Canvas
+	c, main := m.drawn.area.Canvas, m.drawn.main
 	switch {
 	case m.reach == ReachColumn && m.aim.by == aimKeys:
-		return math.Abs(h.x - m.aim.at.x)
+		return math.Abs(h.place(main) - m.aim.at.place(main))
 	case m.reach == ReachColumn:
-		if h.boxed && h.box[0] <= at[0] && at[0] <= h.box[2] {
+		if h.boxed && h.box[main] <= at[main] && at[main] <= h.box[main+2] {
 			return 0
 		}
-		return math.Abs(h.at[0]-at[0]) / float64(c.across)
+		return math.Abs(h.at[main]-at[main]) / float64([2]int{c.across, c.down}[main])
 	case m.aim.by == aimKeys:
 		if a := &m.aim.at; h.series == a.series && h.index == a.index {
 			return -1 // the same datum, wherever it is now
@@ -100,9 +109,10 @@ func (m *Plot) distance(h *hit, at [2]float64) float64 {
 
 // before reports whether the keys get to a before b.
 func (m *Plot) before(a, b *hit) bool {
+	main := m.drawn.main
 	switch {
-	case a.x != b.x:
-		return a.x < b.x
+	case a.place(main) != b.place(main):
+		return a.place(main) < b.place(main)
 	case m.reach == ReachColumn:
 		return false
 	case a.series != b.series:
@@ -191,7 +201,14 @@ func (m *Plot) onClick(e on.Event) tea.Cmd {
 
 // handlers returns the plot's key handlers, for while it has focus.
 func (m *Plot) handlers() []key.Handler {
-	km := m.keys.Get()
+	km := *m.keys.Get()
+	if m.sideways() && km.usual() {
+		// The data go down and the names in the legend across, so their keys
+		// change places.
+		swap := func(a, b *key.Binding) { a.Keys, b.Keys, a.Help, b.Help = b.Keys, a.Keys, b.Help, a.Help }
+		swap(&km.Prev, &km.SeriesUp)
+		swap(&km.Next, &km.SeriesDown)
+	}
 	step := func(b key.Binding, back, far bool) key.Handler {
 		return key.Do(b, func() tea.Cmd { return m.step(back, far) }).When(func() bool { return m.reach < ReachNone })
 	}

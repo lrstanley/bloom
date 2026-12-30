@@ -102,7 +102,7 @@ func (m *model) layout() bloom.Child {
 
 	body := bloom.Row(
 		bloom.Fill(m.st.card("services", fmt.Sprintf("%d/%d up", up, len(services)), serviceList{st: &m.st})).Min(30),
-		bloom.Fill(m.st.card("requests/s", fmt.Sprintf("%d now", load[len(load)-1]), chart{st: &m.st, vals: load})).Min(26).Collapsible(2),
+		bloom.Fill(m.st.card("requests/s", fmt.Sprintf("%.0f now", load[len(load)-1]), m.st.loadChart())).Min(26).Collapsible(2),
 		bloom.Fill(m.st.card("deploys", fmt.Sprintf("%d today", len(m.deploys)), deployLog{st: &m.st, deploys: m.deploys})).Min(28).Collapsible(1),
 	)
 

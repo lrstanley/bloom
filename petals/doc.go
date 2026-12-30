@@ -58,8 +58,8 @@
 //     or a button, with submenus, and a menu bar.
 //   - [bloomfx.dev/petals/nav/palette] is a command palette, which searches
 //     every action from one box.
-//   - [bloomfx.dev/petals/chart] draws data on axes, with a legend and
-//     a crosshair, from dots smaller than cells.
+//   - [bloomfx.dev/petals/chart] draws bars, and data of any other kind, on
+//     axes with a legend and a crosshair.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
 //   - [bloomfx.dev/petals/media/minimap] shows all of a long text in a few

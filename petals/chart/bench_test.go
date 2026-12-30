@@ -36,3 +36,18 @@ func BenchmarkPlot(b *testing.B) {
 		})
 	}
 }
+
+// BenchmarkBars measures drawing bars side by side and stacked.
+func BenchmarkBars(b *testing.B) {
+	for _, stacked := range []bool{false, true} {
+		p := NewPlot(NewSeries("a", NewBars(wave(40, 940, 0).ys...)), NewSeries("b", NewBars(wave(40, 410, 2).ys...))).
+			Stacked(stacked).Values(true)
+		r := bloom.New()
+		b.Run("stacked="+strconv.FormatBool(stacked), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(120, 30, p)
+			}
+		})
+	}
+}

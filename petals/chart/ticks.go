@@ -93,7 +93,7 @@ func (s Scale) Nice(n int) Scale {
 		return s
 	}
 	switch s.kind {
-	case timeScale:
+	case timeScale, categoryScale:
 		return s
 	case logScale:
 		s.lo = math.Pow(10, math.Floor(math.Log10(s.lo)+slack))
@@ -134,6 +134,8 @@ func (s Scale) Ticks(n int) []Tick {
 	switch s.kind {
 	case timeScale:
 		return s.timeTicks(n)
+	case categoryScale:
+		return s.categoryTicks(n)
 	case logScale:
 		out = s.decades(n)
 	case linearScale, durationScale:
@@ -170,6 +172,17 @@ func (s Scale) label(ts []Tick, exp float64) {
 			ts[i].Label = compactText(v, exp, most)
 		}
 	}
+}
+
+// categoryTicks returns up to n of the categories, evenly spaced from the first
+// on.
+func (s Scale) categoryTicks(n int) []Tick {
+	first, last := max(int(math.Ceil(s.lo-slack)), 0), min(int(math.Floor(s.hi+slack)), len(s.names)-1)
+	var out []Tick
+	for i, every := first, max((last-first+n)/n, 1); i <= last; i += every {
+		out = append(out, Tick{Value: float64(i), Label: s.Text(float64(i))})
+	}
+	return out
 }
 
 // decades returns the ticks of a log scale: powers of ten, with 2 and 5 times
@@ -317,10 +330,9 @@ func midnight(y int, m time.Month, d int, loc *time.Location) time.Time {
 	return t
 }
 
-// fitTicks returns as many of s's ticks as fit on an axis width cells long, as
-// fits says.
-func fitTicks(s Scale, width int, fits func([]Tick) bool) []Tick {
-	n := min(max(width/4, 1), maxTicks)
+// fitTicks returns as many of s's ticks as fit, up to about n, as fits says.
+func fitTicks(s Scale, n int, fits func([]Tick) bool) []Tick {
+	n = min(max(n, 1), maxTicks)
 	for n > 0 {
 		ts := s.Ticks(n)
 		if fits(ts) {

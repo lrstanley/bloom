@@ -48,6 +48,8 @@ type Canvas struct {
 
 	// points has the shape in each cell, if there is one.
 	points []point
+
+	bars barLayer
 }
 
 // point is the shape in a cell. Without one, its ink is 0.
@@ -88,6 +90,7 @@ func (c *Canvas) Reset(cols, rows int, m Marker) {
 	clear(c.dots)
 	clear(c.inks)
 	c.inks, c.lines = c.inks[:0], c.lines[:0]
+	c.bars.reset()
 }
 
 // Marker returns how the canvas draws its dots.
@@ -269,7 +272,21 @@ func clip(x0, y0, x1, y1, w, h float64) (cx0, cy0, cx1, cy1 float64, ok bool) {
 	return x0 + from*dx, y0 + from*dy, x0 + to*dx, y0 + to*dy, true
 }
 
-// cell returns the glyph of cell i and its colors, or "" if it's empty.
+// look returns the glyph of cell i and its style, or "" if it's empty.
+func (c *Canvas) look(i int) (glyph string, st uv.Style) {
+	glyph, fg, bg := c.cell(i)
+	if glyph == "" {
+		return c.bars.cell(i)
+	}
+	// A bar goes on behind the dots.
+	if back := c.bars.behind(i); bg == nil && blend.Apart(fg, back) {
+		bg = back
+	}
+	return glyph, uv.Style{Fg: fg, Bg: bg}
+}
+
+// cell returns the glyph of cell i and its colors, without the bars in it, or
+// "" if there's nothing else.
 func (c *Canvas) cell(i int) (glyph string, fg, bg color.Color) {
 	glyph, fg, bg = c.dotted(i)
 	p := c.points[i]
@@ -332,13 +349,20 @@ func (c *Canvas) dotted(i int) (glyph string, fg, bg color.Color) {
 // leaves the others as they are.
 func (c *Canvas) Draw(scr uv.Screen, area image.Rectangle) {
 	cell := uv.Cell{Width: 1}
+	bars := len(c.bars.parts) > 0
 	for y := range min(c.rows, area.Dy()) {
 		for x := range min(c.cols, area.Dx()) {
-			glyph, fg, bg := c.cell(y*c.cols + x)
+			var glyph string
+			var st uv.Style
+			if i := y*c.cols + x; bars {
+				glyph, st = c.look(i)
+			} else { // which is a good deal faster
+				glyph, st.Fg, st.Bg = c.cell(i)
+			}
 			if glyph == "" {
 				continue
 			}
-			cell.Content, cell.Style = glyph, uv.Style{Fg: fg, Bg: bg}
+			cell.Content, cell.Style = glyph, st
 			scr.SetCell(area.Min.X+x, area.Min.Y+y, &cell)
 		}
 	}

@@ -24,6 +24,11 @@ func (s Scale) Text(v float64) string {
 		return s.format(v)
 	case !finite(v):
 		return "–"
+	case s.kind == categoryScale:
+		if i := int(v); float64(i) == v && i >= 0 && i < len(s.names) {
+			return s.names[i]
+		}
+		return numberText(v, -2, false)
 	case s.kind == timeScale:
 		return s.timeOf(v).Format(s.readout())
 	case s.kind == durationScale:

@@ -4,7 +4,11 @@
 
 package chart
 
-import "bloomfx.dev/bloom/key"
+import (
+	"slices"
+
+	"bloomfx.dev/bloom/key"
+)
 
 // PlotKeyMap holds the keys a [Plot] handles while it has focus.
 type PlotKeyMap struct {
@@ -36,6 +40,14 @@ func DefaultPlotKeyMap() PlotKeyMap {
 		Pick:       key.New("plot.pick", "pick", "enter"),
 		Clear:      key.New("plot.clear", "clear", "esc").WithSecondary(),
 	}
+}
+
+// usual reports whether the keys that move are the default ones, rather than
+// chosen by the program or the user.
+func (km *PlotKeyMap) usual() bool {
+	def := DefaultPlotKeyMap()
+	return slices.Equal(km.Prev.Keys, def.Prev.Keys) && slices.Equal(km.Next.Keys, def.Next.Keys) &&
+		slices.Equal(km.SeriesUp.Keys, def.SeriesUp.Keys) && slices.Equal(km.SeriesDown.Keys, def.SeriesDown.Keys)
 }
 
 // Registered so that a [key.Map] knows the plot's IDs.

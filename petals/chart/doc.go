@@ -14,6 +14,25 @@
 //
 // Place it in a layout like any other child. It fills the room it has.
 //
+// # Bars
+//
+// [Bars] are a mark with a bar for each value. Their names are in the scale,
+// from [Categories]:
+//
+//	chart.NewPlot(
+//		chart.NewSeries("requests", chart.NewBars(420, 610, 910)),
+//		chart.NewSeries("errors", chart.NewBars(80, 160, 310)),
+//	).X(chart.Categories("Mon", "Tue", "Wed"))
+//
+// The bars of the series are side by side, or on top of each other with
+// [Plot.Stacked]. They go across if the categories are on the y-axis instead:
+// give them to [Plot.Y]. [Plot.BarSize] makes them thinner, with gaps between
+// them, and [Plot.Values] writes the values at their ends. They end at an eighth
+// of a cell, ▁▂▃▄▅▆▇█ or ▏▎▍▌▋▊▉█, so that small differences show.
+//
+// [Bars.At] puts them elsewhere than at 0, 1, 2 and so on, for example at times,
+// and [Bars.Color] gives each a color of its own.
+//
 // # Marks
 //
 // A [Mark] has two methods. Extent adds the values it covers, which the scales
@@ -73,23 +92,23 @@
 // # Scales
 //
 // [Plot.X] and [Plot.Y] set the scales: [Linear], [Log], [Time] for values from
-// [Unix], or [Duration] for seconds. A scale fits the data, unless it has
-// a [Scale.Range]. [Scale.Include] adds values that are always in it, such as
-// zero.
+// [Unix], [Duration] for seconds, or [Categories] for names. A scale fits the
+// data, unless it has a [Scale.Range]. [Scale.Include] adds values that are
+// always in it, such as zero.
 //
 // Ticks are at round values, as many as there's room to label: 0, 250, 500, or
 // 10:15, 10:30, 10:45, or Jan, Feb, Mar. [Scale.Format] writes them another way,
-// for example to name the bars of a chart.
+// for example with a unit.
 //
 // # Colors
 //
 // Series take the theme's colors in turn, in an order that keeps neighbors easy
 // to tell apart, also for people who are color-blind (see [SeriesPens]). Once
 // the colors run out, or if there are none, lines are dashed. Points also have
-// another shape for each series. [Series.Tone] gives a series a color that means
-// something, such as red for errors. For values rather than series, a [Ramp]
-// goes from one color to another: [Sequential] and [Heat] from low to high, and
-// [Diverging] away from a middle.
+// another shape for each series, and bars another shade: █ ▒ ░ ▓. [Series.Tone]
+// gives a series a color that means something, such as red for errors. For
+// values rather than series, a [Ramp] goes from one color to another:
+// [Sequential] and [Heat] from low to high, and [Diverging] away from a middle.
 //
 // # Pointing at data
 //
@@ -98,6 +117,7 @@
 // [ReachNear] finds a single point instead, for scattered data. [Plot.Tip]
 // replaces what's in the box, and [Plot.Pointed] returns the data, for example
 // to show them elsewhere. [Plot.OnPick] runs when the user clicks on data.
+// Around bars, the place they're at is lit up instead of the line.
 //
 // A click on a name in the legend hides its series, or shows it again. The
 // other series keep their colors, and the scales fit what's left. Pointing at
@@ -117,10 +137,18 @@
 //	plot.pick         enter  pick the data at the crosshair
 //	plot.clear        esc    remove the crosshair, and fade no series
 //
+// In a plot with [Categories] on the y-axis, the data are one below the other. Up
+// and down, and k and j, then go to the data before and after, and left and
+// right, and h and l, through the series. That's only so while all of these are
+// the default keys. If [Plot.KeyMap] or [Plot.Rebind] changes one of them, each
+// does what its ID says. A keymap of the [bloom.Root] should change all four.
+//
 // Keys that have nothing to do are left to the program, such as up and down
 // without a legend.
 //
 // # Styles
 //
 // [PlotStyles] says how a plot looks. [PlotStylesFor] makes one from a theme.
+//
+// [bloom.Root]: https://pkg.go.dev/bloomfx.dev/bloom#Root
 package chart

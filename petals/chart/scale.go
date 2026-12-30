@@ -18,11 +18,12 @@ const (
 	logScale
 	timeScale
 	durationScale
+	categoryScale
 )
 
 // Scale turns values into places along an axis. It also picks the values that
-// get a tick, and writes them. Make one with [Linear], [Log], [Time] or
-// [Duration].
+// get a tick, and writes them. Make one with [Linear], [Log], [Time],
+// [Duration] or [Categories].
 //
 // A scale fits the data, unless [Scale.Range] sets where it starts and ends.
 // The methods that change a scale return the changed one, and leave the
@@ -35,6 +36,8 @@ type Scale struct {
 	keep   []float64 // values from Include
 	format func(v float64) string
 	loc    *time.Location
+	names  []string // of categories
+	flip   bool     // it starts at the other end
 }
 
 // Linear returns a scale with even steps between numbers.
@@ -54,6 +57,13 @@ func Time() Scale { return Scale{kind: timeScale} }
 // [time.Duration.Seconds] gives them. Its ticks are at round durations, such
 // as 30s and 1m.
 func Duration() Scale { return Scale{kind: durationScale} }
+
+// Categories returns a scale of things with a name, such as the bars of a chart.
+// Their values are 0, 1, 2 and so on, in the order of names. Each takes the same
+// room, with its name in the middle.
+//
+// On the y-axis, the first is at the top, and [Bars] go across from it.
+func Categories(names ...string) Scale { return Scale{kind: categoryScale, names: names} }
 
 // Unix returns t as a value for a [Time] scale, in seconds since 1970. It
 // keeps t to about a microsecond.
@@ -131,7 +141,9 @@ func (s Scale) In(loc *time.Location) Scale { s.loc = loc; return s }
 
 // Extent returns an empty [Extent] that takes the values this scale has
 // a place for.
-func (s Scale) Extent() Extent { return Extent{positive: s.kind == logScale} }
+func (s Scale) Extent() Extent {
+	return Extent{positive: s.kind == logScale, categories: s.kind == categoryScale}
+}
 
 // Fit returns the scale with its range fitted to e. A scale that has a
 // [Scale.Range] stays as it is.
@@ -140,6 +152,9 @@ func (s Scale) Fit(e Extent) Scale {
 		return s
 	}
 	e.Add(s.keep...)
+	if n := len(s.names); n > 0 {
+		e.Add(-0.5, float64(n)-0.5)
+	}
 	lo, hi, ok := e.Range()
 	if !ok {
 		s = s.Range(1, 10)
@@ -164,7 +179,11 @@ func (s Scale) At(v float64) float64 {
 		lo := math.Log10(s.lo)
 		return (math.Log10(v) - lo) / (math.Log10(s.hi) - lo)
 	}
-	return (v - s.lo) / (s.hi - s.lo)
+	at := (v - s.lo) / (s.hi - s.lo)
+	if s.flip {
+		return 1 - at
+	}
+	return at
 }
 
 // Value returns the value at a place along the scale. It's the opposite of
@@ -174,7 +193,42 @@ func (s Scale) Value(at float64) float64 {
 		lo := math.Log10(s.lo)
 		return math.Pow(10, lo+at*(math.Log10(s.hi)-lo))
 	}
+	if s.flip {
+		at = 1 - at
+	}
 	return s.lo + at*(s.hi-s.lo)
+}
+
+// even returns a scale of categories with each of them n cells long, for an
+// axis of cells, so that they're all drawn alike. What's left goes to the ends.
+// If that's a lot, the scale stays as it is.
+func (s Scale) even(cells int) Scale {
+	count := s.hi - s.lo
+	n := math.Floor(float64(cells)/count + slack)
+	left := float64(cells) - n*count
+	if s.kind != categoryScale || n < 1 || left > float64(cells)/6 {
+		return s
+	}
+	before := math.Floor(left/2) / n
+	s.lo, s.hi = s.lo-before, s.lo-before+float64(cells)/n
+	return s
+}
+
+// room returns the scale with its end moved out, so that v is at least n of
+// cells away from it. If v is below zero, it moves the start instead. Only
+// scales of numbers and durations can.
+func (s Scale) room(v float64, n, cells int) Scale {
+	if (s.kind != linearScale && s.kind != durationScale) || n*2 > cells {
+		return s
+	}
+	// How much longer the part up to v becomes with the room.
+	grow := float64(cells) / float64(cells-n)
+	if v < 0 {
+		s.lo = min(s.lo, s.hi-(s.hi-v)*grow)
+	} else {
+		s.hi = max(s.hi, s.lo+(v-s.lo)*grow)
+	}
+	return s
 }
 
 // Extent is the range that some values cover. Marks add their data to one, to
@@ -183,6 +237,9 @@ type Extent struct {
 	lo, hi   float64
 	any      bool // it has a value
 	positive bool
+	// categories is whether its scale has names, so that bars know which way
+	// they go.
+	categories bool
 }
 
 // Add widens the extent to cover vs. It skips infinite values, those that

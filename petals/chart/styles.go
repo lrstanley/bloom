@@ -39,6 +39,12 @@ type PlotStyles struct {
 	Cross lipgloss.Style
 	Point string
 
+	// Band is behind the bars under the pointer, in place of a line. Only its
+	// background shows. LabelPointed draws the label of their tick.
+	Band, LabelPointed lipgloss.Style
+	// Value draws the values at the ends of bars (see [Plot.Values]).
+	Value lipgloss.Style
+
 	// Legend draws the names in the legend. LegendFront is for the one brought
 	// to the front, and LegendHidden for those of hidden series. LegendGap is
 	// how many cells are between them.
@@ -81,6 +87,9 @@ func PlotStylesFor(sc style.Scope, marker Marker) PlotStyles {
 		Grid:         sc.Line(),
 		Cross:        sc.LineStrong(),
 		Point:        "●",
+		Band:         sc.Row(style.Hover),
+		LabelPointed: sc.Heading(),
+		Value:        sc.Text(),
 		Legend:       sc.Text(),
 		LegendFront:  style.Focused(sc.Text()),
 		LegendHidden: sc.Subtle().Strikethrough(true),
