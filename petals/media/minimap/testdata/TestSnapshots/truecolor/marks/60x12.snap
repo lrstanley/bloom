@@ -1,0 +1,12 @@
+    }                                                       
+}                                                           
+                                                           \x1b[38;2;224;175;104m!\x1b[m
+func (s *Server) handle(w http.ResponseWriter, r *http.Req \x1b[38;2;122;162;247m◆\x1b[m
+    user, err := s.auth(r)                                \x1b[38;2;103;108;134m┃\x1b[m 
+    if err != nil {                                       \x1b[38;2;103;108;134m┃\x1b[m 
+        http.Error(w, err.Error(), http.StatusUnauthorized \x1b[38;2;247;118;142m✗\x1b[m
+        return                                             \x1b[38;2;122;162;247m◆\x1b[m
+    }                                                       
+    for _, o := range user.Orders {                         
+        fmt.Fprintln(w, o)                                  
+    }                                                      \x1b[38;2;122;162;247m◆\x1b[m

@@ -1,0 +1,34 @@
+   │ server.go  server.log │  │ braille  half-block  marks │  ○─── All of it  / search                        
+╭─ server.log ───────────────────────────────────────────────────────────────────────╮╭─ map ────────────────╮
+│ 19382 14:44:15.197 DEBUG payments: attempt 2 of 3 for order 4042, with the same ide││ ███████████▀▀▀▀▀▀▀▀▀ │
+│ 19383 14:44:15.334 DEBUG payments: attempt 3 of 3 for order 3773, with the same ide││ ███████████▀▀▀▀▀▀▀▀▀ │
+│ 19384 14:44:15.471 DEBUG payments: attempt 2 of 3 for order 3505, with the same ide││ ████████████████████ │
+│ 19385 14:44:15.608 DEBUG payments: attempt 3 of 3 for order 3236, with the same ide││┃████████████████████ │
+│ 19386 14:44:15.745 INFO  GET /refunds 200 in 10ms                                  ││┃███████████▀▀▀▀▀▀▀▀▀ │
+│ 19387 14:44:15.882 DEBUG payments: attempt 3 of 3 for order 2699, with the same ide││┃███████████▀▀▀▀▀▀▀▀▀ │
+│ 19388 14:44:16.019 INFO  GET /coupons 200 in 33ms                                  ││┃███████████▀▀▀▀▀▀▀▀▀ │
+│ 19389 14:44:16.156 DEBUG payments: attempt 2 of 3 for order 2161, with the same ide││┃███████████▀▀▀▀▀▀▀▀▀ │
+│ 19390 14:44:16.293 INFO  GET /sessions 200 in 16ms                                 ││┃████████████████████ │
+│ 19391 14:44:16.430 DEBUG payments: attempt 2 of 3 for order 1624, with the same ide││┃████████████████████ │
+│ 19392 14:44:16.567 INFO  GET /users 200 in 39ms                                    ││┃▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀✗│
+│ 19393 14:44:16.704 DEBUG payments: attempt 2 of 3 for order 1087, with the same ide││┃███████████▀▀▀▀▀▀▀▀▀ │
+│ 19394 14:44:16.841 DEBUG payments: attempt 3 of 3 for order 818, with the same idem││┃████████████████████ │
+│ 19395 14:44:16.978 DEBUG payments: attempt 2 of 3 for order 550, with the same idem││┃████████████████████ │
+│ 19396 14:44:17.115 DEBUG payments: attempt 3 of 3 for order 281, with the same idem││┃████████████████████ │
+│ 19397 14:44:17.252 ERROR POST /refunds 502 in 913ms: payments: dial tcp 10.0.4.13:4││┃███████████▄▄▄▄▄▄▄▄▄ │
+│ 19398 14:44:17.389 INFO  GET /users 200 in 3ms                                     ││┃███████████▄▄▄▄▄▄▄▄▄ │
+│ 19399 14:44:17.526 DEBUG payments: attempt 2 of 3 for order 3571, with the same ide││┃███████████▄▄▄▄▄▄▄▄▄ │
+│ 19400 14:44:17.663 INFO  GET /refunds 200 in 26ms                                  ││ ████████████████████ │
+│ 19401 14:44:17.800 DEBUG payments: attempt 2 of 3 for order 3034, with the same ide││ ███████████▄▄▄▄▄▄▄▄▄ │
+│ 19402 14:44:17.937 DEBUG payments: attempt 3 of 3 for order 2765, with the same ide││ ███████████▄▄▄▄▄▄▄▄▄ │
+│ 19403 14:44:18.074 DEBUG payments: attempt 2 of 3 for order 2497, with the same ide││ ███████████▄▄▄▄▄▄▄▄▄ │
+│ 19404 14:44:18.211 DEBUG payments: attempt 3 of 3 for order 2228, with the same ide││ ███████████▄▄▄▄▄▄▄▄▄ │
+│ 19405 14:44:18.348 DEBUG payments: attempt 2 of 3 for order 1960, with the same ide││ ████████████████████ │
+│ 19406 14:44:18.485 DEBUG payments: attempt 3 of 3 for order 1691, with the same ide││ ████████████████████ │
+│ 19407 14:44:18.622 INFO  GET /coupons 200 in 25ms                                  ││ ████████████████████ │
+│ 19408 14:44:18.759 DEBUG payments: attempt 3 of 3 for order 1154, with the same ide││ ███████████▄▄▄▄▄▄▄▄▄ │
+│ 19409 14:44:18.896 INFO  GET /sessions 200 in 8ms                                  ││ ███████████▄▄▄▄▄▄▄▄▄ │
+│ 19410 14:44:19.033 DEBUG payments: attempt 3 of 3 for order 617, with the same idem││ ████████████████████ │
+│ 19411 14:44:19.170 INFO  GET /users 200 in 31ms                                    ││ ███████████▀▀▀▀▀▀▀▀▀ │
+╰─ 100000 lines ─────────────────────────────────────────────────────────────────────╯╰─ !49 ✗90 ────────────╯
+ left/right choose · tab next · ctrl+c quit                                                                   

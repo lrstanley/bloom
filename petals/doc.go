@@ -62,6 +62,8 @@
 //     a crosshair, from dots smaller than cells.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
+//   - [bloomfx.dev/petals/media/minimap] shows all of a long text in a few
+//     columns beside it, with the part in sight and the lines that matter marked.
 //   - [bloomfx.dev/petals/media/picture] shows images, with captions, as
 //     thumbnails, or in a viewer to zoom into, and reads them from files.
 //   - [bloomfx.dev/petals/media/qr] shows text as a QR code to scan, such as a

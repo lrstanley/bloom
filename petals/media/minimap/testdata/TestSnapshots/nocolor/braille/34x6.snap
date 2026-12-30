@@ -1,0 +1,6 @@
+    for _, o := range  \x1b[2;3m⠉⠿⠿⠯⠭⠭⠭⠍⠁\x1b[m  
+        fmt.Fprintln(w \x1b[1m⢜⠛⠋⠉⠁\x1b[m     \x1b[1m!\x1b[m
+    }                 ┃\x1b[1;3m⣘⣭⣉⣁⣀⣀⣀⣀⡀\x1b[m \x1b[1;3m✗\x1b[m
+}                      \x1b[1m⢀⣛⣛⣓⡒⠒⠒⠂\x1b[m  \x1b[1m◆\x1b[m
+                       \x1b[2;3m⢪⣉⣁⡀\x1b[m       
+func (s *Server) handl \x1b[1m⠬⣶⣤⡤⠤⠤⠤⠤⠄\x1b[m \x1b[1m◆\x1b[m

@@ -1,0 +1,6 @@
+    for _, o := range user.Order  
+        fmt.Fprintln(w, o)       \x1b[38;2;224;175;104m!\x1b[m
+    }                           \x1b[38;2;103;108;134m┃\x1b[m 
+}                                \x1b[38;2;247;118;142m✗\x1b[m
+                                  
+func (s *Server) handle(w http.R \x1b[38;2;122;162;247m◆\x1b[m

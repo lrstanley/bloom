@@ -1,0 +1,6 @@
+    for _, o  \x1b[90m███▄▄▄\x1b[m              
+        fmt.  \x1b[33m████▄▄\x1b[m             \x1b[33m!\x1b[m
+    }       ┃ ▀\x1b[31m██\x1b[m▀▀▀             \x1b[31m✗\x1b[m
+}             \x1b[34;100m▄▄▄▄▄▄\x1b[m             \x1b[34m◆\x1b[m
+              \x1b[90m████▄▄\x1b[m              
+func (s *Ser  \x1b[34;100m▄▄▄\x1b[90;49m▀\x1b[m               \x1b[34m◆\x1b[m

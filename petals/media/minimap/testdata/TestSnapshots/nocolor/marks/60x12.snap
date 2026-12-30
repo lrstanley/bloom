@@ -1,0 +1,12 @@
+    }                                                       
+}                                                           
+                                                           \x1b[1m!\x1b[m
+func (s *Server) handle(w http.ResponseWriter, r *http.Req \x1b[1m◆\x1b[m
+    user, err := s.auth(r)                                ┃ 
+    if err != nil {                                       ┃ 
+        http.Error(w, err.Error(), http.StatusUnauthorized \x1b[1;3m✗\x1b[m
+        return                                             \x1b[1m◆\x1b[m
+    }                                                       
+    for _, o := range user.Orders {                         
+        fmt.Fprintln(w, o)                                  
+    }                                                      \x1b[1m◆\x1b[m

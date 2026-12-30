@@ -38,6 +38,7 @@ import (
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/fig"
+	"bloomfx.dev/petals/media/minimap"
 	"bloomfx.dev/petals/media/picture"
 	"bloomfx.dev/petals/media/qr"
 	"bloomfx.dev/petals/nav"
@@ -66,6 +67,12 @@ func openMenu() *menu.Model {
 	m := menu.New(menu.Item{Label: "Open"}, menu.Item{Label: "Wrap", Kind: menu.Check, On: true})
 	m.Open()
 	return m
+}
+
+// newMap returns a map of a text with a mark in it.
+func newMap() *minimap.Map {
+	return minimap.New(bloom.NewBuffer("one\n\ttwo\nthree"), "text", &bloom.ViewportPos{}).
+		SetMarks(minimap.Marks{Tone: style.Danger, Lines: []int{1}})
 }
 
 func looks() map[string]look {
@@ -397,6 +404,10 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return fig.NewDisplay("12:48").Styles(fig.StylesFor(sc, fig.Segment, style.Success, style.Neutral))
 			},
+		},
+		"minimap": {
+			func() bloom.Child { return newMap().Look(minimap.HalfBlock) },
+			func(sc style.Scope) bloom.Child { return newMap().Styles(minimap.StylesFor(sc, minimap.HalfBlock)) },
 		},
 		"qr": {
 			func() bloom.Child { return qr.New("one") },

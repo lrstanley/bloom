@@ -1,0 +1,10 @@
+    if err != nil {                    \x1b[2;3m⢸⣿⡯⠅\x1b[m       
+        http.Error(w, err.Error(), htt \x1b[1m⢸⣿⣛⡃\x1b[m      \x1b[1m!\x1b[m
+        return                         \x1b[2;3m⢘⣿⣓⡂\x1b[m       
+    }                                  \x1b[1m⢸⣿⣗⡂\x1b[m      \x1b[1m◆\x1b[m
+    for _, o := range user.Orders {    \x1b[1;3m⢸⣿⡭⠅\x1b[m      \x1b[1;3m✗\x1b[m
+        fmt.Fprintln(w, o)             \x1b[2;3m⢨⣿⡭⠅\x1b[m       
+    }                                 \x1b[1m█⢸⣿⣯⡅\x1b[m      \x1b[1m◆\x1b[m
+}                                      \x1b[2;3m⢸⣿⣖⡂\x1b[m       
+                                       \x1b[2;3m⢰⣿⣖⡂\x1b[m       
+func (s *Server) handle(w http.Respons \x1b[1m⠘⠛⠓⠂\x1b[m      \x1b[1m◆\x1b[m
