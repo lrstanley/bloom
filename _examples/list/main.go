@@ -122,7 +122,7 @@ func newModel() *model {
 		grouped = append(grouped, it)
 	}
 	m.services = m.newList("services", list.Bar, grouped).Title("Services").Sticky(true).
-		Selection(list.SelectMultiple).NoMatch("No services match")
+		Selection(list.SelectMultiple).NoMatch("No services match").StylesFunc(m.checkboxes)
 
 	// List the same services inverted, each with its status under it.
 	m.statuses = m.newList("statuses", list.Inverted, list.Of(services, func(s service) list.Item {
@@ -149,6 +149,17 @@ func newModel() *model {
 	m.bar = help.NewBar(m.ui)
 	m.services.Focus()
 	return m
+}
+
+// checkboxes returns the default styles of a list, with other checkboxes.
+func (m *model) checkboxes(sc style.Scope) list.Styles {
+	density := list.Compact
+	if m.comfortable {
+		density = list.Comfortable
+	}
+	st := list.StylesFor(sc, list.Bar, density)
+	st.Rows.Check, st.Rows.Partial, st.Rows.Uncheck = "☑", "⊟", "☐"
+	return st
 }
 
 // newList returns a list of src with ID name, drawn in look. It shares the
@@ -206,6 +217,8 @@ func (m *model) toggleDensity() tea.Cmd {
 	for _, l := range m.lists {
 		l.Density(density)
 	}
+	// Density replaces the styles of a list that has its own.
+	m.services.StylesFunc(m.checkboxes)
 	return nil
 }
 

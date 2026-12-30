@@ -106,7 +106,7 @@ func TestMultiSelect(t *testing.T) {
 	h.Locate(reel.Contains("Ana, Li")).LeftClick()
 	h.Wait("2 picked").Wait("Sofia")
 	beat(500)
-	h.Locate(reel.Contains("[ ] Sofia")).LeftClick()
+	h.Locate(reel.Contains("· Sofia")).LeftClick()
 	h.Wait("notify: Ana, Li, Sofia")
 	beat(500)
 	h.Locate(reel.Contains("ctrl+a all")).Offset(8, 0).LeftClick()

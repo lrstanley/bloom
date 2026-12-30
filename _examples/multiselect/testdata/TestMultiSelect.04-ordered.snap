@@ -20,11 +20,11 @@
                  ╰────────────────────────────────────────────────╯                 
                    ⌕ filter…                  3 picked  ctrl+a all                  
                  ──────────────────────────────────────────────────                 
-                   [x] 2 Dublin     eu-west-1                                       
-                   [ ]   Frankfurt  eu-central-1                                    
-                   [x] 1 Virginia   us-east-1                                       
-                 ▎ [x] 3 Mumbai     ap-south-1                                      
-                   [ ]   São Paulo  sa-east-1                                       
+                   ✓ 2 Dublin     eu-west-1                                         
+                   ·   Frankfurt  eu-central-1                                      
+                   ✓ 1 Virginia   us-east-1                                         
+                 ▎ ✓ 3 Mumbai     ap-south-1                                        
+                   ·   São Paulo  sa-east-1                                         
                    space toggle · none                                              
                                                                                     
                                                                                     

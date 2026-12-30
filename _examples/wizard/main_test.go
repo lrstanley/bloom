@@ -45,7 +45,7 @@ func TestWizard(t *testing.T) {
 
 	// The name turns out to be taken, which goes back to its page.
 	h.Locate(reel.Contains("I know what")).LeftClick()
-	h.Wait("[x]")
+	h.Wait("☑")
 	beat(400)
 	h.Key("ctrl+s").Wait("already taken").Wait("step 1 of 3").Wait("│  Description  ").Wait("Basics ──── ✓")
 	beat(900)

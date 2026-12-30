@@ -4,23 +4,23 @@
    / filter                                                                               
                                                                                           
                                                                                           
-    ▎ ▸ [ ] archive                                                                    ┃  
-        [ ] bufio                                                                      ┃  
-        [ ] bytes                                                                      ┃  
-        [ ] cmp                                                                        ┃  
-      ▸ [ ] compress                                                                   ┃  
-      ▸ [ ] container                                                                  ┃  
-        [ ] context                                                                       
-      ▸ [ ] crypto                                                                        
-      ▸ [ ] database                                                                      
-        [ ] embed                                                                         
-      ▸ [ ] encoding                                                                      
-        [ ] errors                                                                        
-        [ ] flag                                                                          
-        [ ] fmt                                                                           
-      ▸ [ ] go                                                                            
-      ▸ [ ] hash                                                                          
-      ▸ [ ] html                                                                          
+    ▎ ▸ ◇ archive                                                                      ┃  
+        ◇ bufio                                                                        ┃  
+        ◇ bytes                                                                        ┃  
+        ◇ cmp                                                                          ┃  
+      ▸ ◇ compress                                                                     ┃  
+      ▸ ◇ container                                                                    ┃  
+        ◇ context                                                                         
+      ▸ ◇ crypto                                                                          
+      ▸ ◇ database                                                                        
+        ◇ embed                                                                           
+      ▸ ◇ encoding                                                                        
+        ◇ errors                                                                          
+        ◇ flag                                                                            
+        ◇ fmt                                                                             
+      ▸ ◇ go                                                                              
+      ▸ ◇ hash                                                                            
+      ▸ ◇ html                                                                            
                                                                                           
   space marks             / filter · v look · z density · s selection · g glide · q quit  
                                                                                           

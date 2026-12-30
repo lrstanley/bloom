@@ -2,10 +2,10 @@
   ╭─ Services ─────────────────── 2 selected ─╮  ╭─ Inverted · 2-line ───────────────────────╮  
   │/ ap                                3 of 10│  │ api-gateway                               ┃  
   │  DEPLOYED                                 │  │ ok · 12 replicas                          ┃  
-  │  [x] api-gateway                   v2.4.1 │  │ apps-router                               ┃  
-  │▎ [x] apps-router new               v1.9.0 │  │ ok · 4 replicas                           ┃  
+  │  ☑ api-gateway                     v2.4.1 │  │ apps-router                               ┃  
+  │▎ ☑ apps-router new                 v1.9.0 │  │ ok · 4 replicas                           ┃  
   │  STAGING                                  │  │ auth                                      ┃  
-  │  [ ] api-mock  ⊘ read-only         v0.1.0 │  │ ok · 6 replicas                           ┃  
+  │  ☐ api-mock  ⊘ read-only           v0.1.0 │  │ ok · 6 replicas                           ┃  
   │                                           │  │ billing                                   │  
   │                                           │  │ ok · 2 replicas                           │  
   │                                           │  │ ledger-sync                               │  

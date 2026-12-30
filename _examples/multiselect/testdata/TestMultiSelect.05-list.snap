@@ -24,9 +24,9 @@
                  ╰────────────────────────────────────────────────╯                 
                    4 picked                                    all                  
                  ──────────────────────────────────────────────────                 
-                   [x] Ana                                                          
-                   [x] Raj                                                          
-                   [x] Li                                                           
-                 ▎ [x] Sofia                                                        
+                   ✓ Ana                                                            
+                   ✓ Raj                                                            
+                   ✓ Li                                                             
+                 ▎ ✓ Sofia                                                          
                    space toggle · ctrl+a none                                       
  notify: Ana, Raj, Li, Sofia · ↑↓ move · space toggle · ctrl+a none · esc close · … 

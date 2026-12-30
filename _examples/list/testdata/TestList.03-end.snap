@@ -2,15 +2,15 @@
   ╭─ Services ─────────────────── 5 selected ─╮  ╭─ Inverted · 2-line ───────────────────────╮  
   │   DEPLOYED                                │  │  api-gateway                              ┃  
   │                                           │  │  ok · 12 replicas                         ┃  
-  │   [x] ledger-sync                 v0.8.3  │  │                                           ┃  
+  │   ☑ ledger-sync                   v0.8.3  │  │                                           ┃  
   │                                           ┃  │  apps-router                              ┃  
-  │   [x] notifier                    v2.1.0  ┃  │  ok · 4 replicas                          │  
+  │   ☑ notifier                      v2.1.0  ┃  │  ok · 4 replicas                          │  
   │                                           ┃  │                                           │  
-  │   [ ] search-index                v5.4.0  ┃  │  auth                                     │  
+  │   ☐ search-index                  v5.4.0  ┃  │  auth                                     │  
   │                                           ┃  │  ok · 6 replicas                          │  
   │   STAGING                                 ┃  │                                           │  
   │                                           │  │  billing                                  │  
-  │▎  [ ] api-mock  ⊘ read-only       v0.1.0  │  │  ok · 2 replicas                          │  
+  │▎  ☐ api-mock  ⊘ read-only         v0.1.0  │  │  ok · 2 replicas                          │  
   ╰───────────────────────────────────────────╯  ╰───────────────────────────────────────────╯  
                                                                                                 
   ╭─ Arrow · compact ─────────────────────────╮  ╭─ Incidents ───────────────────────────────╮  

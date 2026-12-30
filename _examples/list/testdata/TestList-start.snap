@@ -1,16 +1,16 @@
                                                                                                 
   ╭─ Services ────────────────────────────────╮  ╭─ Inverted · 2-line ───────────────────────╮  
   │  DEPLOYED                                 ┃  │ api-gateway                               ┃  
-  │▎ [ ] api-gateway                   v2.4.1 ┃  │ ok · 12 replicas                          ┃  
-  │  [ ] apps-router new               v1.9.0 ┃  │ apps-router                               ┃  
-  │  [ ] auth                          v3.0.2 ┃  │ ok · 4 replicas                           ┃  
-  │  [ ] billing                       v1.2.7 ┃  │ auth                                      ┃  
-  │  [ ] ledger-sync                   v0.8.3 ┃  │ ok · 6 replicas                           ┃  
-  │  [ ] notifier                      v2.1.0 ┃  │ billing                                   │  
-  │  [ ] search-index                  v5.4.0 ┃  │ ok · 2 replicas                           │  
+  │▎ ☐ api-gateway                     v2.4.1 ┃  │ ok · 12 replicas                          ┃  
+  │  ☐ apps-router new                 v1.9.0 ┃  │ apps-router                               ┃  
+  │  ☐ auth                            v3.0.2 ┃  │ ok · 4 replicas                           ┃  
+  │  ☐ billing                         v1.2.7 ┃  │ auth                                      ┃  
+  │  ☐ ledger-sync                     v0.8.3 ┃  │ ok · 6 replicas                           ┃  
+  │  ☐ notifier                        v2.1.0 ┃  │ billing                                   │  
+  │  ☐ search-index                    v5.4.0 ┃  │ ok · 2 replicas                           │  
   │  STAGING                                  ┃  │ ledger-sync                               │  
-  │  [ ] api-mock  ⊘ read-only         v0.1.0 ┃  │ ok · rebuilt 4m ago                       │  
-  │  [ ] payments-sandbox new      v1.3.0-rc1 │  │ notifier                                  │  
+  │  ☐ api-mock  ⊘ read-only           v0.1.0 ┃  │ ok · rebuilt 4m ago                       │  
+  │  ☐ payments-sandbox new        v1.3.0-rc1 │  │ notifier                                  │  
   ╰───────────────────────────────────────────╯  ╰───────────────────────────────────────────╯  
                                                                                                 
   ╭─ Arrow · compact ─────────────────────────╮  ╭─ Incidents ───────────────────────────────╮  

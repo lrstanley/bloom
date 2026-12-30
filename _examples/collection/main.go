@@ -145,6 +145,7 @@ func newModel() *model {
 // the scope of the layer the list is drawn on.
 func (m *model) styles(sc style.Scope) collection.Styles {
 	st := collection.StylesFor(sc, looks[m.look], densities[m.density])
+	st.Check, st.Partial, st.Uncheck = "◆", "◈", "◇"
 	if m.glide {
 		st.Glide = sc.Theme().Motion(style.MotionChange)
 	}

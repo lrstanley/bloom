@@ -100,7 +100,7 @@ func newForm(svc *service, wait time.Duration) *form.Form {
 		form.Section("Rollout",
 			form.Field("Strategy", control.NewChoice(strategies...).Look(control.Segments)).Bind(&svc.Strategy),
 			form.Field("Replicas", control.NewSlider().Min(1).Max(9).ShowValue(true)).Bind(&svc.Replicas),
-			form.Field("", control.NewCheckbox("I know what this costs")).Bind(&svc.Terms).Required(),
+			form.Field("", control.NewCheckbox("I know what this costs").Look(control.Glyphs)).Bind(&svc.Terms).Required(),
 		),
 	).
 		Title("New service").SubmitLabel("Create").Framed(true).

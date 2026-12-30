@@ -13,13 +13,13 @@
                    ⌕ filter…                       6/6         all                  
                  ──────────────────────────────────────────────────                 
                    Data                                                             
-                   [x] search    6 pods                                             
-                   [ ] cache     ⊘ max 6                                            
-                   [ ] ledger    ⊘ frozen                         ┃                 
+                   ✓ search    6 pods                                               
+                   · cache     ⊘ max 6                                              
+                   · ledger    ⊘ frozen                           ┃                 
                  ─────────────────────────────────────────────────┃                 
                    Edge                                           ┃                 
-                   [x] billing   4 pods                           ┃                 
-                 ▎ [ ] webhooks  ⊘ max 6                          ┃                 
+                   ✓ billing   4 pods                             ┃                 
+                 ▎ · webhooks  ⊘ max 6                            ┃                 
                    space toggle · ctrl+a none                                       
                  ╰────────────────────────────────────────────────╯                 
                                                                                     

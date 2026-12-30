@@ -113,11 +113,20 @@ func newModel() *model {
 
 // newField returns a field with ID id for some of opts.
 func (m *model) newField(id bloom.ID, label string, opts []dropdown.Option[string]) *dropdown.MultiSelect[string] {
-	return dropdown.NewMultiSelect(opts...).SetID(id).Label(label).FocusFrom(&m.focus).Look(dropdown.Boxed).
+	return dropdown.NewMultiSelect(opts...).SetID(id).Label(label).FocusFrom(&m.focus).StylesFunc(fieldStyles).
 		OnChange(func(msg dropdown.MultiChangeMsg[string]) tea.Cmd {
 			m.last = fmt.Sprintf("%s: %s", id, cmp.Or(strings.Join(msg.Value, ", "), "none"))
 			return nil
 		})
+}
+
+// fieldStyles returns the styles of a boxed field, whose menu has a check mark
+// before the options picked and a dot before the others.
+func fieldStyles(sc style.Scope) dropdown.MultiSelectStyles {
+	st := dropdown.MultiSelectStylesFor(sc, dropdown.Boxed)
+	rows := &st.List.Rows
+	rows.Check, rows.Partial, rows.Uncheck = "✓", "–", "·"
+	return st
 }
 
 func (m *model) Init() tea.Cmd { return m.ui.Init() }
