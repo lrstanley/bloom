@@ -8,7 +8,8 @@
 //     how much of its parent it takes up. Sorting keeps every file in its
 //     directory.
 //   - Enter, or a click on its arrow, opens a directory. Right opens one and
-//     then steps into it, and left goes back out.
+//     then steps into it, and left goes back out. The directories that the top
+//     row is in stay above it.
 //   - Typing after / filters the files, keeps the directories they're in, and
 //     adds up the matches in the footer.
 //   - Space marks files, or a directory with everything in it. d deletes what's
@@ -172,7 +173,7 @@ func newModel() *model {
 			Sort(func(a, b *file) int { return int(a.updated - b.updated) }).Collapse(2),
 	).Key(func(f *file) string { return f.path }).SetRows(disk()).SortBy(1, true).
 		SetID("files").FocusFrom(&m.focus).Title("~/code/web").Selection(table.SelectMultiple).
-		Boxed(true).Joined(true).Footer(true).NoMatch("No files match").
+		Boxed(true).Joined(true).Footer(true).Sticky(true).NoMatch("No files match").
 		OnExpand(func(msg table.ExpandMsg[*file]) tea.Cmd {
 			if msg.Expanded {
 				m.last = fmt.Sprintf("%s has %d inside", msg.Row.name, len(msg.Row.files))

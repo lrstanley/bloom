@@ -13,7 +13,8 @@
 //   - Space, a click, or a drag marks rows. Typing after / filters them.
 //     With a cell cursor, the owner is edited in place.
 //   - Each service opens to show details under its row.
-//   - Services can be grouped by region, and the groups fold.
+//   - Services can be grouped by region, and the groups fold. The heading of
+//     the group at the top stays there while its services scroll.
 //   - While the services reload, a skeleton takes their place, with a shine
 //     sweeping across it.
 //   - A right click, or shift+f10, shows what a menu would be for.
@@ -152,7 +153,7 @@ func newModel() *model {
 	}
 	m.table = table.New(cols...).Key(func(s *service) string { return s.name }).SortBy(4, true).SetRows(services()).
 		SetID("services").FocusFrom(&m.focus).Title("Services").Selection(table.SelectMultiple).
-		Footer(true).NoMatch("No services match").Detail(m.details).
+		Footer(true).NoMatch("No services match").Detail(m.details).Sticky(true).
 		Boxed(true).Joined(true).Shimmer(true).
 		OnContext(func(msg table.ContextMsg[*service]) tea.Cmd {
 			m.last = "menu for " + menuFor(cols, msg)

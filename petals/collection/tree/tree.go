@@ -279,6 +279,16 @@ func (m *Model) Wrap(on bool) *Model { m.rows.Wrap(on); return m }
 // By default, they take the cursor along.
 func (m *Model) Free(on bool) *Model { m.rows.Free(on); return m }
 
+// Sticky sets whether the branches that the top row is in stay above it while
+// what's inside them scrolls, each below the one it's in. What comes after a
+// branch pushes it off. It's off by default.
+//
+// A click on a branch at the top does what it does in its usual place, which
+// is to collapse it. The cursor is never left beneath the branches. They take
+// no more than half of the rows in sight, and any further ones, from the
+// innermost, are left out.
+func (m *Model) Sticky(on bool) *Model { m.rows.Sticky(on); return m }
+
 // Drag sets whether dragging across the rows takes the cursor along. In a
 // multiple selection, it also marks the rows dragged over. It's on by
 // default. It has no effect while items can be moved, because a drag then

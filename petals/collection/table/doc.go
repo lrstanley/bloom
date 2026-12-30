@@ -82,6 +82,9 @@
 // shows its rows. Z folds every group, or shows them all. [Model.Fold] and
 // [Model.FoldAll] do the same from the program.
 //
+// With [Model.Sticky], the heading of the group at the top stays under the
+// column titles while the group's rows scroll.
+//
 // A filter shows the rows it matches even in a folded group, and the footer
 // counts folded rows too. With [SelectMultiple], space on a heading marks
 // all its rows. A heading with only some of its rows marked has a mark of

@@ -613,7 +613,9 @@ func (r *renderer) paintBox(i int, clip image.Rectangle, parent int) {
 	switch n := b.child.(type) {
 	case TextNode:
 		r.paintText(i, &n, vis, clip, parent, own)
-	case SlotNode, FlexNode, GridNode, WrapNode, ListNode, CenterNode:
+	case ListNode:
+		r.paintList(i, n, vis, parent)
+	case SlotNode, FlexNode, GridNode, WrapNode, CenterNode:
 		for _, k := range r.kidsOf(i) {
 			r.paint(k, vis, parent)
 		}

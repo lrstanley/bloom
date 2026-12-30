@@ -1,6 +1,6 @@
                                                                                                 
   ╭─ Services ─────────────────── 5 selected ─╮  ╭─ Inverted · 2-line ───────────────────────╮  
-  │   [x] billing                     v1.2.7  │  │  api-gateway                              ┃  
+  │   DEPLOYED                                │  │  api-gateway                              ┃  
   │                                           │  │  ok · 12 replicas                         ┃  
   │   [x] ledger-sync                 v0.8.3  │  │                                           ┃  
   │                                           ┃  │  apps-router                              ┃  

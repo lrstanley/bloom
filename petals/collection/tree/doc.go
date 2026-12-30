@@ -40,6 +40,9 @@
 // their keys. [Model.Reveal] opens the ancestors of an item and moves the
 // cursor to it.
 //
+// With [Model.Sticky], the branches that the top row is in stay above it while
+// what's inside them scrolls.
+//
 // # Children read later
 //
 // The children of a branch with [Item] Lazy set aren't known until the

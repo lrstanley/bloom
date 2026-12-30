@@ -64,6 +64,7 @@ type box struct {
 	// are valid once listOK is set.
 	list     ListView
 	listSize Size
+	listAt   listAt
 	listOK   bool
 
 	// vp is the layout of a [ViewportNode], as an index into the engine's
@@ -109,6 +110,8 @@ type engine struct {
 	apart      bool      // the engine builds list items outside of a frame; see itemApart
 	listUp     []listRec // items at and after the anchor, for the lists being expanded; see listWindow
 	listDown   []listRec
+	listStuck  []int             // the headings kept at the top of those lists
+	listHeads  []listHead        // the headings built for that
 	vps        []vpLayout        // the viewports laid out this frame
 	vpRows     []linebuf.RowSpan // the rows the viewports show, one span per viewport
 	motion     *motion.Tracker   // nil for pooled renderers, which keep no state between frames

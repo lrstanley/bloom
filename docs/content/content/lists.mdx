@@ -33,6 +33,32 @@ func (m *model) layout() bloom.Child {
 }
 ```
 
+## Keep headings at the top
+
+In a list of groups, `Sticky(above, item)` keeps the heading of the group at the top on the first row while the
+group's items scroll beneath it, and the next heading pushes it off. `above(i)` is the item that item `i` is under,
+or `-1` for none:
+
+```go
+bloom.List(len(m.items), m.row).Offset(m.offset).Keep(m.cursor).ID(paneItems).
+	Sticky(func(i int) int { return m.items[i].heading }, nil)
+```
+
+A heading can be under another one, such as a directory in a tree, and then both stay, one below the other. They
+take at most half of the list. `Keep` keeps its item clear of them, and a click on one does what it does in its usual
+place. To draw a heading differently while it's kept at the top, such as with a line under it, give `item`, which
+returns its node.
+
+The list calls `above` only for items near the top, so that a long list stays cheap to draw. Keep what it returns
+with each item, or find it with a binary search of the headings, rather than walking back to the last one.
+
+The items beneath the headings are counted in what the list says about [where it ended
+up](#read-where-it-ended-up): `Covered` is how many there are, so `First+Covered` is the first item in full view,
+and a page is `Visible-Covered` items.
+
+The petals' [lists, tables and trees](https://pkg.go.dev/bloomfx.dev/petals/collection) do all this with their own
+`Sticky(true)`.
+
 ## Read where it ended up
 
 Items can have different heights, so the list, not the model, knows where it ended up. Read it back with
@@ -47,7 +73,7 @@ case tea.KeyPressMsg:
 	case "down":
 		m.cursor++
 	case "pgdown":
-		m.cursor += max(v.Visible-1, 1)
+		m.cursor += max(v.Visible-v.Covered-1, 1)
 	}
 	m.cursor = min(max(m.cursor, 0), len(m.items)-1)
 ```

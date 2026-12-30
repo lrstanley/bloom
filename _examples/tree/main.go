@@ -14,6 +14,8 @@
 //   - An API's files, with only the indent. Typing after / filters them, and
 //     keeps the ancestors of each match open.
 //
+// In each of them, the branches that the top row is in stay above it.
+//
 // Every tree shares the model's focus, so tab and a click move between them,
 // and Root.Update routes keys to the focused one. The line at the bottom
 // shows what the trees did last and the keys that work now, listed by the
@@ -141,7 +143,7 @@ func newModel() *model {
 // look. It shares the model's focus, and the status line shows what it did.
 func (m *model) newTree(name string, root *node, guides tree.Guides, look tree.Look) *tree.Model {
 	t := tree.New(root.items()).SetID(bloom.ID(name)).FocusFrom(&m.focus).
-		Guides(guides).Look(look).Boxed(true).
+		Guides(guides).Look(look).Boxed(true).Sticky(true).
 		OnActivate(func(e tree.Event) tea.Cmd {
 			m.last = name + ": opened " + e.Item.Text
 			return nil

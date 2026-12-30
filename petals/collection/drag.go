@@ -54,7 +54,7 @@ type moveState struct {
 // dragged handles the events of a drag of the rows, which takes the cursor
 // along. While the pointer is over the rows, their hover handlers move the
 // cursor. Past the top or the bottom, dragged moves it a row at a time,
-// which scrolls the rows.
+// which scrolls the rows. A heading kept at the top counts as past the top.
 func (m *Model) dragged(ctx bloom.Context, e on.Event, cols columns, st *Styles) tea.Cmd {
 	switch {
 	case e.Done:
@@ -81,7 +81,7 @@ func (m *Model) dragged(ctx bloom.Context, e on.Event, cols columns, st *Styles)
 	}
 	dir := 0
 	switch {
-	case e.Y < 0:
+	case e.Y < 0, m.overStuck(ctx.Frame(), e):
 		dir = -1
 	case e.Y >= e.H:
 		dir = 1
@@ -126,8 +126,32 @@ func (m *Model) dragOnto(ctx bloom.Context, j int, k string) tea.Cmd {
 	if at < 0 || (m.held.phase == dragPressed && k == m.held.key) {
 		return nil
 	}
+	if m.covers(j) {
+		return nil // dragged scrolls the rows instead
+	}
 	return m.dragMove(func() tea.Cmd { return m.MoveTo(at, 1) })
 }
+
+// overStuck reports whether drag event e is over a row kept at the top of
+// frame f, other than the one the drag started on.
+func (m *Model) overStuck(f *bloom.Frame, e on.Event) bool {
+	if !m.sticky {
+		return false
+	}
+	j, _, _ := m.rowUnder(f, e.Screen)
+	if j < 0 || !m.covers(j) {
+		return false
+	}
+	if m.held.phase != dragPressed {
+		return true
+	}
+	from, _, _ := m.rowUnder(f, e.Start) // the rows haven't scrolled since the press
+	return from != j
+}
+
+// covers reports whether the frame on screen shows row j only at the top, over
+// the rows scrolled beneath it (see [Model.Sticky]), as of the last sync.
+func (m *Model) covers(j int) bool { return j < m.seen.First+m.seen.Covered }
 
 // dragMove moves the cursor of a drag by calling move. In a multiple
 // selection, it also marks the rows from where the drag started to the

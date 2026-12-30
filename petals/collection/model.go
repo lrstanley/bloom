@@ -66,8 +66,8 @@ type Model struct {
 	empty     string
 	keepOrder bool
 
-	wrap, free, typeahead, skipDisabled, doubleClick, noScrollbar, drag, movable, cascade bool
-	wheelStep                                                                             int // rows per step of the wheel; 0 uses the Root's setting
+	wrap, free, typeahead, skipDisabled, doubleClick, noScrollbar, drag, movable, cascade, sticky bool
+	wheelStep                                                                                     int // rows per step of the wheel; 0 uses the Root's setting
 
 	focus   *bloom.Focus
 	focused bool
@@ -88,9 +88,9 @@ type Model struct {
 	// off is the first row to scroll from while loose or pinned is set.
 	// loose is set while the rows are scrolled independently of the cursor:
 	// by the wheel or scrollbar of a free collection, by a drag moving items,
-	// or by a right press on a row that's cut off. pinned is set once a filter or the scrollbar has placed the
-	// rows, until the cursor next moves. The cursor is kept in sight while
-	// pinned.
+	// or by a right press on a row that's cut off or kept at the top. pinned is
+	// set once a filter or the scrollbar has placed the rows, until the cursor
+	// next moves. The cursor is kept in sight while pinned.
 	seen             bloom.ListView
 	off              int
 	loose, pinned    bool
@@ -230,6 +230,22 @@ func (m *Model) Wrap(on bool) *Model { m.wrap = on; return m }
 // moving the cursor. The cursor then stays where it is until it next moves.
 // By default, they take the cursor along.
 func (m *Model) Free(on bool) *Model { m.free = on; return m }
+
+// Sticky sets whether the heading of the group at the top of the rows stays
+// there while its rows scroll. The next group pushes it off. A heading is an
+// inert row with text (see [Item.Inert]), and its group goes up to the next
+// inert row. In a tree, the branch that the top row is in stays too, below the
+// branches that one is in. It's off by default.
+//
+// A click on a heading at the top does what it does in its usual place, for
+// example collapse the branch. The cursor is never left beneath the headings.
+// They take up to half of the rows in sight, and any further ones, from the
+// innermost, are left out.
+//
+// [Row] Stuck tells [Model.Render], [Model.RenderInert] and [Model.RenderUnder]
+// that a row is drawn at the top. For example, what's under a branch can be
+// left out there.
+func (m *Model) Sticky(on bool) *Model { m.sticky = on; return m }
 
 // Typeahead sets whether typing a letter that no key is bound to moves the
 // cursor to an item by its text. The cursor goes to the next item whose text
@@ -823,11 +839,11 @@ func (m *Model) End() tea.Cmd { return m.MoveTo(m.count()-1, -1) }
 func (m *Model) home() { m.place(0, 1) }
 
 // Page returns how many rows a page key moves. It is one less than the rows
-// in sight, so that the last row stays in sight. Before the rows are first
-// drawn, it is 10.
+// in sight, so that the last row stays in sight. Rows beneath the headings of
+// [Model.Sticky] don't count. Before the rows are first drawn, it is 10.
 func (m *Model) Page() int {
 	if v, _ := m.listView(); v.Visible > 0 {
-		return max(v.Visible-1, 1)
+		return max(v.Visible-v.Covered-1, 1)
 	}
 	return 10
 }
@@ -932,17 +948,40 @@ func (m *Model) scrollTo(top int) tea.Cmd {
 	// sight.
 	//
 	// Scrolling down, the rows from top to the cursor were already in sight,
-	// so they still fit. The cursor stays unless it's above top.
+	// so they still fit. The cursor stays unless it's above top, or beneath
+	// the headings there.
 	//
 	// Scrolling up, which rows will fit isn't known until they're drawn.
-	// Only top is sure to be in sight, so the cursor goes there.
-	j := max(m.cur, top)
+	// Only top is sure to be in sight, so the cursor goes there. If top is
+	// beneath headings, the rows scroll a little further, to show it below
+	// them.
+	j := max(m.cur, m.clearOf(top))
 	if top < v.First {
 		j = top
 	}
 	cmd := m.MoveTo(j, 1)
 	m.off, m.pinned = top, true
 	return cmd
+}
+
+// clearOf returns the first row below the headings that stay at the top when
+// the rows are scrolled to row top. It takes each row to be one line tall,
+// because the others aren't known until they're drawn.
+func (m *Model) clearOf(top int) int {
+	if !m.sticky {
+		return top
+	}
+	most := (m.seen.Visible + 1) / 2 // no more than half of the rows are covered
+	for n := 0; n < most && top+n < m.count(); n++ {
+		depth := 0
+		for p := m.above(top + n); p >= 0; p = m.above(p) {
+			depth++
+		}
+		if depth <= n {
+			return top + n
+		}
+	}
+	return min(top+most, m.count()-1)
 }
 
 // Activate activates the item under the cursor, unless it's disabled or

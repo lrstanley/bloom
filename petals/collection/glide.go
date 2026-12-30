@@ -80,7 +80,7 @@ func (m *Model) startGlide(from int) tea.Cmd {
 	// last sync, because a program can move the cursor without one.
 	v, ok := m.laid.ctx.Frame().List(m.listID)
 	far := math.Abs(float64(m.cur) - was)
-	inSight := func(j int) bool { return j >= v.First && j < v.First+v.Visible }
+	inSight := func(j int) bool { return j >= v.First+v.Covered && j < v.First+v.Visible }
 	if !ok || v.Count != m.count() || !inSight(from) || !inSight(m.cur) ||
 		far > float64(v.Visible)/2 || m.held.phase == dragMoved {
 		return nil

@@ -37,7 +37,8 @@
 //
 // It can be disabled, which shows the reason in place of its detail, or
 // dangerous, which tints it. [Heading] starts a group, and [Separator] draws
-// a line between groups. The cursor passes over both.
+// a line between groups. The cursor passes over both. With [Model.Sticky], the
+// heading of the group at the top stays there while the group's items scroll.
 //
 // Text that doesn't fit is cut with "…", the detail first. If the Root's
 // tooltips are on, the whole text shows as its tooltip.

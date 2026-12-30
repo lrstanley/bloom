@@ -470,6 +470,17 @@ func (m *Model[T]) Wrap(on bool) *Model[T] { m.rows.Wrap(on); return m }
 // When Free is off, the default, the cursor moves along with the scroll.
 func (m *Model[T]) Free(on bool) *Model[T] { m.rows.Free(on); return m }
 
+// Sticky sets whether the heading of the group at the top of the rows stays
+// there, under the column titles, while the group's rows scroll. The next
+// group pushes it off. With [Model.Children], the row that the top row is
+// inside stays too, below the rows that one is inside, without its details.
+// It's off by default.
+//
+// A click on a heading at the top does what it does in its usual place, which
+// is to fold the group. The cursor is never left beneath the headings, and they
+// take no more than half of the rows in sight.
+func (m *Model[T]) Sticky(on bool) *Model[T] { m.rows.Sticky(on); return m }
+
 // Drag sets whether dragging across the rows moves the cursor along. With
 // [SelectMultiple], a drag also marks the rows it crosses. It's on by
 // default.

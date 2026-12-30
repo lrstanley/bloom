@@ -549,3 +549,35 @@ func TestEmptyView(t *testing.T) {
 		t.Errorf("a nil view doesn't leave the text:\n%s", got)
 	}
 }
+
+func TestSticky(t *testing.T) {
+	t.Parallel()
+
+	src := Items{Heading("ONE")}
+	for i := range 8 {
+		src = append(src, Item{Key: "a" + strconv.Itoa(i), Title: "a" + strconv.Itoa(i)})
+	}
+	src = append(src, Heading("TWO"))
+	for i := range 12 {
+		src = append(src, Item{Key: "b" + strconv.Itoa(i), Title: "b" + strconv.Itoa(i)})
+	}
+	top := func(u *ui) string {
+		line, _, _ := strings.Cut(ansi.Strip(u.draw()), "\n")
+		return strings.TrimSpace(strings.TrimRight(line, " █│┃"))
+	}
+	for _, on := range []bool{false, true} {
+		m := New(src).Sticky(on)
+		u := newUI(t, m)
+		u.keys("end")
+		if got := top(u) == "TWO"; got != on {
+			t.Errorf("Sticky(%v): TWO on the first row is %v:\n%s", on, got, ansi.Strip(u.draw()))
+		}
+		// Moving up never leaves the cursor beneath the heading.
+		for range 19 {
+			u.keys("up")
+			if !strings.Contains(ansi.Strip(u.draw()), cursorKey(m)) {
+				t.Fatalf("Sticky(%v): the cursor, on %s, is out of sight:\n%s", on, cursorKey(m), ansi.Strip(u.draw()))
+			}
+		}
+	}
+}

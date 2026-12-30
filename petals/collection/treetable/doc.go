@@ -34,7 +34,8 @@
 // does.
 //
 // Sorting orders the rows inside each branch, so a row never leaves its
-// parent. A filter keeps the ancestors of the rows it matches.
+// parent. A filter keeps the ancestors of the rows it matches. With
+// [table.Model.Sticky], the branches that the top row is in stay above it.
 //
 // # Keys
 //

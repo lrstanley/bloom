@@ -263,3 +263,22 @@ func BenchmarkRefresh(b *testing.B) {
 		m.Refresh()
 	}
 }
+
+func TestSticky(t *testing.T) {
+	t.Parallel()
+
+	// The branches that the top row is in stay under the column titles, with
+	// their cells.
+	m := newTable().Sticky(true).
+		SetExpanded("node_modules", true).SetExpanded("typescript", true).SetExpanded("src", true)
+	m.Reveal("tsserver.js")
+	got := lines(m, 70, 8)
+	for i, want := range []string{"NAME", "──", "node_modules", "typescript"} {
+		if !strings.Contains(got[i], want) {
+			t.Fatalf("line %d isn't %s:\n%s", i, want, strings.Join(got, "\n"))
+		}
+	}
+	if !strings.Contains(got[2], "1000K") || !strings.Contains(got[3], "900K") {
+		t.Fatalf("the branches at the top lost their sizes:\n%s", strings.Join(got, "\n"))
+	}
+}

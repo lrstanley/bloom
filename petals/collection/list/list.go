@@ -258,6 +258,11 @@ func (m *Model) Wrap(on bool) *Model { m.rows.Wrap(on); return m }
 // By default, they take the cursor along.
 func (m *Model) Free(on bool) *Model { m.rows.Free(on); return m }
 
+// Sticky sets whether the [Heading] of the group at the top of the list stays
+// there while the group's items scroll. The next heading or [Separator] pushes
+// it off. The cursor is never left beneath it. It's off by default.
+func (m *Model) Sticky(on bool) *Model { m.rows.Sticky(on); return m }
+
 // Drag sets whether dragging across the rows takes the cursor along. In a
 // multiple selection, it also marks the rows dragged over. It's on by
 // default.

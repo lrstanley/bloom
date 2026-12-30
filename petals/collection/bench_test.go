@@ -35,6 +35,22 @@ func BenchmarkLayout(b *testing.B) {
 	}
 }
 
+// BenchmarkLayoutSticky draws the middle of a long group, whose heading is a
+// long way above.
+func BenchmarkLayoutSticky(b *testing.B) {
+	src := big(1_000_000)
+	for i := 0; i < len(src); i += 100_000 {
+		src[i].Inert = true
+	}
+	m := New(src).Sticky(true)
+	r := bloom.New()
+	m.Step(550_000)
+	b.ReportAllocs()
+	for b.Loop() {
+		r.Render(80, 40, m)
+	}
+}
+
 func BenchmarkSetSource(b *testing.B) {
 	src := big(1_000_000)
 	m := New(src)

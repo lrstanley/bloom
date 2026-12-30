@@ -172,14 +172,18 @@ func (s *Styles) arrowWidth() int {
 
 // under returns what the collection draws under a row. In the table's own
 // look, that's the details of an open row, from under its arrow to the
-// table's right edge. In a table with guides, the gap between rows goes under
-// them. A program that uses [Model.Parts] draws the details itself, so under
-// returns nil.
+// table's right edge. A row kept at the top has none (see [Model.Sticky]). In
+// a table with guides, the gap between rows goes under them. A program that
+// uses [Model.Parts] draws the details itself, so under returns nil.
 func (m *Model[T]) under(cr collection.Row) bloom.Child {
 	if m.custom {
 		return nil
 	}
-	details, gap := m.details(cr), m.guideGap(&cr)
+	var details bloom.Child
+	if !cr.Stuck {
+		details = m.details(cr)
+	}
+	gap := m.guideGap(&cr)
 	switch {
 	case gap == nil:
 		return details

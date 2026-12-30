@@ -38,6 +38,9 @@
 // row that was clicked. Rows can be any height. Only those in sight are
 // laid out, with [bloom.List]. [Model.Drag] turns dragging off.
 //
+// [Model.Sticky] keeps the heading of the group at the top in sight while its
+// rows scroll. In a tree, it keeps the branches that the top row is in.
+//
 // # Selection
 //
 // [SelectNone] only activates items. [SelectSingle] selects the item

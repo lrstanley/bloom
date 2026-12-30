@@ -53,6 +53,10 @@ type Row struct {
 	// matches under it.
 	Matches  []int
 	Ancestor bool
+	// Stuck is set while the row is drawn at the top, over the rows scrolled
+	// beneath it, rather than in its usual place (see [Model.Sticky]). A row
+	// from [Model.Row] never has it set.
+	Stuck bool
 	// Ink is the styles for the row's text, already drawn onto its fill. The
 	// cursor's row has its own while the collection has focus. Ink is set
 	// only for [Model.Render], and is empty from [Model.Row].
@@ -122,6 +126,7 @@ const (
 	rowDisabled
 	rowMatched  // matched by the filter
 	rowAncestor // shown only for the matches under it
+	rowHeading  // an inert row with text
 )
 
 // takesItems reports whether items can be moved into the item with flags f.
@@ -163,7 +168,10 @@ type view struct {
 	headings bool
 	flat     bool // no item is a branch
 	src      Source
+	inert    []int  // the inert rows, in order, while direct is set
 	later    []bool // scratch space for the lines method
+	aboves   []int  // which row each row is under; empty until the above method needs it
+	last     []int  // scratch space for the group method
 }
 
 // count returns how many rows there are.
@@ -189,6 +197,9 @@ func flagsOf(it *Item) rowFlags {
 	var f rowFlags
 	if it.Inert {
 		f |= rowInert
+		if it.Text != "" {
+			f |= rowHeading
+		}
 	}
 	if it.Disabled {
 		f |= rowDisabled
@@ -205,6 +216,7 @@ func flagsOf(it *Item) rowFlags {
 // matches are ranked within each heading's group.
 func (v *view) build(src Source, match MatchFunc, expanded map[string]bool, rank bool) {
 	v.rows, v.pos, v.src, v.direct, v.n, v.matched = v.rows[:0], v.pos[:0], src, false, 0, 0
+	v.inert, v.aboves = v.inert[:0], v.aboves[:0]
 	v.flat = true
 	if src == nil {
 		v.direct, v.src = true, Items(nil)
@@ -232,9 +244,13 @@ func (v *view) build(src Source, match MatchFunc, expanded map[string]bool, rank
 		return
 	}
 	for i := range src.Len() {
-		if it := src.Item(i); it.branch() {
+		it := src.Item(i)
+		if it.branch() {
 			v.flat = false
 			break
+		}
+		if it.Inert {
+			v.inert = append(v.inert, i)
 		}
 	}
 	if v.flat {
@@ -244,6 +260,52 @@ func (v *view) build(src Source, match MatchFunc, expanded map[string]bool, rank
 	}
 	v.walk(src, 0, -1, expanded)
 	v.lines()
+}
+
+// group works out which row each row is under. That is the last heading
+// before it among its siblings, unless a separator comes between, and
+// otherwise its parent.
+func (v *view) group() {
+	// last[p+1] is one more than the row of the heading that the children of
+	// row p are under now, or 0 for none.
+	v.last = slices.Grow(v.last[:0], len(v.rows)+1)[:len(v.rows)+1]
+	clear(v.last)
+	for j := range v.rows {
+		r := &v.rows[j]
+		last, above := &v.last[r.parent+1], r.parent
+		switch {
+		case r.has(rowHeading):
+			*last = j + 1
+		case r.has(rowInert):
+			*last = 0
+		case *last > 0:
+			above = *last - 1
+		}
+		v.aboves = append(v.aboves, above)
+	}
+}
+
+// above returns the row that row j is under (see [view.group]), or -1. It
+// doesn't go through the rows between, which can be many. Only
+// [Model.Sticky] needs it, so rows that aren't direct are grouped the first
+// time it's called.
+func (v *view) above(j int) int {
+	if !v.direct {
+		if len(v.aboves) == 0 {
+			v.group()
+		}
+		return v.aboves[j]
+	}
+	i, inert := slices.BinarySearch(v.inert, j)
+	if inert || i == 0 {
+		return -1
+	}
+	// The source can change before the rows are built again, so read the item.
+	h := v.inert[i-1]
+	if it := v.src.Item(h); flagsOf(&it)&rowHeading == 0 {
+		return -1
+	}
+	return h
 }
 
 // lines works out which of a tree's lines go on below each row. These are

@@ -218,8 +218,8 @@ func (f *Frame) Truncated(id ID) bool {
 
 // List returns which items the [List] with ID id showed, and whether the
 // list is in the frame. Use it in Update to page by [ListView.Visible]
-// items, and to scroll from [ListView.First], which is where the list
-// actually was.
+// items, less the [ListView.Covered] ones, and to scroll from
+// [ListView.First], which is where the list actually was.
 func (f *Frame) List(id ID) (ListView, bool) {
 	if i := f.index(id); i >= 0 && f.entries[i].isList {
 		return f.entries[i].list, true

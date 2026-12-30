@@ -1,0 +1,8 @@
+  \x1b[2m▾\x1b[m x                   
+  \x1b[90m├─\x1b[39;2m▾\x1b[m xm               \x1b[90m┃\x1b[m
+  \x1b[90m│ └──\x1b[m xm3            \x1b[90m┃\x1b[m
+  \x1b[90m├─\x1b[39;2m▾\x1b[m xn                
+  \x1b[90m│ ├──\x1b[m xn0             
+  \x1b[90m│ ├──\x1b[m xn1             
+  \x1b[90m│ ├──\x1b[m xn2             
+\x1b[34m▎\x1b[39;7m \x1b[2m│ └──\x1b[22m xn3            \x1b[m 

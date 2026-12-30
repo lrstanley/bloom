@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
@@ -385,5 +386,56 @@ func TestFooterOptional(t *testing.T) {
 	}
 	if !strings.Contains(newUI(t, plain.Footer(true), 60, 12).draw(), "6 rows") {
 		t.Fatal("no footer, asked for")
+	}
+}
+
+func TestSticky(t *testing.T) {
+	t.Parallel()
+
+	// The heading of the group stays under the column titles.
+	m := newTable().GroupBy(byRegion).Sticky(true)
+	u := newUI(t, m, 60, 7)
+	u.keys("down", "down")
+	screen := u.draw()
+	lines := strings.Split(screen, "\n")
+	if !strings.Contains(lines[0], "NAME") || !strings.Contains(lines[2], "▾ eu-west · 3") ||
+		strings.Contains(screen, "api-gateway") {
+		t.Fatalf("eu-west's heading isn't under the titles, over its first row:\n%s", screen)
+	}
+	if _, k, _ := m.CursorRow(); k != "ledger-sync" || !strings.Contains(screen, k) {
+		t.Fatalf("cursor on %s, want ledger-sync, in sight:\n%s", k, screen)
+	}
+	// A click on it folds the group, as it does in its usual place.
+	u.click(at(screen, "eu-west · 3"))
+	if screen = u.draw(); !m.Folded("eu-west") || !strings.Contains(screen, "▸ eu-west · 3") {
+		t.Fatalf("a click didn't fold eu-west:\n%s", screen)
+	}
+}
+
+func TestStickyDetail(t *testing.T) {
+	t.Parallel()
+
+	// A row kept at the top has no details under it. In its usual place, it
+	// does.
+	all := svcs()
+	m := New(columns()...).Key(func(s *svc) string { return s.Name }).SetRows(all[:1]).
+		Children(func(s *svc) []*svc {
+			if s == all[0] {
+				return all[1:]
+			}
+			return nil
+		}).
+		Detail(func(s *svc) bloom.Child { return bloom.Text("about " + s.Name) }).
+		Sticky(true).SetExpanded("api-gateway", true)
+	m.ToggleOpen("api-gateway")
+	u := newUI(t, m, 60, 7)
+	if screen := u.draw(); !strings.Contains(screen, "about api-gateway") {
+		t.Fatalf("api-gateway has no details:\n%s", screen)
+	}
+	u.keys("end")
+	screen := u.draw()
+	if !strings.Contains(strings.Split(screen, "\n")[2], "▾ api-gateway") || strings.Contains(screen, "about") ||
+		!strings.Contains(screen, "ledger-sync") {
+		t.Fatalf("want api-gateway at the top, without its details:\n%s", screen)
 	}
 }

@@ -264,6 +264,9 @@ type Row[T any] struct {
 	// only because of the matches inside it.
 	Depth                      int
 	Branch, Expanded, Ancestor bool
+	// Stuck is set while the row is drawn at the top, over the rows scrolled
+	// beneath it, rather than in its usual place (see [Model.Sticky]).
+	Stuck bool
 
 	m   *Model[T]
 	cr  *collection.Row
@@ -274,7 +277,7 @@ type Row[T any] struct {
 func (m *Model[T]) rowOf(cr *collection.Row, e entry) Row[T] {
 	r := Row[T]{
 		Index: -1, At: cr.At, Group: e.group, Cursor: cr.Cursor, Selected: cr.Selected,
-		Partial: cr.Partial, Hovered: cr.Hovered, Focused: cr.Focused, m: m, cr: cr, ent: e,
+		Partial: cr.Partial, Hovered: cr.Hovered, Focused: cr.Focused, Stuck: cr.Stuck, m: m, cr: cr, ent: e,
 	}
 	if e.row < 0 {
 		r.Heading, r.Size, r.Folded = true, e.size, !cr.Expanded

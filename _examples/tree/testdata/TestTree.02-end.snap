@@ -1,9 +1,9 @@
                                                                                                     
   ╭─ Guides · read later ───────────────────────╮  ╭─ Rounded · marks · drag ─────── 9 selected ─╮  
-  │   │ ├── focus.go                      3.3K  │  │▎  ▾ ■ bloom/                                ┃  
-  │   │ │                                       │  │   │                                         ┃  
-  │   │ └── scope.go                      1.8K  │  │   ├─▾ ■ layer/                              ┃  
-  │   │                                         │  │   │ │                                       ┃  
+  │   ▾ bloom/                                  │  │▎  ▾ ■ bloom/                                ┃  
+  │   │                                         │  │   │                                         ┃  
+  │   ├─▾ focus/                                │  │   ├─▾ ■ layer/                              ┃  
+  │   │ │                                       │  │   │ │                                       ┃  
   │   ├─▾ cmd/                                  ┃  │   │ ├── ■ README.md                   6.0K  ┃  
   │   │ │                                       ┃  │   │ │                                       ┃  
   │   │ ├─▸ bloom/                              ┃  │   │ ├── ■ stack.go                    2.0K  ┃  

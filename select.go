@@ -509,6 +509,8 @@ func (r *renderer) collectLeaves(i int, clip image.Rectangle, path uint64, inner
 	case BoxNode:
 		kid(r.boxContent(i, n), inner)
 	case ListNode:
+		// kid clips the items to vis, and the headings at the top cover some.
+		vis.Min.Y = max(vis.Min.Y, b.rect.Min.Y+b.listAt.cover)
 		r.noteList(i, n, path, inner, kid)
 	case SlotNode, FlexNode, GridNode, WrapNode, ScrollNode, OverlayNode, LayerNode, CenterNode, TransitionNode, RuleNode:
 		for _, k := range r.kidsOf(i) {
@@ -563,10 +565,12 @@ func textOfLeaf(c Child) (TextMap, TextSource) {
 // noteList records list n, which is box i at path, and the leaves of the
 // items it built, between the list's marks. kid records the leaves of one
 // item. Inside the layout of a [TextSource], whose cells are not text of
-// their own, noteList records only the leaves.
+// their own, noteList records only the leaves. The headings kept at the top
+// are left out, because they are out of order there.
 func (r *renderer) noteList(i int, n ListNode, path uint64, inner bool, kid func(k int, inner bool)) {
+	kids := r.kidsOf(i)[r.boxes[i].listAt.stuck:]
 	if inner {
-		for _, k := range r.kidsOf(i) {
+		for _, k := range kids {
 			kid(k, true)
 		}
 		return
@@ -574,7 +578,6 @@ func (r *renderer) noteList(i int, n ListNode, path uint64, inner bool, kid func
 	b := &r.boxes[i]
 	l := textsel.List{Path: path, Box: i, Rect: b.rect, Count: n.count, First: b.list.First}
 	l.Last = l.First - 1
-	kids := r.kidsOf(i)
 	if len(kids) > 0 {
 		// Each item is built with its index as its slot.
 		l.First, l.Last = r.boxes[kids[0]].slot, r.boxes[kids[len(kids)-1]].slot

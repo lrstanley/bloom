@@ -61,7 +61,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 		step := cmp.Or(m.wheelStep, ctx.WheelStep())
 		focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
 		hl := m.highlightAt(ctx.Frame())
-		list := bloom.List(n, func(j int) bloom.Child { return m.rowNode(ctx, &st, cols, j, focused, hl.on(j)) }).
+		list := bloom.List(n, func(j int) bloom.Child { return m.rowNode(ctx, &st, cols, j, focused, false, hl.on(j)) }).
 			ID(m.listID).Offset(m.offsetIn(ctx.Frame())).Gap(m.listGap(&st)).
 			On(on.Scroll(func(_, dy int) tea.Cmd {
 				m.sync(ctx.Frame())
@@ -75,6 +75,9 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 		}
 		if !m.loose && m.cur >= 0 {
 			list = list.Keep(m.cur)
+		}
+		if m.sticky {
+			list = list.Sticky(m.above, func(j int) bloom.Child { return m.rowNode(ctx, &st, cols, j, focused, true, hl.on(j)) })
 		}
 		body = list
 		if !m.noScrollbar {
@@ -128,10 +131,11 @@ func (m *Model) offsetIn(f *bloom.Frame) int {
 	return m.offset()
 }
 
-// rowNode lays out row j, drawn focused when focused is set. lit is how much
-// of the highlight of the cursor's row it has, from 0 to 1. That is all of it
-// for the cursor's row, except while the highlight glides (see [Styles.Glide]).
-func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focused bool, lit float64) bloom.Child {
+// rowNode lays out row j, drawn focused when focused is set. stuck is set to
+// draw it at the top (see [Model.Sticky]). lit is how much of the highlight of
+// the cursor's row it has, from 0 to 1. That is all of it for the cursor's
+// row, except while the highlight glides (see [Styles.Glide]).
+func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focused, stuck bool, lit float64) bloom.Child {
 	if j >= m.count() {
 		return nil
 	}
@@ -140,22 +144,28 @@ func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focu
 	if r.has(rowInert) {
 		var node bloom.Child
 		if m.inertFn != nil {
-			node = m.inertFn(m.describe(j, &r, it))
+			row := m.describe(j, &r, it)
+			row.Stuck = stuck
+			node = m.inertFn(row)
 		}
 		if node == nil {
 			node = m.inert(st, &it)
 		}
-		if lit == 0 {
-			return node
+		if lit > 0 {
+			over := bloom.Box(pick(focused, st.Cursor, st.CursorBlurred), node)
+			if lit < 1 {
+				node = passing(node, over, lit)
+			} else {
+				node = over
+			}
 		}
-		over := bloom.Box(pick(focused, st.Cursor, st.CursorBlurred), node)
-		if lit == 1 {
-			return over
+		if stuck {
+			node = bloom.Auto(node).ID(m.rowID(j)) // for a drag to find
 		}
-		return passing(node, over, lit)
+		return node
 	}
 	row := m.describe(j, &r, it)
-	row.Focused = focused
+	row.Focused, row.Stuck = focused, stuck
 	m.paint(st, &row)
 	box := m.rowBox(ctx, st, cols, j, m.withCursor(st, &row, lit == 1))
 
@@ -590,12 +600,12 @@ func (m *Model) click(ctx bloom.Context, j int, k string, e on.Event) tea.Cmd {
 // rightPress handles a mouse event on row j, which held the item with key k.
 // The right button going down moves the cursor there. The click then passes,
 // so that the menu something around the rows opens for it, as the button comes
-// up, is for this row. The rows don't scroll, even if this one is cut off, so
-// that the button comes up on the same row.
+// up, is for this row. The rows don't scroll, even if this one is cut off or
+// kept at the top, so that the button comes up on the same row.
 func (m *Model) rightPress(ctx bloom.Context, j int, k string, e on.Event) tea.Cmd {
 	if _, down := e.Msg.(tea.MouseClickMsg); down && e.Msg.Mouse().Button == tea.MouseRight {
 		cmd, _ := m.target(ctx, j, k, nil)
-		if j >= m.seen.First+m.seen.Visible {
+		if m.covers(j) || j >= m.seen.First+m.seen.Visible {
 			m.off, m.loose = m.seen.First, true
 		}
 		if cmd != nil {

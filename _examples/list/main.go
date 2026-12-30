@@ -5,7 +5,8 @@
 // Command list is a tour of the list petal, in four lists:
 //
 //   - Services are in groups under headings, with versions and badges. One
-//     of them is read-only. Space, a click, or a drag marks them. Typing
+//     of them is read-only. The heading of the group at the top stays there
+//     while the group scrolls. Space, a click, or a drag marks them. Typing
 //     after / filters them, and highlights the letters that matched.
 //   - The same services are shown inverted, each with its status on a line
 //     under it.
@@ -120,7 +121,7 @@ func newModel() *model {
 		}
 		grouped = append(grouped, it)
 	}
-	m.services = m.newList("services", list.Bar, grouped).Title("Services").
+	m.services = m.newList("services", list.Bar, grouped).Title("Services").Sticky(true).
 		Selection(list.SelectMultiple).NoMatch("No services match")
 
 	// List the same services inverted, each with its status under it.

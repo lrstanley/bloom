@@ -147,7 +147,7 @@ func (m *Model) aim(f *bloom.Frame, cols columns, st *Styles) {
 	case below:
 		mv.target = dropTarget{ok: true}
 		return
-	case j < 0:
+	case j < 0, m.rowAt(j).has(rowInert):
 		return
 	}
 	mv.target = dropTarget{}

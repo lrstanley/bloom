@@ -7,6 +7,7 @@ package tree
 import (
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -415,5 +416,38 @@ func TestMarkUnread(t *testing.T) {
 	u.keys("space")
 	if !strings.Contains(u.view(), "▣ vendor/") {
 		t.Fatalf("vendor isn't partly marked:\n%s", u.view())
+	}
+}
+
+func TestSticky(t *testing.T) {
+	t.Parallel()
+
+	var gen Items
+	for i := range 20 {
+		gen = append(gen, Item{Key: "src/gen/" + strconv.Itoa(i), Text: strconv.Itoa(i) + ".go"})
+	}
+	src := Items{
+		{Key: "src", Text: "src/", Children: Items{
+			{Key: "src/main.go", Text: "main.go"},
+			{Key: "src/gen", Text: "gen/", Children: gen},
+		}},
+		{Key: "go.mod", Text: "go.mod"},
+		{Key: "go.sum", Text: "go.sum"},
+	}
+	m := New(src).Sticky(true).SetExpanded("src", true).SetExpanded("src/gen", true)
+	u := newUI(t, m)
+	// The branches that the top row is in stay above it, each below the one
+	// it's in.
+	for range 15 {
+		u.keys("down")
+	}
+	screen := strings.Split(u.view(), "\n")
+	if !strings.Contains(screen[0], "▾ src/") || !strings.Contains(screen[1], "▾ gen/") || strings.Contains(u.view(), "main.go") {
+		t.Fatalf("src/ and gen/ aren't at the top:\n%s", u.view())
+	}
+	// Left goes to the branch that the cursor is in, in its usual place.
+	u.keys("left")
+	if got := cursorKey(m); got != "src/gen" || strings.Count(u.view(), "gen/") != 1 {
+		t.Fatalf("left went to %s:\n%s", got, u.view())
 	}
 }
