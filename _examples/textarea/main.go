@@ -8,7 +8,9 @@
 //     It grows from 4 rows to 6, and then scrolls. Up from its first row brings
 //     back the messages submitted before.
 //   - Notes have a placeholder in a filled well, which grows from 1 row
-//     to 4.
+//     to 4. A paste of more than 4 lines or 200 characters becomes a chip,
+//     and so does a file attached with ctrl+t. The caret steps over a chip as
+//     one character.
 //   - A hosts file has line numbers, and its lines scroll sideways rather
 //     than wrap. It is drawn without a frame, inside a box of the app's that
 //     has its scrollbars.
@@ -25,7 +27,8 @@
 // opens every key; enter starts a line, and alt+enter submits; the
 // arrows, home and end, and pgup and pgdown move the caret; up from the first
 // row and down from the last go through the earlier messages; shift with a
-// move selects; ctrl+z and ctrl+y undo and redo; and ctrl+c quits. A
+// move selects; ctrl+z and ctrl+y undo and redo; in the notes, ctrl+t attaches
+// a file, and ctrl+o opens the pasted text beside the caret; and ctrl+c quits. A
 // click places the caret, a drag selects, the wheel scrolls, and the
 // scrollbar can be dragged.
 package main
@@ -42,6 +45,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/input/textedit"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -50,7 +54,7 @@ import (
 
 // keys are the app's own bindings, which go on the outermost node.
 type keys struct {
-	Quit key.Binding
+	Quit, Attach key.Binding
 }
 
 func defaultKeys() keys {
@@ -59,6 +63,9 @@ func defaultKeys() keys {
 		// The help bar lists it last, and leaves it out last when there is
 		// little room.
 		Quit: key.New("app.quit", "quit", "ctrl+c").WithPriority().WithOrder(1).WithWeight(1),
+		// This one is on the notes, so it works only while they have focus. The
+		// bar leaves it to the list of every key.
+		Attach: key.New("app.attach", "attach a file", "ctrl+t").WithSecondary(),
 	}
 }
 
@@ -81,6 +88,12 @@ const hosts = `127.0.0.1   localhost
 var messages = []string{
 	"docs: explain how routes are matched",
 	"feat(router): match a trailing wildcard\n\nRoutes such as /static/* now match every path under them.",
+}
+
+// attachment is a file attached to the notes. A chip in the text holds it.
+type attachment struct {
+	name string
+	size int // in KB
 }
 
 type model struct {
@@ -114,7 +127,8 @@ func newModel() *model {
 			return nil
 		})
 	m.notes = area(fieldNotes, input.Inset).Label("Notes").Rows(1, 4).
-		Placeholder("Anything the reviewer should know…")
+		Placeholder("Anything the reviewer should know…").
+		FoldPastes(4, 200).Keys(key.Do(m.keys.Attach, m.attach))
 	m.hosts = area(fieldHosts, input.Inline).Rows(3, 5).HideScrollbar(true).
 		LineNumbers(true).Wrap(bloom.WrapNone).SetValue(hosts)
 	m.areas = []*input.Area{m.message, m.notes, m.hosts}
@@ -126,6 +140,24 @@ func newModel() *model {
 	return m
 }
 
+// attach puts a file in the notes, as if the user had picked it.
+func (m *model) attach() tea.Cmd {
+	file := attachment{name: "trace.json", size: 48}
+	cmd, _ := m.notes.InsertChip(textedit.Chip{Label: file.name, Data: file}, m.ui.Frame())
+	return cmd
+}
+
+// attached returns the size of the files attached to the notes, in KB.
+func (m *model) attached() int {
+	size := 0
+	for _, c := range m.notes.Editor().Chips() {
+		if file, ok := c.Data.(attachment); ok {
+			size += file.size
+		}
+	}
+	return size
+}
+
 func (m *model) Init() tea.Cmd { return m.ui.Init() }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -135,6 +167,9 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.last = fmt.Sprintf("%s: %d lines", msg.ID, strings.Count(msg.Value, "\n")+1)
 	case input.SubmitMsg:
 		m.last = fmt.Sprintf("%s: submitted", msg.ID)
+		if size := m.attached(); msg.ID == fieldNotes && size > 0 {
+			m.last = fmt.Sprintf("%s: %d KB attached", msg.ID, size)
+		}
 	}
 	// Pass every message to the areas and the list of every key too. Pasted
 	// text goes to the focused area, or to the list's filter while the list
@@ -163,7 +198,7 @@ func (m *model) layout() bloom.Child {
 		caption("boxed · grows from 4 rows to 6 · counter · history (↑)"),
 		bloom.Auto(m.message).Min(3),
 		bloom.Fixed(1, nil),
-		caption("inset · placeholder · grows from 1 row to 4"),
+		caption("inset · 1 row to 4 · folds pastes over 4 lines or 200 chars"),
 		bloom.Auto(m.notes).Min(2),
 		bloom.Fixed(1, nil),
 		caption("line numbers · lines scroll sideways · in the app's own box"),

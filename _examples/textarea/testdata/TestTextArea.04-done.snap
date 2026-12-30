@@ -9,7 +9,7 @@
   │ Refs: #4211                                              ┃              
   ╰──────────────────────────────────────────────────────────╯              
                                                                             
-  inset · placeholder · grows from 1 row to 4                               
+  inset · 1 row to 4 · folds pastes over 4 lines or 200 chars               
   Notes                                                                     
    Ran the router suite 200 times without a flake.                          
    Needs a note in the changelog.                                           

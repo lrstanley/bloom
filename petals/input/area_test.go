@@ -34,7 +34,8 @@ func newAreaHarness(t *testing.T, a *Area, w, h int) *areaHarness {
 }
 
 func (hs *areaHarness) draw() {
-	hs.out = screen(hs.r.ViewSize(hs.w, hs.h, hs.a))
+	// The spaces of a chip are drawn as ones that don't break.
+	hs.out = strings.ReplaceAll(screen(hs.r.ViewSize(hs.w, hs.h, hs.a)), "\u00a0", " ")
 }
 
 // send gives each message to the root and then to the area's Update, as a

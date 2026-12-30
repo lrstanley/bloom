@@ -94,6 +94,23 @@
 // area's scrollbars, so the program can draw them elsewhere, for example on
 // a box around the area. Such a scrollbar follows [Area.TextID].
 //
+// With [Area.FoldPastes], a long paste becomes a chip, a label such as
+// "Pasted text · 48 lines" that the caret steps over as if it were one
+// character. The value has the text it stands for, and ctrl+o turns it back into
+// text. [Area.InsertChip] puts in a chip of the program's own, for example for
+// a mention or an attached file, with data attached:
+//
+//	m.msg = input.NewArea().FoldPastes(10, 1000).FocusFrom(&m.focus)
+//
+//	case attachedMsg:
+//		cmd, _ := m.msg.InsertChip(textedit.Chip{Label: msg.File.Name, Data: msg.File}, m.ui.Frame())
+//	case input.SubmitMsg:
+//		for _, c := range m.msg.Editor().Chips() {
+//			// c.Data is the file
+//		}
+//
+// Only an Area has chips.
+//
 // [Area.LineNumbers] numbers the lines. [Area.Prompt] and [Area.PromptFunc]
 // put a prompt before each row. The area's label goes above the field and
 // its counter below it, or both go on the field's top border if it has one.

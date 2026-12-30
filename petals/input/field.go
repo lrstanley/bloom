@@ -185,7 +185,7 @@ func (m *field) check() {
 		}
 	}
 	switch {
-	case m.required && strings.TrimSpace(m.Value()) == "":
+	case m.required && strings.TrimSpace(m.Value()) == "" && len(m.ed.Chips()) == 0:
 		m.err = ErrRequired
 	case m.validate != nil:
 		m.err = m.validate(m.Value())

@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/input/textedit"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -274,6 +275,30 @@ func ExampleArea_LineNumbers() {
 	//  1 > Keyboard first,
 	//  2 > mouse equal: anything that
 	//    > looks clickable is.
+}
+
+// A long paste becomes a chip, and so does a file that the program attaches. The
+// value has the lines pasted, and the chips hold the files.
+func ExampleArea_InsertChip() {
+	msg := input.NewArea().Rows(1, 4).FoldPastes(10, 1000)
+	typeArea(msg, "Is ")
+	msg.Update(tea.PasteMsg{Content: strings.Repeat("panic: nil map\n", 48)}, nil)
+	typeArea(msg, " in ")
+	msg.InsertChip(textedit.Chip{Label: "report.pdf", Data: "/tmp/report.pdf"}, nil)
+	typeArea(msg, "?")
+	// Chips have spaces that don't break.
+	fmt.Println(strings.ReplaceAll(show(msg, 64, 4), "\u00a0", " "))
+
+	fmt.Println(strings.Count(msg.Value(), "\n"), "lines")
+	for _, c := range msg.Editor().Chips() {
+		if path, ok := c.Data.(string); ok {
+			fmt.Println("attached", path)
+		}
+	}
+	// Output:
+	//  Is  Pasted text · 48 lines  in  report.pdf ?
+	// 48 lines
+	// attached /tmp/report.pdf
 }
 
 // A code goes in a cell for each digit. Pasting fills them all at once, which

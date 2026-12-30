@@ -127,7 +127,13 @@ func (m *Area) Layout(ctx bloom.Context) bloom.Child {
 // it.
 func (m *Area) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		chip := st.Chip
+		if m.disabled {
+			chip = st.ChipDisabled
+		}
 		vp := bloom.Viewport(m.ed.Buffer()).ID(m.TextID()).At(m.pos).Wrap(m.wrap).Style(ink).WheelStep(m.wheel).
+			Marks(m.ed.ChipMarks(chip)).
+			SelectionText(m.ed.CopyText).
 			OnScroll(func(p bloom.ViewportPos) tea.Cmd { m.pos = p; return nil })
 		gutter := 0
 		if m.numbers {
@@ -150,8 +156,9 @@ func (m *Area) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 		if !m.disabled {
 			vp = vp.Caret(m.ed.Caret()).OnCaret(func(sel bloom.Range) tea.Cmd {
 				// The mouse moved the caret. SetRange makes up and down keep to the
-				// caret's new column. With the model's focus, the Root moves the focus
-				// on a click. Without it, focus the area here.
+				// caret's new column, and moves the caret out of a chip. With the
+				// model's focus, the Root moves the focus on a click. Without it,
+				// focus the area here.
 				m.ed.SetRange(sel)
 				if m.focus == nil {
 					m.focused = true

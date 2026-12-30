@@ -7,8 +7,11 @@ package input
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
+
+	"bloomfx.dev/petals/input/textedit"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
@@ -130,6 +133,22 @@ var areaStates = []struct {
 	{"disabled", func(st Styles) *Area {
 		return NewArea().Styles(st).Label("Notes").Rows(1, 4).SetValue("signed off by the release team").Disabled(true)
 	}},
+	{"chips", chipArea},
+	{"chips-blurred", func(st Styles) *Area {
+		a := chipArea(st)
+		a.Blur()
+		return a
+	}},
+	{"chips-disabled", func(st Styles) *Area { return chipArea(st).Disabled(true) }},
+}
+
+// chipArea returns an area with a folded paste and an attached file in its text.
+func chipArea(st Styles) *Area {
+	a := NewArea().Styles(st).Label("Message").Rows(2, 5).FoldPastes(5, 0).SetValue("Why does ")
+	a.Update(tea.PasteMsg{Content: strings.Repeat("panic: nil map\n", 48)}, nil)
+	a.Editor().Insert(" fail? See ")
+	a.InsertChip(textedit.Chip{Label: "report.pdf"}, nil)
+	return a
 }
 
 func TestAreaLooks(t *testing.T) {

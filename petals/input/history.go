@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 
+	"bloomfx.dev/petals/input/textedit"
+
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -80,7 +82,14 @@ type recall struct {
 	// left holds the text that each place was left with: the draft, and values
 	// that may have been edited. An edited value is then still edited when the
 	// user comes back to it. The history itself doesn't change.
-	left map[int]string
+	left map[int]leftText
+}
+
+// leftText is the text that an input's place in its history was left with. The
+// snapshot has the chips in it.
+type leftText struct {
+	value string
+	snap  textedit.Snapshot
 }
 
 // reset goes back to the end of the history, and forgets the draft.
@@ -90,8 +99,8 @@ func (r *recall) reset() { *r = recall{history: r.history, at: atDraft} }
 func (r *recall) walking() bool { return r.at != atDraft }
 
 func (r *recall) text(at int) string {
-	if s, ok := r.left[at]; ok {
-		return s
+	if l, ok := r.left[at]; ok {
+		return l.value
 	}
 	return r.history.values[at-r.history.dropped]
 }
@@ -161,11 +170,16 @@ func (m *field) recallNewer(after func(changed bool) tea.Cmd) tea.Cmd {
 func (m *field) recallAt(at int, after func(changed bool) tea.Cmd) tea.Cmd {
 	p, shown := &m.past, m.Value()
 	if p.left == nil {
-		p.left = map[int]string{}
+		p.left = map[int]leftText{}
 	}
-	p.left[p.at], p.at = shown, at
+	p.left[p.at], p.at = leftText{value: shown, snap: m.ed.Snapshot()}, at
 	// Undo is for the edits of one value. If it went back to the value before,
 	// it would leave the input's place in the history behind.
-	m.ed.Reset(p.text(at))
+	if l, ok := p.left[at]; ok {
+		m.ed.Restore(l.snap)
+		m.ed.SetCursor(m.ed.Buffer().End(), false)
+	} else {
+		m.ed.Reset(p.text(at))
+	}
 	return after(m.Value() != shown)
 }

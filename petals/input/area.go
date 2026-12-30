@@ -109,11 +109,38 @@ func (m *Area) km() *AreaKeyMap {
 // border, as in the [Boxed] look, and otherwise above the field.
 func (m *Area) Label(s string) *Area { m.label = s; return m }
 
+// FoldPastes has a paste of more than lines lines, or more than chars
+// characters, become a chip instead of filling the area. A chip is a label such
+// as "Pasted text · 48 lines". The value still has all of the text pasted, and
+// the [textedit.KeyMap] OpenChip key, ctrl+o, turns the chip beside the caret
+// back into text.
+//
+// Zero turns that limit off, and both are off by default. For a prompt, 10
+// lines and 1000 characters keep a short snippet readable. For a field of a few
+// rows, use about what fits in it.
+func (m *Area) FoldPastes(lines, chars int) *Area { m.ed.FoldPastes(lines, chars); return m }
+
+// InsertChip puts c at the caret and replaces the selection, as though the user
+// had pasted it, for example for a file they attached. f is the frame on screen.
+// It reports whether it did. It doesn't if c's Text doesn't fit in [Area.Limit]
+// (see [textedit.Model.InsertChip]). The command is for the [ChangeMsg].
+//
+// Value has the chip's Text. To find the chips again, for example for the data
+// attached to them when the area is submitted, use [textedit.Model.Chips] of
+// [Area.Editor].
+func (m *Area) InsertChip(c textedit.Chip, f *bloom.Frame) (tea.Cmd, bool) {
+	if !m.ed.InsertChip(c) {
+		return nil, false
+	}
+	return m.after(func() *bloom.Frame { return f })(true), true
+}
+
 // Placeholder sets the text shown while the area is empty. The text wraps.
 func (m *Area) Placeholder(s string) *Area { m.placeholder = s; return m }
 
 // Counter sets whether the area shows how many characters the value has, and
-// the limit if [Area.Limit] sets one. A line break counts as one character.
+// the limit if [Area.Limit] sets one. A line break counts as one character, and
+// a chip as many as its Text has.
 // The counter goes on the top edge of a field with a top border, and
 // otherwise under the field.
 func (m *Area) Counter(on bool) *Area { m.counter = on; return m }
@@ -212,7 +239,9 @@ func (m *Area) Disabled(on bool) *Area { m.disable(on); return m }
 // change h.
 //
 // A value brought back sends a [ChangeMsg], and can't be undone. It's cut to
-// [Area.Limit].
+// [Area.Limit]. The history has only the values, so a value with chips in it
+// comes back as text. The chips of the text that wasn't submitted, and those put
+// in an older value, are kept.
 func (m *Area) History(h *History) *Area { m.setHistory(h); return m }
 
 // Validate sets fn to check the value as it changes. Its error first shows
@@ -230,7 +259,7 @@ func (m *Area) Validate(fn func(value string) error) *Area {
 }
 
 // Required sets whether the area needs a value. While a required area's
-// value is blank, its error is [ErrRequired].
+// value is blank and it has no chips, its error is [ErrRequired].
 func (m *Area) Required(on bool) *Area {
 	m.required = on
 	m.check()
@@ -263,8 +292,8 @@ func (m *Area) Keys(hs ...key.Handler) *Area { m.extra = hs; return m }
 // has focus. Calling Intercept again replaces them.
 func (m *Area) Intercept(hs ...key.Handler) *Area { m.first = hs; return m }
 
-// SetValue replaces the value, puts the caret at its end, scrolls to the
-// caret, and clears the undo history. It doesn't send a [ChangeMsg].
+// SetValue replaces the value and any chips, puts the caret at its end, scrolls
+// to the caret, and clears the undo history. It doesn't send a [ChangeMsg].
 func (m *Area) SetValue(s string) *Area {
 	m.ed.Reset(s)
 	m.past.reset()

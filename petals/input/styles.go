@@ -54,6 +54,11 @@ type Styles struct {
 	// drawn onto the field's fill.
 	LineNumber, LineNumberCurrent, Prompt lipgloss.Style
 
+	// Chip styles a [textedit.Chip] in the text of an [Area], and ChipDisabled
+	// one while the area is disabled. A chip has a space on either side, which
+	// is styled too. Each is drawn over the field's fill.
+	Chip, ChipDisabled lipgloss.Style
+
 	// Literal styles the literal text of a [Masked], and Slot its empty slots.
 	// SegmentActive styles the segment that keys go to while the input has
 	// focus. SegmentInvalid styles a segment that's out of its range, and
@@ -232,12 +237,14 @@ func StylesFor(sc style.Scope, look Look) Styles {
 	s.Prefix, s.Suffix = sc.Muted(), sc.Muted()
 	s.LineNumber, s.LineNumberCurrent, s.Prompt = sc.Subtle(), sc.Text(), sc.Muted()
 	s.Literal, s.Slot = sc.Subtle(), sc.Subtle()
+	s.Chip, s.ChipDisabled = chipStyles(sc, look)
 	s.SegmentActive = sc.Tone(style.Primary, style.Solid, style.Idle).Bold(true)
 	s.SegmentInvalid = danger.Bold(true).Underline(true)
 	s.SegmentActiveInvalid = sc.Tone(style.Danger, style.Solid, style.Idle).Bold(true)
 	if look == Inset && !style.HasColor(sc.ToneText(style.Primary).GetForeground()) {
 		// Without color, a focused well is in reverse video, which would hide a
-		// segment that's reversed too.
+		// segment or a chip that's reversed too.
+		s.Chip = s.Chip.Underline(true)
 		s.SegmentActive = s.SegmentActive.Underline(true)
 		s.SegmentActiveInvalid = s.SegmentActiveInvalid.Underline(true)
 	}
@@ -246,6 +253,27 @@ func StylesFor(sc style.Scope, look Look) Styles {
 	s.StepUp, s.StepDown = " ▲", "▼"
 	s.StepButton, s.StepButtonHover = sc.Subtle(), sc.Text().Bold(true)
 	return s
+}
+
+// chipStyles returns the styles of a chip in a field on sc, at rest and
+// disabled.
+func chipStyles(sc style.Scope, look Look) (chip, disabled lipgloss.Style) {
+	on, st := sc, style.Idle
+	if look == Inset {
+		on, st = sc.Theme().On(style.Inset), style.Active // on the well's fill
+	}
+	if on.SoftShaded(style.Primary, st) {
+		chip = on.Tone(style.Primary, style.Soft, st)
+		if look == Inset {
+			// A focused well can be as strong as a soft fill at rest, which would
+			// hide the chip. The stronger fill takes plain text, since the tone's
+			// own text is too faint on it.
+			chip = chip.Foreground(on.Text().GetForeground())
+		}
+		return chip, on.Tone(style.Primary, style.Soft, style.Disabled)
+	}
+	// Without a soft fill, only a solid one sets the chip apart from the text.
+	return on.Tone(style.Primary, style.Solid, style.Idle), on.Subtle().Reverse(true)
 }
 
 // textOf returns the color of the text of a field in state st, on sc's fill.

@@ -40,6 +40,10 @@ type KeyMap struct {
 	// [Model.OnPaste]). Text that the terminal pastes itself is inserted
 	// without this key.
 	Paste key.Binding
+	// OpenChip turns the chip beside the caret, or the one selected, back into
+	// the text it stands for (see [Model.OpenChip]). It uses its keys only while
+	// there is such a chip that opens.
+	OpenChip key.Binding
 }
 
 // DefaultKeyMap returns the keys that most terminal programs share: the
@@ -85,6 +89,8 @@ func DefaultKeyMap() KeyMap {
 		Redo:  key.New("textedit.redo", "redo", "ctrl+y", "ctrl+shift+z").WithSecondary(),
 		Cut:   key.New("textedit.cut", "cut", "ctrl+x").WithSecondary(),
 		Paste: key.New("textedit.paste", "paste", "ctrl+v").WithSecondary(),
+
+		OpenChip: key.New("textedit.open-chip", "open chip", "ctrl+o").WithSecondary(),
 	}
 }
 
@@ -176,6 +182,12 @@ func (m *Model) Handlers(after func(changed bool) tea.Cmd) []key.Handler {
 		}).When(func() bool { return !m.sel.Empty() && m.onCut != nil }),
 		key.Do(k.Paste, m.Paste).When(func() bool { return m.onPaste != nil }),
 	)
+	if m.folds() || len(m.chips) > 0 { // otherwise, help leaves the key out
+		hs = append(hs, do(k.OpenChip, func() { m.OpenChip() }).When(func() bool {
+			_, ok := m.openable()
+			return ok
+		}))
+	}
 	if m.multiline {
 		hs = append(hs, do(k.Newline, func() { m.Insert("\n") }))
 	}
@@ -190,8 +202,9 @@ func (m *Model) Handlers(after func(changed bool) tea.Cmd) []key.Handler {
 }
 
 // Update handles text pasted by the terminal, and the clipboard's text that
-// the paste key asked for. It reports whether it used msg. To tell whether
-// the text changed, compare [Model.Version].
+// the paste key asked for. With [Model.FoldPastes], a long one becomes a chip.
+// It reports whether it used msg. To tell whether the text changed, compare
+// [Model.Version].
 //
 // Pass it every message. It ignores key presses, which reach the model
 // through [Model.Handlers] on the petal's node, or through
@@ -201,14 +214,14 @@ func (m *Model) Update(msg tea.Msg) (tea.Cmd, bool) {
 	case tea.PasteMsg:
 		// This can also be the answer to the paste key (see [Model.OnPaste]).
 		m.pasting = false
-		m.Insert(msg.Content)
+		m.paste(msg.Content)
 		return nil, true
 	case tea.ClipboardMsg:
 		if !m.pasting {
 			return nil, false
 		}
 		m.pasting = false
-		m.Insert(msg.Content)
+		m.paste(msg.Content)
 		return nil, true
 	}
 	return nil, false

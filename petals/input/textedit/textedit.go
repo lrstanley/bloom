@@ -30,6 +30,28 @@
 // [Model.Limit] cuts what doesn't fit. [Model.Accept] rejects an edit that
 // would leave a value it doesn't accept.
 //
+// # Chips
+//
+// A [Chip] is a span of the text that's drawn as one label, such as
+// "Pasted text · 48 lines", and stands for something else. The caret steps over
+// it as if it were one character, and it's selected, deleted and undone whole.
+// [Model.Value] has the text that each chip stands for, and [Model.Shown] has
+// the labels.
+//
+// [Model.FoldPastes] turns long pastes into chips, and the open key turns one
+// back into text. A program puts in chips of its own with [Model.InsertChip],
+// for example for a mention or an attached file, and finds them again with
+// [Model.Chips]:
+//
+//	ed.InsertChip(textedit.Chip{Label: "report.pdf", Data: file})
+//
+// The petal draws the chips by giving [Model.ChipMarks] to its viewport.
+// [Model.CopyText] has bloom copy the text that a chip stands for, as cutting
+// does, and [Model.SetRange] keeps a click from leaving the caret inside one:
+//
+//	vp = vp.Marks(ed.ChipMarks(st)).SelectionText(ed.CopyText).
+//		OnCaret(func(r bloom.Range) tea.Cmd { ed.SetRange(r); return nil })
+//
 // # Keys
 //
 // The keys are bound by ID, so that a [key.Map] can rebind them:
@@ -66,6 +88,7 @@
 //	textedit.redo                  ctrl+y, ctrl+shift+z
 //	textedit.cut                   ctrl+x (with a selection)
 //	textedit.paste                 ctrl+v
+//	textedit.open-chip             ctrl+o (beside a chip that opens)
 //
 // [Model.Handlers] returns the bindings for a petal's node, which bloom's
 // Root.Update routes keys to. A program that routes keys itself calls
@@ -104,12 +127,6 @@ const (
 	editDelete
 )
 
-// step is the text and the selection that undo and redo restore.
-type step struct {
-	text bloom.Snapshot
-	sel  Range
-}
-
 // Rows moves a caret by the rows the text is drawn in. A line that wraps
 // takes several rows. A text area can use the [bloom.ViewportView] of the
 // viewport it draws its text in. Without a Rows, each line counts as one
@@ -126,7 +143,10 @@ type Rows interface {
 // ready to use.
 type Model struct {
 	buf       *bloom.Buffer
-	sel       Range // the caret is its Head
+	chips     []PlacedChip // in order; never changed in place, because snapshots share it
+	foldLines int          // a paste of more lines than this becomes a chip, or 0 for none
+	foldChars int          // and so does one of more characters than this
+	sel       Range        // the caret is its Head
 	multiline bool
 	limit     int // the most graphemes the text can hold, or 0 for no limit
 	allow     func(r rune) bool
@@ -136,7 +156,7 @@ type Model struct {
 	rows      Rows // moves the caret by rows, or nil if each line is a row
 	page      int  // how many rows a page moves, or 0 for the default
 
-	undo, redo []step
+	undo, redo []Snapshot
 	last       edit // the kind of the last change, or editNone once it can't be grouped with
 	version    uint64
 
@@ -144,10 +164,10 @@ type Model struct {
 	onPaste func() tea.Cmd
 	pasting bool // the paste key asked for the clipboard, which hasn't arrived yet
 
-	// count caches the result of Count for the buffer's revision countRev. A
-	// counter drawn every frame then doesn't walk the text each time.
+	// count caches the result of Count for the version countVer. A counter drawn
+	// every frame then doesn't walk the text each time.
 	count    int
-	countRev uint64
+	countVer uint64
 	counted  bool
 }
 
@@ -166,11 +186,12 @@ func New() *Model {
 
 // Multiline sets whether the text can hold more than one line, and whether
 // the keys that move between lines work. Turning it off joins the lines with
-// spaces.
+// spaces, and replaces each chip with its text.
 func (m *Model) Multiline(on bool) *Model {
 	m.multiline = on
-	if !on && m.buf.Len() > 1 {
-		m.buf.SetLines(m.clean(m.buf.String()))
+	if !on && (m.buf.Len() > 1 || len(m.chips) > 0) {
+		m.buf.SetLines(clean(m.Value(), m.multiline))
+		m.chips = nil
 		m.sel = m.clampRange(m.sel)
 		m.changed()
 	}
@@ -243,10 +264,25 @@ func (m *Model) Caret() *Range { return &m.sel }
 // before and after a message to tell whether the message changed the text.
 func (m *Model) Version() uint64 { return m.version }
 
-// Value returns the text, its lines joined with "\n".
-func (m *Model) Value() string { return m.buf.String() }
+// Value returns the text, its lines joined with "\n". Each [Chip] is replaced
+// by the text it stands for.
+func (m *Model) Value() string {
+	if len(m.chips) == 0 {
+		return m.buf.String()
+	}
+	return m.textIn(Pos{}, m.buf.End(), chipText)
+}
 
-// Empty reports whether there is no text.
+// Shown returns the text as the user sees it: like [Model.Value], but with the
+// label of each [Chip].
+func (m *Model) Shown() string {
+	if len(m.chips) == 0 {
+		return m.buf.String()
+	}
+	return m.textIn(Pos{}, m.buf.End(), chipLabel)
+}
+
+// Empty reports whether there is no text, and no chip.
 func (m *Model) Empty() bool { return m.buf.Len() <= 1 && m.buf.Text(0) == "" }
 
 // SetValue replaces the text and puts the caret at its end, as an edit that
@@ -272,7 +308,8 @@ func (m *Model) Reset(s string) *Model {
 func (m *Model) set(s string) {
 	// Set each line separately. SetContent treats a newline at the end as the
 	// end of the last line, as in a log, and wouldn't start another line.
-	m.buf.SetLines(strings.Split(m.capped(m.clean(s), 0), "\n")...)
+	m.buf.SetLines(strings.Split(m.capped(clean(s, m.multiline), 0), "\n")...)
+	m.chips = nil
 	end := m.buf.End()
 	m.sel = Range{Anchor: end, Head: end}
 	m.goal = -1
@@ -282,14 +319,16 @@ func (m *Model) set(s string) {
 // Len returns how many lines there are. It's always at least one.
 func (m *Model) Len() int { return max(m.buf.Len(), 1) }
 
-// Line returns line i.
+// Line returns line i as it's drawn, which is what a [Pos] counts in. A chip in
+// it is its label, with a no-break space on either side and in place of its
+// spaces.
 func (m *Model) Line(i int) string { return m.buf.Text(i) }
 
-// Count returns how many graphemes the text holds, which is what
-// [Model.Limit] limits.
+// Count returns how many graphemes the value holds, which is what
+// [Model.Limit] limits. That counts the text of a chip, not its label.
 func (m *Model) Count() int {
-	if rev := m.buf.Rev(); !m.counted || m.countRev != rev {
-		m.count, m.countRev, m.counted = graphemes(m.Value()), rev, true
+	if !m.counted || m.countVer != m.version {
+		m.count, m.countVer, m.counted = graphemes(m.Value()), m.version, true
 	}
 	return m.count
 }
@@ -310,33 +349,53 @@ func (m *Model) Selection() (start, end Pos, ok bool) {
 	return m.sel.From(), m.sel.To(), !m.sel.Empty()
 }
 
-// SelectedText returns the selected text, or "" if nothing is selected.
+// SelectedText returns the selected text, or "" if nothing is selected. As in
+// [Model.Value], each [Chip] is replaced by the text it stands for.
 func (m *Model) SelectedText() string {
 	if m.sel.Empty() {
 		return ""
 	}
-	return m.buf.TextIn(m.sel.From(), m.sel.To())
+	from, to := m.whole(m.sel.From(), m.sel.To())
+	return m.textIn(from, to, chipText)
+}
+
+// CopyText returns the text between from and to to put on the clipboard. Give it
+// to [bloom.ViewportNode.SelectionText] for a model that has chips, so that
+// copying one copies the text it stands for. If the chips stand for no text and
+// nothing else is selected, CopyText returns their labels. A chip that's partly
+// between from and to is taken whole.
+func (m *Model) CopyText(from, to Pos) string {
+	from, to = m.clamp(from), m.clamp(to)
+	if !from.Before(to) {
+		return ""
+	}
+	from, to = m.whole(from, to)
+	if s := m.textIn(from, to, chipText); s != "" {
+		return s
+	}
+	return m.textIn(from, to, chipLabel)
 }
 
 // SetRange sets the selection, for example from the mouse. It's clamped to
-// the text.
+// the text, and grown to take in the whole of a chip that it has a part of.
 func (m *Model) SetRange(r Range) {
 	m.goal, m.last = -1, editNone
 	m.sel = m.clampRange(r)
 }
 
 // SetCursor moves the caret to p, or to the grapheme boundary before p if p
-// is inside a grapheme. With extend, the selection runs from where it
-// started to p. Otherwise nothing is selected.
+// is inside a grapheme, or to the nearer end of the chip that p is inside.
+// With extend, the selection runs from where it started to p. Otherwise
+// nothing is selected.
 func (m *Model) SetCursor(p Pos, extend bool) {
 	m.moveTo(Range{Anchor: m.sel.Anchor, Head: m.clamp(p)}, extend)
+	m.sel = m.wholeRange(m.sel)
 	m.goal = -1
 }
 
 // Select selects the text from a to b, and leaves the caret at b.
 func (m *Model) Select(a, b Pos) {
-	m.sel = Range{Anchor: m.clamp(a), Head: m.clamp(b)}
-	m.goal, m.last = -1, editNone
+	m.SetRange(Range{Anchor: a, Head: b})
 }
 
 // SelectAll selects all the text.
@@ -353,15 +412,9 @@ func (m *Model) Insert(s string) bool {
 	// If nothing is left to insert, change nothing. A rejected letter typed
 	// over a selection then keeps the selected text. Only the delete keys
 	// delete it.
-	s = m.restrict(m.clean(s))
+	s = m.fitting(s)
 	if s == "" {
 		return false
-	}
-	if m.limit > 0 { // counting walks the whole text, so do it only with a limit
-		s = m.capped(s, graphemes(m.Value())-graphemes(m.SelectedText()))
-		if s == "" {
-			return false
-		}
 	}
 	// Characters typed one at a time form one undo step, up to a space. A
 	// space, a paste, or a replaced selection is a step of its own.
@@ -369,16 +422,32 @@ func (m *Model) Insert(s string) bool {
 	if strings.ContainsAny(s, " \n") || !m.sel.Empty() || nextBoundary(s, 0) < len(s) {
 		kind = editNone
 	}
-	return m.edit(m.sel.From(), m.sel.To(), s, kind)
+	return m.edit(m.sel.From(), m.sel.To(), s, nil, kind)
+}
+
+// fitting returns what of s can go in place of the selection: s cleaned,
+// restricted, and cut to the limit.
+func (m *Model) fitting(s string) string {
+	s = m.restrict(clean(s, m.multiline))
+	if s == "" || m.limit == 0 { // counting walks the whole text, so do it only with a limit
+		return s
+	}
+	return m.capped(s, m.Count()-graphemes(m.SelectedText()))
 }
 
 // Replace puts s in place of the text between from and to, as an edit that
 // can be undone. The selection stays on the text it was on. s is cleaned,
 // but it isn't restricted, cut to the limit, or checked by [Model.Accept].
+// A chip that's partly between from and to is replaced whole.
 func (m *Model) Replace(from, to Pos, s string) {
 	m.save(editNone)
-	sel := m.sel
-	c := m.buf.Replace(m.clamp(from), m.clamp(to), m.clean(s))
+	from, to = m.clamp(from), m.clamp(to)
+	if to.Before(from) {
+		from, to = to, from
+	}
+	from, to = m.whole(from, to)
+	sel := m.wholeRange(m.sel)
+	c := m.swap(from, to, clean(s, m.multiline), nil)
 	m.sel = c.MapRange(sel)
 	m.goal = -1
 	m.changed()
@@ -389,7 +458,7 @@ func (m *Model) Delete() bool {
 	if m.sel.Empty() {
 		return false
 	}
-	return m.edit(m.sel.From(), m.sel.To(), "", editNone)
+	return m.edit(m.sel.From(), m.sel.To(), "", nil, editNone)
 }
 
 // DeleteMotion deletes the selected text, or if nothing is selected, the
@@ -415,7 +484,7 @@ func (m *Model) deleteTo(p Pos) bool {
 	if to.Before(from) {
 		from, to = to, from
 	}
-	return m.edit(from, to, "", editDelete)
+	return m.edit(from, to, "", nil, editDelete)
 }
 
 // Move moves the caret by motion. With extend, the selection grows or
@@ -442,7 +511,7 @@ func (m *Model) Undo() bool {
 	if len(m.undo) == 0 {
 		return false
 	}
-	m.redo = append(m.redo, m.snapshot())
+	m.redo = append(m.redo, m.Snapshot())
 	m.restore(m.undo[len(m.undo)-1])
 	m.undo = m.undo[:len(m.undo)-1]
 	return true
@@ -453,7 +522,7 @@ func (m *Model) Redo() bool {
 	if len(m.redo) == 0 {
 		return false
 	}
-	m.undo = append(m.undo, m.snapshot())
+	m.undo = append(m.undo, m.Snapshot())
 	m.restore(m.redo[len(m.redo)-1])
 	m.redo = m.redo[:len(m.redo)-1]
 	return true
@@ -466,9 +535,10 @@ func (m *Model) CanUndo() bool { return len(m.undo) > 0 }
 func (m *Model) CanRedo() bool { return len(m.redo) > 0 }
 
 // Cut deletes the selected text and returns the command that puts it on the
-// clipboard. It returns nil if nothing is selected.
+// clipboard, as [Model.CopyText] returns it. It returns nil if nothing is
+// selected.
 func (m *Model) Cut() tea.Cmd {
-	text := m.SelectedText()
+	text := m.CopyText(m.sel.From(), m.sel.To())
 	if text == "" || m.onCut == nil || !m.Delete() {
 		return nil
 	}
@@ -499,21 +569,20 @@ func (m *Model) moveTo(to Range, extend bool) {
 func (m *Model) changed() { m.version++ }
 
 // edit replaces the text from start to end with s, as a change of the given
-// kind, and leaves the caret after s. If the result isn't accepted, it
-// changes nothing and returns false.
-func (m *Model) edit(start, end Pos, s string, kind edit) bool {
+// kind, and leaves the caret after it. If chip isn't nil, it goes in instead,
+// and s is its Text. If the result isn't accepted, edit changes nothing and
+// returns false.
+func (m *Model) edit(start, end Pos, s string, chip *Chip, kind edit) bool {
+	// The mouse can leave the caret inside a chip until the petal calls
+	// SetRange.
+	start, end = m.whole(start, end)
 	if m.accept != nil {
-		v := m.Value()
-		a, b := m.buf.Offset(start), m.buf.Offset(end)
-		if !m.accept(v[:a] + s + v[b:]) {
+		if !m.accept(m.textIn(Pos{}, start, chipText) + s + m.textIn(end, m.buf.End(), chipText)) {
 			return false
 		}
 	}
 	m.save(kind)
-	c := m.buf.Replace(start, end, s)
-	m.sel = Range{Anchor: c.End(), Head: c.End()}
-	m.goal = -1
-	m.changed()
+	m.put(start, end, s, chip)
 	return true
 }
 
@@ -523,7 +592,7 @@ func (m *Model) save(kind edit) {
 	if kind != editNone && kind == m.last {
 		return
 	}
-	m.undo = append(m.undo, m.snapshot())
+	m.undo = append(m.undo, m.Snapshot())
 	if len(m.undo) > undoLimit {
 		m.undo = slices.Delete(m.undo, 0, len(m.undo)-undoLimit)
 	}
@@ -531,20 +600,10 @@ func (m *Model) save(kind edit) {
 	m.last = kind
 }
 
-func (m *Model) snapshot() step { return step{text: m.buf.Snapshot(), sel: m.sel} }
-
-func (m *Model) restore(s step) {
-	m.buf.Restore(s.text)
-	m.sel = m.clampRange(s.sel)
-	m.goal, m.last = -1, editNone
-	m.changed()
-}
-
-// clean drops escape sequences and control characters from s. For a
-// multiline model, it turns every line ending into "\n". For a single-line
-// model, it turns each tab and each run of line breaks into a space, and
-// drops line breaks at either end.
-func (m *Model) clean(s string) string {
+// clean drops escape sequences and control characters from s. If multiline is
+// set, it turns every line ending into "\n". Otherwise, it turns each tab and
+// each run of line breaks into a space, and drops line breaks at either end.
+func clean(s string, multiline bool) string {
 	if s == "" {
 		return s
 	}
@@ -553,15 +612,15 @@ func (m *Model) clean(s string) string {
 	}
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	s = strings.ReplaceAll(s, "\r", "\n")
-	if !m.multiline {
+	if !multiline {
 		s = strings.Trim(s, "\n")
 	}
 	var b strings.Builder
 	b.Grow(len(s))
-	breaks := false // in a single-line model, a line break was read but not yet written
+	breaks := false // unless multiline, a line break was read but not yet written
 	for _, r := range s {
 		switch {
-		case r == '\n' && m.multiline, r == '\t' && m.multiline:
+		case r == '\n' && multiline, r == '\t' && multiline:
 			b.WriteRune(r)
 		case r == '\n':
 			breaks = true
@@ -631,9 +690,10 @@ func (m *Model) clamp(p Pos) Pos {
 	return p
 }
 
+// clampRange moves both ends of r as clamp does, and then out of any chip.
 func (m *Model) clampRange(r Range) Range {
 	r.Anchor, r.Head = m.clamp(r.Anchor), m.clamp(r.Head)
-	return r
+	return m.wholeRange(r)
 }
 
 // graphemes returns how many graphemes s holds.

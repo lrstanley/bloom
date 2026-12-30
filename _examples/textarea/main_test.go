@@ -5,6 +5,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -66,6 +67,31 @@ func TestTextArea(t *testing.T) {
 	h.Key("tab").Type("Ran the router suite 200 times without a flake.", typed)
 	h.Key("enter").Type("Needs a note in the changelog.", typed).Wait("notes: 2 lines")
 	beat(700)
+
+	// A long paste becomes a chip, while the value has all of its lines. The
+	// caret steps over it. Ctrl+o opens it, and undo folds it again.
+	h.Key("enter").Type("Before: ", typed)
+	h.Paste(strings.Repeat("--- FAIL: TestRouter/trailing_slash (0.00s)\n", 24)).Wait("Pasted").Wait("notes: 27 lines")
+	beat(900)
+	h.Key("left")
+	beat(350)
+	h.Key("right")
+	beat(350)
+	h.Key("ctrl+o").Wait("--- FAIL")
+	beat(900)
+	h.Key("ctrl+z").Wait("Pasted")
+	beat(700)
+
+	// A file attached is a chip too. The program finds it again on submit.
+	h.Type(" See ", typed).Key("ctrl+t").Wait("trace.json")
+	beat(700)
+	h.AssertSnapshot(snapshot.WithSuffix("chips"))
+	h.Key("alt+enter").Wait("notes: 48 KB attached")
+	beat(900)
+	h.Key("backspace").WaitNot("trace.json")
+	beat(500)
+	h.Key("ctrl+u").WaitNot("Pasted").Key("backspace").Wait("notes: 2 lines")
+	beat(500)
 
 	// The lines of the hosts file scroll sideways rather than wrap.
 	h.Locate(reel.Contains("db.internal.example.com")).LeftClick()

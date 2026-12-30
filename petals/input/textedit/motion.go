@@ -12,8 +12,8 @@ type Motion uint8
 const (
 	Left      Motion = iota // one grapheme back, or from a line's start to the end of the line before
 	Right                   // one grapheme on, or from a line's end to the start of the next line
-	WordLeft                // to the start of the word before the caret
-	WordRight               // to the end of the word after the caret
+	WordLeft                // to the start of the word or chip before the caret
+	WordRight               // to the end of the word or chip after the caret
 	LineStart               // to the line's first non-space, or if already there, to its start
 	LineEnd                 // to the line's end
 	Up                      // one row up, keeping to the column
@@ -60,13 +60,13 @@ func (m *Model) target(motion Motion) Range {
 	line := m.Line(p.Line)
 	switch motion {
 	case Left:
-		return sel.WithHead(m.buf.Prev(p))
+		return sel.WithHead(m.past(p, m.buf.Prev(p)))
 	case Right:
-		return sel.WithHead(m.buf.Next(p))
+		return sel.WithHead(m.past(p, m.buf.Next(p)))
 	case WordLeft:
-		return sel.WithHead(m.buf.PrevWord(p))
+		return sel.WithHead(m.past(p, m.buf.PrevWord(p)))
 	case WordRight:
-		return sel.WithHead(m.buf.NextWord(p))
+		return sel.WithHead(m.past(p, m.buf.NextWord(p)))
 	case LineStart:
 		indent := len(line) - len(trimLeftSpace(line))
 		if p.Col != indent {
@@ -76,7 +76,7 @@ func (m *Model) target(motion Motion) Range {
 	case LineEnd:
 		return sel.WithHead(Pos{Line: p.Line, Col: len(line)})
 	case Up, Down, PageUp, PageDown:
-		return m.vertical(motion)
+		return m.beside(m.vertical(motion), motion == Down || motion == PageDown)
 	case DocStart:
 		return sel.WithHead(Pos{})
 	case DocEnd:
@@ -115,6 +115,27 @@ func (m *Model) vertical(motion Motion) Range {
 	default:
 		return m.sel.WithHead(m.posBefore(to, m.goal))
 	}
+}
+
+// beside returns r, a selection whose Head was moved up or down by rows, with
+// the Head moved out of any chip it landed in. It goes to the chip's nearer end,
+// unless that would leave the caret where it was or take it back. A chip wider
+// than the text is drawn on several rows, and the caret would get stuck there.
+func (m *Model) beside(r Range, down bool) Range {
+	c := m.around(r.Head)
+	if c == nil {
+		return r
+	}
+	from, to := m.sel.Head, m.nearest(r.Head)
+	switch {
+	case down && !from.Before(to):
+		to = c.To
+	case !down && !to.Before(from):
+		to = c.From
+	}
+	r.EndOfRow = r.Head.Before(to) // as in wholeRange
+	r.Head = to
+	return r
 }
 
 // posBefore returns the position on line at cell col. If a wide grapheme
