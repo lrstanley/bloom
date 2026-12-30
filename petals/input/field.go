@@ -76,6 +76,8 @@ type field struct {
 	focus   *bloom.Focus
 	focused bool
 
+	past recall // the values submitted before; only a Text and an Area can have any
+
 	pos   bloom.ViewportPos // where the text is scrolled to
 	wheel int               // rows, or columns in a Text, for each step of the wheel; 0 for the Root's
 
@@ -261,11 +263,13 @@ func (m *field) scrolled(w int) bloom.ViewportPos {
 	return pos
 }
 
-// submit checks the value, and sends it if it's valid.
+// submit checks the value, and sends it if it's valid. It's added to the
+// history first, so the program can save the history when it gets the value.
 func (m *field) submit() tea.Cmd {
 	if m.Check() != nil {
 		return nil
 	}
+	m.submitted()
 	msg := SubmitMsg{ID: m.id, Value: m.Value()}
 	if m.onSubmit != nil {
 		return m.onSubmit(msg)

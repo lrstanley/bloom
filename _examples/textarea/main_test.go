@@ -45,6 +45,23 @@ func TestTextArea(t *testing.T) {
 	h.Key("alt+enter").Wait("message: submitted")
 	beat(700)
 
+	// The caret is on the first row, so up brings back the messages from
+	// before. Down from the last row goes forward again, to the text that was
+	// in the area.
+	h.Key("up").Wait("match a trailing wildcard")
+	beat(900)
+	h.AssertSnapshot(snapshot.WithSuffix("history"))
+	for range 4 { // up its 4 rows, and then to the message before
+		h.Key("up")
+		beat(150)
+	}
+	h.Wait("explain how routes")
+	beat(700)
+	h.Key("down").Wait("match a trailing wildcard")
+	beat(400)
+	h.Key("down").Wait("Refs: #4211")
+	beat(700)
+
 	// The notes grow from one row, in their filled well.
 	h.Key("tab").Type("Ran the router suite 200 times without a flake.", typed)
 	h.Key("enter").Type("Needs a note in the changelog.", typed).Wait("notes: 2 lines")

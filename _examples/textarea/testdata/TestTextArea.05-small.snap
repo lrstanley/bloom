@@ -1,9 +1,9 @@
                                                 
-  boxed · grows from 4 rows to 6, then scroll…  
+  boxed · grows from 4 rows to 6 · counter · …  
   ╭─ Commit message ─────────────── 209/500 ─╮  
-  │ fix(router): keep the trailing slash     ┃  
-  │                                          │  
-  │ The matcher trimmed the slash before     │  
+  │ paths and redirect once.                 │  
+  │ Fixes the flaky router test.             │  
+  │ Refs: #4211                              ┃  
   ╰──────────────────────────────────────────╯  
                                                 
   Notes                                         

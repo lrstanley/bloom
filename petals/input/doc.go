@@ -56,6 +56,25 @@
 // [Text.Suggest] completes what's typed with ghost text. Tab accepts it, as
 // do a click on it and the right key at the end of the value.
 //
+// # History
+//
+// [Text.History] and [Area.History] have up and down bring back the values
+// submitted before, as in a shell. Down past the newest brings back the text
+// that wasn't submitted yet. The [History] belongs to the program, which can
+// save it, or give it to several inputs:
+//
+//	m.history = input.NewHistory(saved...).Limit(500)
+//	m.search = input.NewText().History(m.history).FocusFrom(&m.focus)
+//
+//	case input.SubmitMsg:
+//		m.search.SetValue("")
+//		return m, save(m.history.Values())
+//
+// In an Area, up does so only from the first row, and down only from the last,
+// so they still move the caret in a text of several rows.
+//
+// Only a Text and an Area have a history.
+//
 // # Text areas
 //
 // An [Area] is as tall as its text, which wraps at words, within the
@@ -316,11 +335,15 @@
 //	input.accept  tab    take the ghost text (right and end do too, at the end)
 //	input.submit  enter  check the value, and send it once it's valid
 //	input.clear   esc    clear a clearable input, while it holds a value
+//	input.older   up     go back through the history, if the input has one
+//	input.newer   down   go forward through it, and then to the text not submitted
 //
 // These are an area's bindings in [DefaultAreaKeyMap]. It also has the
 // editing core's bindings, where enter starts a line (textedit.newline):
 //
 //	area.submit   alt+enter, ctrl+enter  check the value, and send it once it's valid
+//	area.older    up                     go back through the history, on the first row
+//	area.newer    down                   go forward through it, on the last row
 //
 // These are a masked input's bindings in [DefaultMaskedKeyMap]. It also has
 // those of the editing core's bindings that make sense for segments (see

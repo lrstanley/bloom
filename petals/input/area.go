@@ -198,6 +198,23 @@ func (m *Area) PromptFunc(width int, fn func(row bloom.GutterRow) string) *Area 
 // focused or edited.
 func (m *Area) Disabled(on bool) *Area { m.disable(on); return m }
 
+// History sets the values that the [AreaKeyMap] Older and Newer keys, up and
+// down, bring back. The area adds each value it submits to h. Nil, the
+// default, turns the keys off.
+//
+// Up brings back an older value only from the first row, and down a newer one
+// only from the last. Elsewhere, they move the caret. A value is brought back
+// with the caret at its end.
+//
+// Down past the newest value brings back the text from before the first up.
+// Until the value is submitted or [Area.SetValue] sets another, edits to an
+// older value are kept too, for when the user comes back to it. They don't
+// change h.
+//
+// A value brought back sends a [ChangeMsg], and can't be undone. It's cut to
+// [Area.Limit].
+func (m *Area) History(h *History) *Area { m.setHistory(h); return m }
+
 // Validate sets fn to check the value as it changes. Its error first shows
 // under the field when the focus leaves after an edit, or when the value is
 // submitted. From then on it's kept up to date as the value changes, until
@@ -250,6 +267,7 @@ func (m *Area) Intercept(hs ...key.Handler) *Area { m.first = hs; return m }
 // caret, and clears the undo history. It doesn't send a [ChangeMsg].
 func (m *Area) SetValue(s string) *Area {
 	m.ed.Reset(s)
+	m.past.reset()
 	m.pos = bloom.ViewportEnd
 	m.errFor = nil // setting a value drops SetErr's error, even if the value is the same
 	m.check()
@@ -318,8 +336,21 @@ func (m *Area) handlers(frame func() *bloom.Frame) []key.Handler {
 		}),
 	}
 	hs = append(hs, m.first...)
+	after := m.after(frame)
 	hs = append(hs, key.Do(km.Submit, m.submit))
-	hs = append(hs, m.ed.Handlers(m.after(frame))...)
+	if m.past.history != nil { // without one, help leaves the keys out
+		// These come before the editor's bindings of the same keys, which move the
+		// caret.
+		hs = append(hs,
+			key.Do(km.Older, func() tea.Cmd { return m.recallOlder(after) }).When(func() bool {
+				return m.onFirstRow(frame()) && m.canRecall()
+			}),
+			key.Do(km.Newer, func() tea.Cmd { return m.recallNewer(after) }).When(func() bool {
+				return m.past.walking() && m.onLastRow(frame())
+			}),
+		)
+	}
+	hs = append(hs, m.ed.Handlers(after)...)
 	return append(hs, m.extra...)
 }
 
@@ -334,6 +365,28 @@ func (m *Area) syncRows(f *bloom.Frame) {
 		}
 	}
 	m.ed.SetRows(nil)
+}
+
+// onFirstRow reports whether the caret is on the first row of the text in f,
+// or without f, on its first line.
+func (m *Area) onFirstRow(f *bloom.Frame) bool {
+	if f != nil {
+		if v, ok := f.Viewport(m.TextID()); ok {
+			return v.RowStart(m.ed.Range()).Head == bloom.Pos{}
+		}
+	}
+	return m.ed.Cursor().Line == 0
+}
+
+// onLastRow reports whether the caret is on the last row of the text in f, or
+// without f, on its last line.
+func (m *Area) onLastRow(f *bloom.Frame) bool {
+	if f != nil {
+		if v, ok := f.Viewport(m.TextID()); ok {
+			return v.RowEnd(m.ed.Range()).Head == m.ed.Buffer().End()
+		}
+	}
+	return m.ed.Cursor().Line == m.ed.Len()-1
 }
 
 // after returns the function to run after a key or a paste does something.

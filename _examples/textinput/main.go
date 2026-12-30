@@ -5,7 +5,8 @@
 // Command textinput is a tour of the text input petal, with one field in
 // each of its looks:
 //
-//   - a command, with a prefix, and ghost text that completes it
+//   - a command, with a prefix, ghost text that completes it, and a history
+//     of the commands submitted before
 //   - a port, which takes only digits and checks its range
 //   - a branch name, with a label and a counter on its border, and a button
 //     to clear it
@@ -18,11 +19,11 @@
 // bar of the keys that work now. F1 opens a list of every key.
 //
 // Keys: tab and shift+tab move the focus. When there is ghost text, tab
-// accepts it instead, as right does at the end of the text. Enter submits,
-// esc clears the branch, ctrl+z and ctrl+y undo and redo, shift with a move
-// selects, f1 lists every key, and ctrl+c quits. A click places the caret, and
-// a drag selects. A click on the ghost text accepts it, and a click on the ×
-// clears the field.
+// accepts it instead, as right does at the end of the text. Enter submits, up
+// and down go through the commands submitted before, esc clears the branch,
+// ctrl+z and ctrl+y undo and redo, shift with a move selects, f1 lists every
+// key, and ctrl+c quits. A click places the caret, and a drag selects. A click
+// on the ghost text accepts it, and a click on the × clears the field.
 package main
 
 import (
@@ -112,7 +113,8 @@ func newModel() *model {
 			})
 	}
 	m.command = in(fieldCommand, input.Inset).Prefix("⌕").Placeholder("a kubectl command").
-		Suggest(input.Complete(commands...))
+		Suggest(input.Complete(commands...)).
+		History(input.NewHistory(commands[:2]...)) // as if saved from the last run
 	m.port = in(fieldPort, input.Underline).Label("Port").Required(true).
 		Restrict(unicode.IsDigit).Limit(5).Counter(true).
 		Validate(func(v string) error {
@@ -160,7 +162,7 @@ func (m *model) layout() bloom.Child {
 		return bloom.Text(s).Style(m.theme.Subtle().Italic(true))
 	}
 	fields := bloom.Column(
-		caption("inset · prefix · ghost completion (tab or → accepts)"),
+		caption("inset · prefix · ghost text (tab or →) · history (↑)"),
 		m.command,
 		bloom.Fixed(1, nil),
 		caption("underline · label · digits only · counter · validation"),

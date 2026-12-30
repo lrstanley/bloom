@@ -5,7 +5,8 @@
 // Command textarea is a tour of the text area petal, in three of its looks:
 //
 //   - A commit message has its label, counter, and scrollbar on its border.
-//     It grows from 4 rows to 6, and then scrolls.
+//     It grows from 4 rows to 6, and then scrolls. Up from its first row brings
+//     back the messages submitted before.
 //   - Notes have a placeholder in a filled well, which grows from 1 row
 //     to 4.
 //   - A hosts file has line numbers, and its lines scroll sideways rather
@@ -22,7 +23,8 @@
 //
 // Keys: tab and shift+tab move the focus; f1, or ? outside an area,
 // opens every key; enter starts a line, and alt+enter submits; the
-// arrows, home and end, and pgup and pgdown move the caret; shift with a
+// arrows, home and end, and pgup and pgdown move the caret; up from the first
+// row and down from the last go through the earlier messages; shift with a
 // move selects; ctrl+z and ctrl+y undo and redo; and ctrl+c quits. A
 // click places the caret, a drag selects, the wheel scrolls, and the
 // scrollbar can be dragged.
@@ -74,6 +76,13 @@ const hosts = `127.0.0.1   localhost
 10.0.4.12   api.internal.example.com api
 10.0.4.13   db.internal.example.com db`
 
+// messages are the commit messages from before, oldest first, as if saved from
+// the last run.
+var messages = []string{
+	"docs: explain how routes are matched",
+	"feat(router): match a trailing wildcard\n\nRoutes such as /static/* now match every path under them.",
+}
+
 type model struct {
 	ui    *bloom.Root
 	focus bloom.Focus
@@ -97,6 +106,7 @@ func newModel() *model {
 	}
 	m.message = area(fieldMessage, input.Boxed).Label("Commit message").Rows(4, 6).
 		Limit(500).Counter(true).Required(true).
+		History(input.NewHistory(messages...)).
 		Validate(func(v string) error {
 			if subject, _, _ := strings.Cut(v, "\n"); len(subject) > 50 {
 				return errors.New("keep the subject to 50 characters")
@@ -150,7 +160,7 @@ func (m *model) layout() bloom.Child {
 	// minimum, then the one above it. Each area's minimum leaves room for
 	// its frame and one row of text, which scrolls.
 	areas := bloom.Column(
-		caption("boxed · grows from 4 rows to 6, then scrolls · counter"),
+		caption("boxed · grows from 4 rows to 6 · counter · history (↑)"),
 		bloom.Auto(m.message).Min(3),
 		bloom.Fixed(1, nil),
 		caption("inset · placeholder · grows from 1 row to 4"),

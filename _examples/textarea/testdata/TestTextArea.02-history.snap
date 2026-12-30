@@ -1,0 +1,30 @@
+                                                                            
+  boxed · grows from 4 rows to 6 · counter · history (↑)                    
+  ╭─ Commit message ──────────────────────────────── 98/500 ─╮              
+  │ feat(router): match a trailing wildcard                  │              
+  │                                                          │              
+  │ Routes such as /static/* now match every path under      │              
+  │ them.                                                    │              
+  ╰──────────────────────────────────────────────────────────╯              
+                                                                            
+  inset · placeholder · grows from 1 row to 4                               
+  Notes                                                                     
+   Anything the reviewer should know…                                       
+                                                                            
+  line numbers · lines scroll sideways · in the app's own box               
+  ╭─ /etc/hosts ─────────────────────────────────────────────╮              
+  │ 1 127.0.0.1   localhost                                  │              
+  │ 2 ::1         localhost ip6-localhost ip6-loopback       │              
+  │ 3 10.0.4.12   api.internal.example.com api               │              
+  │ 4 10.0.4.13   db.internal.example.com db                 │              
+  ╰──────────────────────────────────────────────────────────╯              
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+ message: 3 lines        alt+enter submit · tab next · ctrl+c quit · f1 help

@@ -1,6 +1,6 @@
                                                                 
-  inset · prefix · ghost completion (tab or → accepts)          
-   ⌕ kubectl rollout status deploy/api                          
+  inset · prefix · ghost text (tab or →) · history (↑)          
+   ⌕ kubectl top                                                
                                                                 
   underline · label · digits only · counter · validation        
   Port 808                                             3/5      

@@ -1,11 +1,10 @@
                                                                 
-  inset · prefix · ghost completion (tab or → accepts)          
-   ⌕ kubectl rollout status deploy/api                          
+  inset · prefix · ghost text (tab or →) · history (↑)          
+   ⌕ kubectl get deployments                                    
                                                                 
   underline · label · digits only · counter · validation        
-  Port 80800                                         5/5 ✗      
+  Port                                                 0/5      
        ───────────────────────────────────────────────────      
-       must be between 1 and 65535                              
                                                                 
   boxed · label and counter in the border · clear button        
   ╭─ Branch ───────────────────────────────────── 11/40 ─╮      
@@ -18,5 +17,6 @@
                                                                 
                                                                 
                                                                 
- port changed to "80800"                                        
- enter submit · esc clear · tab next · ctrl+c quit · f1 help    
+                                                                
+ command changed to "kubectl get deployments"                   
+ enter submit · tab next · ctrl+c quit · f1 help                

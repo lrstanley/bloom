@@ -1,5 +1,5 @@
                                                                             
-  boxed · grows from 4 rows to 6, then scrolls · counter                    
+  boxed · grows from 4 rows to 6 · counter · history (↑)                    
   ╭─ Commit message ─────────────────────────────── 209/500 ─╮              
   │                                                          │              
   │ The matcher trimmed the slash before comparing, so       ┃              

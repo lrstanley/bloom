@@ -22,16 +22,22 @@ type TextKeyMap struct {
 	Submit key.Binding
 	// Clear empties a [Text.Clearable] input that has a value.
 	Clear key.Binding
+	// Older and Newer go back and forward through the values submitted before,
+	// in an input with a [Text.History].
+	Older, Newer key.Binding
 }
 
 // DefaultTextKeyMap returns the default editing keys, with tab to accept
-// ghost text, enter to submit, and esc to clear.
+// ghost text, enter to submit, esc to clear, and up and down to go through
+// the history.
 func DefaultTextKeyMap() TextKeyMap {
 	return TextKeyMap{
 		Edit:   textedit.DefaultKeyMap(),
 		Accept: key.New("input.accept", "accept", "tab"),
 		Submit: key.New("input.submit", "submit", "enter"),
 		Clear:  key.New("input.clear", "clear", "esc"),
+		Older:  key.New("input.older", "older", "up").WithGroup("history").WithSecondary(),
+		Newer:  key.New("input.newer", "newer", "down").WithGroup("history").WithSecondary(),
 	}
 }
 
@@ -47,15 +53,22 @@ type AreaKeyMap struct {
 	// before Edit's keys. If it's bound to enter, enter no longer starts a new
 	// line.
 	Submit key.Binding
+	// Older and Newer go back and forward through the values submitted before,
+	// in an area with an [Area.History]. Older works only on the first row of
+	// the text, and Newer only on the last. On other rows, their keys go to
+	// Edit.
+	Older, Newer key.Binding
 }
 
 // DefaultAreaKeyMap returns the default editing keys, with alt+enter to
-// submit. Ctrl+enter submits too, in terminals that can tell it apart from
-// enter.
+// submit, and up and down to go through the history. Ctrl+enter submits too,
+// in terminals that can tell it apart from enter.
 func DefaultAreaKeyMap() AreaKeyMap {
 	return AreaKeyMap{
 		Edit:   textedit.DefaultKeyMap(),
 		Submit: key.New("area.submit", "submit", "alt+enter", "ctrl+enter"),
+		Older:  key.New("area.older", "older", "up").WithGroup("history").WithSecondary(),
+		Newer:  key.New("area.newer", "newer", "down").WithGroup("history").WithSecondary(),
 	}
 }
 

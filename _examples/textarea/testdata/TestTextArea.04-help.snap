@@ -1,12 +1,12 @@
                                                                             
-  boxed · grows from 4 rows to 6, then scrolls · counter                    
+  boxed · grows from 4 rows to 6 · counter · history (↑)                    
   ╭─ Commit message ─────────────────────────────── 209/500 ─╮              
-  │ fix(router): keep the trailing slash                     ┃              
-  │                                                          ┃              
+  │                                                          │              
   │ The matcher trimmed the slash before comparing, so       ┃              
   │ /api/ and /api hit different handlers. Compare cleaned   ┃              
   │ paths and redirect once.                                 ┃              
-  │ Fixes the flaky router test.                             │              
+  │ Fixes the flaky router test.                             ┃              
+  │ Refs: #4211                                              ┃              
   ╭─ Keys ──────────────────────────────────── type to filter           ─╮  
   │ Area                              App            Focus               │  
   │ alt+enter  submit                 f1      help   tab        next     │  

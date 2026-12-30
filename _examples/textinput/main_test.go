@@ -35,6 +35,20 @@ func TestTextInput(t *testing.T) {
 	h.Key("enter").Wait(`command submitted "kubectl rollout status deploy/api"`)
 	beat(600)
 
+	// Up goes back through the commands submitted before. Down goes forward
+	// again, and then to the command that wasn't submitted yet.
+	h.Key("ctrl+u").Type("kubectl top", typed).Wait(`command changed to "kubectl top"`)
+	beat(600)
+	h.Key("up").Wait(`command changed to "kubectl rollout status deploy/api"`)
+	beat(500)
+	h.Key("up").Wait(`command changed to "kubectl get deployments"`)
+	beat(700)
+	h.AssertSnapshot(snapshot.WithSuffix("history"))
+	h.Key("down").Wait(`command changed to "kubectl rollout status deploy/api"`)
+	beat(400)
+	h.Key("down").Wait(`command changed to "kubectl top"`)
+	beat(700)
+
 	// The port takes at most five characters, all digits. It checks its
 	// range once the focus leaves it.
 	h.Key("tab").Type("8o08o00", typed).Wait("80800").Wait("5/5")

@@ -1,5 +1,5 @@
                                                                 
-  inset · prefix · ghost completion (tab or → accepts)          
+  inset · prefix · ghost text (tab or →) · history (↑)          
    ⌕ kubectl rollout status deploy/api              [tab]       
                                                                 
   underline · label · digits only · counter · validation        

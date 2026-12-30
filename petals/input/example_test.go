@@ -71,6 +71,29 @@ func ExampleComplete() {
 	// git switch main
 }
 
+// Up brings back the values submitted before, and down returns to the text that
+// wasn't submitted yet. The program can save the history.
+func ExampleHistory() {
+	history := input.NewHistory("status", "diff").Limit(100)
+	cmd := input.NewText().History(history)
+	cmd.OnSubmit(func(input.SubmitMsg) tea.Cmd { cmd.SetValue(""); return nil })
+
+	typeText(cmd, "log")
+	cmd.HandleKey(tea.KeyPressMsg{Code: tea.KeyEnter}, nil)
+	typeText(cmd, "comm")
+	for _, k := range []rune{tea.KeyUp, tea.KeyUp, tea.KeyDown, tea.KeyDown} {
+		cmd.HandleKey(tea.KeyPressMsg{Code: k}, nil)
+		fmt.Println(cmd.Value())
+	}
+	fmt.Println(history.Values())
+	// Output:
+	// log
+	// diff
+	// log
+	// comm
+	// [status diff log]
+}
+
 // Each look frames the field differently. A boxed field has its label on its
 // border.
 func ExampleStylesFor() {
