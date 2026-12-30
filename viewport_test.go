@@ -2761,3 +2761,47 @@ func TestViewportCaretKeptInSightOnResize(t *testing.T) {
 		t.Fatalf("with the caret out of sight, resizing moved the top to line %d", v.First)
 	}
 }
+
+// TestViewportSelectionText checks that a selection in a viewport, by its caret
+// or by the mouse, has the text that its SelectionText returns, and that an edit
+// or another range asks for it again.
+func TestViewportSelectionText(t *testing.T) {
+	t.Parallel()
+
+	b := NewBuffer("see [log] now")
+	var sel Range
+	calls, caret := 0, true
+	tree := func() Child {
+		vp := Viewport(b).ID("v").SelectionText(func(from, to Pos) string {
+			calls++
+			return strings.ReplaceAll(b.TextIn(from, to), "[log]", "line 1\nline 2")
+		})
+		if caret {
+			vp = vp.Caret(&sel)
+		}
+		return Column(Fixed(1, vp.Selectable()), Text("other").Selectable())
+	}
+	r := New()
+	r.Render(16, 2, tree())
+	sel = Range{Head: Pos{0, 9}}
+	wantSelection(t, r, "see line 1\nline 2")
+	wantCopy(t, r.CopySelection(), "v", "see line 1\nline 2")
+	if calls != 1 {
+		t.Errorf("the text was asked for %d times, want once", calls)
+	}
+	sel = b.Insert(Pos{}, "I ").MapRange(sel)
+	sel.Anchor = Pos{}
+	wantSelection(t, r, "I see line 1\nline 2")
+	sel = Range{Head: Pos{0, 5}}
+	wantSelection(t, r, "I see")
+
+	// Without a caret, the text of what's dragged over is asked for too.
+	caret = false
+	b = NewBuffer("see [log] now")
+	r = New()
+	msg, ok := selectDrag(r, 16, 2, tree, 0, [2]int{4, 0}, [2]int{8, 0})
+	if !ok || msg.Text != "line 1\nline 2" {
+		t.Fatalf("sent %+v (%v)", msg, ok)
+	}
+	wantSelection(t, r, "line 1\nline 2")
+}

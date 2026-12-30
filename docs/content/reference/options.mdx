@@ -99,6 +99,7 @@ See [Viewports](/content/viewports).
 | `Selectable()` | [select its text with the mouse](/input/selection), all of it, with wrapped rows joined |
 | `Trusted()` | keep the commands in its lines meant for the terminal, such as images, which are dropped otherwise |
 | `Caret(&sel)`, `OnCaret(fn)` | a caret and selection kept in the model as a `Range`, moved by the mouse; see [Editing text](/input/editing) |
+| `SelectionText(fn)` | the text a selection in it has, and copies, [instead of the buffer's](/input/editing#copy-cut-and-paste) |
 
 | `Buffer` method | Does |
 | --- | --- |

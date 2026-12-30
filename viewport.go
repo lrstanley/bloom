@@ -43,6 +43,7 @@ type ViewportNode struct {
 	trusted   bool
 	caret     *Range
 	onCaret   func(sel Range) tea.Cmd
+	selText   func(from, to Pos) string
 	cursor    *tea.Cursor
 	wheel     int // rows, or columns, per step of the wheel; 0 uses the Root's step
 }
@@ -350,6 +351,24 @@ func (n ViewportNode) Caret(sel *Range) ViewportNode { n.caret = sel; return n }
 // command is run as the mouse event's.
 func (n ViewportNode) OnCaret(fn func(sel Range) tea.Cmd) ViewportNode {
 	n.onCaret = fn
+	return n
+}
+
+// SelectionText sets a function that returns the text of a selection in the
+// viewport, in place of the buffer's own text. Use it where the buffer shows
+// something short for a longer text, for example a label for a file. Without
+// it, the text is that of [Buffer.TextIn].
+//
+// fn is given the start and the end of what is selected in the viewport,
+// clamped to the buffer. [Root.Selection], [Root.CopySelection], and
+// [SelectionMsg] all give the text it returns, for a selection made with the
+// mouse and for the range of a [ViewportNode.Caret]. A block selected with alt
+// held is read from the cells on the screen, without fn.
+//
+// The text is cached until the selection changes or the buffer is edited, so
+// fn must return the same text for the same range until then.
+func (n ViewportNode) SelectionText(fn func(from, to Pos) string) ViewportNode {
+	n.selText = fn
 	return n
 }
 
@@ -783,7 +802,8 @@ type vpLayout struct {
 	view    ViewportView
 	content image.Rectangle
 	rows    [2]int
-	past    int // how many rows at the bottom are below the last line
+	past    int                       // how many rows at the bottom are below the last line
+	selText func(from, to Pos) string // from [ViewportNode.SelectionText], or nil
 }
 
 // measureViewport returns the natural size of viewport n within avail. It is
@@ -827,7 +847,7 @@ func (e *engine) measureViewport(n ViewportNode, avail Size) Size {
 // layoutViewport works out where viewport n is scrolled to, and which rows
 // are in sight. n is box i, laid out in r.
 func (e *engine) layoutViewport(i int, n ViewportNode, r image.Rectangle) {
-	l := vpLayout{content: r}
+	l := vpLayout{content: r, selText: n.selText}
 	l.rows[0] = len(e.vpRows)
 	l.view = ViewportView{buf: n.buf, method: e.method, wrap: n.wrap, follow: n.follow, Rows: r.Dy(), caret: n.caret != nil}
 	if n.buf != nil {

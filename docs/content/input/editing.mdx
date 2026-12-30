@@ -256,6 +256,15 @@ case "ctrl+x":
 	}
 ```
 
+Where the buffer shows something short for a longer text, such as a label for an attached file, `SelectionText` sets
+the text that a selection has instead of the buffer's:
+
+```go
+bloom.Viewport(m.buf).Caret(&m.sel).SelectionText(func(from, to bloom.Pos) string {
+	return m.expand(m.buf.TextIn(from, to))
+})
+```
+
 What the terminal pastes, such as with <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>v</kbd>, comes as a `tea.PasteMsg`:
 
 ```go

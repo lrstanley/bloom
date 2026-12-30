@@ -1596,6 +1596,9 @@ func leafTextOf(l *selLeaf, from, to Pos) string {
 		if l.vp.view.buf == nil {
 			return ""
 		}
+		if fn := l.vp.selText; fn != nil {
+			return fn(from, to)
+		}
 		return l.vp.view.buf.TextIn(from, to)
 	}
 	return l.tm.Text(from, to)
