@@ -125,6 +125,16 @@ func (m *Model) Selection(mode SelectionMode) *Model {
 // of selected items goes beside it.
 func (m *Model) Title(s string) *Model { m.sh.Title = s; return m }
 
+// Info sets the text at the other end of the title's line, for example how many
+// items there are. In a multiple selection, the count of selected items goes
+// there instead, unless [Model.HideCount] is set.
+func (m *Model) Info(s string) *Model { m.sh.Info = s; return m }
+
+// HideCount sets whether the count of selected items is left out, for a
+// program that shows it somewhere else, for example in [Model.Info]. Without a
+// title or a border to go on, the count otherwise takes a line above the rows.
+func (m *Model) HideCount(hide bool) *Model { m.sh.NoCount = hide; return m }
+
 // DetailLines sets where each item's detail goes, or the reason if the item
 // is disabled. With zero, the default, it goes beside the title, and is cut
 // with "…" when it runs out of room.

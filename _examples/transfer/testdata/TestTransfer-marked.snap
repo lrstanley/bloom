@@ -1,0 +1,22 @@
+                                                                                          
+   Formatters  Languages                                                                  
+  ━━━━━━━━━━━━──────────────────────────────────────────────────────────────────────────  
+  ╭─ Available ─────────────────── 2/11 ─╮      ╭─ Runs in this order ─────────── 0/3 ─╮  
+  │  ■ golines  Go                       │      │▎ □ trim-space  ⊘ required            │  
+  │  □ prettier  web                     │      │  □ goimports  Go                     │  
+  │▎ ■ biome new  web                    │      │  □ gofumpt  Go                       │  
+  │  □ stylua  Lua                       │      │                                      │  
+  │  □ ruff  Python                      │      │                                      │  
+  │  □ sqruff  SQL                       │  >   │                                      │  
+  │  □ isort  Python                     │  >>  │                                      │  
+  │  □ rustfmt  Rust                     │      │                                      │  
+  │  □ shfmt  shell                      │  <   │                                      │  
+  │  □ taplo  TOML                       │  <<  │                                      │  
+  │  □ yamlfmt  YAML                     │      │                                      │  
+  │                                      │      │                                      │  
+  │                                      │      │                                      │  
+  │                                      │      │                                      │  
+  │                                      │      │                                      │  
+  ╰──────────────────────────────────────╯      ╰──────────────────────────────────────╯  
+                                                                                          
+  ↑↓ move · space mark · / filter · →/l add · shift+right add all · …                     

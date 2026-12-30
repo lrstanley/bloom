@@ -1,0 +1,16 @@
+╭─\x1b[1m Available \x1b[m────────────────\x1b[2m 2/4 \x1b[m─╮
+│  \x1b[1m[x]\x1b[m gofumpt\x1b[2m  Go\x1b[m                 │
+│\x1b[1m▎\x1b[22;7m \x1b[1m[x]\x1b[22m golines\x1b[2m  Go\x1b[22m                 \x1b[m│
+│  \x1b[2;3m[ ]\x1b[m prettier\x1b[2m  web\x1b[m               │
+│  \x1b[2;3m[ ]\x1b[m shfmt\x1b[2m  shell\x1b[m                │
+│                                  │
+╰──────────────────────────────────╯
+        \x1b[1;7m ↓ \x1b[m \x1b[1m ↓↓ \x1b[m   \x1b[2;3m ↑ \x1b[m \x1b[1m ↑↑ \x1b[m         
+╭─\x1b[1m Enabled \x1b[m──────────────────\x1b[2m 0/2 \x1b[m─╮
+│\x1b[2;3;4m▎\x1b[m \x1b[2;3;4m[\x1b[22;23m \x1b[2;3m]\x1b[m \x1b[2;3;4mtrim\x1b[22;23m  \x1b[2;3m⊘\x1b[22;23m \x1b[2;3mrequired\x1b[m            │
+│  \x1b[2;3m[ ]\x1b[m ruff\x1b[2m  Python\x1b[m                │
+│                                  │
+│                                  │
+│                                  │
+│                                  │
+╰──────────────────────────────────╯

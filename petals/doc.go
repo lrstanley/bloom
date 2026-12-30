@@ -46,6 +46,8 @@
 //     a field that opens one.
 //   - [bloomfx.dev/petals/control/toolbar] joins buttons into a group or a
 //     toolbar, with toggles, split buttons, and a menu of what doesn't fit.
+//   - [bloomfx.dev/petals/control/transfer] moves items between two lists,
+//     from what's available to what's chosen.
 //   - [bloomfx.dev/petals/form] arranges inputs and controls as labeled fields,
 //     checks them, and submits them, on one page or as a wizard.
 //   - [bloomfx.dev/petals/nav] is for moving around a program with tabs,

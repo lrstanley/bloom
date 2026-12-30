@@ -28,6 +28,7 @@ import (
 	"bloomfx.dev/petals/control/datetime"
 	"bloomfx.dev/petals/control/dropdown"
 	"bloomfx.dev/petals/control/toolbar"
+	"bloomfx.dev/petals/control/transfer"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/feedback/alert"
 	"bloomfx.dev/petals/feedback/blank"
@@ -141,6 +142,14 @@ func looks() map[string]look {
 			func() bloom.Child { return colors.NewField(nil).Look(input.Boxed).Label("one") },
 			func(sc style.Scope) bloom.Child {
 				return colors.NewField(nil).Label("one").Styles(colors.FieldStylesFor(sc, input.Boxed))
+			},
+		},
+		"transfer": {
+			func() bloom.Child {
+				return transfer.New(list.Strings(services...)).Look(list.Inverted).Density(list.Comfortable)
+			},
+			func(sc style.Scope) bloom.Child {
+				return transfer.New(list.Strings(services...)).Styles(transfer.StylesFor(sc, list.Inverted, list.Comfortable))
 			},
 		},
 		"tabs": {

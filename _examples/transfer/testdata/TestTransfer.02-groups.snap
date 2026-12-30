@@ -1,0 +1,22 @@
+                                                                                          
+   Formatters  Languages                                                                  
+  ────────────━━━━━━━━━━━───────────────────────────────────────────────────────────────  
+  ╭─ Off ───────────────────────── 0/13 ─╮      ╭─ On ─────────────────────────── 0/3 ─╮  
+  │  Systems                             ┃      │  Systems                             │  
+  │  ☐ C                                 ┃      │  ☐ Go                                │  
+  │▎ ☐ Zig                               ┃      │▎ ☐ Rust                              │  
+  │  Scripting                           ┃      │  Scripting                           │  
+  │  ☐ Lua                               ┃      │  ☐ Bash                              │  
+  │  ☐ Perl                              ┃  >   │                                      │  
+  │  ☐ Ruby                              ┃  >>  │                                      │  
+  │  Web                                 ┃      │                                      │  
+  │  ☐ CSS                               ┃  <   │                                      │  
+  │  ☐ HTML                              ┃  <<  │                                      │  
+  │  ☐ TypeScript                        ┃      │                                      │  
+  │  ☐ Vue                               ┃      │                                      │  
+  │  Data                                ┃      │                                      │  
+  │  ☐ JSON                              │      │                                      │  
+  │  ☐ SQL                               │      │                                      │  
+  ╰──────────────────────────────────────╯      ╰──────────────────────────────────────╯  
+  languages: Go, Rust, Bash                                                               
+  ↑↓ move · space mark · / filter · →/l add · shift+right add all · …                     

@@ -257,6 +257,32 @@ func TestSelection(t *testing.T) {
 	}
 }
 
+func TestInfo(t *testing.T) {
+	t.Parallel()
+
+	m := New(services()).Title("Services").Info("3 of 9")
+	top := func() string {
+		line, _, _ := strings.Cut(ansi.Strip(bloom.Render(30, 8, m)), "\n")
+		return strings.TrimRight(line, " ")
+	}
+	if got := top(); !strings.HasPrefix(got, "Services") || !strings.HasSuffix(got, "3 of 9") {
+		t.Errorf("the title's line is %q, without the info", got)
+	}
+	m.Selection(SelectMultiple).SetSelected("gw")
+	if got := top(); !strings.HasSuffix(got, "1 selected") {
+		t.Errorf("the title's line is %q, without the count", got)
+	}
+	m.HideCount(true)
+	if got := top(); !strings.HasSuffix(got, "3 of 9") {
+		t.Errorf("the title's line is %q, without the info", got)
+	}
+	// With nothing to show, the line is left out.
+	m.Title("").Info("")
+	if got := top(); got != "  Deployed" {
+		t.Errorf("the first line is %q, want the first heading", got)
+	}
+}
+
 func TestSelectSpaceTypesInFilter(t *testing.T) {
 	t.Parallel()
 
