@@ -69,8 +69,15 @@ func fromLinear(v float64) float64 {
 // that give the hue.
 type lab struct{ l, a, b float64 }
 
-func (c rgb) lab() lab {
-	r, g, b := toLinear(c.r), toLinear(c.g), toLinear(c.b)
+func (c rgb) lab() lab { return c.light().lab() }
+
+// light is a color as amounts of red, green and blue light.
+type light [3]float64
+
+func (c rgb) light() light { return light{toLinear(c.r), toLinear(c.g), toLinear(c.b)} }
+
+func (c light) lab() lab {
+	r, g, b := c[0], c[1], c[2]
 	l := math.Cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b)
 	m := math.Cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b)
 	s := math.Cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b)
@@ -112,9 +119,50 @@ func (c rgb) mix(o rgb, t float64) rgb {
 }
 
 // distance returns how different c and o look, as their distance in OKLab.
-func (c rgb) distance(o rgb) float64 {
-	a, b := c.lab(), o.lab()
-	return math.Sqrt((a.l-b.l)*(a.l-b.l) + (a.a-b.a)*(a.a-b.a) + (a.b-b.b)*(a.b-b.b))
+func (c rgb) distance(o rgb) float64 { return c.lab().distance(o.lab()) }
+
+func (o lab) distance(p lab) float64 {
+	return math.Sqrt((o.l-p.l)*(o.l-p.l) + (o.a-p.a)*(o.a-p.a) + (o.b-p.b)*(o.b-p.b))
+}
+
+// colorBlind turns light into what someone sees of it without cones for red,
+// and without those for green. They're from Machado, Oliveira and Fernandes,
+// 2009.
+var colorBlind = [2][3]light{
+	{
+		{0.152286, 1.052583, -0.204868},
+		{0.114503, 0.786281, 0.099216},
+		{-0.003882, -0.048116, 1.051998},
+	},
+	{
+		{0.367322, 0.860646, -0.227968},
+		{0.280085, 0.672501, 0.047413},
+		{-0.011820, 0.042940, 0.968881},
+	},
+}
+
+// through returns c as seen through m, one of colorBlind.
+func (c light) through(m [3]light) (out light) {
+	for i, row := range m {
+		out[i] = row[0]*c[0] + row[1]*c[1] + row[2]*c[2]
+	}
+	return out
+}
+
+// Distance returns how different a and b look, from 0 for the same color to 1
+// for black and white. It's their distance in OKLab, or that of how they look to
+// someone who can't tell red from green, if it's less. Below about 0.08, people
+// start to mix up the colors of small things, such as the lines of a chart.
+//
+// The terminal decides what its 16 colors look like, so for those it's a guess.
+// Alpha is ignored, and a color that [HasColor] is false for counts as black.
+func Distance(a, b color.Color) float64 {
+	p, q := rgbOf(a).light(), rgbOf(b).light()
+	d := p.lab().distance(q.lab())
+	for _, m := range colorBlind {
+		d = min(d, p.through(m).lab().distance(q.through(m).lab()))
+	}
+	return d
 }
 
 // luminance returns c's relative luminance, as WCAG defines it.

@@ -795,6 +795,35 @@ func TestFocused(t *testing.T) {
 	}
 }
 
+// TestDistance checks the ends of the scale, and that red and green are closer
+// than they look to most people.
+func TestDistance(t *testing.T) {
+	t.Parallel()
+
+	for _, c := range []struct {
+		a, b     color.Color
+		from, to float64
+	}{
+		{hex("#7aa2f7"), hex("#7aa2f7"), 0, 0},
+		{hex("#000000"), hex("#ffffff"), 0.999, 1.001},
+		{nil, lipgloss.NoColor{}, 0, 0},
+		{hex("#ff0000"), hex("#0000ff"), 0.3, 0.6},
+		{hex("#d04040"), hex("#808020"), 0.01, 0.08},
+	} {
+		got := Distance(c.a, c.b)
+		if got < c.from || got > c.to {
+			t.Errorf("%v and %v: got %.3f, want %.3f to %.3f", c.a, c.b, got, c.from, c.to)
+		}
+		if back := Distance(c.b, c.a); back != got {
+			t.Errorf("%v and %v: %v one way and %v the other", c.a, c.b, got, back)
+		}
+	}
+	a, b := hex("#d04040"), hex("#808020")
+	if all := rgbOf(a).distance(rgbOf(b)); all < 2*Distance(a, b) {
+		t.Errorf("red and green are %.3f apart, and %.3f for the color-blind", all, Distance(a, b))
+	}
+}
+
 // TestHasColor checks that HasColor is false for nil and for NoColor.
 func TestHasColor(t *testing.T) {
 	t.Parallel()

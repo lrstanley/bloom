@@ -35,9 +35,8 @@ func PenFor(sc style.Scope, tone style.Tone) Pen {
 	return p
 }
 
-// tellApart is how far apart the colors of two series are at least, as
-// [distance] measures it. It's about where people start to mix them up.
-const tellApart = 8
+// tellApart is the least [style.Distance] between the colors of two series.
+const tellApart = 0.08
 
 // SeriesPens returns the pens of a chart's series, in order, for drawing on
 // sc. They are in the theme's tones, and those next to each other are as easy
@@ -83,7 +82,7 @@ func seriesTones(sc style.Scope) []style.Tone {
 		for _, u := range used {
 			switch {
 			case mixable:
-				d = min(d, distance(colorOf(t), u))
+				d = min(d, style.Distance(colorOf(t), u))
 			case blend.Same(colorOf(t), u):
 				d = 0
 			}
@@ -109,72 +108,4 @@ func seriesTones(sc style.Scope) []style.Tone {
 	}
 	take(style.Danger)
 	return out
-}
-
-// These turn colors into how someone without red or green cones sees them.
-// They're from Machado, Oliveira and Fernandes, 2009.
-var (
-	protan = [9]float64{
-		0.152286, 1.052583, -0.204868,
-		0.114503, 0.786281, 0.099216,
-		-0.003882, -0.048116, 1.051998,
-	}
-	deutan = [9]float64{
-		0.367322, 0.860646, -0.227968,
-		0.280085, 0.672501, 0.047413,
-		-0.011820, 0.042940, 0.968881,
-	}
-)
-
-// distance returns how different a and b look, from 0 to about 100. For people
-// who are color-blind, it's how different they look to them, if that's less.
-func distance(a, b color.Color) float64 {
-	p, q := linear(a), linear(b)
-	return min(labDistance(p, q),
-		labDistance(times(protan, p), times(protan, q)),
-		labDistance(times(deutan, p), times(deutan, q)))
-}
-
-// linear returns the channels of c as amounts of light.
-func linear(c color.Color) [3]float64 {
-	r, g, b, _ := c.RGBA()
-	var out [3]float64
-	for i, v := range [3]uint32{r, g, b} {
-		if f := float64(v) / 0xffff; f <= 0.04045 {
-			out[i] = f / 12.92
-		} else {
-			out[i] = math.Pow((f+0.055)/1.055, 2.4)
-		}
-	}
-	return out
-}
-
-func times(m [9]float64, v [3]float64) [3]float64 {
-	var out [3]float64
-	for i := range out {
-		out[i] = m[3*i]*v[0] + m[3*i+1]*v[1] + m[3*i+2]*v[2]
-	}
-	return out
-}
-
-// labDistance returns 100 times the distance of two colors in OKLab.
-func labDistance(p, q [3]float64) float64 {
-	a, b := oklab(p), oklab(q)
-	return 100 * math.Hypot(math.Hypot(a[0]-b[0], a[1]-b[1]), a[2]-b[2])
-}
-
-func oklab(c [3]float64) [3]float64 {
-	lms := times([9]float64{
-		0.4122214708, 0.5363325363, 0.0514459929,
-		0.2119034982, 0.6806995451, 0.1073969566,
-		0.0883024619, 0.2817188376, 0.6299787005,
-	}, c)
-	for i, v := range lms {
-		lms[i] = math.Cbrt(v)
-	}
-	return times([9]float64{
-		0.2104542553, 0.7936177850, -0.0040720468,
-		1.9779984951, -2.4285922050, 0.4505937099,
-		0.0259040371, 0.7827717662, -0.8086757660,
-	}, lms)
 }
