@@ -1,0 +1,23 @@
+\x1b[1mPulling 7 layers\x1b[m                                       \x1b[2m2 done · 3 running · 1 waiting · \x1b[31m1 failed\x1b[m
+\x1b[32;1m✓\x1b[m \x1b[2mbase\x1b[m  \x1b[2malpine:3.20\x1b[m     \x1b[90m3.4 MB  in 0.8s\x1b[m                                                         
+\x1b[32;1m✓\x1b[m \x1b[2mdeps\x1b[m  \x1b[2mgo mod download\x1b[m \x1b[90m41 MB   in 3.1s\x1b[m                                                         
+\x1b[34;1m⠦\x1b[m build  \x1b[2mlinux/amd64\x1b[m    \x1b[1m 71%\x1b[m                                                                    
+\x1b[34;1m⠦\x1b[m assets  \x1b[2mweb/dist\x1b[m      \x1b[1m 17%\x1b[m                                                                    
+\x1b[34;1m⠦\x1b[m index  \x1b[2msearch\x1b[m         \x1b[1m   –\x1b[m                                                                    
+\x1b[31;1m✗\x1b[m sha256:9c1f…e07       \x1b[31mdigest mismatch, expected 4be2…a1d\x1b[m  \x1b[2mretry\x1b[m                               
+\x1b[90m○\x1b[m \x1b[2mpush\x1b[m                  \x1b[90mwaiting\x1b[m                                                                 
+\x1b[35;1mΣ\x1b[m \x1b[1mtotal\x1b[m                 \x1b[1m   –\x1b[m                                                                    
+                                                                                                
+\x1b[90m╭─\x1b[m \x1b[1mPulling 7 layers\x1b[m \x1b[90m───────────────────────────────\x1b[m \x1b[2m2 done · 3 running · 1 waiting · \x1b[31m1 failed\x1b[m \x1b[90m─╮\x1b[m
+\x1b[90m│\x1b[m \x1b[90m  LAYER                 DONE\x1b[m                                                                 \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[32;1m✓\x1b[m \x1b[2mbase\x1b[m  \x1b[2malpine:3.20\x1b[m     \x1b[90m3.4 MB  in 0.8s\x1b[m                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[32;1m✓\x1b[m \x1b[2mdeps\x1b[m  \x1b[2mgo mod download\x1b[m \x1b[90m41 MB   in 3.1s\x1b[m                                                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[36;1m⠦\x1b[m build  \x1b[2mlinux/amd64\x1b[m    \x1b[1m 71%\x1b[m                                                                 \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[36;1m⠦\x1b[m assets  \x1b[2mweb/dist\x1b[m      \x1b[1m 17%\x1b[m                                                                 \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[36;1m⠦\x1b[m index  \x1b[2msearch\x1b[m         \x1b[1m   –\x1b[m                                                                 \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[31;1m✗\x1b[m sha256:9c1f…e07       \x1b[31mdigest mismatch, expected 4be2…a1d\x1b[m  \x1b[2mretry\x1b[m                            \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[90m○\x1b[m \x1b[2mpush\x1b[m                  \x1b[90mwaiting\x1b[m                                                              \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[35;1mΣ\x1b[m \x1b[1mtotal\x1b[m                 \x1b[1m   –\x1b[m                                                                 \x1b[90m│\x1b[m
+\x1b[90m╰──────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m
+                                                                                                
+                                                                                                

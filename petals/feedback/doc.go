@@ -8,6 +8,8 @@
 //   - [Spinner] shows that something is working.
 //   - [Progress] shows how much of something is done.
 //   - [Checklist] shows a list of steps as they run.
+//   - [Tasks] shows many tasks that run at once, with a bar for each and for
+//     all of them.
 //   - [Status] marks whether an action can run.
 //   - [Badge], [Tag], [Dot] and [Avatar] are small labels, for counts,
 //     filters, the state of a service, and people.
@@ -215,6 +217,56 @@
 // Running steps are marked with spinners. They turn together, and share
 // their beats with the program's other spinners.
 //
+// # Tasks
+//
+// [Tasks] show many things that run at once, such as downloads, one to a row.
+// Each has a spinner, a bar, and columns that line up. The last row shows how all
+// of them together are going:
+//
+//	╭─ Pulling 5 layers ── 1 done · 2 running · 1 waiting · 1 failed ─╮
+//	│ ✓ base  alpine:3.20   3.4 MB  in 0.8s                           │
+//	│ ⠴ build  linux/amd64  ██████████▊░░░  72% 11 MB/s   eta 3s      │
+//	│ ⠴ assets  web/dist    ▋░░░░░░░░░░░░░   5% 1.1 MB/s  eta 16s     │
+//	│ ✗ sha256:9c1f…e07     digest mismatch, expected 4be2…  r retry  │
+//	│ ○ push                waiting                                   │
+//	├─────────────────────────────────────────────────────────────────┤
+//	│ Σ total               ███████▋░░░░░░  54% 12 MB/s   eta 9s      │
+//	╰─────────────────────────────────────────────────────────────────╯
+//
+//	m.pull = feedback.NewTasks(
+//		feedback.Task{Name: "base", Note: "alpine:3.20", Total: 3.4e6},
+//		feedback.Task{Name: "build", Note: "linux/amd64", Total: 44.6e6},
+//	).Title("Pulling 2 layers").Unit(feedback.Bytes).Boxed(true)
+//
+//	// as each task starts, moves on, and ends:
+//	return m, m.pull.Start("build")
+//	return m, m.pull.Add("build", float64(n))
+//	return m, m.pull.Done("build") // or Fail("build", err)
+//
+//	// in Update, for every message:
+//	if cmd, ok := m.pull.Update(msg); ok {
+//		return m, cmd
+//	}
+//
+// A task that's done is only a line with how much it was and how long it took.
+// One that fails stays in its place, with why, and doesn't stop the others. With
+// [Tasks.OnRetry], its row has a "retry" to click, and a key retries it while the
+// tasks have focus.
+//
+// [Task.Total] is how much there is to do. While it isn't known, light sweeps
+// across the task's bar, and across the last one. If no task has a total, the
+// last row counts the tasks that are done. [Tasks.Overall] has its numbers.
+//
+// [Tasks.Look] draws the bars with blocks or as thin lines, or leaves them out:
+// see [TasksLook]. [Tasks.Columns] sets what's after each name, from
+// [ColumnBar], [ColumnPercent], [ColumnRate], [ColumnETA], [ColumnSize],
+// [ColumnElapsed] and any [TaskColumn] of the program's own. Where they don't
+// fit, those at the end are dropped first.
+//
+// If there are more tasks than [Tasks.MaxRows], or than there's height for,
+// those that failed or are running show first. A line counts the others, so the
+// last row is always in sight.
+//
 // # Status
 //
 // [Status] says whether an action can run. It's marked in the same way
@@ -318,8 +370,8 @@
 //
 // # Keys
 //
-// Of these petals, a [Checklist] and a [Tag] take keys, while they have focus
-// (see [ChecklistKeyMap] and [TagKeyMap]):
+// Of these petals, a [Checklist], [Tasks] and a [Tag] take keys, while they have
+// focus (see [ChecklistKeyMap], [TasksKeyMap] and [TagKeyMap]):
 //
 //	checklist.up         ↑/k     the previous step
 //	checklist.down       ↓/j     the next step
@@ -330,6 +382,9 @@
 //	checklist.close      ←/h     hide them, or move to the parent step
 //	checklist.page-up    pgup    scroll an expanded step's output up a page
 //	checklist.page-down  pgdown  scroll an expanded step's output down a page
+//	tasks.retry          r       run the task that failed again
+//	tasks.up             ↑/k     the previous task that failed
+//	tasks.down           ↓/j     the next task that failed
 //	tag.remove           backspace  ask to remove the tag (also delete)
 //
 // The other petals have no keymap.

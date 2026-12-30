@@ -36,7 +36,7 @@ const (
 	StepWarned
 )
 
-var stepStateNames = [...]string{"pending", "running", "done", "failed", "skipped", "warned"}
+var stepStateNames = [...]string{"pending", "running", "done", "failed", "skipped", "warned"} //nolint:goconst // each type names its own states.
 
 // String returns the state's name, such as "running".
 func (s StepState) String() string {

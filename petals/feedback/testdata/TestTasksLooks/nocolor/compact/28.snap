@@ -1,0 +1,23 @@
+\x1b[1mPulling 7 layers\x1b[m         \x1b[2m2/7\x1b[m
+\x1b[1m✓\x1b[m \x1b[2mbase\x1b[m  \x1b[2malpine:3.20\x1b[m \x1b[2;3min 0.8s\x1b[m 
+\x1b[1m✓\x1b[m \x1b[2mdeps\x1b[m  \x1b[2mgo mod down…\x1b[m \x1b[2;3min 3.1s\x1b[m
+\x1b[1m⠦\x1b[m build  \x1b[2mlinux/amd64\x1b[m    \x1b[1m 71%\x1b[m
+\x1b[1m⠦\x1b[m assets  \x1b[2mweb/dist\x1b[m      \x1b[1m 17%\x1b[m
+\x1b[1m⠦\x1b[m index  \x1b[2msearch\x1b[m         \x1b[1m   –\x1b[m
+\x1b[1;3m✗\x1b[m sha256:9c1f… \x1b[1;3mdigest misma…\x1b[m
+\x1b[2;3m○\x1b[m \x1b[2mpush\x1b[m \x1b[2;3mwaiting\x1b[m              
+\x1b[1;3mΣ\x1b[m \x1b[1mtotal\x1b[m                 \x1b[1m   –\x1b[m
+                            
+╭─ \x1b[1mPulling 7 layers\x1b[m ─ \x1b[2m2/7\x1b[m ─╮
+│ \x1b[2;3m  LAYER             DONE\x1b[m │
+│ \x1b[1m✓\x1b[m \x1b[2mbase\x1b[m  \x1b[2malpine:…\x1b[m \x1b[2;3min 0.8s\x1b[m │
+│ \x1b[1m✓\x1b[m \x1b[2mdeps\x1b[m  \x1b[2mgo mod …\x1b[m \x1b[2;3min 3.1s\x1b[m │
+│ \x1b[1m⠦\x1b[m build  \x1b[2mlinux/amd…\x1b[m \x1b[1m 71%\x1b[m │
+│ \x1b[1m⠦\x1b[m assets  \x1b[2mweb/dist\x1b[m  \x1b[1m 17%\x1b[m │
+│ \x1b[1m⠦\x1b[m index  \x1b[2msearch\x1b[m     \x1b[1m   –\x1b[m │
+│ \x1b[1;3m✗\x1b[m sha256:9c… \x1b[1;3mdigest mis…\x1b[m │
+│ \x1b[2;3m○\x1b[m \x1b[2mpush\x1b[m \x1b[2;3mwaiting\x1b[m           │
+│ \x1b[1;3mΣ\x1b[m \x1b[1mtotal\x1b[m             \x1b[1m   –\x1b[m │
+╰──────────────────────────╯
+                            
+                            

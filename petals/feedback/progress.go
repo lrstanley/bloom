@@ -244,11 +244,16 @@ func (p *Progress) Known() bool { return p.total > 0 }
 // the time spent and left, the glint, and the sweep shown while the total
 // isn't known. Return the command, which keeps them moving.
 func (p *Progress) Start() tea.Cmd {
+	p.begin()
+	return p.wake()
+}
+
+// begin starts the bar's clock, without asking for a beat.
+func (p *Progress) begin() {
 	p.started, p.ended = p.now(), time.Time{}
 	p.rate = rateMeter{}
 	p.rate.add(p.started, p.value)
 	p.noteDone()
-	return p.wake()
 }
 
 // wake returns a command for the next beat if something in the bar moves
@@ -276,17 +281,26 @@ func (p *Progress) Set(n float64) *Progress {
 // is. Return the command, which moves the fill.
 func (p *Progress) To(n float64) tea.Cmd {
 	p.move(n)
-	st := p.st()
+	if st := p.st(); !p.springs(&st) {
+		return p.wake()
+	}
+	return tea.Batch(p.fill.To(p.Fraction()), p.wake())
+}
+
+// springs reports whether the fill springs to the fraction that's done, and
+// gives it the spring that st sets, unless it's moving. If st doesn't let the
+// fill spring, it jumps there.
+func (p *Progress) springs(st *ProgressStyles) bool {
 	if st.Frequency <= 0 || motion(st.Motion) != anim.Full {
 		p.fill.Set(p.Fraction())
-		return p.wake()
+		return false
 	}
 	if spring := [2]float64{st.Frequency, st.Damping}; spring != p.spring && !p.fill.Animating() {
 		p.spring = spring
 		p.fill = anim.NewValue(p.fill.Float(), anim.Spring(spring[0], spring[1]),
 			anim.Clock(func() time.Time { return p.now() }))
 	}
-	return tea.Batch(p.fill.To(p.Fraction()), p.wake())
+	return true
 }
 
 // Add adds n to how much is done, and moves the fill as [Progress.To] does.

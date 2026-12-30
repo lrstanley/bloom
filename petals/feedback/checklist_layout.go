@@ -25,6 +25,8 @@ import (
 
 // drawing holds what the rows of a checklist share while it's laid out.
 type drawing struct {
+	nextChange
+
 	st      ChecklistStyles
 	level   anim.MotionLevel
 	now     time.Time
@@ -32,14 +34,17 @@ type drawing struct {
 	indentW int
 	focused bool
 	cur     int
-	lasts   time.Duration // time until what's drawn changes, or 0 if it won't on its own
 }
+
+// nextChange keeps how long it takes until something of what's drawn changes.
+// lasts is 0 if nothing changes on its own.
+type nextChange struct{ lasts time.Duration }
 
 // changesIn notes that some of what's drawn changes after lasts. The
 // shortest time noted is kept, and 0 is ignored.
-func (d *drawing) changesIn(lasts time.Duration) {
-	if lasts > 0 && (d.lasts == 0 || lasts < d.lasts) {
-		d.lasts = lasts
+func (n *nextChange) changesIn(lasts time.Duration) {
+	if lasts > 0 && (n.lasts == 0 || lasts < n.lasts) {
+		n.lasts = lasts
 	}
 }
 
@@ -238,18 +243,26 @@ func (c *Checklist) mark(d *drawing, state StepState, onFill func(lipgloss.Style
 		m := st.mark(state)
 		return pad(onFill(m.Style).Render(m.Glyph))
 	}
-	// The frame is chosen from the clock, not from when the step started.
-	// The spinners of all running steps therefore turn together, including
-	// those of a step and its sub-steps.
-	el := time.Duration(d.now.UnixNano())
-	if p := spinPace(&st.Spinner, d.level); p > 0 {
-		into := el % p
-		el -= into
-		d.changesIn(p - into)
-	}
 	sp := st.Spinner
 	sp.Glyph, sp.Dim = onFill(sp.Glyph), onFill(sp.Dim)
-	return pad(spinGlyph(&sp, Running, true, d.level, el, sp.Spin.Width(), nil))
+	g, lasts := spinAt(&sp, d.level, d.now)
+	d.changesIn(lasts)
+	return pad(g)
+}
+
+// spinAt draws the mark of something that's running at now, a spinner without a
+// label, and returns how long until it changes, or 0 if it holds still.
+//
+// The frame is chosen from the clock, not from when the work started. The
+// spinners of everything in a list therefore turn together.
+func spinAt(st *SpinnerStyles, level anim.MotionLevel, now time.Time) (glyph string, lasts time.Duration) {
+	el := time.Duration(now.UnixNano())
+	if p := spinPace(st, level); p > 0 {
+		into := el % p
+		el -= into
+		lasts = p - into
+	}
+	return spinGlyph(st, Running, true, level, el, st.Spin.Width(), nil), lasts
 }
 
 // stepTime formats el, how long a step took. A finished step that took under

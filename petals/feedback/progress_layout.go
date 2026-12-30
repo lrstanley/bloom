@@ -85,24 +85,34 @@ func (p *Progress) Layout(ctx bloom.Context) bloom.Child {
 	}
 	add(Count, p.count(), pct, false)
 	if p.readouts&Rate != 0 {
-		r, ok := p.Rate()
-		text := "–/s"
-		if ok {
-			text = p.unit(r) + "/s"
-		}
-		add(Rate, text, st.Detail, true)
+		add(Rate, p.speed(), st.Detail, true)
 	}
 	if !p.started.IsZero() {
 		add(Elapsed, formatElapsed(el), st.Detail, true)
 	}
 	if p.Known() {
-		text := "eta –"
-		if d, ok := p.ETA(); ok {
-			text = "eta " + formatETA(d)
-		}
-		add(ETA, text, st.Detail, true)
+		add(ETA, etaLabel+p.left(), st.Detail, true)
 	}
 	return bloom.Row(parts...).Gap(st.Gap)
+}
+
+// etaLabel goes before the time left.
+const etaLabel = "eta "
+
+// speed returns the rate, such as "11 MB/s", or "–/s" while it isn't known.
+func (p *Progress) speed() string {
+	if r, ok := p.Rate(); ok {
+		return p.unit(r) + "/s"
+	}
+	return "–/s"
+}
+
+// left returns the time left, such as "3s", or "–" while it isn't known.
+func (p *Progress) left() string {
+	if d, ok := p.ETA(); ok {
+		return formatETA(d)
+	}
+	return "–"
 }
 
 // percent returns the percent done as a whole number, such as " 62%". It's

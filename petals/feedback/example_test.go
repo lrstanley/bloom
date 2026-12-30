@@ -7,10 +7,12 @@ package feedback_test
 import (
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
@@ -250,6 +252,62 @@ func ExampleChecklistStylesFor() {
 	// └ ✓ bloom/fx              0.0s
 	// ○ Publish
 	// done running
+}
+
+// Downloads that run at once. One is done, one failed, and one goes on. The last
+// row adds them up.
+func ExampleTasks() {
+	t := feedback.NewTasks(
+		feedback.Task{Name: "base", Note: "alpine:3.20", Total: 3.4e6},
+		feedback.Task{Name: "build", Note: "linux/amd64", Total: 44.6e6},
+		feedback.Task{Name: "docs", Total: 2e6},
+	).Unit(feedback.Bytes).Columns(feedback.ColumnBar, feedback.ColumnPercent, feedback.ColumnSize)
+
+	// A real program returns the commands from these, which move the bars. It
+	// also passes every message to Update.
+	t.Styles(still(feedback.TasksBlock))
+	t.Start("base")
+	t.Done("base")
+	t.To("build", 32.1e6)
+	t.Fail("docs", errors.New("404 not found"))
+
+	fmt.Println(trim(bloom.Render(60, 5, t)))
+	fmt.Println(t.Status(), t.Count(feedback.TaskFailed))
+	// Output:
+	// ✓ base  alpine:3.20  3.4 MB  in 0.0s
+	// … build  linux/amd64 ███████████████▊░░░░░░  71% 32 MB/45 MB
+	// ✗ docs               404 not found
+	// ────────────────────────────────────────────────────────────
+	// Σ total              ███████████████▌░░░░░░  71% 36 MB/50 MB
+	// running 1
+}
+
+// still returns the styles of look without motion, for output that's always the
+// same.
+func still(look feedback.TasksLook) feedback.TasksStyles {
+	st := feedback.TasksStylesFor(style.Default().Scope, look)
+	st.Spinner.Motion, st.Bar.Motion, st.OverallBar.Motion = anim.Off, anim.Off, anim.Off
+	return st
+}
+
+// A column of the program's own, beside the percent.
+func ExampleTaskColumn() {
+	peers := map[string]int{"debian.iso": 48, "arch.iso": 7}
+	t := feedback.NewTasks(
+		feedback.Task{Name: "debian.iso", Total: 100},
+		feedback.Task{Name: "arch.iso", Total: 100},
+	).Header("FILE").OverallLabel("").Columns(feedback.ColumnPercent, feedback.TaskColumn{
+		Title: "PEERS",
+		Text:  func(t feedback.TaskInfo) string { return strconv.Itoa(peers[t.Key]) },
+	}).Styles(still(feedback.TasksCompact))
+	t.To("debian.iso", 62)
+	t.To("arch.iso", 9)
+
+	fmt.Println(trim(bloom.Render(40, 3, t)))
+	// Output:
+	//   FILE       DONE PEERS
+	// … debian.iso  62% 48
+	// … arch.iso     9% 7
 }
 
 // Counts, up to a limit. A tooltip has the whole number.

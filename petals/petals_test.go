@@ -403,6 +403,15 @@ func looks() map[string]look {
 					Styles(feedback.ChecklistStylesFor(sc, feedback.ChecklistBoxed))
 			},
 		},
+		"tasks": {
+			func() bloom.Child {
+				return feedback.NewTasks(feedback.Task{Name: "a", Total: 1}).Look(feedback.TasksLine).Tone(style.Info, style.Danger)
+			},
+			func(sc style.Scope) bloom.Child {
+				return feedback.NewTasks(feedback.Task{Name: "a", Total: 1}).
+					Styles(feedback.TasksStylesFor(sc, feedback.TasksLine, style.Info, style.Danger))
+			},
+		},
 		"collection": {
 			func() bloom.Child { return collection.New(collection.Strings(services...)) },
 			func(sc style.Scope) bloom.Child {

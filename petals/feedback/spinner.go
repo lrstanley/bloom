@@ -33,7 +33,7 @@ const (
 	Canceled
 )
 
-var outcomeNames = [...]string{"running", "succeeded", "failed", "warned", "canceled"}
+var outcomeNames = [...]string{"running", "succeeded", "failed", "warned", "canceled"} //nolint:goconst // each type names its own states.
 
 // String returns the outcome's name, such as "succeeded".
 func (o Outcome) String() string {
