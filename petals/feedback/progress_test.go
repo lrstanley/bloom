@@ -344,13 +344,18 @@ func TestColorFuncs(t *testing.T) {
 	t.Parallel()
 
 	sc := truecolor()
-	th := Thresholds(sc, 0.7, 0.9)
 	for _, tc := range []struct {
-		f    float64
-		tone style.Tone
-	}{{0, style.Success}, {0.69, style.Success}, {0.7, style.Warning}, {0.95, style.Danger}, {1, style.Danger}} {
-		if got := th(tc.f, 0.1); !blend.Same(got, sc.ToneText(tc.tone).GetForeground()) {
-			t.Errorf("thresholds at %v, not in %s", tc.f, tc.tone)
+		warn, danger, f float64
+		tone            style.Tone
+	}{
+		{0.7, 0.9, 0, style.Success},
+		{0.7, 0.9, 0.95, style.Danger},
+		{0.3, 0.1, 0.5, style.Success}, // less is worse
+		{0.3, 0.1, 0.2, style.Warning},
+		{0.3, 0.1, 0, style.Danger},
+	} {
+		if got := Thresholds(sc, tc.warn, tc.danger)(tc.f, 0.1); !blend.Same(got, sc.ToneText(tc.tone).GetForeground()) {
+			t.Errorf("thresholds %v and %v at %v, not in %s", tc.warn, tc.danger, tc.f, tc.tone)
 		}
 	}
 
@@ -403,6 +408,25 @@ func TestProgressHalves(t *testing.T) {
 	r, _ := clockedBar(st)
 	if got := barOf(r.Set(0.5), 8); got != "████░░░░" {
 		t.Errorf("without a track fill = %q", got)
+	}
+}
+
+// A bar can have only one of the thresholds, and zero for both takes them away.
+func TestProgressThresholds(t *testing.T) {
+	t.Parallel()
+
+	sc := truecolor()
+	for _, tc := range []struct {
+		warn, danger float64
+		tone         style.Tone
+	}{{0.7, 0, style.Warning}, {0, 0.7, style.Danger}, {0.7, 0.9, style.Warning}, {0.9, 0.8, style.Danger}} {
+		st := NewProgress().Thresholds(tc.warn, tc.danger).look.styles(sc)
+		if !blend.Same(st.Color(0.75, 0.1), sc.ToneText(tc.tone).GetForeground()) || !st.TintPercent {
+			t.Errorf("a bar at 75%% with thresholds %v and %v isn't in %s", tc.warn, tc.danger, tc.tone)
+		}
+	}
+	if st := NewProgress().Thresholds(0.7, 0.9).Thresholds(0, 0).look.styles(sc); st.TintPercent {
+		t.Error("the thresholds weren't taken away")
 	}
 }
 

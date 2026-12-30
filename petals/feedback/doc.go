@@ -127,7 +127,7 @@
 //     more of it shows as the bar fills.
 //   - [Progress.Thresholds] colors the bar and its percent by how much is
 //     done. For example, a disk can turn to the warning tone once it's
-//     70% full.
+//     70% full, or a battery once it's down to 30%.
 //   - [Progress.Inside] draws the percent over the middle of the bar.
 //
 // For anything else, give [Progress.Styles] or [Progress.StylesFunc] a

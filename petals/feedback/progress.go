@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
+	"bloomfx.dev/petals/internal/limit"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
 )
@@ -129,15 +130,15 @@ type progressLook struct {
 	bar                   Bar
 	tones                 []style.Tone
 	across, inside, glint bool
-	warn, danger          float64
+	limits                limit.Limits
 }
 
 // styles returns the styles made from the options in l, for drawing on sc.
 func (l *progressLook) styles(sc style.Scope) ProgressStyles {
 	st := ProgressStylesFor(sc, l.bar, l.tones...)
 	switch {
-	case l.danger > 0:
-		st.Color, st.TintPercent = Thresholds(sc, l.warn, l.danger), true
+	case l.limits != limit.Limits{}:
+		st.Color, st.TintPercent = Thresholds(sc, l.limits.Warn, l.limits.Danger), true
 	case l.across && len(l.tones) > 1:
 		st.Color = GradientAcross(blend.Tones(sc, l.tones)...)
 	}
@@ -165,9 +166,12 @@ func (p *Progress) Across(enabled bool) *Progress { p.look.across = enabled; ret
 // Thresholds colors the bar and its percent by how much is done. Use it for
 // something that fills up, such as a disk. They're in the success tone at
 // first, in the warning tone from warn, and in the danger tone from danger.
-// Both are fractions from 0 to 1.
+// Both are fractions from 0 to 1, and zero leaves one out.
+//
+// If danger is less than warn, less is worse, such as for a battery: with 0.3
+// and 0.1, the bar is in the warning tone at 30% or less.
 func (p *Progress) Thresholds(warn, danger float64) *Progress {
-	p.look.warn, p.look.danger = warn, danger
+	p.look.limits = limit.Limits{Warn: warn, Danger: danger}
 	return p.restyle()
 }
 

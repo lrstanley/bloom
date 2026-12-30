@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
+	"bloomfx.dev/petals/internal/limit"
 	"charm.land/lipgloss/v2"
 )
 
@@ -96,21 +97,19 @@ func GradientAcross(colors ...color.Color) ColorFunc {
 // Thresholds colors the whole fill by how much is done. Use it for something
 // that fills up, such as a disk. The fill is in the success tone at first,
 // in the warning tone from warn, and in the danger tone from danger. Both
-// are fractions from 0 to 1, and the tones are those of sc. Set
-// [ProgressStyles.TintPercent] to color the percent too.
+// are fractions from 0 to 1, zero leaves one out, and the tones are those of
+// sc. Set [ProgressStyles.TintPercent] to color the percent too.
+//
+// If danger is less than warn, less is worse, such as for a battery: with 0.3
+// and 0.1, the fill is in the warning tone at 30% or less.
 func Thresholds(sc style.Scope, warn, danger float64) ColorFunc {
-	ok := sc.ToneText(style.Success).GetForeground()
-	warning := sc.ToneText(style.Warning).GetForeground()
-	bad := sc.ToneText(style.Danger).GetForeground()
-	return func(done, _ float64) color.Color {
-		switch {
-		case done >= danger:
-			return bad
-		case done >= warn:
-			return warning
-		}
-		return ok
+	limits := limit.Limits{Warn: warn, Danger: danger}
+	colors := [...]color.Color{
+		limit.Calm:       sc.ToneText(style.Success).GetForeground(),
+		limit.Warned:     sc.ToneText(style.Warning).GetForeground(),
+		limit.Endangered: sc.ToneText(style.Danger).GetForeground(),
 	}
+	return func(done, _ float64) color.Color { return colors[limits.Of(done)] }
 }
 
 // ProgressStyles is how a [Progress] bar looks and moves. Get one from

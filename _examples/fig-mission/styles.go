@@ -5,8 +5,6 @@
 package main
 
 import (
-	"math"
-
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/chart"
@@ -55,7 +53,7 @@ func newStyles(t *style.Theme) styles {
 	onBg := t.Fill()
 	meter := feedback.DefaultProgressStyles(t.Scope)
 	meter.Bar.Empty, meter.Track, meter.TrackFill = " ", onBg, false
-	meter.Color = feedback.Thresholds(t.Scope, 2.0/3, math.Inf(1)) // a slow service is never colored as down
+	meter.Color = feedback.Thresholds(t.Scope, 2.0/3, 0) // a slow service is never colored as down
 	return styles{
 		theme: t,
 		onBg:  onBg,
