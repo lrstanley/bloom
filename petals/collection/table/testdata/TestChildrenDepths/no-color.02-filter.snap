@@ -3,7 +3,7 @@
 ─────────────────────────────────────────────────────────── 
   \x1b[2m▾\x1b[m \x1b[1;2mapi-gateway\x1b[m     running    \x1b[2mmara\x1b[m   \x1b[2meu-west\x1b[m      \x1b[2m62%\x1b[m      
   └─\x1b[2m▾\x1b[m \x1b[1;2mrouter\x1b[m        running    \x1b[2mmara\x1b[m   \x1b[2meu-west\x1b[m      \x1b[2m40%\x1b[m      
-\x1b[1m▎\x1b[m \x1b[2;7m  └──\x1b[22m \x1b[1;4mcache\x1b[22;24m       running    priya  eu-west       5%     \x1b[m 
+\x1b[1m▎\x1b[22;7m \x1b[2m  └──\x1b[22m \x1b[1;4mcache\x1b[22;24m       running    priya  eu-west       5%     \x1b[m 
                                                             
                                                             
                                                             

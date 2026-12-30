@@ -276,6 +276,11 @@ type boxEdge struct {
 // Box draws style's frame around child, which gets the space inside the
 // frame. A box given less space than its frame takes is not drawn at all,
 // because part of a frame would look broken.
+//
+// What is inside is drawn on the box's background, unless it has one of its own.
+// The same goes for a box in reverse video, whose fill is its foreground color,
+// or the terminal's if it has none. To keep something off that fill, put it in a
+// box that is [BoxNode.Opaque].
 func Box(st lipgloss.Style, child Child) BoxNode { return BoxNode{style: st, child: child} }
 
 // Theme makes the components in the box draw with sc, which [Context.Theme]
@@ -403,8 +408,11 @@ func (n BoxNode) BorderFx(t float64, effects ...fx.Effect) BoxNode {
 // layer drawn over the box, inside the transparent one, unless that layer is
 // transparent too.
 //
-// Elsewhere it changes nothing, because only a transparent layer shows what
-// is beneath blank cells.
+// Opaque also keeps the fill of a box in reverse video from what is in this box,
+// for example a button that stands out from the fill by not being reversed. A
+// fill with a background color is still kept, as in any other box.
+//
+// Elsewhere it changes nothing.
 func (n BoxNode) Opaque() BoxNode { n.opaque = true; return n }
 
 // bordered returns the part of r inside the box's margins, where r is the

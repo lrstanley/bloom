@@ -4,7 +4,7 @@
 │  │ \x1b[2m▾ "spec"\x1b[3m:\x1b[m \x1b[2;3m{\x1b[m \x1b[2;3m&spec  2 keys\x1b[m                         │
 │  │ │ \x1b[2m▾ "containers"\x1b[3m:\x1b[m \x1b[2;3m[  2 items\x1b[m                      │
 │  │ │ │ \x1b[2m▾ \x1b[3m{  5 keys\x1b[m                                   │
-│\x1b[1m▎\x1b[22;7m \x1b[2m│ │ │ │   \x1b[22m"name"\x1b[2m:\x1b[m \x1b[7m"\x1b[1;4mapi\x1b[22;24m"\x1b[2m,\x1b[m                           \x1b[7m \x1b[m│
+│\x1b[1m▎\x1b[22;7m \x1b[2m│ │ │ │   \x1b[22m"name"\x1b[2m:\x1b[22m "\x1b[1;4mapi\x1b[22;24m"\x1b[2m,\x1b[22m                            \x1b[m│
 │  │ │ │ │ \x1b[2m  \x1b[22;1m"image"\x1b[22;2;3m:\x1b[m "ghcr.io/acme/\x1b[1;4mapi\x1b[m:1.4.2"\x1b[2;3m,\x1b[m        │
 │  \x1b[2;3mpath \x1b[23m.spec.containers[0]\x1b[22;1m.name\x1b[m      \x1b[2;3my path · Y value\x1b[m │
 ╰──────────────────────────────────────────────────────╯

@@ -1,6 +1,6 @@
 ╭─\x1b[1m pod.json \x1b[m──────────────────────────────────\x1b[2;3m 1.2 KB \x1b[m─╮
 │\x1b[1m/ \x1b[22;2;3m.path, select(…) or text\x1b[m                            │
 │  │ │ │ │ \x1b[2m  \x1b[22;1m"image"\x1b[22;2;3m:\x1b[m "ghcr.io/acme/api:1.4.2"\x1b[2;3m,\x1b[m        │
-│\x1b[1m▎\x1b[22;7m \x1b[2m│ │ │ │   \x1b[22m"privileged"\x1b[2m:\x1b[m \x1b[7mfalse\x1b[2m,\x1b[m                     \x1b[7m \x1b[m┃
+│\x1b[1m▎\x1b[22;7m \x1b[2m│ │ │ │   \x1b[22m"privileged"\x1b[2m:\x1b[22m false\x1b[2m,\x1b[22m                      \x1b[m┃
 │  \x1b[2;3mpath \x1b[23m.spec.containers[0]\x1b[22;1m.privileged\x1b[m                 │
 ╰──────────────────────────────────────────────────────╯

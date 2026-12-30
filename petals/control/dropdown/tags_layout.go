@@ -175,8 +175,9 @@ func (m *Tags) flow(ink lipgloss.Style) bloom.Child {
 // chip returns the node of t. A click selects it, and a double click edits it.
 func (m *Tags) chip(t *tag) bloom.Child {
 	// The ID is the tag's own, so that the second of two quick clicks that remove
-	// tags isn't a double click on the one after.
-	node := bloom.Box(lipgloss.NewStyle(), t.chip).ID(t.chip.ID().Sub("box"))
+	// tags isn't a double click on the one after. The box is opaque, because in
+	// a field in reverse video, the selected tag is the only one reversed.
+	node := bloom.Box(lipgloss.NewStyle(), t.chip).Opaque().ID(t.chip.ID().Sub("box"))
 	if t.err != nil {
 		node = node.Tooltip(t.err.Error()).NoTooltip()
 	}

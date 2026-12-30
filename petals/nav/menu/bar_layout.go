@@ -10,6 +10,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -31,7 +32,10 @@ func (b *MenuBar) Layout(ctx bloom.Context) bloom.Child {
 		label, _ := b.label(st, i)
 		w := ansi.StringWidth(label) + st.Title.GetHorizontalFrameSize()
 		width -= w
-		cells = append(cells, bloom.Fixed(w, b.draw(st, i, i == at && b.Active())))
+		// It's opaque, because on a bar in reverse video, a title is lit by not
+		// being reversed.
+		title := bloom.Box(lipgloss.NewStyle(), b.draw(st, i, i == at && b.Active())).Opaque()
+		cells = append(cells, bloom.Fixed(w, title))
 	}
 	for i := range n {
 		add(i)

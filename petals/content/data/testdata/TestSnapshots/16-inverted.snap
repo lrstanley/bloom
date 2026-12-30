@@ -8,7 +8,7 @@
 \x1b[34m│\x1b[m \x1b[90m      \x1b[39;2m▾ \x1b[90;22m{  5 keys\x1b[m                                    \x1b[34m┃\x1b[m
 \x1b[34m│\x1b[m \x1b[90m        \x1b[39;2m  \x1b[34;22m"name"\x1b[90m:\x1b[m \x1b[32m"api"\x1b[90m,\x1b[m                             \x1b[34m│\x1b[m
 \x1b[34m│\x1b[m \x1b[90m        \x1b[39;2m  \x1b[34;22m"image"\x1b[90m:\x1b[m \x1b[32m"ghcr.io/acme/api:1.4.2"\x1b[90m,\x1b[m         \x1b[34m│\x1b[m
-\x1b[34m│\x1b[7m \x1b[1m          "privileged":\x1b[m \x1b[34;1;7mfalse,\x1b[m                      \x1b[34;7m \x1b[27m│\x1b[m
+\x1b[34m│\x1b[7m \x1b[1m          "privileged":\x1b[22m \x1b[1mfalse,\x1b[22m                       \x1b[27m│\x1b[m
 \x1b[34m│\x1b[m \x1b[90m        \x1b[39;2m  \x1b[34;22m"command"\x1b[90m:\x1b[m \x1b[2;3mnull\x1b[90;22;23m,\x1b[m                           \x1b[34m│\x1b[m
 \x1b[34m│\x1b[m \x1b[90mpath \x1b[39;2m.spec.containers[0]\x1b[22;1m.privileged\x1b[m                  \x1b[34m│\x1b[m
 \x1b[34m╰──────────────────────────────────────────────────────╯\x1b[m

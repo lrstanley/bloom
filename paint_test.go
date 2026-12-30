@@ -11,13 +11,16 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 	"unsafe"
 
+	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/fx"
 	"charm.land/lipgloss/v2"
 
 	"bloomfx.dev/bloom/canvas"
 	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -203,6 +206,117 @@ func TestStretchedFrame(t *testing.T) {
 					t.Fatalf("stretched = %v", stretched)
 				}
 			})
+		}
+	}
+}
+
+// What is inside a box in reverse video is drawn on its fill, like on a
+// background, and what is on its edges isn't.
+func TestReversedBox(t *testing.T) {
+	t.Parallel()
+
+	rev := lipgloss.NewStyle().Reverse(true)
+	green, onBlue := lipgloss.NewStyle().Foreground(lipgloss.Color("2")), lipgloss.NewStyle().Background(lipgloss.Color("4"))
+	for name, tt := range map[string]struct {
+		node Child
+		w, h int
+		want string
+	}{
+		"text": {Box(rev, Text("ab")), 4, 1, "\x1b[7mab  \x1b[m"},
+		"row":  {Box(rev, Row(Text("a"), Fixed(1, nil), Text("b"))), 4, 1, "\x1b[7ma b \x1b[m"},
+		// A color of the text's own is kept, and so is its background. Other
+		// cells take the color of the fill.
+		"colors": {
+			Box(rev.Foreground(lipgloss.Color("1")), Row(Text("a").Style(green), Text("b").Style(onBlue), Text("c"))), 4, 1,
+			"\x1b[32;7ma\x1b[39;44;27mb\x1b[31;49;7mc \x1b[m",
+		},
+		"nested": {Box(rev, Box(lipgloss.NewStyle().PaddingLeft(1), Text("a"))), 3, 1, "\x1b[7m a \x1b[m"},
+		"bordered": {
+			Box(rev.Border(lipgloss.NormalBorder()), Text("a")).Edge(Top, Start, Text("t")), 5, 3,
+			"┌─t─┐\n│\x1b[7ma  \x1b[m│\n└───┘",
+		},
+		"opaque": {
+			Box(rev, Row(Box(lipgloss.NewStyle(), Text("a")).Opaque(), Text("b"))), 3, 1,
+			"a\x1b[7mb \x1b[m",
+		},
+		"opaque in a nested one": {
+			Box(rev, Box(rev, Row(Box(lipgloss.NewStyle(), Text("a")).Opaque(), Text("b")))), 3, 1,
+			"a\x1b[7mb \x1b[m",
+		},
+		"opaque in a transparent layer": {
+			Box(rev, Overlay(Text("xyz"), Layer(Row(Box(lipgloss.NewStyle(), Text("a")).Opaque(), Text(" b"))).Transparent())), 3, 1,
+			"a\x1b[7myb\x1b[m",
+		},
+		"beside": {Row(Text("a"), Fill(Box(rev, Text("b")))), 3, 1, "a\x1b[7mb \x1b[m"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if got := Render(tt.w, tt.h, tt.node); got != tt.want {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// A slot in a box in reverse video keeps the fill while it moves with effects,
+// though it's drawn after what's beside it.
+func TestReversedBoxMoves(t *testing.T) {
+	t.Parallel()
+
+	now := time.Unix(1, 0)
+	r := New(WithClock(func() time.Time { return now }))
+	slot := func(name string) Child {
+		return Fixed(4, Text(name)).ID(ID(name)).Animate(linear...).MoveWith(fx.Fly{Seed: 1})
+	}
+	tree := func(a, b string) Child { return Box(lipgloss.NewStyle().Reverse(true), Row(slot(a), slot(b))) }
+	r.Render(8, 1, tree("aaaa", "bbbb"))
+	r.Render(8, 1, tree("bbbb", "aaaa"))
+	c := canvas.New(8, 1, ansi.GraphemeWidth)
+	c.Blit(canvas.Parse(r.Render(8, 1, tree("bbbb", "aaaa")), ansi.GraphemeWidth), c.Bounds(), c.Bounds())
+	for x := range 8 {
+		if cell := c.CellAt(x, 0); cell.Style.Attrs&uv.AttrReverse == 0 {
+			t.Errorf("cell %d, %q, isn't on the fill", x, cell.Content)
+		}
+	}
+}
+
+// The marks of opaque boxes never reach the terminal, even from a layer that
+// floats out of the box in reverse video that it is in.
+func TestOpaqueMarksRemoved(t *testing.T) {
+	t.Parallel()
+
+	opaque := Box(lipgloss.NewStyle(), Text("a\nb")).Opaque()
+	for name, node := range map[string]Child{
+		"floating": Column(Fixed(1, Box(lipgloss.NewStyle().Reverse(true),
+			Overlay(Overlay(Text("x"), Layer(opaque).Anchor(Start, Start).Offset(0, 1).Float()))))),
+		"transparent": Overlay(Text("x"), Layer(opaque).Transparent()),
+	} {
+		if got := Render(4, 4, node); strings.Contains(got, "\x00") || !strings.Contains(got, "b") {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+}
+
+// The marks don't reach the terminal while a layer leaves either, when it's drawn
+// from the cells it had.
+func TestOpaqueMarksRemovedLeaving(t *testing.T) {
+	setMotion(t, anim.Full)
+
+	opaque := Box(lipgloss.NewStyle(), Text("a b")).Opaque()
+	for name, layer := range map[string]LayerNode{
+		"transparent": Layer(opaque).Transparent(),
+		"reversed":    Layer(Box(lipgloss.NewStyle().Reverse(true), opaque)),
+	} {
+		r, wait := presenceRoot()
+		view := func(layers ...LayerNode) string {
+			r.Update("msg")
+			return r.Render(5, 1, Overlay(Text(""), layers...))
+		}
+		view(layer.ID("layer").Exit(linear, fx.Fade{}))
+		view()
+		wait(time.Second / 10)
+		if got := view(); strings.Contains(got, "\x00") || !strings.Contains(got, "b") {
+			t.Errorf("%s: %q", name, got)
 		}
 	}
 }

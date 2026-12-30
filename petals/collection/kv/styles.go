@@ -204,15 +204,7 @@ func (t *Text) onto(fill lipgloss.Style) *pen {
 
 // gap returns n spaces to go between texts.
 func (p *pen) gap(n int) string {
-	if n <= 0 {
-		return ""
-	}
-	s := strings.Repeat(" ", n)
-	if p.fill.GetReverse() {
-		// A background shows through plain spaces, but reverse video doesn't.
-		s = lipgloss.NewStyle().Reverse(true).Render(s)
-	}
-	return s
+	return strings.Repeat(" ", max(n, 0))
 }
 
 // toned returns the style of tone in sts, or other if there's none.

@@ -270,8 +270,8 @@ func (m *Model) rowBox(ctx bloom.Context, st *Styles, cols columns, j int, r *Ro
 		var lead bloom.Child
 		if r.Cursor {
 			// With 16 colors, the fill can be reverse video, which would
-			// turn the lead into a solid block. The lead is then drawn
-			// beside the fill rather than on it.
+			// turn the lead into a solid block. The lead is then kept off
+			// the fill.
 			under := fill
 			if fill.GetReverse() {
 				under = lipgloss.NewStyle()
@@ -444,15 +444,16 @@ func (d down) Layout(ctx bloom.Context) bloom.Child {
 
 // leadOf returns the cursor's lead, drawn in ls. glyph goes on the row's
 // first line, and tail goes down any lines after it. tail is drawn as the
-// left border of an empty box, which asks for no height of its own.
+// left border of an empty box, which asks for no height of its own. The lead is
+// opaque, so that a fill in reverse video doesn't cover it.
 func leadOf(glyph, tail string, ls lipgloss.Style) bloom.Child {
 	first := bloom.Fixed(1, bloom.Text(glyph).Style(ls))
 	if tail == "" {
-		return bloom.Column(first)
+		return bloom.Box(lipgloss.NewStyle(), bloom.Column(first)).Opaque()
 	}
 	b := lipgloss.NewStyle().Border(lipgloss.Border{Left: tail}, false, false, false, true).
 		BorderForeground(ls.GetForeground()).BorderBackground(ls.GetBackground())
-	return bloom.Column(first, bloom.Fill(bloom.Box(b, nil)))
+	return bloom.Box(lipgloss.NewStyle(), bloom.Column(first, bloom.Fill(bloom.Box(b, nil)))).Opaque()
 }
 
 // inert lays out a row that isn't an item, which is a heading or a

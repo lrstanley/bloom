@@ -6,6 +6,7 @@ package bloom
 
 import (
 	"image"
+	"image/color"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -80,11 +81,28 @@ func (o *op) equal(p *op) bool {
 		return a.same(b)
 	}
 	for i := range o.effects {
-		if !same.Effect(o.effects[i], p.effects[i]) {
+		if !sameEffect(o.effects[i], p.effects[i]) {
 			return false
 		}
 	}
 	return true
+}
+
+// sameEffect reports whether a and b are known to do the same. The effects of
+// boxes in reverse video are compared without reflection, because a list can have
+// one for each row.
+func sameEffect(a, b fx.Effect) bool {
+	switch a := a.(type) {
+	case solid, unsolid, cutout:
+		return a == b
+	case reversed:
+		switch a.fg.(type) {
+		case nil, color.RGBA, ansi.BasicColor, ansi.IndexedColor:
+			c, ok := b.(reversed)
+			return ok && a.fg == c.fg
+		}
+	}
+	return same.Effect(a, b)
 }
 
 // renderer lays out, paints, and composites trees. It keeps what it can
@@ -116,7 +134,8 @@ type renderer struct {
 	moves    []deferredMove  // slots moving with effects, painted last
 	floats   []deferredFloat // layers that float, waiting for what they are inside to be painted
 	open     int             // how many effect passes have begun and not ended
-	cutouts  int             // how many transparent layers are being painted, one inside another
+	marking  int             // how many transparent layers and boxes in reverse video, which read the marks of solid, are being painted
+	marked   bool            // whether some cells of the frame have the mark of solid
 	entries  []entry
 	handlers [][]on.Handler  // by entry
 	keys     [][]key.Handler // by entry
@@ -339,7 +358,7 @@ func (r *renderer) paintTree(w, h int, c Child) int {
 	r.scrolls, r.leaving = 0, 0
 	r.placed, r.pics = r.placed[:0], r.pics[:0]
 	r.tips, r.sinks = r.tips[:0], r.sinks[:0]
-	r.floats, r.open = r.floats[:0], 0
+	r.floats, r.open, r.marked = r.floats[:0], 0, false
 	clear(r.leaves)
 	clear(r.ends[:])
 	r.leaves, r.rngSeq = r.leaves[:0], -1
@@ -352,6 +371,10 @@ func (r *renderer) paintTree(w, h int, c Child) int {
 		r.paint(root, r.area, -1)
 		r.paintMoves(0)
 		r.paintFloats(0)
+		if r.marked {
+			// Effects may have moved marked cells anywhere.
+			r.ops = append(r.ops, op{kind: opEffects, rect: r.area, viewport: r.area, t: 1, effects: r.snapshot([]fx.Effect{unsolid{}})})
+		}
 	}
 	r.styled.Retire()
 	r.stretch.Retire()
@@ -650,7 +673,8 @@ func (r *renderer) paintBox(i int, clip image.Rectangle, parent int) {
 		// The content comes first, then the children on the edges, over the
 		// border.
 		mark := len(r.moves)
-		for _, k := range r.kidsOf(i) {
+		r.paintContent(i, n, style, vis, clip, parent)
+		for _, k := range r.boxEdges(i, n) {
 			r.paint(k, vis, parent)
 		}
 		if n.opaque {
@@ -846,17 +870,59 @@ func (r *renderer) paintView(i int, n ViewNode, vis image.Rectangle) {
 	}
 }
 
+// paintContent paints the content of box i, node n, which is drawn in st. If st
+// is in reverse video, it then puts the content on that fill. The fill is not a
+// background, so what is drawn over it doesn't keep it on its own.
+func (r *renderer) paintContent(i int, n BoxNode, st lipgloss.Style, vis, viewport image.Rectangle, parent int) {
+	k := r.boxContent(i, n)
+	if k < 0 {
+		return
+	}
+	if !st.GetReverse() {
+		r.paint(k, vis, parent)
+		return
+	}
+	mark := len(r.moves)
+	r.marking++
+	r.paint(k, vis, parent)
+	r.paintMoves(mark) // which would otherwise be drawn without the fill
+	r.marking--
+	if rect := r.boxes[k].rect.Intersect(vis); !rect.Empty() {
+		e := reversed{fg: colorOf(st.GetForeground())}
+		r.ops = append(r.ops, op{kind: opEffects, rect: rect, viewport: viewport, t: 1, effects: r.snapshot([]fx.Effect{e})})
+	}
+}
+
+// reversed puts cells in reverse video, except those with a background of their
+// own and those that [solid] marked. A cell without a color takes fg, the color of
+// the fill it is on.
+type reversed struct{ fg color.Color }
+
+// Apply implements [fx.Effect].
+func (e reversed) Apply(s *canvas.Surface, _ float64) {
+	for _, c := range s.Cells() {
+		if c.Style.Bg != nil || c.Style.Attrs&uv.AttrReverse != 0 || strings.HasPrefix(c.Link.Params, solidMark) {
+			continue
+		}
+		c.Style.Attrs |= uv.AttrReverse
+		if c.Style.Fg == nil {
+			c.Style.Fg = e.fg
+		}
+	}
+}
+
 // paintSolid marks the cells drawn in rect, those of a [BoxNode.Opaque] box,
-// if it is in a transparent layer. The layer then covers what is beneath
-// them. The slots in the box that move with effects, which are those from mark
-// on in r.moves, are painted first. They would otherwise be drawn over the
-// marked cells.
+// if it is in a transparent layer or in a box in reverse video. The layer then
+// covers what is beneath them, and the box doesn't put its fill there. The slots
+// in the box that move with effects, which are those from mark on in r.moves,
+// are painted first. They would otherwise be drawn over the marked cells.
 func (r *renderer) paintSolid(rect, viewport image.Rectangle, mark int) {
-	if r.cutouts == 0 {
+	if r.marking == 0 {
 		return
 	}
 	r.paintMoves(mark)
 	if !rect.Empty() {
+		r.marked = true
 		r.ops = append(r.ops, op{kind: opEffects, rect: rect, viewport: viewport, t: 1, effects: r.snapshot([]fx.Effect{solid{}})})
 	}
 }

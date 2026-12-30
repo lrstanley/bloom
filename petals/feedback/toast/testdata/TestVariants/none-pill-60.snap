@@ -23,8 +23,8 @@ page
                                                             
                                                             
                                                             
- \x1b[7m \x1b[1m✓\x1b[m \x1b[1;7mDeployed web-api to…\x1b[22m · v2.14.0 · 3 replicas healthy…   \x1b[m 
-                  \x1b[7m \x1b[1m✗\x1b[m \x1b[1;7mConnection lost\x1b[22m ×2 · retrying in 5s   \x1b[m 
-      \x1b[7m \x1b[27;1m…\x1b[22;7m \x1b[1mPublishing release\x1b[22m · uploading 4 of 7 artifacts   \x1b[m 
-                      \x1b[7m \x1b[1m•\x1b[m \x1b[1;7m3 files moved to trash\x1b[22m \x1b[27;1m Undo \x1b[mu\x1b[1m \x1b[22;7m   \x1b[m 
+ \x1b[7m \x1b[1m✓\x1b[22m \x1b[1mDeployed web-api to…\x1b[22m · v2.14.0 · 3 replicas healthy…   \x1b[m 
+                  \x1b[7m \x1b[1m✗\x1b[22m \x1b[1mConnection lost\x1b[22m ×2 · retrying in 5s   \x1b[m 
+      \x1b[7m \x1b[1m…\x1b[22m \x1b[1mPublishing release\x1b[22m · uploading 4 of 7 artifacts   \x1b[m 
+                      \x1b[7m \x1b[1m•\x1b[22m \x1b[1m3 files moved to trash\x1b[22m \x1b[27;1m Undo \x1b[mu\x1b[1m \x1b[22;7m   \x1b[m 
                                                             

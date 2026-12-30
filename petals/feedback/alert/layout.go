@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/unfold"
+	"charm.land/lipgloss/v2"
 )
 
 // Slot returns the alert for a column or a row with a gap. While the alert is
@@ -93,21 +94,25 @@ func (a *Alert) lead(st *Styles) (parts []bloom.Child, width int) {
 	return fit.Lead(cmp.Or(a.glyph, st.Glyph), st.Mark)
 }
 
-// tail returns parts with the × after them, if the alert has one.
+// tail returns parts with the × after them, if the alert has one. It's opaque for
+// the same reason as the buttons of actionRow, while it's hovered or pressed.
 func (a *Alert) tail(ctx bloom.Context, st *Styles, parts []bloom.Child) []bloom.Child {
 	if !a.closes() {
 		return parts
 	}
 	x := a.closer.Label(st.CloseGlyph)
-	return append(parts, bloom.Fixed(fit.Size(ctx.Theme(), 0, 1, x).W, x))
+	// The column keeps the rows under the × from being opaque too.
+	cell := bloom.Column(bloom.Fixed(1, bloom.Box(lipgloss.NewStyle(), x).Opaque()))
+	return append(parts, bloom.Fixed(fit.Size(ctx.Theme(), 0, 1, x).W, cell))
 }
 
 // actionRow returns the buttons beside each other, or on more rows if they
-// don't fit in one.
+// don't fit in one. They're opaque, because some stand out from a banner in
+// reverse video only by not being reversed.
 func (a *Alert) actionRow() bloom.Child {
 	bs := make([]bloom.Child, len(a.actions))
 	for i, b := range a.actions {
-		bs[i] = b
+		bs[i] = bloom.Box(lipgloss.NewStyle(), b).Opaque()
 	}
 	return bloom.Wrap(bs...).Gap(1, 0)
 }

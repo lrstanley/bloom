@@ -677,6 +677,7 @@ func (r *renderer) paintLayer(i int, clip image.Rectangle, parent int) {
 	defer r.paintFloats(len(r.floats))
 	n, _ := b.child.(LayerNode)
 	if n.leaving {
+		r.marked = true // the cells kept may have marks of solid
 		// The terminal draws its pictures, which can't leave with it.
 		r.leaving++
 		defer func() { r.leaving-- }()
@@ -730,16 +731,12 @@ func (r *renderer) paintLayer(i int, clip image.Rectangle, parent int) {
 		// Hide the blank cells before the layer's own effects, so that an
 		// effect such as a fade leaves them alone instead of filling them
 		// in. Hide them again after, for cells that an effect drew blank.
-		//
-		// If the layer is inside another transparent one, that one needs the
-		// marks of the opaque boxes too.
-		last := cutout{unmark: r.cutouts == 0}
 		if len(effects) > 0 {
-			effects = slices.Concat([]fx.Effect{cutout{}}, effects, []fx.Effect{last})
+			effects = slices.Concat([]fx.Effect{cutout{}}, effects, []fx.Effect{cutout{}})
 		} else {
-			effects = []fx.Effect{last}
+			effects = []fx.Effect{cutout{}}
 		}
-		r.cutouts++
+		r.marking++
 	}
 	if len(effects) > 0 {
 		r.paintEffects(r.firstKid(i), b.rect, area, n.t, effects, parent, from)
@@ -750,7 +747,7 @@ func (r *renderer) paintLayer(i int, clip image.Rectangle, parent int) {
 		r.paintMoves(mark)
 	}
 	if n.clear {
-		r.cutouts--
+		r.marking--
 	}
 	if r.selected(b) {
 		r.paintSelection(i, area)
@@ -840,12 +837,10 @@ func outside(s, r image.Rectangle) [4]image.Rectangle {
 // cutout hides the blank cells of a transparent layer, so that what
 // is beneath shows through them. It leaves those that [solid] marked. It runs
 // before and after the layer's own effects.
-type cutout struct {
-	unmark bool // remove the marks of solid, which nothing reads after this
-}
+type cutout struct{}
 
 // Apply implements [fx.Effect].
-func (e cutout) Apply(s *canvas.Surface, _ float64) {
+func (cutout) Apply(s *canvas.Surface, _ float64) {
 	r := s.Reach()
 	for y := r.Min.Y; y < r.Max.Y; y++ {
 		for x := r.Min.X; x < r.Max.X; x++ {
@@ -853,9 +848,6 @@ func (e cutout) Apply(s *canvas.Surface, _ float64) {
 			switch {
 			case c == nil:
 			case strings.HasPrefix(c.Link.Params, solidMark):
-				if e.unmark {
-					c.Link.Params = c.Link.Params[len(solidMark):]
-				}
 			case strings.HasPrefix(c.Link.Params, markPrefix): // a picture is there
 			case blankCell(c):
 				s.Hide(x, y)
@@ -865,10 +857,12 @@ func (e cutout) Apply(s *canvas.Surface, _ float64) {
 }
 
 // solid marks the cells of a [BoxNode.Opaque] box in a transparent layer, so
-// that [cutout] doesn't hide those that are blank. The mark is in the cells,
-// rather than kept by where they are, because the box may move on its way to
-// the layer, such as in a [Transition]. It is in their link, because effects
-// carry a cell's link along with it but don't otherwise read it.
+// that [cutout] doesn't hide those that are blank, or in a box in reverse video,
+// so that [reversed] leaves them alone. The mark is in the cells, rather than
+// kept by where they are, because the box may move on its way to the layer, such
+// as in a [Transition]. It is in their link, because effects carry a cell's link
+// along with it but don't otherwise read it. [unsolid] removes the marks once the
+// whole frame is drawn.
 type solid struct{}
 
 // solidMark starts the link params of a cell that [solid] marked. Params that
@@ -881,6 +875,16 @@ func (solid) Apply(s *canvas.Surface, _ float64) {
 		if !strings.HasPrefix(c.Link.Params, solidMark) {
 			c.Link.Params = solidMark + c.Link.Params
 		}
+	}
+}
+
+// unsolid removes the marks of [solid].
+type unsolid struct{}
+
+// Apply implements [fx.Effect].
+func (unsolid) Apply(s *canvas.Surface, _ float64) {
+	for _, c := range s.Cells() {
+		c.Link.Params = strings.TrimPrefix(c.Link.Params, solidMark)
 	}
 }
 

@@ -380,7 +380,9 @@ func (s *Stack) pill(it *item, st *Styles, lk *Look, focused bool) bloom.Child {
 	}
 	for _, b := range it.buttons {
 		b.Styles(lk.Action)
-		parts = append(parts, bloom.Fixed(1, nil), bloom.Auto(b))
+		// It's opaque, because on a pill in reverse video, it stands out only by
+		// not being reversed.
+		parts = append(parts, bloom.Fixed(1, nil), bloom.Auto(bloom.Box(lipgloss.NewStyle(), b).Opaque()))
 	}
 	if c := s.closer(it, st, lk, focused); c != nil {
 		parts = append(parts, c)

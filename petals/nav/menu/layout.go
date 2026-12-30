@@ -302,12 +302,12 @@ func (m *Model) row(l *level, r collection.Row) bloom.Child {
 		return style.Onto(s, fill)
 	}
 
-	lead := ""
 	leadStyle := style.Onto(pick(strong, st.Rows.LeadStyle, st.Rows.LeadBlurred), pick(r.Fill.GetReverse(), lipgloss.NewStyle(), r.Fill))
-	if lit {
-		lead = st.Rows.Lead
+	if w := ansi.StringWidth(st.Rows.Lead); w > 0 {
+		lead := bloom.Text(pick(lit, st.Rows.Lead, "")).Style(leadStyle).NoWrap()
+		// It's opaque, so that a fill in reverse video doesn't cover it.
+		cells = append(cells, bloom.Fixed(w, bloom.Box(lipgloss.NewStyle(), lead).Opaque()))
 	}
-	cell(ansi.StringWidth(st.Rows.Lead), lead, leadStyle)
 	cell(st.Rows.Pad, "", fill)
 
 	mark := ""

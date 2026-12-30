@@ -176,6 +176,21 @@ below`)
 	want(t, p.draw(), "above\n\nbelow")
 }
 
+// With 16 colors, a banner is in reverse video, and its × shows that the pointer
+// is on it only by not being reversed.
+func TestBannerCloseHover(t *testing.T) {
+	t.Parallel()
+
+	p := newPage(20, anim.Off, New("one").Look(Banner).Dismissible(true))
+	render := func() string { return p.ui.Render(p.w, 5, p.alerts[0]) }
+	idle := render()
+	x := strings.Index(ansi.Strip(idle), "×")
+	p.ui.Update(tea.MouseMotionMsg{X: x})
+	if hover := render(); hover == idle || !strings.Contains(hover, "\x1b[27") {
+		t.Errorf("the × looks the same under the pointer: %q", hover)
+	}
+}
+
 // The key that dismisses works only while the alert has the focus, and leaves
 // the focus on what comes next.
 func TestDismissKey(t *testing.T) {

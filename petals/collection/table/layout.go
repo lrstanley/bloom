@@ -262,7 +262,8 @@ func (m *Model[T]) gutter(st *Styles, r *collection.Row, e entry, fill lipgloss.
 			if fill.GetReverse() {
 				under = lipgloss.NewStyle()
 			}
-			lead = bloom.Text(rs.Lead).Style(style.Onto(pick(r.Focused, rs.LeadStyle, rs.LeadBlurred), under))
+			ls := style.Onto(pick(r.Focused, rs.LeadStyle, rs.LeadBlurred), under)
+			lead = bloom.Box(lipgloss.NewStyle(), bloom.Text(rs.Lead).Style(ls)).Opaque()
 		}
 		parts = append(parts, bloom.Fixed(w, lead))
 	}
@@ -314,7 +315,9 @@ func (m *Model[T]) cell(st *Styles, r *collection.Row, c *Cell[T], w int, fill l
 		if err := in.Err(); err != nil && in.ShowsErr() {
 			why = err.Error()
 		}
-		node := bloom.Column(bloom.Fixed(1, bloom.Box(box, in).On(m.cellHandlers(c)...)).Tooltip(why).TooltipOpen(why != ""))
+		// The input is opaque, so that it stands out from a fill in reverse video.
+		field := bloom.Box(lipgloss.NewStyle(), in).Opaque()
+		node := bloom.Column(bloom.Fixed(1, bloom.Box(box, field).On(m.cellHandlers(c)...)).Tooltip(why).TooltipOpen(why != ""))
 		if tree {
 			return m.treeCell(st, r, c, w, fill, ink, node)
 		}

@@ -7,7 +7,7 @@
 │  │ │ \x1b[2m▾ \x1b[3m-  5 keys\x1b[m                                             │
 │  │ │ │ \x1b[2m  \x1b[22;1mname\x1b[22;2;3m:\x1b[m api                                           │
 │  │ │ │ \x1b[2m  \x1b[22;1mimage\x1b[22;2;3m:\x1b[m ghcr.io/acme/api:1.4.2                       │
-│\x1b[1m▎\x1b[22;7m \x1b[2m│ │ │   \x1b[22mprivileged\x1b[2m:\x1b[m \x1b[7mfalse\x1b[m                                  \x1b[7m \x1b[m│
+│\x1b[1m▎\x1b[22;7m \x1b[2m│ │ │   \x1b[22mprivileged\x1b[2m:\x1b[22m false                                   \x1b[m│
 │  │ │ │ \x1b[2m  \x1b[22;1mcommand\x1b[22;2;3m:\x1b[m \x1b[2;3mnull\x1b[m                                       │
 │  │ │ │ \x1b[2m▸ \x1b[22;1mports\x1b[22;2;3m:  2 items\x1b[m                                     │
 │  │ │ \x1b[2m▸ \x1b[3m-\x1b[m \x1b[1mname\x1b[22;2;3m: \x1b[msidecar\x1b[2;3m …  4 keys\x1b[m                             │

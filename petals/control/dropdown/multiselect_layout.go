@@ -355,7 +355,8 @@ func (m *MultiSelect[T]) tags(picks []int, cut int, ink lipgloss.Style) []bloom.
 			line = append(line, bloom.Fixed(ansi.StringWidth(s), bloom.Text(s).NoWrap()))
 			w -= ansi.StringWidth(s)
 		}
-		line = append(line, bloom.Fixed(w, m.chips[o]))
+		// It's opaque, so that a tag stands out from a field in reverse video.
+		line = append(line, bloom.Fixed(w, bloom.Box(lipgloss.NewStyle(), m.chips[o]).Opaque()))
 	}
 	return line
 }
