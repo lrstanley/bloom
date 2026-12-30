@@ -36,6 +36,7 @@ import (
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/fig"
 	"bloomfx.dev/petals/media/picture"
+	"bloomfx.dev/petals/media/qr"
 	"bloomfx.dev/petals/nav"
 	"bloomfx.dev/petals/nav/accordion"
 	"bloomfx.dev/petals/nav/menu"
@@ -375,6 +376,10 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return fig.NewDisplay("12:48").Styles(fig.StylesFor(sc, fig.Segment, style.Success, style.Neutral))
 			},
+		},
+		"qr": {
+			func() bloom.Child { return qr.New("one") },
+			func(sc style.Scope) bloom.Child { return qr.New("one").Styles(qr.DefaultStyles(sc)) },
 		},
 		"picture": {
 			func() bloom.Child { return picture.New(nil).Alt("one").Caption("two") },

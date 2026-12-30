@@ -58,6 +58,8 @@
 //     large letters and digits, and text in FIGlet fonts.
 //   - [bloomfx.dev/petals/media/picture] shows images, with captions, as
 //     thumbnails, or in a viewer to zoom into, and reads them from files.
+//   - [bloomfx.dev/petals/media/qr] shows text as a QR code to scan, such as a
+//     link to open on a phone.
 //   - [bloomfx.dev/petals/help] shows the keys that work now.
 //
 // Every petal is drawn from [bloomfx.dev/bloom/style] roles, never from
