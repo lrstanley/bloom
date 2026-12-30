@@ -1,0 +1,67 @@
+// Copyright (c) Liam Stanley <liam@liam.sh>. All rights reserved. Use of
+// this source code is governed by the MIT license that can be found in
+// the LICENSE file.
+
+package chart
+
+import (
+	"testing"
+
+	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/style"
+	"getsteep.dev/steep/snapshot"
+)
+
+// The expected frames are steep snapshots in testdata. To write them again,
+// run the tests with UPDATE_SNAPSHOTS=true. Braille looks like a spinner to
+// snapshot, which must not replace it.
+
+func lines() []Series {
+	api, web, old := wave(60, 940, 0), wave(60, 410, 2), wave(60, 700, 4)
+	api.area = true
+	return []Series{NewSeries("api", api), NewSeries("web", web), NewSeries("last week", old)}
+}
+
+func TestPlotSnapshots(t *testing.T) {
+	t.Parallel()
+	for depth, tm := range terminals() {
+		for size, box := range map[string]bloom.Size{"wide": {W: 72, H: 16}, "narrow": {W: 30, H: 10}, "tiny": {W: 12, H: 4}} {
+			t.Run(depth+"-"+size, func(t *testing.T) {
+				t.Parallel()
+				p := NewPlot(lines()...).Titles("minutes", "requests/s")
+				p.aim = aim{by: aimKeys, at: hit{x: 20}}
+				snapshot.RequireEqual(t, tm.render(box.W, box.H, p), snapshot.WithSpinners(true))
+			})
+		}
+	}
+}
+
+func TestPointSnapshots(t *testing.T) {
+	t.Parallel()
+	for depth, tm := range terminals() {
+		t.Run(depth, func(t *testing.T) {
+			t.Parallel()
+			p := NewPlot(NewSeries("a", cloud(9, 2, 3)), NewSeries("b", cloud(9, 6, 4)),
+				NewSeries("c", cloud(9, 4, 7)).Tone(style.Danger), NewSeries("line", wave(9, 8, 1))).Reach(ReachNear)
+			p.aim = aim{by: aimKeys, at: hit{series: 1, index: 4}}
+			snapshot.RequireEqual(t, tm.render(60, 14, p), snapshot.WithSpinners(true))
+		})
+	}
+}
+
+func TestMarkerSnapshots(t *testing.T) {
+	t.Parallel()
+	for depth, tm := range terminals() {
+		for _, marker := range Markers() {
+			t.Run(depth+"-"+marker.String(), func(t *testing.T) {
+				t.Parallel()
+				left := NewPlot(lines()...).Marker(marker).Legend(LegendBottom)
+				left.front = 1
+				right := NewPlot(NewSeries("", bars{8, 5, -3, 2})).Marker(marker).
+					Axes(AxisX | AxisY | GridX | GridY)
+				snapshot.RequireEqual(t, tm.render(80, 12, bloom.Row(bloom.Fill(left), bloom.Fill(right)).Gap(2)),
+					snapshot.WithSpinners(true))
+			})
+		}
+	}
+}

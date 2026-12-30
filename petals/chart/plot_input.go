@@ -1,0 +1,221 @@
+// Copyright (c) Liam Stanley <liam@liam.sh>. All rights reserved. Use of
+// this source code is governed by the MIT license that can be found in
+// the LICENSE file.
+
+package chart
+
+import (
+	"math"
+	"slices"
+
+	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/bloom/on"
+	tea "charm.land/bubbletea/v2"
+)
+
+// near is how far from the pointer [ReachNear] finds data, in columns. A row
+// counts as two.
+const near = 4
+
+// find returns the hits that the plot's aim is on, one for each series at most.
+// It reuses out.
+func (m *Plot) find(out []hit) []hit {
+	d := &m.drawn
+	out = out[:0]
+	if m.aim.by == aimNone || m.reach >= ReachNone {
+		return out
+	}
+	var at [2]float64
+	if m.aim.by == aimPointer {
+		var ok bool
+		if at, ok = d.dotAt(m.aim.cell); !ok {
+			return out
+		}
+		// Later series are over earlier ones.
+		for i := len(d.area.hits) - 1; i >= 0 && m.reach == ReachNear; i-- {
+			if h := &d.area.hits[i]; h.boxed && d.inBox(h, at) {
+				return append(out, *h)
+			}
+		}
+	}
+	best, least := -1, math.Inf(1)
+	for i := range d.area.hits {
+		h := &d.area.hits[i]
+		if !d.inSight(h) {
+			continue
+		}
+		if dist := m.distance(h, at); dist < least {
+			best, least = i, dist
+		}
+	}
+	if best < 0 {
+		return out
+	}
+	first := d.area.hits[best]
+	if m.reach == ReachNear {
+		if m.aim.by == aimPointer && least > near {
+			return out
+		}
+		return append(out, first)
+	}
+	// The other series have a value here too if one is in the same column.
+	across := float64(d.area.Canvas.across)
+	for i := range d.area.hits {
+		h := &d.area.hits[i]
+		if !d.inSight(h) || math.Abs(h.at[0]-first.at[0]) >= across {
+			continue
+		}
+		j := slices.IndexFunc(out, func(o hit) bool { return o.series == h.series })
+		switch {
+		case j < 0:
+			out = append(out, *h)
+		case math.Abs(h.x-first.x) < math.Abs(out[j].x-first.x):
+			out[j] = *h
+		}
+	}
+	slices.SortFunc(out, func(a, b hit) int { return a.series - b.series })
+	return out
+}
+
+// distance returns how far h is from the plot's aim, which is at in dots if
+// it's the pointer. It's in columns, unless the aim is a value on the x-axis.
+func (m *Plot) distance(h *hit, at [2]float64) float64 {
+	c := m.drawn.area.Canvas
+	switch {
+	case m.reach == ReachColumn && m.aim.by == aimKeys:
+		return math.Abs(h.x - m.aim.at.x)
+	case m.reach == ReachColumn:
+		if h.boxed && h.box[0] <= at[0] && at[0] <= h.box[2] {
+			return 0
+		}
+		return math.Abs(h.at[0]-at[0]) / float64(c.across)
+	case m.aim.by == aimKeys:
+		if a := &m.aim.at; h.series == a.series && h.index == a.index {
+			return -1 // the same datum, wherever it is now
+		}
+		at = m.aim.at.at
+	}
+	return math.Hypot((h.at[0]-at[0])/float64(c.across), 2*(h.at[1]-at[1])/float64(c.down))
+}
+
+// before reports whether the keys get to a before b.
+func (m *Plot) before(a, b *hit) bool {
+	switch {
+	case a.x != b.x:
+		return a.x < b.x
+	case m.reach == ReachColumn:
+		return false
+	case a.series != b.series:
+		return a.series < b.series
+	}
+	return a.index < b.index
+}
+
+// step moves the crosshair to the next data, or to the ones before if back is
+// set. If far is set, it goes to the last or the first.
+func (m *Plot) step(back, far bool) tea.Cmd {
+	d := &m.drawn
+	var from, to *hit
+	if len(d.found) > 0 && !far {
+		from = &d.found[0]
+		if m.aim.by == aimKeys && m.reach == ReachColumn {
+			// The series can have different values in one column.
+			from = &m.aim.at
+		}
+	}
+	// Without a crosshair, next goes to the first and prev to the last.
+	last := back != far
+	for i := range d.area.hits {
+		h := &d.area.hits[i]
+		if !d.inSight(h) {
+			continue
+		}
+		if from != nil && (back && !m.before(h, from) || !back && !m.before(from, h)) {
+			continue
+		}
+		if to == nil || last && m.before(to, h) || !last && m.before(h, to) {
+			to = h
+		}
+	}
+	if to != nil {
+		m.aim = aim{by: aimKeys, at: *to}
+	}
+	return nil
+}
+
+// stepSeries brings the next named series to the front, or the one before it.
+// Past either end, none is. It goes on from the one under the pointer, and the
+// pointer has no say until it moves to another.
+func (m *Plot) stepSeries(by int) tea.Cmd {
+	n := len(m.series) + 1 // with none, which comes before the first
+	for i := (m.chosen() + 1 + by + n) % n; ; i = (i + by + n) % n {
+		if i == 0 || m.series[i-1].name != "" {
+			m.front, m.over = i-1, -1
+			return nil
+		}
+	}
+}
+
+// pick runs the plot's OnPick with hits.
+func (m *Plot) pick(hits []hit) tea.Cmd {
+	if m.onPick == nil || len(hits) == 0 {
+		return on.Pass
+	}
+	return m.onPick(m.data(hits))
+}
+
+// onMouse moves the crosshair with the pointer.
+func (m *Plot) onMouse(e on.Event) tea.Cmd {
+	if _, ok := e.Msg.(tea.MouseMotionMsg); ok && e.Inside {
+		m.aim = aim{by: aimPointer, cell: [2]int{e.X, e.Y}}
+	}
+	return on.Pass
+}
+
+func (m *Plot) onHover(over bool) tea.Cmd {
+	if !over && m.aim.by == aimPointer {
+		m.aim = aim{}
+	}
+	return nil
+}
+
+// onClick picks the data under the pointer. A tap has no motion before it, so
+// it moves the crosshair there first.
+func (m *Plot) onClick(e on.Event) tea.Cmd {
+	m.aim = aim{by: aimPointer, cell: [2]int{e.X, e.Y}}
+	if m.focus == nil {
+		m.focused = true
+	}
+	return m.pick(m.find(nil))
+}
+
+// handlers returns the plot's key handlers, for while it has focus.
+func (m *Plot) handlers() []key.Handler {
+	km := m.keys.Get()
+	step := func(b key.Binding, back, far bool) key.Handler {
+		return key.Do(b, func() tea.Cmd { return m.step(back, far) }).When(func() bool { return m.reach < ReachNone })
+	}
+	return []key.Handler{
+		step(km.Prev, true, false), step(km.Next, false, false),
+		step(km.First, true, true), step(km.Last, false, true),
+		key.Do(km.SeriesUp, func() tea.Cmd { return m.stepSeries(-1) }).When(m.legendary),
+		key.Do(km.SeriesDown, func() tea.Cmd { return m.stepSeries(1) }).When(m.legendary),
+		key.Do(km.Toggle, func() tea.Cmd { m.Show(m.chosen(), !m.Shown(m.chosen())); return nil }).
+			When(func() bool { return m.legendary() && m.chosen() >= 0 }),
+		key.Do(km.Pick, func() tea.Cmd { return m.pick(m.drawn.found) }).
+			When(func() bool { return m.onPick != nil && len(m.drawn.found) > 0 }),
+		key.Do(km.Clear, func() tea.Cmd { m.aim, m.front = aim{}, -1; return nil }).
+			When(func() bool { return m.aim.by != aimNone || m.front >= 0 }),
+	}
+}
+
+// HandleKey handles the keys of the plot's [PlotKeyMap] while it has focus, as
+// [key.Run] does. It reports whether it used k, so that the owner can handle
+// the keys it didn't use. It's for a program that routes keys itself rather
+// than with [bloom.Root.Update].
+func (m *Plot) HandleKey(k tea.KeyPressMsg) (tea.Cmd, bool) {
+	if !m.Focused() {
+		return nil, false
+	}
+	return key.Run(k, m.handlers()...)
+}

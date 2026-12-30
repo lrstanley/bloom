@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/chart"
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/files"
 	"bloomfx.dev/petals/collection/kv"
@@ -380,6 +381,12 @@ func looks() map[string]look {
 		"qr": {
 			func() bloom.Child { return qr.New("one") },
 			func(sc style.Scope) bloom.Child { return qr.New("one").Styles(qr.DefaultStyles(sc)) },
+		},
+		"plot": {
+			func() bloom.Child { return chart.NewPlot().Marker(chart.HalfBlock) },
+			func(sc style.Scope) bloom.Child {
+				return chart.NewPlot().Styles(chart.PlotStylesFor(sc, chart.HalfBlock))
+			},
 		},
 		"picture": {
 			func() bloom.Child { return picture.New(nil).Alt("one").Caption("two") },

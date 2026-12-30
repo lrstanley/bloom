@@ -75,7 +75,7 @@ type ColorFunc func(done, at float64) color.Color
 // colors can't be mixed, for example the terminal's 16, each place takes the
 // nearest of colors.
 func Gradient(colors ...color.Color) ColorFunc {
-	along := gradient(colors)
+	along := blend.Along(colors)
 	return func(done, at float64) color.Color {
 		if done <= 0 {
 			return along(0)
@@ -89,25 +89,8 @@ func Gradient(colors ...color.Color) ColorFunc {
 // only once everything is done. Use it, for example, for a gauge that runs
 // from cool to hot.
 func GradientAcross(colors ...color.Color) ColorFunc {
-	along := gradient(colors)
+	along := blend.Along(colors)
 	return func(_, at float64) color.Color { return along(at) }
-}
-
-// gradient returns a function that gives the color at u along colors, where
-// u goes from 0 to 1. The color is mixed from those on either side of u, or
-// is the nearest of colors where they can't be mixed.
-func gradient(colors []color.Color) func(u float64) color.Color {
-	n := len(colors)
-	mixed := blend.Mixable(colors...)
-	return func(u float64) color.Color {
-		switch n {
-		case 0:
-			return nil
-		case 1:
-			return colors[0]
-		}
-		return blend.At(colors, mixed, min(max(u, 0), 1)*float64(n-1))
-	}
 }
 
 // Thresholds colors the whole fill by how much is done. Use it for something

@@ -1,0 +1,112 @@
+// Copyright (c) Liam Stanley <liam@liam.sh>. All rights reserved. Use of
+// this source code is governed by the MIT license that can be found in
+// the LICENSE file.
+
+package chart
+
+import (
+	"bloomfx.dev/bloom/style"
+	"charm.land/lipgloss/v2"
+)
+
+// PlotStyles is how a [Plot] looks. Get one from [DefaultPlotStyles] or
+// [PlotStylesFor].
+//
+// To change the marker of every chart in a program, for example for a font
+// without braille, give its theme an option:
+//
+//	style.WithStyles(func(_ style.Scope, st *chart.PlotStyles) { st.Marker = chart.Quadrant })
+type PlotStyles struct {
+	// Marker is how the marks are drawn.
+	Marker Marker
+
+	// Series are the pens of the series, in order. If there are more series,
+	// they start over. Tones are the pens of series with a [Series.Tone], by
+	// tone.
+	Series, Tones []Pen
+	// Faded is the pen of the other series while one is brought to the front
+	// in the legend. Their dashes and shapes stay.
+	Faded Pen
+
+	// Axis draws the lines of the axes and their ticks, and AxisFocused while
+	// the plot has focus. Label draws the labels of the ticks, and Title those
+	// of the axes. Grid draws the lines across the plot.
+	Axis, AxisFocused, Label, Title, Grid lipgloss.Style
+	// Cross draws the line through the data under the pointer. Point is the
+	// glyph on each of them, in the color of its series. Data that has a [Shape]
+	// of its own keeps that, in reverse video. If Point is "", nothing marks
+	// them.
+	Cross lipgloss.Style
+	Point string
+
+	// Legend draws the names in the legend. LegendFront is for the one brought
+	// to the front, and LegendHidden for those of hidden series. LegendGap is
+	// how many cells are between them.
+	Legend, LegendFront, LegendHidden lipgloss.Style
+	LegendGap                         int
+
+	// Tip is the box with the data under the pointer. TipTitle draws its first
+	// line, TipName the names of the series, and TipValue the values.
+	Tip, TipTitle, TipName, TipValue lipgloss.Style
+
+	// Empty draws the text of a plot without data.
+	Empty lipgloss.Style
+}
+
+// DefaultPlotStyles returns the styles of a plot in [Braille], for drawing on
+// sc.
+func DefaultPlotStyles(sc style.Scope) PlotStyles { return PlotStylesFor(sc, Braille) }
+
+// PlotStylesFor returns the styles of a plot whose marks are drawn with
+// marker, for drawing on sc. See [SeriesPens] for the colors of the series.
+func PlotStylesFor(sc style.Scope, marker Marker) PlotStyles {
+	tones := make([]Pen, 0, len(style.Tones()))
+	for _, t := range style.Tones() {
+		tones = append(tones, PenFor(sc, t))
+	}
+	faded := sc.Line().GetForeground()
+	if !style.HasColor(faded) {
+		faded = nil
+	}
+	tip := sc.On(style.Overlay)
+	return PlotStyles{
+		Marker:       marker,
+		Series:       SeriesPens(sc),
+		Tones:        tones,
+		Faded:        Pen{Color: faded, Fill: faded},
+		Axis:         sc.LineStrong(),
+		AxisFocused:  sc.ToneText(style.Primary),
+		Label:        sc.Muted(),
+		Title:        sc.Muted(),
+		Grid:         sc.Line(),
+		Cross:        sc.LineStrong(),
+		Point:        "●",
+		Legend:       sc.Text(),
+		LegendFront:  style.Focused(sc.Text()),
+		LegendHidden: sc.Subtle().Strikethrough(true),
+		LegendGap:    2,
+		Tip:          tip.Box(style.Idle).Padding(0, 1),
+		TipTitle:     tip.Muted(),
+		TipName:      tip.Text(),
+		TipValue:     tip.Text().Bold(true),
+		Empty:        sc.Subtle(),
+	}
+}
+
+// pen returns the pen of series i.
+func (st *PlotStyles) pen(i int, s *Series) Pen {
+	var pen Pen
+	if len(st.Series) > 0 {
+		pen = st.Series[i%len(st.Series)]
+	}
+	if s.toned && int(s.tone) < len(st.Tones) {
+		// Two series can have the same tone, and without colors, all of them look
+		// the same. The shape of its place tells it apart, and there the dash too.
+		shape, dash := pen.Shape, pen.Dash
+		if pen = st.Tones[s.tone]; pen.Color == nil {
+			pen.Dash = dash
+		}
+		pen.Shape = shape
+	}
+	return pen
+}

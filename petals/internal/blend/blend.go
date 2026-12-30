@@ -56,6 +56,23 @@ func At(stops []color.Color, mixed bool, pos float64) color.Color {
 	return Mix(stops[i], stops[i+1], pos-float64(i))
 }
 
+// Along returns a function that gives the color at u along colors, where u
+// goes from 0 to 1. The color is mixed from those on either side of u, or is
+// the nearest of colors if they can't be mixed. It's nil if there are none.
+func Along(colors []color.Color) func(u float64) color.Color {
+	n := len(colors)
+	mixed := Mixable(colors...)
+	return func(u float64) color.Color {
+		switch n {
+		case 0:
+			return nil
+		case 1:
+			return colors[0]
+		}
+		return At(colors, mixed, min(max(u, 0), 1)*float64(n-1))
+	}
+}
+
 // Smoothstep eases k in and out, after limiting it to between 0 and 1.
 func Smoothstep(k float64) float64 {
 	k = min(max(k, 0), 1)

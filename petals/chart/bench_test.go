@@ -1,0 +1,38 @@
+// Copyright (c) Liam Stanley <liam@liam.sh>. All rights reserved. Use of
+// this source code is governed by the MIT license that can be found in
+// the LICENSE file.
+
+package chart
+
+import (
+	"strconv"
+	"testing"
+
+	"bloomfx.dev/bloom"
+)
+
+// BenchmarkPlot measures drawing a plot of three series with more and more
+// values. The ones called still draw the same frame again, and the others
+// a crosshair that moves.
+func BenchmarkPlot(b *testing.B) {
+	for _, n := range []int{100, 10_000, 100_000} {
+		api, web, old := wave(n, 940, 0), wave(n, 410, 2), wave(n, 700, 4)
+		p := NewPlot(NewSeries("api", api), NewSeries("web", web), NewSeries("old", old))
+		r := bloom.New()
+		b.Run("still/"+strconv.Itoa(n), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(120, 30, p)
+			}
+		})
+		b.Run("move/"+strconv.Itoa(n), func(b *testing.B) {
+			b.ReportAllocs()
+			i := 0
+			for b.Loop() {
+				p.aim = aim{by: aimPointer, cell: [2]int{10 + i%100, 5}}
+				r.Render(120, 30, p)
+				i++
+			}
+		})
+	}
+}
