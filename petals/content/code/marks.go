@@ -200,7 +200,7 @@ func (v *View) marks(line int, text string) []bloom.Mark {
 		}
 	}
 
-	for _, r := range v.selected {
+	for _, r := range v.selectedOn(line) {
 		if from, to, _, ok := onLine(r, line, n); ok {
 			put(from, to, isSelected)
 		}

@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+
+	"bloomfx.dev/bloom"
 )
 
 // edits are the keys pressed in a text, and what they leave. Neovim does the same for
@@ -289,5 +291,36 @@ func TestScroll(t *testing.T) {
 				t.Errorf("%d lines are left after those down to %d are gone", p.e.Buffer().Len(), top)
 			}
 		}
+	}
+}
+
+// TestBlockShown checks that what a block shows as selected is what it works on.
+func TestBlockShown(t *testing.T) {
+	t.Parallel()
+	for _, keys := range []string{"<ctrl+v>jjl", "<ctrl+v>jj$", "jjl<ctrl+v>kk", "<ctrl+v>jjlo", "<ctrl+v>jjl<esc>"} {
+		t.Run(keys, func(t *testing.T) {
+			t.Parallel()
+			p := newPage(t, "a‸bcd\n\n\tx\nabcd").press(keys)
+			got := p.draw()
+			var rs []bloom.Range
+			if p.k.mode.visual() {
+				rs = p.k.selected(p.e)
+			}
+			p.e.View().Selected(rs...)
+			if want := p.draw(); got != want {
+				t.Errorf("got\n%q\nwant\n%q", got, want)
+			}
+		})
+	}
+}
+
+// TestBlockCut checks a block whose first line a program takes away.
+func TestBlockCut(t *testing.T) {
+	t.Parallel()
+	p := newPage(t, "one\ntwo\nthree\nfour\n‸five").press("<ctrl+v>kkkk")
+	p.e.Edit(bloom.Edit{From: pos{Line: 1, Col: 3}, To: pos{Line: 4, Col: 4}})
+	p.draw()
+	if got, want := p.press("Ix<esc>").e.Buffer().String(), "xone\nxtwo"; got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }

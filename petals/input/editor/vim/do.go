@@ -493,17 +493,21 @@ func mapValid(fn func(r rune) rune, s string) string {
 //nolint:gocognit,funlen // It's a list of the keys.
 func (k *Keys) visual(e *editor.Editor, c *command) (tea.Cmd, bool) {
 	t := text{e.Buffer()}
-	rs := k.selected(e)
 	lines := k.mode == VisualLine
-	if lines {
-		rs[0].Head = t.end(rs[0].Head.Line - 1)
+	// Only what works on the text needs these, as a block has one for each line.
+	selected := func() []bloom.Range {
+		rs := k.selected(e)
+		if lines {
+			rs[0].Head = t.end(rs[0].Head.Line - 1)
+		}
+		return rs
 	}
 	apply := func(op string, whole bool) tea.Cmd {
 		if e.IsReadOnly() && op != "y" {
 			return nil
 		}
 		c.op = op
-		mode := k.mode
+		mode, rs := k.mode, selected()
 		k.leaveVisual(e)
 		k.settle(e, k.was.anchor) // undoing it goes back to there
 		var cmd tea.Cmd
@@ -560,12 +564,13 @@ func (k *Keys) visual(e *editor.Editor, c *command) (tea.Cmd, bool) {
 	case "~", "g~":
 		return apply("g~", false), true
 	case "J", "gJ":
-		from, to := min(k.anchor.Line, k.head(e).Line), max(k.anchor.Line, k.head(e).Line)
+		from, to := k.span(e)
 		k.leaveVisual(e)
 		e.JoinLines(from, to, c.key == "J")
 		k.settle(e, k.head(e))
 	case "r":
-		var edits []bloom.Edit
+		rs := selected()
+		edits := make([]bloom.Edit, 0, len(rs))
 		for _, r := range rs {
 			s := mapValid(func(q rune) rune {
 				if q == '\n' {
@@ -589,6 +594,7 @@ func (k *Keys) visual(e *editor.Editor, c *command) (tea.Cmd, bool) {
 			if c.reg = 0; c.key == "P" {
 				c.reg = '_'
 			}
+			rs := selected()
 			at := rs[0].Anchor
 			end := rs[len(rs)-1].Head
 			atEnd := end == t.end(end.Line) && end.Col > 0
@@ -621,7 +627,7 @@ func (k *Keys) visual(e *editor.Editor, c *command) (tea.Cmd, bool) {
 			return nil, true
 		}
 		left, right := k.columns(e)
-		first, last := rs[0].Anchor.Line, rs[len(rs)-1].Head.Line
+		first, last := k.span(e)
 		k.leaveVisual(e)
 		k.open(e)
 		k.insert.end = c.key == "A"

@@ -395,7 +395,7 @@ func (v *View) lineEnd(line, width int) string {
 			width -= n
 		}
 	}
-	for _, r := range v.selected {
+	for _, r := range v.selectedOn(line) {
 		if _, _, past, ok := onLine(r, line, len(v.buf.Text(line))); ok && past && v.space != AllWhitespace {
 			out.WriteString(draw(" ", st.Selection)) // the end of the line is selected too
 			width--

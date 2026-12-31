@@ -343,6 +343,10 @@ func (k *Keys) show(e *editor.Editor) {
 		e.View().Selected()
 		return
 	}
+	if k.mode == VisualBlock {
+		e.View().SelectedOn(k.block(e))
+		return
+	}
 	e.View().Selected(k.selected(e)...)
 }
 
@@ -359,19 +363,10 @@ func (k *Keys) selected(e *editor.Editor) []bloom.Range {
 		_, last := folded(e, b.Line)
 		return []bloom.Range{{Anchor: pos{Line: first}, Head: pos{Line: last + 1}}}
 	case VisualBlock:
-		left, right := k.columns(e)
-		var out []bloom.Range
-		for l := a.Line; l <= b.Line; l++ {
-			from, to := t.AtColumn(l, left), t.end(l)
-			if right != endGoal {
-				if to = t.AtColumn(l, right); to != t.end(l) {
-					to = t.Next(to)
-				}
-			}
-			if t.Column(from) < left { // the line is shorter
-				from = to
-			}
-			out = append(out, bloom.Range{Anchor: from, Head: to})
+		first, last := k.span(e)
+		on, out := k.block(e), make([]bloom.Range, 0, last-first+1)
+		for l := first; l <= last; l++ {
+			out = append(out, on(l)...)
 		}
 		return out
 	case Normal, Insert, Replace, Visual:
@@ -380,6 +375,36 @@ func (k *Keys) selected(e *editor.Editor) []bloom.Range {
 		return []bloom.Range{{Anchor: a, Head: to}}
 	}
 	return []bloom.Range{{Anchor: a, Head: t.Next(t.end(b.Line))}} // after $, with the line's end
+}
+
+// span returns the first line of what the visual mode selects, and the last.
+func (k *Keys) span(e *editor.Editor) (first, last int) {
+	// The anchor can be past the end, if a program took lines away.
+	a, b := e.Buffer().Clamp(k.anchor).Line, k.head(e).Line
+	return min(a, b), max(a, b)
+}
+
+// block returns what a block selects on a line: one range, or none outside of it.
+func (k *Keys) block(e *editor.Editor) func(line int) []bloom.Range {
+	t := text{e.Buffer()}
+	first, last := k.span(e)
+	left, right := k.columns(e)
+	return func(line int) []bloom.Range {
+		if line < first || line > last {
+			return nil
+		}
+		end := t.end(line)
+		from, to := t.AtColumn(line, left), end
+		if right != endGoal {
+			if to = t.AtColumn(line, right); to != end {
+				to = t.Next(to)
+			}
+		}
+		if t.Column(from) < left { // the line is shorter
+			from = to
+		}
+		return []bloom.Range{{Anchor: from, Head: to}}
+	}
 }
 
 // columns returns the first column of a block and the last.

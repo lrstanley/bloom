@@ -83,7 +83,7 @@ type View struct {
 	focused bool
 
 	find     finder
-	selected []bloom.Range
+	selected func(line int) []bloom.Range // nil for none
 	flash    []bloom.Range
 	flashes  int
 	driver   func(frame func() *bloom.Frame) []key.Handler
@@ -480,8 +480,25 @@ func (v *View) CursorShape(shape tea.CursorShape) *View {
 
 // Selected draws ranges of the text as selected, besides the [View.Selection]. Use it
 // for an editor that can select more than one, or for a moment, to show what was
-// copied.
-func (v *View) Selected(rs ...bloom.Range) *View { v.selected = slices.Clone(rs); return v }
+// copied. It replaces what [View.SelectedOn] set.
+func (v *View) Selected(rs ...bloom.Range) *View {
+	rs = slices.Clone(rs)
+	return v.SelectedOn(func(int) []bloom.Range { return rs })
+}
+
+// SelectedOn is [View.Selected] for when there can be a great many ranges, such as one
+// for each line of a long text. fn returns those on a line, counted from 0, and only
+// runs for the lines that are drawn. What's outside of the line isn't drawn, and the
+// view doesn't change the slice. A nil fn removes them.
+func (v *View) SelectedOn(fn func(line int) []bloom.Range) *View { v.selected = fn; return v }
+
+// selectedOn returns the ranges that can be on a line.
+func (v *View) selectedOn(line int) []bloom.Range {
+	if v.selected == nil {
+		return nil
+	}
+	return v.selected(line)
+}
 
 // flashFor is how long [View.Flash] shows something.
 const flashFor = 180 * time.Millisecond

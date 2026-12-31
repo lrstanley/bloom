@@ -353,3 +353,39 @@ func TestNeedle(t *testing.T) {
 		}
 	}
 }
+
+func TestSelectedOn(t *testing.T) {
+	t.Parallel()
+	const lines = 1000
+	p := newPage(terminals()["truecolor"], 40, 10, strings.Repeat("some text\n", lines))
+	plain := p.draw()
+	on := func(line int) bloom.Range {
+		return bloom.Range{Anchor: bloom.Pos{Line: line, Col: 2}, Head: bloom.Pos{Line: line, Col: 6}}
+	}
+	all := make([]bloom.Range, 0, lines)
+	for l := range lines {
+		all = append(all, on(l))
+	}
+	p.v.Selected(all...)
+	want := p.draw()
+	if want == plain {
+		t.Fatal("the ranges aren't drawn")
+	}
+
+	asked := map[int]bool{}
+	p.v.SelectedOn(func(line int) []bloom.Range {
+		asked[line] = true
+		return []bloom.Range{on(line)}
+	})
+	if got := p.draw(); got != want {
+		t.Errorf("got\n%s\nwant what Selected draws:\n%s", got, want)
+	}
+	if len(asked) == 0 || len(asked) > 20 {
+		t.Errorf("asked for %d lines, want only those in sight", len(asked))
+	}
+
+	p.v.SelectedOn(nil)
+	if got := p.draw(); got != plain {
+		t.Errorf("the ranges are still drawn:\n%s", got)
+	}
+}
