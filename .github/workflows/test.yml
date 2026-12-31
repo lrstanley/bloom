@@ -4,15 +4,28 @@ on:
   pull_request:
     branches: [master, v2-exp]
     paths-ignore: [".gitignore", "**/*.md", ".github/ISSUE_TEMPLATE/**"]
-    types: [opened, edited, reopened, synchronize, unlocked]
   push:
     branches: [master, v2-exp]
     paths-ignore: [".gitignore", "**/*.md", ".github/ISSUE_TEMPLATE/**"]
 
+# a new push to a pull request replaces the run of the last one. each push to a branch keeps its own.
+concurrency:
+  group: test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  # each part runs its tests once, see Taskfile.yaml. test-nightly.yml runs them several times over.
   go-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [root, petals, examples]
     uses: lrstanley/.github/.github/workflows/lang-go-test-matrix.yml@master
-    with: { num-minor: 1, num-patch: 1 }
+    with:
+      num-minor: 1
+      num-patch: 1
+      task: test:${{ matrix.part }}
+      timeout-minutes: 20
   go-lint:
     uses: lrstanley/.github/.github/workflows/lang-go-lint.yml@master
     secrets: inherit

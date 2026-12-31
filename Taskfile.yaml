@@ -2,7 +2,8 @@
 version: "3"
 
 vars:
-  MODULES: [".", petals, petals/content/data/yaml, petals/content/code/syntax/chroma, petals/content/code/syntax/glint, petals/content/code/syntax/crayon, _examples]
+  PETALS: [petals, petals/content/data/yaml, petals/content/code/syntax/chroma, petals/content/code/syntax/glint, petals/content/code/syntax/crayon]
+  MODULES: { ref: 'concat (list ".") .PETALS (list "_examples")' }
   MODRELEASE: github.com/lrstanley/x/cmd/modrelease@latest
 
 method: timestamp
@@ -33,15 +34,41 @@ tasks:
       - for: { var: MODULES, as: MODULE }
         cmd: cd {{.MODULE}} && go get -u -t ./... && go mod tidy
       - cd docs && bunx npm-check-updates -u && bun install
-  # CI runs this too, through lrstanley/.github's go test workflow, which stops
-  # it after 15 minutes. The examples' tours are slow, so they run only once.
+  # CI runs this every night, see .github/workflows/test-nightly.yml. The examples' tours are slow, so they run only once.
+  #
+  # -short leaves out the few tests that take minutes with the race detector, which test:slow runs without it.
   test:
     desc: run tests with the race detector, several times over (the examples once)
-    env:
+    env: &race
       GORACE: exitcode=1 halt_on_error=1
     cmds:
       - for: { var: MODULES, as: MODULE }
-        cmd: cd {{.MODULE}} && go test -v -race -timeout 3m -count {{if eq .MODULE "_examples"}}1{{else}}3{{end}} -cpu 1,4 {{default "./..." .CLI_ARGS}}
+        cmd: cd {{.MODULE}} && go test -race -short -timeout 20m -count {{if eq .MODULE "_examples"}}1{{else}}3{{end}} -cpu 1,4 {{default "./..." .CLI_ARGS}}
+      - task: test:slow
+  # CI runs these three at once for each push and pull request, see .github/workflows/test.yml.
+  test:root:
+    desc: run the tests of the root module once, with the race detector
+    env: *race
+    cmds:
+      - go test -race -short -timeout 10m -count 1 -cpu 4 ./...
+  test:petals:
+    desc: run the tests of the petals once, with the race detector
+    env: *race
+    cmds:
+      - for: { var: PETALS, as: MODULE }
+        cmd: cd {{.MODULE}} && go test -race -short -timeout 10m -count 1 -cpu 4 ./...
+      - task: test:slow
+  test:examples:
+    desc: run the tours of the examples once, with the race detector
+    dir: _examples
+    env: *race
+    cmds:
+      - go test -race -short -timeout 10m -count 1 -cpu 4 ./...
+  test:slow:
+    desc: run the packages with tests that -short leaves out, without the race detector
+    dir: petals
+    cmds:
+      - go test -timeout 10m -count 1 ./content/code/lang ./input/editor/lsp
   # run with --github-release and --highlights, so the GitHub release is created with notes. first run the plan, and
   # read the changelog it prints. then write the highlights file, outside the repo so it isn't committed: a short
   # summary of the notable changes. modrelease adds the changelog and the go get instructions itself, so don't repeat

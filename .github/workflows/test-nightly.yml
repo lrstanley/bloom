@@ -1,0 +1,18 @@
+name: test-nightly
+
+# runs the tests several times over, on one CPU and on four, to find those that only fail now and then. that takes too
+# long for each push, which test.yml runs them once for.
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  go-test:
+    uses: lrstanley/.github/.github/workflows/lang-go-test-matrix.yml@master
+    with:
+      num-minor: 1
+      num-patch: 1
+      task: test
+      timeout-minutes: 60
