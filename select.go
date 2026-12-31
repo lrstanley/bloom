@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/bloom/internal/textfit"
 	"bloomfx.dev/bloom/internal/textsel"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -207,8 +208,11 @@ type Span struct {
 // Without WithSelectionStyle, selected cells get a background between the
 // terminal's default background and foreground. They keep their own
 // foregrounds where those can be read on it.
-func WithSelectionStyle(style lipgloss.Style) Option {
-	return func(c *config) { c.selStyle, c.selStyled = style, true }
+//
+// Where there are no colors, because the terminal or the theme has none,
+// selected cells are reversed, unless the style has attributes.
+func WithSelectionStyle(st lipgloss.Style) Option {
+	return func(c *config) { c.selStyle, c.selStyled = st, true }
 }
 
 // WithWordChars sets which characters, besides letters and digits, a double
@@ -401,22 +405,23 @@ type selRange struct {
 
 // cellStyle returns the colors and attributes of a Lip Gloss style as a
 // cell style.
-func cellStyle(style lipgloss.Style) uv.Style {
+func cellStyle(look lipgloss.Style) uv.Style {
 	var s uv.Style
-	s.Fg, s.Bg = colorOf(style.GetForeground()), colorOf(style.GetBackground())
+	s.Fg, s.Bg = colorOf(look.GetForeground()), colorOf(look.GetBackground())
 	attr := func(on bool, a uint8) {
 		if on {
 			s.Attrs |= a
 		}
 	}
-	attr(style.GetBold(), uv.AttrBold)
-	attr(style.GetItalic(), uv.AttrItalic)
-	attr(style.GetFaint(), uv.AttrFaint)
-	attr(style.GetStrikethrough(), uv.AttrStrikethrough)
-	attr(style.GetBlink(), uv.AttrBlink)
-	attr(style.GetReverse(), uv.AttrReverse)
-	if style.GetUnderline() {
-		s.Underline = uv.UnderlineSingle
+	attr(look.GetBold(), uv.AttrBold)
+	attr(look.GetItalic(), uv.AttrItalic)
+	attr(look.GetFaint(), uv.AttrFaint)
+	attr(look.GetStrikethrough(), uv.AttrStrikethrough)
+	attr(look.GetBlink(), uv.AttrBlink)
+	attr(look.GetReverse(), uv.AttrReverse)
+	if look.GetUnderline() {
+		s.Underline = look.GetUnderlineStyle()
+		s.UnderlineColor = colorOf(look.GetUnderlineColor())
 	}
 	return s
 }
@@ -912,8 +917,20 @@ func (r *renderer) paintSelection(i int, clip image.Rectangle) {
 	var rev uint64
 	for k := g.a; k <= g.b; k++ {
 		rev += r.leaves[k].rev
+		if vp := r.leaves[k].vp; vp != nil {
+			rev += tabRev(vp.view.buf)
+		}
 	}
 	r.ops = append(r.ops, op{kind: opSelect, rect: b.rect, clip: vis, sel: g, t: r.flashT, rev: rev})
+}
+
+// tabRev returns what the width of the tabs adds to the revision of an op. They
+// move the cells of a position as an edit does.
+func tabRev(b *Buffer) uint64 {
+	if b == nil {
+		return 0
+	}
+	return uint64(b.TabWidth()) << 48 //nolint:gosec // It's at most 16.
 }
 
 // settle finds the selection in the leaves noted. It keeps the range found,
@@ -962,6 +979,8 @@ func (r *renderer) selectAll(s *selection, vis image.Rectangle) bool {
 
 // executeSelect draws the selection over the cells of t that it covers.
 func (r *renderer) executeSelect(o *op, t target) {
+	th := r.theme.Theme() // nil without a Root
+	r.selPaint.NoColor = r.images.Depth == style.DepthNone || th != nil && th.Depth() == style.DepthNone
 	if o.t < 0 {
 		r.eachSelected(o, func(p image.Point) {
 			if c := t.c.CellAt(p.X-t.origin.X, p.Y-t.origin.Y); c != nil {
@@ -1392,11 +1411,13 @@ func (r *renderer) addHeld(h heldLeaf, rect, vis image.Rectangle) {
 		t = r.heldFlashT
 	}
 	var buf *Buffer
+	rev := h.leaf.rev
 	if h.leaf.vp != nil {
 		buf = h.leaf.vp.view.buf
+		rev += tabRev(buf)
 	}
 	r.ops = append(r.ops, op{
-		kind: opSelect, rect: rect, clip: vis, held: len(r.helds), t: t, rev: h.leaf.rev, buf: buf,
+		kind: opSelect, rect: rect, clip: vis, held: len(r.helds), t: t, rev: rev, buf: buf,
 		sel: selRange{qa: rg.From(), qb: rg.To(), show: true},
 	})
 }

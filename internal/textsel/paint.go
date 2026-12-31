@@ -51,14 +51,18 @@ func NewStyle(c uv.Style, set bool) Style {
 // colors of the terminal from an env, and mix colors with a mixer.
 type Painter struct {
 	Style Style
-	memo  readMemo
+	// NoColor is set for a terminal without colors. Selected cells are then
+	// reversed, unless Style has attributes that tell them apart.
+	NoColor bool
+	memo    readMemo
 }
 
 // Highlight draws cell c as selected.
 func (p *Painter) Highlight(c *uv.Cell, env *canvas.Env, mixer *canvas.Mixer) {
 	s := &p.Style
 	c.Style.Attrs &^= uv.AttrReverse
-	if s.Reverse && s.Fg == nil && s.Bg == nil {
+	bare := p.NoColor && s.Attrs == 0 && !s.Underline
+	if bare || s.Reverse && s.Fg == nil && s.Bg == nil {
 		c.Style.Attrs |= uv.AttrReverse | s.Attrs
 		return
 	}

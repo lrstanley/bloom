@@ -15,16 +15,19 @@ import (
 )
 
 // Overlay is a style drawn over part of a row, such as a mark or the style
-// of its line. SGR is the escape sequence that sets the style.
+// of its line. SGR is the escape sequence that sets the style. Text, if it
+// isn't "", is drawn in place of the characters, cut or padded with spaces to
+// the cells they take.
 type Overlay struct {
 	Start, End int // cells of the line, End exclusive; bytes as given to [MarkCells]
-	SGR        string
+	SGR, Text  string
 }
 
 // MarkCells converts marks from bytes of a line's text to the cells they
 // cover, and appends them to dst in order. The bytes are those of the text
 // of line s, as [PlainText] returns it. MarkCells drops marks that cover no
-// cells or set no style, and marks that overlap one before them.
+// cells, or neither set a style nor hold a text, and marks that overlap one
+// before them.
 func MarkCells(s string, method ansi.Method, marks, dst []Overlay) []Overlay {
 	// Collect the marks to draw, still in bytes. They do not overlap, so
 	// each glyph is in at most one of them. Walking the marks and the glyphs
@@ -36,7 +39,7 @@ func MarkCells(s string, method ansi.Method, marks, dst []Overlay) []Overlay {
 		if m.End <= m.Start || (len(dst) > at && m.Start < dst[len(dst)-1].End) {
 			continue
 		}
-		if m.SGR != "" {
+		if m.SGR != "" || m.Text != "" {
 			dst = append(dst, *m)
 		}
 	}
@@ -54,10 +57,10 @@ func MarkCells(s string, method ansi.Method, marks, dst []Overlay) []Overlay {
 	for sc.next() != glyphEnd {
 		b := plain
 		switch {
-		case sc.tabFirst:
-			plain++
-		case sc.tab:
-			b = plain - 1
+		case sc.first:
+			plain += len(sc.raw)
+		case sc.part:
+			b = plain - len(sc.raw)
 		default:
 			plain += len(sc.g)
 		}
@@ -89,15 +92,18 @@ func MarkCells(s string, method ansi.Method, marks, dst []Overlay) []Overlay {
 //   - Line is a style drawn under the text's own styles, across the whole
 //     row. The row is padded with spaces to fill Fill cells.
 //   - Marks are drawn over the cells they cover.
+//   - Special is a style drawn over what stands in for the characters of a
+//     literal line that can't be shown.
 //   - Pens keeps the escape sequences of the text's styles. These are needed
 //     because the text's style is drawn again over Line after each style
 //     sequence in the text.
 type RowStyle struct {
-	Line  string
-	Marks []Overlay
-	Fill  int
-	Pens  *SGRs
-	Pass  bool // keep the commands that [escape.PassThrough] keeps
+	Line    string
+	Marks   []Overlay
+	Special string
+	Fill    int
+	Pens    *SGRs
+	Pass    bool // keep the commands that [escape.PassThrough] keeps
 }
 
 // SGRs keeps the escape sequences of the styles that text was drawn in.
@@ -185,7 +191,7 @@ func cutRow(s string, from checkpoint, flags int32, method ansi.Method, a, b int
 	}
 	p := ansi.GetParser()
 	defer ansi.PutParser(p)
-	w := rowWriter{sc: from.scanner(s, method, p), line: st.Line, marks: st.Marks, pens: st.Pens, in: -1}
+	w := rowWriter{sc: from.scanner(s, method, p), line: st.Line, marks: st.Marks, special: st.Special, pens: st.Pens, in: -1}
 	w.sc.pass = st.Pass
 	w.out.Grow(min(len(s)-from.i, b-a) + 32)
 
@@ -225,6 +231,12 @@ scan:
 		w.out.Write(w.pass)
 	}
 	return w.finish(st.Fill)
+}
+
+// Fit returns s, a line that holds styles, cut to the cells from a up to b,
+// with the style line under its own styles.
+func Fit(s string, method ansi.Method, a, b int, line string, pens *SGRs) string {
+	return cutRow(s, checkpoint{}, 0, method, a, b, &RowStyle{Line: line, Pens: pens})
 }
 
 // asciiCut is [cutRow] for a row with nothing drawn over it, of a line
@@ -284,10 +296,12 @@ type rowWriter struct {
 	sc      scanner
 	line    string    // the style of the line, drawn over all of it
 	marks   []Overlay // in order
+	special string    // the style of stand-ins
 	pens    *SGRs
 	mark    int    // the next mark to enter
 	pass    []byte // commands to draw with the next glyph
 	in      int    // the mark being drawn, or -1
+	coded   bool   // a stand-in is being drawn, in the style of special
 	started bool   // the row's first glyph was written
 	styled  bool   // a style was written, to reset at the end
 	drawn   int    // cells written
@@ -317,9 +331,28 @@ func (w *rowWriter) begin() {
 
 // leave ends the mark being drawn, and restores the style under it.
 func (w *rowWriter) leave() {
+	if w.coded || w.in >= 0 && w.marks[w.in].SGR != "" {
+		w.out.WriteString(ansi.ResetStyle)
+		w.setPen()
+	}
+	w.in, w.coded = -1, false
+}
+
+// code starts drawing stand-ins, in their style, or ends it.
+func (w *rowWriter) code(on bool) {
+	if on == w.coded || w.special == "" {
+		return
+	}
+	if w.coded = on; on {
+		w.out.WriteString(w.special)
+		w.styled = true
+		return
+	}
 	w.out.WriteString(ansi.ResetStyle)
 	w.setPen()
-	w.in = -1
+	if w.in >= 0 {
+		w.out.WriteString(w.marks[w.in].SGR)
+	}
 }
 
 // moveTo leaves the mark that ends before cell x, and enters the mark that
@@ -330,8 +363,11 @@ func (w *rowWriter) moveTo(x int) {
 	}
 	for w.in < 0 && w.mark < len(w.marks) && w.marks[w.mark].Start <= x {
 		if w.marks[w.mark].End > x {
-			w.out.WriteString(w.marks[w.mark].SGR)
-			w.styled, w.in = true, w.mark
+			if sgr := w.marks[w.mark].SGR; sgr != "" {
+				w.out.WriteString(sgr)
+				w.styled = true
+			}
+			w.in = w.mark
 		}
 		w.mark++
 	}
@@ -353,6 +389,7 @@ func (w *rowWriter) sequence() {
 	}
 	w.out.WriteString(ansi.ResetStyle)
 	w.setPen()
+	w.coded = false
 	if w.in >= 0 {
 		w.out.WriteString(w.marks[w.in].SGR)
 	}
@@ -365,7 +402,14 @@ func (w *rowWriter) glyph(x, a int) {
 	if !w.started {
 		w.begin()
 	}
-	w.moveTo(x)
+	text := ""
+	if len(w.marks) > 0 {
+		w.moveTo(x)
+		if w.in >= 0 {
+			text = w.marks[w.in].Text
+		}
+	}
+	w.code(w.sc.special && text == "")
 	if len(w.pass) > 0 {
 		w.out.Write(w.pass)
 		w.pass = w.pass[:0]
@@ -376,8 +420,38 @@ func (w *rowWriter) glyph(x, a int) {
 		w.drawn += cut
 		return
 	}
-	w.out.WriteString(w.sc.g)
 	w.drawn += w.sc.w
+	if text != "" {
+		w.instead(text, x-w.marks[w.in].Start)
+		return
+	}
+	w.out.WriteString(w.sc.g)
+}
+
+// instead writes what a mark draws in place of the glyph that the scanner
+// found: the cells of text from cell at on, padded with spaces.
+func (w *rowWriter) instead(text string, at int) {
+	left := w.sc.w
+	for x := 0; text != "" && left > 0; {
+		g, gw := ansi.FirstGraphemeCluster(text, widthMethod(w.sc.method))
+		text = text[len(g):]
+		switch {
+		case gw == 0 || g[0] < ' ':
+			continue
+		case x >= at && gw <= left:
+			w.out.WriteString(g)
+			left -= gw
+		case x+gw > at:
+			// Only a part of the glyph fits.
+			n := min(x+gw-max(x, at), left)
+			w.out.WriteString("    "[:min(n, 4)])
+			left -= min(n, 4)
+		}
+		x += gw
+	}
+	for ; left > 0; left-- {
+		w.out.WriteByte(' ')
+	}
 }
 
 // finish pads the row to fill cells in the line's style, if it has one. It
@@ -387,7 +461,7 @@ func (w *rowWriter) finish(fill int) string {
 		if !w.started {
 			w.begin()
 		}
-		if w.in >= 0 {
+		if w.in >= 0 || w.coded {
 			w.leave()
 		}
 		w.out.WriteString(strings.Repeat(" ", fill-w.drawn))
@@ -422,9 +496,9 @@ func cellText(s string, from checkpoint, method ansi.Method, a, b int) string {
 			if taken {
 				out.WriteString(sc.g)
 			}
-		case sc.tab:
-			if sc.tabFirst || !taken {
-				out.WriteByte('\t')
+		case sc.part:
+			if sc.first || !taken {
+				out.WriteString(sc.raw)
 			}
 		default:
 			out.WriteString(sc.g)

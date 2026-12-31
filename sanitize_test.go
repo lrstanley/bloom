@@ -63,7 +63,13 @@ func TestTextDropsCommands(t *testing.T) {
 			"Viewport wrapped and styled": Viewport(NewBuffer(s)).Wrap(WrapChars).
 				LineStyle(func(int) lipgloss.Style { return lipgloss.NewStyle().Underline(true) }).
 				Marks(MarkMatches(regexp.MustCompile("b"), lipgloss.NewStyle().Reverse(true))),
-			"Viewport gutter": Viewport(NewBuffer("x")).Gutter(6, func(GutterRow) string { return s }),
+			"Viewport gutter":   Viewport(NewBuffer("x")).Gutter(6, func(GutterRow) string { return s }),
+			"Viewport line end": Viewport(NewBuffer("x")).LineEnd(func(int, int) string { return s }),
+			"Viewport mark text": Viewport(NewBuffer("long enough")).Marks(func(_ int, text string) []Mark {
+				return []Mark{{End: len(text), Text: s}}
+			}),
+			"Viewport literal":         Viewport(literalBuffer(s)),
+			"Viewport literal trusted": Viewport(literalBuffer(s)).Trusted(),
 		}
 		for node, c := range nodes {
 			if out := Render(10, 2, c); leaks(out) {
@@ -185,6 +191,12 @@ func FuzzRenderUntrusted(f *testing.F) {
 			"Viewport styled": Viewport(NewBuffer(s)).At(ViewportPos{X: 1}).
 				LineStyle(func(int) lipgloss.Style { return lipgloss.NewStyle().Underline(true) }).
 				Marks(MarkMatches(regexp.MustCompile("[a-z]"), lipgloss.NewStyle().Reverse(true))),
+			"Viewport literal": Viewport(literalBuffer(s)).Wrap(WrapChars).Trusted().
+				Marks(MarkMatches(regexp.MustCompile("[a-z]"), lipgloss.NewStyle().Reverse(true))),
+			"Viewport line end": Viewport(NewBuffer("x")).LineEnd(func(int, int) string { return s }),
+			"Viewport mark text": Viewport(NewBuffer("long enough")).Marks(func(_ int, text string) []Mark {
+				return []Mark{{End: len(text), Text: s}}
+			}),
 		} {
 			if out := Render(7, 3, c); leaks(out) {
 				t.Fatalf("%s: %q leaks: %q", node, s, out)

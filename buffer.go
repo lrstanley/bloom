@@ -15,7 +15,6 @@ import (
 	"bloomfx.dev/bloom/internal/linebuf"
 	"bloomfx.dev/bloom/internal/textsel"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/clipperhouse/uax29/v2/graphemes"
 )
 
 // Pos is a position in a buffer's text: a line, and a byte offset in that
@@ -132,7 +131,11 @@ type Edit struct {
 // a line carries on into the next, as it would in a terminal. The output of
 // a syntax highlighter that styles a comment over many lines is therefore
 // drawn as it would be printed. Tabs are drawn as spaces to the next tab
-// stop, with a stop every four columns.
+// stop, with a stop every four columns, or as [Buffer.SetTabWidth] sets.
+//
+// To show or edit a file as it is, rather than output meant for a terminal,
+// make the buffer literal with [Buffer.SetLiteral]. Escape sequences in it are
+// then text like the rest.
 //
 // A Buffer is an [io.Writer]. Writing to it appends text the way a terminal
 // shows a program's output. See [Buffer.Write].
@@ -160,6 +163,49 @@ func NewBuffer(s string) *Buffer {
 	b.SetContent(s)
 	return b
 }
+
+// SetLiteral sets whether the buffer is literal, which it isn't by default. In a
+// literal buffer every byte is text, as in an editor. Use it for text that is
+// not output for a terminal, such as a file that is opened for viewing or
+// editing, and set it before the text:
+//
+//   - Nothing in the text is a style or a command. An escape sequence is drawn
+//     as the characters it is made of. Style the text with
+//     [ViewportNode.Marks].
+//   - A character that can't be shown as itself is drawn as a code, in the
+//     notation of vim: "^[" for an escape character, "^M" for a carriage
+//     return, "<202e>" for a character that would change the direction of the
+//     text, and "<e9>" for a byte that is not UTF-8. This includes characters
+//     that would not be seen, such as a space without a width, so that text
+//     can't be hidden in the buffer. The code is one character to a caret, a
+//     search, and a copy, which all see the text as it is. Set its style with
+//     [ViewportNode.Unprintable].
+//   - Carriage returns are kept, also before a newline and in [Buffer.Write].
+//   - [Buffer.Text] is the same as [Buffer.Line], and [Buffer.String] returns
+//     what was put in, but for a newline at the end of the text. That newline
+//     ends the last line, as in any buffer, so a program that saves the text
+//     keeps note of it.
+//
+// Lines the buffer has when this is changed are split again.
+func (b *Buffer) SetLiteral(on bool) {
+	if b.s.Literal() == on {
+		return
+	}
+	b.open, b.cr = false, false
+	b.s.SetLiteral(on)
+	b.log.Reset(b.s.Rev())
+}
+
+// Literal reports whether the buffer is literal. See [Buffer.SetLiteral].
+func (b *Buffer) Literal() bool { return b.s.Literal() }
+
+// SetTabWidth sets how many columns apart the tab stops are, from 1 to 16. The
+// default is 4. It changes how the lines are drawn, and not their text.
+func (b *Buffer) SetTabWidth(columns int) { b.s.SetTabWidth(columns) }
+
+// TabWidth returns how many columns apart the tab stops are. See
+// [Buffer.SetTabWidth].
+func (b *Buffer) TabWidth() int { return b.s.TabWidth() }
 
 // SetContent replaces the buffer's lines with those of s, split at its
 // newlines. A newline at the end of s ends its last line and does not start
@@ -221,13 +267,14 @@ func (b *Buffer) WriteString(s string) (int, error) {
 }
 
 func (b *Buffer) write(s string) {
+	keep := b.s.Literal() // keep carriage returns
 	if b.cr {
 		b.cr = false
 		if !strings.HasPrefix(s, "\n") {
 			s = "\r" + s
 		}
 	}
-	if strings.HasSuffix(s, "\r") {
+	if !keep && strings.HasSuffix(s, "\r") {
 		s, b.cr = s[:len(s)-1], true
 	}
 	if s == "" {
@@ -235,7 +282,9 @@ func (b *Buffer) write(s string) {
 	}
 	if b.open && b.Len() > 0 {
 		head, rest, more := strings.Cut(s, "\n")
-		if line, over := startOver(head); over {
+		if keep {
+			b.Insert(b.End(), head)
+		} else if line, over := startOver(head); over {
 			b.Replace(Pos{Line: b.Len() - 1}, b.End(), line)
 		} else if line != "" {
 			b.Insert(b.End(), line)
@@ -250,7 +299,9 @@ func (b *Buffer) write(s string) {
 	lines := make([]string, 0, strings.Count(s, "\n")+1)
 	for s != "" {
 		line, rest, more := strings.Cut(s, "\n")
-		line, _ = startOver(line)
+		if !keep {
+			line, _ = startOver(line)
+		}
 		lines = append(lines, line)
 		b.open, s = !more, rest
 	}
@@ -374,6 +425,39 @@ func (c Change) MapRange(r Range) Range {
 // typing.
 func (c Change) End() Pos { return Pos(c.c.End()) }
 
+// Span returns the text that the change replaced, as from and to in the buffer
+// before it, and the end of the text put in its place, in the buffer after it.
+// Both start at from. For an edit made of several, that's the text from the
+// first to the last, including what's between them.
+//
+// Use it to work out again only what the change touched, such as the colors of
+// a syntax highlighter, or to tell another program about it, such as a language
+// server.
+func (c Change) Span() (from, to, end Pos) {
+	f, t, e := c.c.Span()
+	return Pos(f), Pos(t), Pos(e)
+}
+
+// Changes returns the changes made to the buffer's text since [Buffer.Rev]
+// returned rev, in order. Use it to keep up with a buffer that other code edits,
+// for example to move marks along with the text. Lines that were appended move
+// no position, so they aren't listed.
+//
+// It returns false if positions can't be followed from then to now. That is so
+// once the text was set, cleared, or restored, and when more changes were made
+// than the buffer keeps, which is a few dozen.
+func (b *Buffer) Changes(rev uint64) ([]Change, bool) {
+	cs, ok := b.changesSince(rev)
+	if len(cs) == 0 {
+		return nil, ok
+	}
+	out := make([]Change, len(cs))
+	for i, c := range cs {
+		out[i] = Change{c: c}
+	}
+	return out, ok
+}
+
 // changesSince returns the changes made to the buffer's text after revision
 // rev, in order, and true. Lines appended move no position, so they are not
 // listed.
@@ -437,6 +521,28 @@ func (b *Buffer) Clamp(p Pos) Pos { return Pos(b.s.Clamp(linebuf.Pos(p))) }
 // line.
 func (b *Buffer) End() Pos { return Pos(b.s.End()) }
 
+// Column returns the column that the character at p is drawn at when its line isn't
+// wrapped, from 0. Tabs, wide characters, and the codes that a literal buffer shows (see
+// [Buffer.SetLiteral]) all take as many columns as they do on screen. p is clamped first.
+func (b *Buffer) Column(p Pos) int {
+	p = b.Clamp(p)
+	if p.Line >= b.s.Len() {
+		return 0
+	}
+	return b.s.CellOf(p.Line, ansi.GraphemeWidth, p.Col)
+}
+
+// AtColumn returns the position of the character that is drawn at a column of line (see
+// [Buffer.Column]), or the end of the line for a column past it. line is clamped first.
+func (b *Buffer) AtColumn(line, column int) Pos {
+	p := b.Clamp(Pos{Line: line})
+	if p.Line >= b.s.Len() {
+		return p
+	}
+	p.Col = b.byteAt(p.Line, ansi.GraphemeWidth, column)
+	return p
+}
+
 // Next returns the position one character after p, which is clamped first.
 // It moves like a caret does for the right arrow. A grapheme cluster, such
 // as a letter and the accent on it, counts as one character, and so does a
@@ -451,9 +557,7 @@ func (b *Buffer) Next(p Pos) Pos {
 		}
 		return p
 	}
-	g := graphemes.FromString(text[p.Col:])
-	g.Next()
-	return b.Clamp(Pos{Line: p.Line, Col: p.Col + g.End()})
+	return b.Clamp(Pos{Line: p.Line, Col: b.s.Next(text, p.Col)})
 }
 
 // Prev returns the position one character before p, which is clamped first.
@@ -670,7 +774,10 @@ func (s Snapshot) Line(i int) string {
 // Text returns the text of line i without its styles, like [Buffer.Text], or
 // "" when there is no such line.
 func (s Snapshot) Text(i int) string {
-	return linebuf.PlainText(s.Line(i), ansi.GraphemeWidth)
+	if i < 0 || i >= s.s.Len() {
+		return ""
+	}
+	return s.s.Text(i)
 }
 
 // String returns the lines, joined with newlines.

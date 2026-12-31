@@ -38,7 +38,7 @@ func wrapLine(s string, method ansi.Method, w int, mode Mode, starts []int) (row
 	if w <= 0 {
 		return 1, starts
 	}
-	if fast, ok := asciiWrap(s, w, mode, starts); ok {
+	if fast, ok := asciiWrap(s, method, w, mode, starts); ok {
 		return len(fast), fast
 	}
 	starts = scanWrap(s, method, w, mode, starts)
@@ -102,11 +102,11 @@ func scanWrap(s string, method ansi.Method, w int, mode Mode, starts []int) []in
 // each printable byte is one cell. It wraps a word at a time rather than a
 // glyph at a time. For any other line it returns false, with starts as it
 // was given.
-func asciiWrap(s string, w int, mode Mode, starts []int) ([]int, bool) {
+func asciiWrap(s string, method ansi.Method, w int, mode Mode, starts []int) ([]int, bool) {
 	given := len(starts)
 	if mode == Chars {
 		// Every glyph is one cell wide, so a row starts every w cells.
-		width, ok := asciiWidth(s)
+		width, ok := asciiWidth(s, method)
 		if !ok {
 			return starts, false
 		}
@@ -135,6 +135,7 @@ func asciiWrap(s string, w int, mode Mode, starts []int) ([]int, bool) {
 	// runs. spaced is set once a row may start at a run. hyphen is set when
 	// the last run ended with a hyphen, after which a row may start.
 	x, ws, spaced, hyphen := 0, -1, false, false
+	tab := tabOf(method)
 	for i := 0; i < len(s); {
 		c := s[i]
 		switch {
@@ -163,14 +164,14 @@ func asciiWrap(s string, w int, mode Mode, starts []int) ([]int, bool) {
 			}
 			hyphen = false
 			if c == '\t' {
-				x += tabStop - x%tabStop
+				x += tab - x%tab
 			} else {
 				x++
 			}
 			spaced = true
 			i++
 			continue
-		case c == ansi.ESC:
+		case c == ansi.ESC && method&Literal == 0:
 			if i = skipSeq(s, i); i >= 0 {
 				continue
 			}

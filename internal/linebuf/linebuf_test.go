@@ -128,7 +128,7 @@ func TestASCIIFastPaths(t *testing.T) {
 			b.WriteString(parts[rng.IntN(len(parts))])
 		}
 		s := b.String()
-		fast, ok := asciiWidth(s)
+		fast, ok := asciiWidth(s, ansi.WcWidth)
 		if !ok {
 			t.Fatalf("asciiWidth(%q) took the slow path", s)
 		}
@@ -167,7 +167,7 @@ func TestASCIIFastPaths(t *testing.T) {
 		}
 		for _, mode := range []Mode{Words, Chars} {
 			for w := 1; w <= 9; w++ {
-				got, fast := asciiWrap(s, w, mode, []int{0})
+				got, fast := asciiWrap(s, ansi.WcWidth, w, mode, []int{0})
 				want := scanWrap(s, ansi.GraphemeWidth, w, mode, []int{0})
 				if !fast || !slices.Equal(got, want) {
 					t.Fatalf("wrap %q at %d mode %d: fast %v (%v), scanned %v", s, w, mode, got, fast, want)
@@ -176,10 +176,10 @@ func TestASCIIFastPaths(t *testing.T) {
 		}
 	}
 	for _, s := range []string{"\x1bc", "\x1b[", "a\rb", "\x1b]8;;x", "日本"} {
-		if _, ok := asciiWidth(s); ok {
+		if _, ok := asciiWidth(s, ansi.WcWidth); ok {
 			t.Errorf("asciiWidth(%q) took the fast path", s)
 		}
-		if _, ok := asciiWrap(s, 4, Words, nil); ok {
+		if _, ok := asciiWrap(s, ansi.WcWidth, 4, Words, nil); ok {
 			t.Errorf("asciiWrap(%q) took the fast path", s)
 		}
 	}
@@ -385,12 +385,12 @@ func TestClampLongLine(t *testing.T) {
 	// once, rather than by scanning the line from its start for each place.
 	bounds := refBounds(refText(line))
 	n := bounds[len(bounds)-1]
-	if got := textLen(line); got != n {
+	if got := textLen(line, textMethod); got != n {
 		t.Fatalf("the text is %d bytes, want %d", got, n)
 	}
 	// Check bounds at a few places, by scanning the line from its start.
 	for _, col := range []int{1, 7, n / 2, n - 3, n + 2} {
-		if _, got := textCol(line, col); got != clampedCol(bounds, col) {
+		if _, got := textCol(line, textMethod, col); got != clampedCol(bounds, col) {
 			t.Fatalf("byte %d is in the glyph at %d, scanned to %d", col, clampedCol(bounds, col), got)
 		}
 	}

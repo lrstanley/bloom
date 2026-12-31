@@ -47,7 +47,7 @@ used as a one-line input can keep its `OnScroll`.
 
 Lines can hold ANSI styles and hyperlinks, such as the output of a syntax highlighter. A style left open at the end
 of a line carries on into the next, as it would in a terminal, so a comment highlighted over several lines stays
-highlighted wherever the viewport starts. Tabs are drawn as spaces to the next stop, every four columns.
+highlighted wherever the viewport starts. Tabs are drawn as spaces to the next stop, every four columns unless `SetTabWidth(n)` sets another width.
 
 ### Change what's in the buffer
 
@@ -93,6 +93,9 @@ m.mark = c.Map(m.mark)
 `Map` leaves a position where text was put in before that text, and `MapAfter` puts it after. Appending lines
 moves no position, so a log needs no `Change` for them.
 
+Code that didn't make the edit can catch up later: `m.buf.Changes(rev)` returns the changes since `m.buf.Rev()` was
+`rev`. `c.Span()` says which text a change replaced, to work out again only what depends on that text.
+
 To edit the text with a caret, the keyboard, and the mouse, as an editor does, give the viewport a caret: see
 [Editing text](/input/editing).
 
@@ -123,6 +126,34 @@ can save or search the text while the buffer goes on changing.
 
 A viewport drops terminal commands from its lines, as `Text` does, so a log or a file can't take over the
 terminal. `Trusted()` keeps them. See [text from outside your program](/content/text#text-from-outside-your-program).
+
+### Show a file as it is
+
+A buffer reads the escape sequences in its lines as styles, which suits the output of a program. A file opened for
+viewing or editing is different: every byte in it matters, and none of it should be hidden. Make the buffer literal
+before giving it the text:
+
+```go
+m.file = &bloom.Buffer{}
+m.file.SetLiteral(true)
+m.file.SetContent(string(data))
+```
+
+Every byte is then text. A character that can't be shown is drawn as a code, as vim does:
+
+| In the file | Drawn as |
+| --- | --- |
+| An escape character, a carriage return | `^[`, `^M` |
+| A byte that isn't UTF-8 | `<e9>` |
+| A character that turns the direction of the text around | `<202e>` |
+| A character that can't be seen, such as a zero-width space | `<200b>` |
+
+A code is one character to the caret, a search, and a copy, which all see what the file holds. Codes are faint, and
+`Unprintable(style)` on the viewport gives them another style. A literal buffer has no styles of its own, so color the
+text with [marks](#search-and-highlight).
+
+`String()` returns the text as it was put in, except that a newline at the very end only ends the last line. Keep note of whether
+the file had one, to write it back.
 
 ## Where it's scrolled to
 
@@ -216,6 +247,36 @@ bloom.Viewport(m.file).LineNumbers(muted).Gutter(2, func(r bloom.GutterRow) stri
 
 Gutters are drawn left to right in the order given, and take their space from the lines.
 
+## Fold lines
+
+`Folds` hides lines, for a block of code or a section that's folded away. Each `Fold` names the line that stays, and the
+last of those after it that are hidden:
+
+```go
+bloom.Viewport(m.file).ID("file").At(m.pos).
+	Folds([]bloom.Fold{{From: 11, To: 24}}). // shows line 11, then 25
+	LineEnd(func(line, width int) string {
+		if line == 11 {
+			return faint.Render(" ⋯ 13 lines")
+		}
+		return ""
+	})
+```
+
+The buffer keeps the hidden lines, so a copy of what's around them has them too. Scrolling, the scrollbar, and moving
+a caret up and down go by the rows that are left. Folds don't move when the text is edited:
+[map their lines through the change](#follow-positions-through-a-change).
+
+A `ViewportView` comes from the frame on screen, which doesn't have a fold that was just opened. To scroll in
+the same `Update`, ask for the view with the new folds:
+
+```go
+m.folds = nil
+if v, ok := m.ui.Frame().Viewport("file"); ok {
+	m.pos = v.WithFolds(m.folds).Reveal(line)
+}
+```
+
 ## Search and highlight
 
 `Marks(fn)` draws parts of lines in styles of their own. It's given only the lines in sight, as text without styles,
@@ -240,6 +301,22 @@ case "n":
 
 To mark the match you're on in a style of its own, write the `Marks` function yourself: it returns a `Mark` with
 the `Start` and `End` bytes of each part, as `regexp.FindAllStringIndex` gives them.
+
+A mark with a `Text` draws that in place of the characters it covers, in the same cells. The buffer's text doesn't
+change. Use it to show spaces and tabs, for example:
+
+```go
+bloom.Mark{Start: i, End: i + 1, Style: faint, Text: "→"} // over a tab
+```
+
+`LineEnd(fn)` draws text after the end of a line, such as a message about it. It isn't part of the buffer, so it
+can't be selected or copied. `fn` is told how many cells are left on the row:
+
+```go
+bloom.Viewport(m.file).LineEnd(func(line, width int) string {
+	return problem.Render(ansi.Truncate("  "+m.problems[line], width, "…"))
+})
+```
 
 ## Styles
 

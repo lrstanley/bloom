@@ -36,6 +36,7 @@ type Store struct {
 	pool []*work      // the same scratch, for each processor sharing the work
 	todo []*node      // scratch for listing the subtrees they share
 	long [4]*longLine // the long lines last shown, most recent first
+	fold [2]*Folds    // the folds last asked for, most recent first
 	rows [2]rowKey    // how the rows last asked for were wrapped, most recent first
 
 	// slab is the storage of the tree last built. spare is the storage of a
@@ -50,6 +51,11 @@ type Store struct {
 	most int
 
 	finOK bool
+
+	// tab is how far apart the tab stops are, in the bits of a method. See SetTabWidth.
+	tab ansi.Method
+	// literal is set when every byte of the lines is text. See SetLiteral.
+	literal bool
 }
 
 // longLine is what a store keeps about a line that a viewport shows and that
@@ -108,7 +114,7 @@ func (l *longLine) reach(s string, a int, byText bool) {
 		if k != glyphText {
 			continue
 		}
-		if sc.x >= next && sc.w > 0 && !sc.tab {
+		if sc.x >= next && sc.w > 0 && (!sc.part || sc.first) {
 			cp := checkpoint{x: sc.x, i: sc.at, t: text, pen: sc.pen}
 			if cmd >= 0 {
 				cp.i, cp.pen, cp.t = cmd, cmdPen, cmdText
@@ -130,6 +136,7 @@ func (l *longLine) reach(s string, a int, byText bool) {
 // longLine returns what the store keeps about line i, which must be a long
 // line, measured with method. It is created the first time it is asked for.
 func (b *Store) longLine(i int, method ansi.Method) *longLine {
+	method = b.Method(method)
 	s, start := b.Line(i), b.penOf(i)
 	data := unsafe.StringData(s)
 	for k, l := range b.long {
@@ -149,6 +156,7 @@ func (b *Store) longLine(i int, method ansi.Method) *longLine {
 // measured with method. It is the start of the line, or for a long line the
 // last checkpoint at or before a.
 func (b *Store) cutFrom(i int, method ansi.Method, a int) checkpoint {
+	method = b.Method(method)
 	s := b.Line(i)
 	if len(s) < LongLineBytes || a < CheckpointEvery {
 		return checkpoint{pen: b.penOf(i)}
@@ -164,6 +172,7 @@ func (b *Store) cutFrom(i int, method ansi.Method, a int) checkpoint {
 // kept by the store and must not be changed. For any other line, it is
 // computed in scratch.
 func (b *Store) RowStarts(i int, method ansi.Method, w int, mode Mode, scratch *[]int) []int {
+	method = b.Method(method)
 	s := b.Line(i)
 	if len(s) < LongLineBytes {
 		_, *scratch = wrapLine(s, method, w, mode, (*scratch)[:0])
@@ -216,7 +225,7 @@ func (b *Store) AppendLines(texts ...string) {
 	}
 	if count <= leafMax {
 		for _, s := range texts {
-			for line := range splitLines(s) {
+			for line := range splitLines(s, b.literal) {
 				b.appendLine(line)
 			}
 		}
@@ -228,7 +237,7 @@ func (b *Store) AppendLines(texts ...string) {
 	}
 	lines := b.lineSlab(count)
 	for _, s := range texts {
-		for line := range splitLines(s) {
+		for line := range splitLines(s, b.literal) {
 			lines = append(lines, line)
 		}
 	}
@@ -237,13 +246,17 @@ func (b *Store) AppendLines(texts ...string) {
 
 // splitLines returns the lines of s, split at its newlines. An empty s gives
 // one empty line. A carriage return at the end of a line is dropped. A
-// newline at the end of s ends its last line, and does not start another.
-func splitLines(s string) iter.Seq[string] {
+// newline at the end of s ends its last line, and does not start another. The
+// lines of a literal store keep their carriage returns.
+func splitLines(s string, literal bool) iter.Seq[string] {
 	return func(yield func(string) bool) {
 		rest := strings.TrimSuffix(s, "\n")
 		for {
 			line, after, more := strings.Cut(rest, "\n")
-			if !yield(strings.TrimSuffix(line, "\r")) || !more {
+			if !literal {
+				line = strings.TrimSuffix(line, "\r")
+			}
+			if !yield(line) || !more {
 				return
 			}
 			rest = after
@@ -253,7 +266,7 @@ func splitLines(s string) iter.Seq[string] {
 
 // appendLine adds one line at the end.
 func (b *Store) appendLine(s string) {
-	c := lineChange(s)
+	c := b.change(s)
 	if b.root == nil {
 		b.root = b.newLeaf(make([]string, 0, leafMax+1), nil)
 	}
@@ -289,6 +302,7 @@ func (b *Store) Rev() uint64 { return b.rev }
 // as a string that draws them on its own. st is what is drawn over them, as
 // for [cutRow].
 func (b *Store) CutRow(i int, method ansi.Method, a, end int, st *RowStyle) string {
+	method = b.Method(method)
 	leaf, j := b.find(i)
 	s, flags := leaf.lines[j], measureNode(leaf, method, &b.work).w[j]
 	return cutRow(s, b.cutFrom(i, method, a), flags, method, a, end, st)
@@ -297,6 +311,7 @@ func (b *Store) CutRow(i int, method ansi.Method, a, end int, st *RowStyle) stri
 // CellText returns the text of the glyphs of line i that start in the cells
 // from a to end, inclusive, as [cellText] does.
 func (b *Store) CellText(i int, method ansi.Method, a, end int) string {
+	method = b.Method(method)
 	return cellText(b.Line(i), b.cutFrom(i, method, a), method, a, end)
 }
 
@@ -454,6 +469,7 @@ type Measure struct {
 // only the lines that are not measured yet. The first time that is all of
 // them, which are measured in parallel.
 func (b *Store) Measure(method ansi.Method) Measure {
+	method = b.Method(method)
 	m := Measure{s: b, method: method}
 	if b.root != nil {
 		m.Widest = b.measureAll(method).widest
@@ -467,6 +483,7 @@ func (m Measure) Width(i int) int { return int(m.s.flags(i, m.method) & widthMas
 // flags returns how many cells line i takes, measured with method, with the
 // flags of [measureLine] in the bits above widthMask.
 func (b *Store) flags(i int, method ansi.Method) int32 {
+	method = b.Method(method)
 	leaf, j := b.find(i)
 	return measureNode(leaf, method, &b.work).w[j]
 }
@@ -484,6 +501,7 @@ type Index struct {
 	n       int // lines
 	total   int // rows
 	uniform bool
+	folds   *Folds // nil without folds
 }
 
 // Index returns how many rows the store's lines take when wrapped to width
@@ -491,6 +509,7 @@ type Index struct {
 // not computed yet for those settings. The first time that is all of them,
 // which are computed in parallel.
 func (b *Store) Index(method ansi.Method, mode Mode, width int) Index {
+	method = b.Method(method)
 	m := b.Measure(method)
 	x := Index{s: b, key: rowKey{method: method, mode: mode, width: width}, n: b.Len()}
 	if mode == None || width <= 0 || m.Widest <= width {
@@ -521,6 +540,7 @@ func (b *Store) rowsKept(k rowKey) rowKey {
 // with method, and how many rows they take, wrapped to width with mode.
 // [Store.Measure] and [Store.Index] then take constant time.
 func (b *Store) Kept(method ansi.Method, mode Mode, width int) bool {
+	method = b.Method(method)
 	if b.root == nil {
 		return true
 	}
@@ -528,8 +548,9 @@ func (b *Store) Kept(method ansi.Method, mode Mode, width int) bool {
 	return ms != nil && (mode == None || width <= 0 || ms.widest <= width || b.root.findR(rowKey{method, mode, width}) != nil)
 }
 
-// RowsBefore returns how many rows the lines before line i take.
-func (x Index) RowsBefore(i int) int {
+// rowsBefore returns how many rows the lines before line i take, with those that are
+// folded.
+func (x Index) rowsBefore(i int) int {
 	if x.uniform {
 		return i
 	}
@@ -559,9 +580,10 @@ func (x Index) RowsBefore(i int) int {
 	}
 }
 
-// RowsOf returns how many rows line i takes.
+// RowsOf returns how many rows line i takes. One that's folded is on the last row of the
+// line that stands for it, so that takes one.
 func (x Index) RowsOf(i int) int {
-	if x.uniform {
+	if x.uniform || x.folds != nil && x.folds.hides(i) {
 		return 1
 	}
 	leaf, j := x.s.find(i)
@@ -573,14 +595,13 @@ func (x Index) RowsOf(i int) int {
 }
 
 // Total returns how many rows all the lines take.
-func (x Index) Total() int { return x.total }
+func (x Index) Total() int { return x.total - x.folds.all() }
 
 // Uniform reports whether every line takes one row.
 func (x Index) Uniform() bool { return x.uniform }
 
-// LineAt returns the line that row is in, and which of the line's rows it
-// is, counted from 0. row is counted over all of the lines.
-func (x Index) LineAt(row int) (line, sub int) {
+// lineAt is [Index.LineAt] for a row that's counted with those that are folded.
+func (x Index) lineAt(row int) (line, sub int) {
 	if x.uniform {
 		return row, 0
 	}

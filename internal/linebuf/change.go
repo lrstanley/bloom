@@ -43,7 +43,7 @@ func (t *Store) Edit(edits ...TextEdit) (Change, bool) {
 		if to.Before(from) {
 			from, to = to, from
 		}
-		c := Change{one: edited{from: from, to: to, nfrom: from, nend: EndOf(from, e.Text)}}
+		c := Change{one: edited{from: from, to: to, nfrom: from, nend: t.endOf(from, e.Text)}}
 		if t.Len() > 0 && from == to && e.Text == "" {
 			return c, false
 		}
@@ -81,7 +81,7 @@ func (t *Store) Edit(edits ...TextEdit) (Change, bool) {
 		if i > 0 {
 			nfrom = changed[i-1].shift(e.From)
 		}
-		changed[i] = edited{from: e.From, to: e.To, nfrom: nfrom, nend: EndOf(nfrom, e.Text)}
+		changed[i] = edited{from: e.From, to: e.To, nfrom: nfrom, nend: t.endOf(nfrom, e.Text)}
 		noop = noop && e.From == e.To && e.Text == ""
 	}
 	c := Change{one: changed[len(changed)-1], more: changed}
@@ -96,13 +96,13 @@ func (t *Store) Edit(edits ...TextEdit) (Change, bool) {
 // touch. a must not come after b.
 func overlaps(a, b TextEdit) bool { return a.From.Before(b.To) && b.From.Before(a.To) }
 
-// EndOf returns where text ends once it is put in at at.
-func EndOf(at Pos, text string) Pos {
+// endOf returns where text ends once it is put in at at.
+func (t *Store) endOf(at Pos, text string) Pos {
 	_, last, ok := strings.CutLast(text, "\n")
 	if !ok {
-		return Pos{Line: at.Line, Col: at.Col + TextLen(text)}
+		return Pos{Line: at.Line, Col: at.Col + textLen(text, t.text())}
 	}
-	return Pos{Line: at.Line + strings.Count(text, "\n"), Col: TextLen(last)}
+	return Pos{Line: at.Line + strings.Count(text, "\n"), Col: textLen(last, t.text())}
 }
 
 // Change is what [Store.Edit] did to a store's text. Use it to follow
@@ -203,6 +203,16 @@ func (c Change) MapSpan(a, b Pos) (from, to Pos) {
 // End returns where the text put in by the change's last edit ends, in the
 // text after the change. This is where a caret goes after typing.
 func (c Change) End() Pos { return c.one.nend }
+
+// Span returns the text that the change replaced, as from and to in the text
+// before it, and where the text put there ends, in the text after it. With more
+// than one edit, it's from the first to the last, with the text between them.
+func (c Change) Span() (from, to, end Pos) {
+	if len(c.more) > 0 {
+		return c.more[0].from, c.one.to, c.one.nend
+	}
+	return c.one.from, c.one.to, c.one.nend
+}
 
 // logSize is how many changes a [ChangeLog] keeps.
 const logSize = 32

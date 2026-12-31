@@ -34,13 +34,13 @@ type TextEdit struct {
 const textMethod = ansi.GraphemeWidth
 
 // textBytes returns how many bytes of the line's text the glyph that sc just
-// found takes. A tab is found as several spaces: the first counts as one
-// byte, and the others as none.
+// found takes. A tab is found as several spaces: the first counts as the tab,
+// and the others as nothing.
 func textBytes(sc *scanner) int {
 	switch {
-	case sc.tabFirst:
-		return 1
-	case sc.tab:
+	case sc.first:
+		return len(sc.raw)
+	case sc.part:
 		return 0
 	}
 	return len(sc.g)
@@ -53,7 +53,7 @@ func textBytes(sc *scanner) int {
 // raw is just after the glyph before col, and before any escape sequences
 // between that glyph and the next. Text put there is therefore drawn in the
 // style of the text before it.
-func textCol(s string, col int) (raw, at int) {
+func textCol(s string, method ansi.Method, col int) (raw, at int) {
 	if col <= 0 {
 		return 0, 0
 	}
@@ -61,14 +61,14 @@ func textCol(s string, col int) (raw, at int) {
 		col = min(col, len(s))
 		return col, col
 	}
-	return textColFrom(s, col, checkpoint{})
+	return textColFrom(s, method, col, checkpoint{})
 }
 
 // textColFrom is textCol for a line that is not only printable ASCII. It
 // scans from checkpoint from, which must be at or before col.
-func textColFrom(s string, col int, from checkpoint) (raw, at int) {
+func textColFrom(s string, method ansi.Method, col int, from checkpoint) (raw, at int) {
 	raw, at = from.i, from.t
-	sc := scanner{s: s, i: from.i, x: from.x, method: textMethod}
+	sc := scanner{s: s, i: from.i, x: from.x, method: method}
 	for k := sc.next(); k != glyphEnd; k = sc.next() {
 		n := textBytes(&sc)
 		if k != glyphText || n == 0 {
@@ -89,12 +89,12 @@ func textColFrom(s string, col int, from checkpoint) (raw, at int) {
 // colOf converts byte raw of line s to a byte of the line's text. It returns
 // the start of the glyph that raw falls in. When raw falls before a glyph,
 // for example in an escape sequence, it returns the start of that glyph.
-func colOf(s string, raw int) int {
+func colOf(s string, method ansi.Method, raw int) int {
 	if simpleLine(s) {
 		return min(max(raw, 0), len(s))
 	}
 	at := 0
-	sc := newScanner(s, textMethod)
+	sc := newScanner(s, method)
 	for k := sc.next(); k != glyphEnd; k = sc.next() {
 		n := textBytes(&sc)
 		if k != glyphText || n == 0 {
@@ -110,12 +110,12 @@ func colOf(s string, raw int) int {
 
 // textLen returns the length in bytes of the text of line s, as [PlainText]
 // gives it.
-func textLen(s string) int {
-	if simpleLine(s) {
+func textLen(s string, method ansi.Method) int {
+	if method&Literal != 0 || simpleLine(s) {
 		return len(s)
 	}
 	n := 0
-	sc := newScanner(s, textMethod)
+	sc := newScanner(s, method)
 	for k := sc.next(); k != glyphEnd; k = sc.next() {
 		if k == glyphText {
 			n += textBytes(&sc)
@@ -123,10 +123,6 @@ func textLen(s string) int {
 	}
 	return n
 }
-
-// TextLen returns the length in bytes of the text of s, as [PlainText] gives
-// it with ansi.GraphemeWidth.
-func TextLen(s string) int { return textLen(s) }
 
 // Clamp returns the place in the store's text nearest to p:
 //
@@ -151,7 +147,7 @@ func (t *Store) Clamp(p Pos) Pos {
 	}
 	// Scan a long line from the checkpoint before the byte, because a caret
 	// far along the line is clamped in every frame it is drawn in.
-	_, col := textColFrom(s, p.Col, t.textFrom(p.Line, s, textMethod, p.Col))
+	_, col := textColFrom(s, t.text(), p.Col, t.textFrom(p.Line, s, textMethod, p.Col))
 	return Pos{Line: p.Line, Col: col}
 }
 
@@ -178,7 +174,7 @@ func (t *Store) End() Pos {
 	if t.plain(n-1, s) {
 		return Pos{Line: n - 1, Col: len(s)}
 	}
-	return Pos{Line: n - 1, Col: textLen(s)}
+	return Pos{Line: n - 1, Col: textLen(s, t.text())}
 }
 
 // Text returns the text of line i without its styles and with its tabs, as
@@ -190,7 +186,7 @@ func (t *Store) Text(i int) string {
 	if t.plain(i, s) {
 		return s
 	}
-	return PlainText(s, textMethod)
+	return PlainText(s, t.text())
 }
 
 // plain reports whether line i, which is s, is only printable ASCII, so that
@@ -210,7 +206,7 @@ func (t *Store) Offset(p Pos) int {
 	if t.root == nil {
 		return 0
 	}
-	raw, _ := textCol(t.Line(p.Line), p.Col)
+	raw, _ := textCol(t.Line(p.Line), t.text(), p.Col)
 	return t.bytesBefore(p.Line) + raw
 }
 
@@ -226,7 +222,7 @@ func (t *Store) PosOf(off int) Pos {
 		return t.End()
 	}
 	line, in := t.lineAtByte(off)
-	return Pos{Line: line, Col: colOf(t.Line(line), in)}
+	return Pos{Line: line, Col: colOf(t.Line(line), t.text(), in)}
 }
 
 // bytesBefore returns how many bytes of [Store.String] come before line i.
@@ -364,13 +360,16 @@ func (t *Store) copyTree(n *node) *node {
 // byte it ends before in its last line. Both count the bytes of the line as
 // given, with its escape sequences.
 func (t *Store) rawOf(e *TextEdit) (ra, rb int) {
+	if t.literal {
+		return e.From.Col, e.To.Col // its text is the line itself
+	}
 	first := t.Line(e.From.Line)
 	last := first
 	if e.To.Line != e.From.Line {
 		last = t.Line(e.To.Line)
 	}
-	ra, _ = textCol(first, e.From.Col)
-	rb, _ = textCol(last, e.To.Col)
+	ra, _ = textCol(first, t.text(), e.From.Col)
+	rb, _ = textCol(last, t.text(), e.To.Col)
 	return ra, rb
 }
 
@@ -409,7 +408,9 @@ func (t *Store) replace(e *TextEdit, ra, rb int) {
 			lines = append(lines, seg+tail)
 			break
 		}
-		seg = strings.TrimSuffix(seg, "\r")
+		if !t.literal {
+			seg = strings.TrimSuffix(seg, "\r")
+		}
 		if len(lines) == 0 {
 			seg = first[:ra] + seg
 		}
@@ -442,8 +443,8 @@ func (t *Store) replace(e *TextEdit, ra, rb int) {
 // that do nothing. This is not done when text has sequences of its own.
 func (t *Store) tailOf(a int, first string, ra, b int, last string, rb int, text string) string {
 	rest := last[rb:]
-	if a == b && ra == rb {
-		// Nothing is removed.
+	if t.literal || a == b && ra == rb {
+		// There are no styles, or nothing is removed.
 		return rest
 	}
 	removed := first[ra:]
@@ -462,7 +463,7 @@ func (t *Store) tailOf(a int, first string, ra, b int, last string, rb int, text
 	} else {
 		to = penAfter(last[:rb], t.penOf(b))
 	}
-	if restSeqs && strings.IndexByte(text, ansi.ESC) < 0 && textLen(rest) == 0 {
+	if restSeqs && strings.IndexByte(text, ansi.ESC) < 0 && textLen(rest, textMethod) == 0 {
 		return styleTo(from, penAfter(rest, to))
 	}
 	return styleTo(from, to) + rest
@@ -519,7 +520,7 @@ func (t *Store) treeOf(lines []string) *node {
 	}
 	n := &node{own: t.token(), lines: append(make([]string, 0, leafMax+1), lines...)}
 	for k, s := range n.lines {
-		if c := lineChange(s); c != nil {
+		if c := t.change(s); c != nil {
 			if n.pens == nil {
 				n.pens = make([]*penChange, len(n.lines), leafMax+1)
 			}
@@ -574,7 +575,7 @@ func (t *Store) leafReplace(n *node, j, e int, lines []string) {
 	var changes [leafMax]*penChange
 	styled := false
 	for k, s := range lines {
-		changes[k] = lineChange(s)
+		changes[k] = t.change(s)
 		styled = styled || changes[k] != nil
 	}
 	if styled && n.pens == nil {
@@ -794,6 +795,7 @@ func (t *Store) removeKid(n *node, k int) {
 // last glyph gives the end of the text. A long line is scanned from the
 // checkpoint before x.
 func (t *Store) ByteAt(i int, method ansi.Method, x int) int {
+	method = t.Method(method)
 	s := t.Line(i)
 	switch {
 	case x <= 0:
@@ -811,14 +813,14 @@ func (t *Store) ByteAt(i int, method ansi.Method, x int) int {
 		switch {
 		case k != glyphText:
 			continue
-		case sc.tab && !sc.tabFirst:
+		case sc.part && !sc.first:
 			if sc.x == x {
 				return tab
 			}
 			continue
 		case sc.w > 0 && x < sc.x+sc.w:
 			return at
-		case sc.tabFirst:
+		case sc.first:
 			tab = at
 		}
 		at += textBytes(&sc)
@@ -833,6 +835,7 @@ func (t *Store) ByteAt(i int, method ansi.Method, x int) int {
 // returns the cell after the last glyph. A long line is scanned from the
 // checkpoint before col.
 func (t *Store) CellOf(i int, method ansi.Method, col int) int {
+	method = t.Method(method)
 	s := t.Line(i)
 	switch {
 	case col <= 0:
@@ -867,7 +870,10 @@ func (t *Store) CellOf(i int, method ansi.Method, col int) int {
 // is changed. They read only the content of the tree's nodes, not what the
 // nodes cache, and that content is never written again once a snapshot
 // shares it.
-type Snapshot struct{ root *node }
+type Snapshot struct {
+	root    *node
+	literal bool
+}
 
 // Snapshot returns the store's lines as they are now, in constant time. The
 // snapshot shares the nodes of the store's tree. Later changes to the store
@@ -876,7 +882,7 @@ func (t *Store) Snapshot() Snapshot {
 	if t.root != nil && t.root != t.snapped {
 		t.snapped = t.snapshot()
 	}
-	return Snapshot{root: t.root}
+	return Snapshot{root: t.root, literal: t.literal}
 }
 
 // Restore sets the store's lines back to those of snapshot s, in constant
@@ -887,7 +893,7 @@ func (t *Store) Snapshot() Snapshot {
 // share what the nodes cache, which is safe only while one goroutine uses
 // both.
 func (t *Store) Restore(s Snapshot) {
-	t.root = s.root
+	t.root, t.literal = s.root, s.literal
 	// The tree last built may now be shared with a snapshot, so its storage
 	// must not be reused once it is cleared.
 	t.slab = nil
@@ -915,6 +921,14 @@ func (s Snapshot) Line(i int) string {
 		n = n.kids[k]
 	}
 	return n.lines[i]
+}
+
+// Text returns the text of line i, as [Store.Text] does.
+func (s Snapshot) Text(i int) string {
+	if s.literal {
+		return s.Line(i)
+	}
+	return PlainText(s.Line(i), textMethod)
 }
 
 // String returns the lines, joined with newlines.

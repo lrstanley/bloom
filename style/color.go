@@ -165,6 +165,51 @@ func Distance(a, b color.Color) float64 {
 	return d
 }
 
+// Readable returns fg, or if text in fg would be hard to read on bg, the color
+// nearest to it that isn't: fg mixed with as little white or black as it takes.
+// ratio is the WCAG contrast to reach, from 1 to 21. 4.5 is enough for text, and
+// 3 for text that says little, such as a line number. If no color has that much
+// contrast on bg, it returns the one with the most.
+//
+// Use it for colors that a theme didn't choose for the background they're drawn
+// on, such as those of a syntax highlighter on a marked line. The terminal
+// decides what its 16 colors look like, so one of those is returned as it is,
+// as is fg if [HasColor] is false for either.
+func Readable(fg, bg color.Color, ratio float64) color.Color {
+	if !HasColor(fg) || !HasColor(bg) || basicColor(fg) || basicColor(bg) {
+		return fg
+	}
+	f, b := rgbOf(fg), rgbOf(bg)
+	if f.contrast(b) >= ratio {
+		return fg
+	}
+	to := rgb{1, 1, 1}
+	if black.contrast(b) > to.contrast(b) {
+		to = black
+	}
+	lo, hi := 0.0, 1.0
+	for range 12 {
+		// As it will be drawn, which can be a little less than before rounding.
+		if mid := (lo + hi) / 2; rgbOf(f.mix(to, mid).color()).contrast(b) >= ratio {
+			hi = mid
+		} else {
+			lo = mid
+		}
+	}
+	return f.mix(to, hi).color()
+}
+
+// basicColor reports whether c is one of the terminal's 16 colors.
+func basicColor(c color.Color) bool {
+	switch c := c.(type) {
+	case ansi.BasicColor:
+		return true
+	case ansi.IndexedColor:
+		return c < 16
+	}
+	return false
+}
+
 // luminance returns c's relative luminance, as WCAG defines it.
 func (c rgb) luminance() float64 {
 	return 0.2126*toLinear(c.r) + 0.7152*toLinear(c.g) + 0.0722*toLinear(c.b)

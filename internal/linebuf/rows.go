@@ -37,7 +37,7 @@ func (r Index) PosAt(row, cell int, scratch *[]int) Pos {
 	case r.s.Len() == 0 || row < 0:
 		return Pos{}
 	case row >= r.Total():
-		return r.s.End()
+		return r.End()
 	}
 	line, a, end := r.RowAt(row, scratch)
 	return r.s.Clamp(Pos{Line: line, Col: r.s.ByteAt(line, r.key.method, r.rowCell(a, end, cell))})
@@ -104,7 +104,9 @@ func (r Index) CellOf(p Pos, end bool, scratch *[]int) (row, cell int) {
 	if r.s.Len() == 0 {
 		return 0, 0
 	}
-	p = r.s.Clamp(p)
+	if p = r.s.Clamp(p); r.folds != nil {
+		p = r.Shown(p)
+	}
 	c := r.s.CellOf(p.Line, r.key.method, p.Col)
 	row = r.RowsBefore(p.Line)
 	if r.Uniform() || r.RowsOf(p.Line) == 1 {
@@ -231,9 +233,11 @@ type RowMemo struct {
 // result is kept in m for the next call, because reading the cells of a
 // selection asks for each cell of a row in turn.
 func (r Index) RowCells(y int, m *RowMemo) string {
+	y = r.unfolded(y)
 	if m.s == r.s && m.rev == r.s.Rev() && m.key == r.key && m.y == y {
 		return m.cells
 	}
+	r.folds = nil // y is counted with them
 	var scratch []int
 	line, a, b := r.RowAt(y, &scratch)
 	*m = RowMemo{s: r.s, rev: r.s.Rev(), key: r.key, y: y, cells: r.s.CutRow(line, r.key.method, a, b, nil)}
@@ -278,7 +282,7 @@ func (r Index) InSight(line, sub, h, col int, out []RowSpan) []RowSpan {
 	// caller already has it.
 	m := Measure{s: r.s, method: r.key.method}
 	var scratch []int
-	for y := 0; y < h && line < r.s.Len(); line++ {
+	for y := 0; y < h && line < r.s.Len(); line = r.after(line) {
 		if r.Uniform() || r.RowsOf(line) == 1 {
 			out = append(out, RowSpan{Line: line, A: col, B: col + r.key.width})
 			y++

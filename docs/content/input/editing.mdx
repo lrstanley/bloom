@@ -89,6 +89,7 @@ out in:
 | `Next(p)`, `Prev(p)` | one character on or back, a whole grapheme cluster such as a letter and its accent, across line ends |
 | `NextWord(p)`, `PrevWord(p)` | the end of the word at or after `p`, or the start of the one at or before it, skipping spaces and punctuation, across line ends |
 | `WordAt(p)` | the start and end of the word at `p` |
+| `Column(p)`, `AtColumn(line, column)` | the column `p` is drawn at while its line isn't wrapped, and the place drawn at a column, with tabs and wide characters as wide as on screen |
 | `End()`, `Clamp(p)` | the end of the text, and the nearest place in it |
 | `TextIn(from, to)` | the text between, without styles, the lines joined with newlines |
 

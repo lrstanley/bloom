@@ -837,3 +837,41 @@ func TestHasColor(t *testing.T) {
 		}
 	}
 }
+
+func TestReadable(t *testing.T) {
+	t.Parallel()
+
+	for _, bg := range []string{"#000000", "#1a1b26", "#3b4261", "#777777", "#c8d3f5", "#ffffff"} {
+		for _, fg := range []string{"#565f89", "#f7768e", "#9ece6a", "#e0af68", "#0000ff", "#ffff00", "#777777"} {
+			for _, ratio := range []float64{3, 4.5} {
+				got := Readable(hex(fg), hex(bg), ratio)
+				if c := rgbOf(got).contrast(rgbOf(hex(bg))); c < ratio {
+					t.Errorf("%s on %s: got %v, with a contrast of %.2f, want %v", fg, bg, got, c, ratio)
+				}
+				if rgbOf(hex(fg)).contrast(rgbOf(hex(bg))) >= ratio && got != hex(fg) {
+					t.Errorf("%s on %s is readable, but was changed to %v", fg, bg, got)
+				}
+			}
+		}
+	}
+	// It's changed no more than it has to be.
+	was, now := hex("#565f89"), Readable(hex("#565f89"), hex("#1a1b26"), 4.5)
+	if c := rgbOf(now).contrast(rgbOf(hex("#1a1b26"))); c > 4.7 || Distance(was, now) > 0.2 {
+		t.Errorf("%v was changed to %v, with a contrast of %.2f", was, now, c)
+	}
+	// The most contrast that gray has is less than 7.
+	if got := Readable(hex("#777777"), hex("#777777"), 7); rgbOf(got) != black {
+		t.Errorf("on gray: got %v, want black", got)
+	}
+	for _, c := range [][2]color.Color{
+		{nil, hex("#000000")},
+		{hex("#000000"), nil},
+		{lipgloss.NoColor{}, hex("#000000")},
+		{ansi.Blue, hex("#000000")},
+		{hex("#000000"), ansi.IndexedColor(4)},
+	} {
+		if got := Readable(c[0], c[1], 4.5); got != c[0] {
+			t.Errorf("%v on %v: got %v, want it unchanged", c[0], c[1], got)
+		}
+	}
+}

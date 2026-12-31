@@ -272,6 +272,9 @@ ui := bloom.New(bloom.WithSelectionStyle(lipgloss.NewStyle().Background(selectio
 A foreground kept that would be hard to read on the background, such as a dim one, takes the terminal's foreground
 or background instead, whichever reads better.
 
+Where the terminal or the theme has no colors, selected cells are reversed, unless the style has
+attributes, such as an underline.
+
 ## Components that know their text
 
 A component's text is read from the cells it draws. When that isn't the text to copy, such as a token it shows

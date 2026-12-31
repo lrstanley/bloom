@@ -818,7 +818,7 @@ func (t *Store) build(lines []string) *node {
 			n.own, n.lines = tok, lines[a:b:b]
 			styled := false
 			for k, s := range n.lines {
-				tmp[k] = lineChange(s)
+				tmp[k] = t.change(s)
 				styled = styled || tmp[k] != nil
 			}
 			if styled {

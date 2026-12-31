@@ -113,7 +113,7 @@ func (m *model) change(s string) *penChange {
 
 // add appends the lines of text to m's, as AppendText adds them.
 func (m *model) add(text string) {
-	for line := range splitLines(text) {
+	for line := range splitLines(text, false) {
 		m.lines = append(m.lines, line)
 	}
 }

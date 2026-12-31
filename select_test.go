@@ -17,8 +17,10 @@ import (
 	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/colorprofile"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -283,6 +285,48 @@ func TestSelectionColors(t *testing.T) {
 	out := r.Render(3, 1, tree())
 	if !strings.Contains(out, "48;2;255;0;0") || strings.Contains(out, "\x1b[7m") {
 		t.Fatalf("selection not drawn with its colors: %q", out)
+	}
+}
+
+func TestSelectionWithoutColors(t *testing.T) {
+	t.Parallel()
+
+	const reversed = "\x1b[7m"
+	tree := func() Child { return Text("abc").Selectable() }
+	draw := func(prepare func(r *Root), opts ...Option) string {
+		r := New(opts...)
+		prepare(r)
+		selectDrag(r, 3, 1, tree, 0, [2]int{0, 0}, [2]int{1, 0})
+		return r.Render(3, 1, tree())
+	}
+	terminal := func(r *Root) { r.Update(tea.ColorProfileMsg{Profile: colorprofile.ASCII}) }
+	theme := func(r *Root) { r.SetTheme(style.Terminal(style.Colors{}, colorprofile.ASCII)) }
+	background := WithSelectionStyle(lipgloss.NewStyle().Background(lipgloss.Color("#ff0000")))
+	underlined := WithSelectionStyle(lipgloss.NewStyle().Underline(true))
+	for name, tc := range map[string]struct {
+		out  string
+		want bool
+	}{
+		"colors":           {draw(func(*Root) {}), false},
+		"terminal without": {draw(terminal), true},
+		"theme without":    {draw(theme), true},
+		"background":       {draw(terminal, background), true},
+		"underline":        {draw(terminal, underlined), false},
+	} {
+		if got := strings.Contains(tc.out, reversed); got != tc.want {
+			t.Errorf("%s: reversed is %v: %q", name, got, tc.out)
+		}
+	}
+}
+
+// TestSelectionWithoutRoot draws a selection with Render, which has no theme.
+func TestSelectionWithoutRoot(t *testing.T) {
+	t.Parallel()
+
+	buf := NewBuffer("abc")
+	sel := Range{Head: Pos{Col: 2}}
+	if got := Render(4, 1, Viewport(buf).Caret(&sel)); ansi.Strip(got) == got {
+		t.Errorf("the selection isn't drawn: %q", got)
 	}
 }
 

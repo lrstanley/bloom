@@ -19,9 +19,13 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-// tabStop is how many columns apart the tab stops of a line in a [Store]
-// are. Lip Gloss likewise draws a tab four spaces wide.
-const tabStop = 4
+// defaultTab is how many columns apart the tab stops of a line in a [Store]
+// are, unless [Store.SetTabWidth] is called. Lip Gloss likewise draws a tab four
+// spaces wide.
+const defaultTab = 4
+
+// MaxTab is the most columns apart that tab stops can be.
+const MaxTab = len(tabSpaces)
 
 // glyphKind is what [scanner.next] found.
 type glyphKind uint8
@@ -49,16 +53,29 @@ type scanner struct {
 	p      *ansi.Parser
 	pass   bool
 	pen    pen
-	adv    int // cells the last glyph took, to skip before the next
-	tabs   int // spaces of a tab still to return
+	adv    int    // cells the last glyph took, to skip before the next
+	rest   string // cells still to return of a character drawn as several
 
 	// These are what next found. For a glyph, g is its text, w its width, x
 	// the cell it starts at, and at the byte of s it starts at. For a
 	// sequence, g is its text.
 	g        string
 	w, x, at int
-	tab      bool // g is a space of a tab
-	tabFirst bool // g is the first space of a tab
+	// part is set when g is a cell of a character drawn as several, which is a
+	// tab, or in a literal line one that can't be shown as itself. first is set
+	// for the first of the cells, and raw is the character. special is set for
+	// the cells of any but a tab.
+	part, first, special bool
+	raw                  string
+}
+
+// tabSpaces has as many spaces as the widest tab.
+const tabSpaces = "                "
+
+// toStop returns the spaces that a tab in column x is drawn as.
+func toStop(x int, method ansi.Method) string {
+	tab := tabOf(method)
+	return tabSpaces[:tab-x%tab]
 }
 
 func newScanner(s string, method ansi.Method) scanner {
@@ -69,17 +86,31 @@ func newScanner(s string, method ansi.Method) scanner {
 func (sc *scanner) next() glyphKind {
 	sc.x += sc.adv
 	sc.adv = 0
-	if sc.tabs > 0 {
-		sc.tabs--
-		sc.g, sc.w, sc.adv, sc.tab, sc.tabFirst = " ", 1, 1, true, false
+	if sc.rest != "" {
+		sc.g, sc.rest = sc.rest[:1], sc.rest[1:]
+		sc.w, sc.adv, sc.part, sc.first = 1, 1, true, false
 		return glyphText
 	}
-	sc.tab, sc.tabFirst = false, false
+	sc.part, sc.first, sc.special = false, false, false
 	for sc.i < len(sc.s) {
 		at := sc.i
 		if c := sc.s[at]; sc.state == 0 && c >= 0x20 && c < 0x7f && (at+1 == len(sc.s) || sc.s[at+1] < 0x80) {
 			sc.i++
 			sc.g, sc.w, sc.adv, sc.at = sc.s[at:at+1], 1, 1, at
+			return glyphText
+		}
+		if sc.method&Literal != 0 {
+			if sc.s[at] == '\t' {
+				sc.i++
+				return sc.parts("\t", toStop(sc.x, sc.method), at)
+			}
+			n, w, shown := literalGlyph(sc.s[at:], widthMethod(sc.method))
+			sc.i += n
+			if shown != "" {
+				sc.special = true
+				return sc.parts(sc.s[at:at+n], shown, at)
+			}
+			sc.g, sc.w, sc.adv, sc.at = sc.s[at:at+n], w, w, at
 			return glyphText
 		}
 		// Decode a sequence with too many parameters without the parser, so
@@ -88,12 +119,12 @@ func (sc *scanner) next() glyphKind {
 		if c := sc.s[at]; (c == ansi.ESC || c == ansi.CSI || c == ansi.DCS) && escape.Overflows(sc.s[at:]) {
 			p = nil
 		}
-		seq, width, n, state := sc.method.DecodeSequenceInString(sc.s[at:], sc.state, p)
+		seq, width, n, state := widthMethod(sc.method).DecodeSequenceInString(sc.s[at:], sc.state, p)
 		// The decoder has a fast path for ASCII that does not look for
 		// combining marks after the character. The canvas does look for them
 		// when it parses.
 		if n == 1 && seq[0] > 0x1f && seq[0] < 0x7f && len(sc.s) > at+1 && sc.s[at+1] >= 0xc0 {
-			if cluster, cw := ansi.FirstGraphemeCluster(sc.s[at:], sc.method); len(cluster) > 1 {
+			if cluster, cw := ansi.FirstGraphemeCluster(sc.s[at:], widthMethod(sc.method)); len(cluster) > 1 {
 				seq, width, n = cluster, cw, len(cluster)
 			}
 		}
@@ -106,9 +137,7 @@ func (sc *scanner) next() glyphKind {
 			sc.g, sc.w, sc.adv, sc.at = seq, width, width, at
 			return glyphText
 		case seq == "\t":
-			sc.tabs = tabStop - sc.x%tabStop - 1
-			sc.g, sc.w, sc.adv, sc.at, sc.tab, sc.tabFirst = " ", 1, 1, at, true, true
-			return glyphText
+			return sc.parts("\t", toStop(sc.x, sc.method), at)
 		case sc.pass && escape.PassThrough(seq):
 			sc.g, sc.at = seq, at
 			return glyphPass
@@ -132,6 +161,15 @@ func (sc *scanner) next() glyphKind {
 	return glyphEnd
 }
 
+// parts returns the first cell of the character raw, at byte at, which is drawn
+// as the ASCII characters of cells. The calls of next after this one return the
+// others.
+func (sc *scanner) parts(raw, cells string, at int) glyphKind {
+	sc.raw, sc.g, sc.rest = raw, cells[:1], cells[1:]
+	sc.w, sc.adv, sc.at, sc.part, sc.first = 1, 1, at, true, true
+	return glyphText
+}
+
 // simpleLine reports whether s is only printable ASCII, so that each byte is
 // one cell.
 func simpleLine(s string) bool {
@@ -146,7 +184,7 @@ func simpleLine(s string) bool {
 // lineWidth32 returns how many cells line s takes, and whether any glyph in
 // it is wider than one cell.
 func lineWidth32(s string, method ansi.Method) (w int, wide bool) {
-	if n, ok := asciiWidth(s); ok {
+	if n, ok := asciiWidth(s, method); ok {
 		return n, false
 	}
 	return scanWidth(s, method)
@@ -188,7 +226,7 @@ func measureLine(s string, method ansi.Method) int32 {
 	case simpleLine(s):
 		flags = plainLine | asciiLine
 	case strings.IndexByte(s, '\t') < 0:
-		if _, ok := asciiWidth(s); ok {
+		if _, ok := asciiWidth(s, method); ok {
 			flags = asciiLine
 		}
 	}
@@ -248,17 +286,19 @@ func skipSeq(s string, i int) int {
 // asciiWidth returns how many cells line s takes, and true, when the line
 // holds only printable ASCII, tabs, and whole control sequences and
 // commands. The sequences and commands take no cells. Most logs are made of
-// such lines. For any other line it returns false.
-func asciiWidth(s string) (w int, ok bool) {
+// such lines. For any other line it returns false, as for a literal line with
+// an escape character in it.
+func asciiWidth(s string, method ansi.Method) (w int, ok bool) {
+	tab := tabOf(method)
 	for i := 0; i < len(s); {
 		switch c := s[i]; {
 		case c >= 0x20 && c < 0x7f:
 			w++
 			i++
 		case c == '\t':
-			w += tabStop - w%tabStop
+			w += tab - w%tab
 			i++
-		case c == ansi.ESC:
+		case c == ansi.ESC && method&Literal == 0:
 			if i = skipSeq(s, i); i < 0 {
 				return 0, false
 			}
@@ -301,9 +341,9 @@ func penAfter(s string, start pen) pen {
 }
 
 // PlainText returns the text of line s, without its styles but with its
-// tabs.
+// tabs. All of a literal line is text.
 func PlainText(s string, method ansi.Method) string {
-	if simpleLine(s) {
+	if method&Literal != 0 || simpleLine(s) {
 		return s
 	}
 	var b strings.Builder
@@ -311,9 +351,9 @@ func PlainText(s string, method ansi.Method) string {
 	sc := newScanner(s, method)
 	for sc.next() != glyphEnd {
 		switch {
-		case sc.tabFirst:
-			b.WriteByte('\t')
-		case !sc.tab:
+		case sc.first:
+			b.WriteString(sc.raw)
+		case !sc.part:
 			b.WriteString(sc.g)
 		}
 	}

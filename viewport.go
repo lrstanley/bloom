@@ -36,8 +36,11 @@ type ViewportNode struct {
 	wrap      WrapMode
 	follow    bool
 	gutters   []gutter
+	folds     []Fold
 	marks     func(line int, text string) []Mark
 	lineStyle func(line int) lipgloss.Style
+	lineEnd   func(line, width int) string
+	special   string // the style of the codes for characters that can't be shown
 	style     string // the escape sequence of Style's colors and attributes
 	onScroll  func(pos ViewportPos) tea.Cmd
 	trusted   bool
@@ -63,7 +66,7 @@ type ViewportNode struct {
 // the positions to move it to from there. [ScrollbarOf] its ID makes a
 // scrollbar for it, and [ViewportNode.OnScroll] scrolls it with the mouse.
 func Viewport(buf *Buffer) ViewportNode {
-	return ViewportNode{buf: buf}
+	return ViewportNode{buf: buf, special: faintSGR}
 }
 
 // ViewportPos is where a [Viewport] is scrolled to. It holds the line at the
@@ -203,6 +206,22 @@ func (n ViewportNode) LineNumbers(style lipgloss.Style) ViewportNode {
 	return n
 }
 
+// Fold hides lines of a [Viewport]: those after From, up to and with To. From is still
+// shown, and stands for them. See [ViewportNode.Folds].
+type Fold struct{ From, To int }
+
+// Folds hides the lines of folds. They can be in any order, and inside each other. The
+// viewport then scrolls, and moves the caret, as if those lines weren't there. They are
+// still in the buffer, so they're searched, and copied with what's around them.
+//
+// To show that there's more, draw a sign beside the lines with [ViewportNode.Gutter], or
+// say how many there are after From with [ViewportNode.LineEnd].
+//
+// A position in a fold is shown at the end of its From, and so is a caret there. A program
+// usually opens the fold if it moves the caret into one, for example to a match of a
+// search. The buffer's changes don't move folds. Use [Change.Map] for that.
+func (n ViewportNode) Folds(folds []Fold) ViewportNode { n.folds = folds; return n }
+
 // Mark is part of a line drawn in a style of its own, for example a match of
 // a search. The function given to [ViewportNode.Marks] returns the marks of
 // a line.
@@ -213,6 +232,12 @@ type Mark struct {
 	Start, End int
 	// Style holds the colors and attributes drawn over the marked text.
 	Style lipgloss.Style
+	// Text, if it isn't "", is drawn in place of the marked text, for example
+	// an arrow for a tab or dots for spaces. It is cut, or padded with spaces,
+	// to the cells of the text it is drawn over, so nothing else moves. Only
+	// what is drawn changes: a caret, a search, and a copy still see the
+	// buffer's text. Escape sequences in it are not kept.
+	Text string
 }
 
 // Marks draws parts of lines in styles of their own, for example the matches
@@ -224,6 +249,27 @@ type Mark struct {
 // returns it.
 func (n ViewportNode) Marks(fn func(line int, text string) []Mark) ViewportNode {
 	n.marks = fn
+	return n
+}
+
+// LineEnd draws text after the end of lines, for example a message about the
+// line, or a sign for the line break. The text is not part of the buffer: a
+// caret can't enter it, and it is not selected or copied.
+//
+// fn returns the text for a line, which may hold styles, or "" for none. It is
+// given how many cells are left for it, up to the viewport's right edge, and
+// text wider than that is cut off. fn is called only for lines whose end is in
+// sight and that leave a cell or more.
+func (n ViewportNode) LineEnd(fn func(line, width int) string) ViewportNode {
+	n.lineEnd = fn
+	return n
+}
+
+// Unprintable sets the style of the codes that a literal buffer draws for
+// characters that can't be shown, such as "^[". It is drawn over the styles of
+// the text around them. By default they are faint. See [Buffer.SetLiteral].
+func (n ViewportNode) Unprintable(style lipgloss.Style) ViewportNode {
+	n.special = styleSGR(nil, style)
 	return n
 }
 
@@ -459,6 +505,7 @@ type ViewportView struct {
 	buf    *Buffer
 	method ansi.Method
 	wrap   WrapMode
+	folds  *linebuf.Folds
 	follow bool
 	gutter int  // how many columns the gutters took
 	caret  bool // a column past Width is kept for the caret
@@ -474,7 +521,30 @@ type ViewportView struct {
 // index returns the index of the rows that the buffer's lines take at the
 // view's width.
 func (v ViewportView) index() linebuf.Index {
-	return v.buf.s.Index(v.method, linebuf.Mode(v.wrap), v.Width)
+	return v.buf.s.Index(v.method, linebuf.Mode(v.wrap), v.Width).FoldAs(v.folds)
+}
+
+// foldedIndex returns the index of the rows that the lines of buf take, without those that
+// are folded.
+func foldedIndex(buf *Buffer, method ansi.Method, wrap WrapMode, width int, folds []Fold) linebuf.Index {
+	x := buf.s.Index(method, linebuf.Mode(wrap), width)
+	if len(folds) == 0 {
+		return x
+	}
+	return x.Fold(len(folds), func(i int) linebuf.Fold { return linebuf.Fold(folds[i]) })
+}
+
+// WithFolds returns the view as it would be with other folds (see [ViewportNode.Folds]).
+// Use it to scroll right after opening or closing one, before the next frame.
+func (v ViewportView) WithFolds(folds []Fold) ViewportView {
+	if v.buf == nil || v.buf.Len() == 0 {
+		return v
+	}
+	x := foldedIndex(v.buf, v.method, v.wrap, v.Width, folds)
+	v.folds, v.TotalRows = x.Folds(), x.Total()
+	v.Row = v.top(x)
+	v.First, _ = x.LineAt(v.Row)
+	return v
 }
 
 // AtRow returns the position with row at the top. Rows are counted from 0
@@ -698,7 +768,7 @@ func (v ViewportView) MoveRows(sel Range, n, column int) Range {
 	case row < 0:
 		return sel.WithHead(Pos{})
 	case row >= rs.Total():
-		return sel.WithHead(v.buf.End())
+		return sel.WithHead(Pos(rs.End()))
 	}
 	p, end := rs.AtColumn(row, column, &scratch)
 	sel = sel.WithHead(Pos(p))
@@ -823,6 +893,9 @@ func (e *engine) measureViewport(n ViewportNode, avail Size) Size {
 	}
 	lines := n.buf.Len()
 	g := gutterWidth(n.gutters, lines) + caret
+	if len(n.folds) > 0 {
+		lines = foldedIndex(n.buf, e.method, WrapNone, 0, n.folds).Total()
+	}
 	m := n.buf.s.Measure(e.method)
 	w := m.Widest
 	if n.wrap != WrapNone {
@@ -836,8 +909,8 @@ func (e *engine) measureViewport(n ViewportNode, avail Size) Size {
 	if n.wrap == WrapNone || m.Widest <= w {
 		return Size{W: w + g, H: lines}
 	}
-	if avail.H >= unbounded {
-		return Size{W: w + g, H: n.buf.s.Index(e.method, linebuf.Mode(n.wrap), w).Total()}
+	if avail.H >= unbounded || len(n.folds) > 0 {
+		return Size{W: w + g, H: foldedIndex(n.buf, e.method, n.wrap, w, n.folds).Total()}
 	}
 	// It only matters whether the lines fill avail, so rows are counted only
 	// until they do.
@@ -893,8 +966,8 @@ func (e *engine) viewportRows(l *vpLayout, n ViewportNode, lines int, prev *View
 		w = max(w-1, 0)
 	}
 	m := n.buf.s.Measure(e.method)
-	x := n.buf.s.Index(e.method, linebuf.Mode(n.wrap), w)
-	v.Lines, v.Width, v.Widest, v.TotalRows = lines, w, m.Widest, x.Total()
+	x := foldedIndex(n.buf, e.method, n.wrap, w, n.folds)
+	v.Lines, v.Width, v.Widest, v.TotalRows, v.folds = lines, w, m.Widest, x.Total(), x.Folds()
 	switch {
 	case lines == 0:
 		l.past = h
@@ -1053,20 +1126,24 @@ func (r *renderer) paintViewport(i int, n ViewportNode, vis image.Rectangle) {
 			if n.marks != nil {
 				s := buf.s.Line(row.Line)
 				spans := r.vpSpans[:0]
-				given := n.marks(row.Line, linebuf.PlainText(s, r.method))
+				method := buf.s.Method(r.method)
+				given := n.marks(row.Line, linebuf.PlainText(s, method))
 				for k := range given {
 					m := &given[k]
-					spans = append(spans, linebuf.Overlay{Start: m.Start, End: m.End, SGR: styleSGR(&r.vpPens, m.Style)})
+					spans = append(spans, linebuf.Overlay{Start: m.Start, End: m.End, SGR: styleSGR(&r.vpPens, m.Style), Text: m.Text})
 				}
-				marks, r.vpSpans = linebuf.MarkCells(s, r.method, spans, marks), spans[:0]
+				marks, r.vpSpans = linebuf.MarkCells(s, method, spans, marks), spans[:0]
 			}
 		}
-		st := linebuf.RowStyle{Line: lineSGR, Marks: marks, Pens: &r.vpPens, Pass: n.trusted}
+		st := linebuf.RowStyle{Line: lineSGR, Marks: marks, Special: n.special, Pens: &r.vpPens, Pass: n.trusted}
 		if lineSGR != "" {
 			st.Fill = content.Dx()
 		}
 		text := buf.s.CutRow(row.Line, r.method, row.A, row.B, &st)
 		r.blitText(text, n.trusted, image.Rect(content.Min.X, y, content.Max.X, y+1), vis)
+		if n.lineEnd != nil {
+			r.paintLineEnd(n, l, k, lineSGR, image.Rect(content.Min.X, y, content.Max.X, y+1), vis)
+		}
 	}
 	r.vpMarks = marks[:0]
 	for y := content.Max.Y - l.past; y < content.Max.Y; y++ {
@@ -1078,6 +1155,34 @@ func (r *renderer) paintViewport(i int, n ViewportNode, vis image.Rectangle) {
 			r.blit(blank, image.Rect(content.Min.X, y, content.Max.X, y+1), vis)
 		}
 	}
+}
+
+// faintSGR is the style of the codes for characters that can't be shown, in a
+// viewport that sets none.
+const faintSGR = "\x1b[2m"
+
+// paintLineEnd adds the ops that draw what viewport n shows after the end of the
+// line of its row k in sight, if the line ends there. The row is drawn in row,
+// and the line in the style line.
+func (r *renderer) paintLineEnd(n ViewportNode, l *vpLayout, k int, line string, row, vis image.Rectangle) {
+	at := r.vpRows[l.rows[0]+k]
+	last, cell := l.view.index().CellOf(linebuf.Pos{Line: at.Line, Col: math.MaxInt}, true, &r.vpScratch)
+	if last != l.view.Row+k {
+		return
+	}
+	x := row.Min.X + cell - l.view.Pos.X
+	left := row.Max.X - x
+	if left <= 0 {
+		return
+	}
+	text := n.lineEnd(at.Line, left)
+	if text == "" {
+		return
+	}
+	skip := max(row.Min.X-x, 0)
+	text = linebuf.Fit(text, r.method, skip, left, line, &r.vpPens)
+	row.Min.X = x + skip
+	r.blitText(text, false, row, vis)
 }
 
 // paintGutters adds the ops that draw the gutters of viewport n, box i,
