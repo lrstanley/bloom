@@ -10,13 +10,14 @@ import (
 	"strings"
 
 	"bloomfx.dev/petals/input/textedit"
+	"bloomfx.dev/petals/internal/oneline"
+	"bloomfx.dev/petals/internal/recall"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // ErrRequired is the error of a required input whose value is blank.
@@ -76,7 +77,7 @@ type field struct {
 	focus   *bloom.Focus
 	focused bool
 
-	past recall // the values submitted before; only a Text and an Area can have any
+	past recall.Walk // the values submitted before; only a Text and an Area can have any
 
 	pos   bloom.ViewportPos // where the text is scrolled to
 	wheel int               // rows, or columns in a Text, for each step of the wheel; 0 for the Root's
@@ -241,26 +242,9 @@ func (m *field) scroll(f *bloom.Frame) {
 	}
 }
 
-// scrolled returns where a text of one line is scrolled to in w cells. That's
-// where it was left, moved as little as possible to bring the caret into sight.
-// It's never past the end of the text, which matters after the value is set or
-// the field is resized.
+// scrolled returns where a text of one line is scrolled to in w cells.
 func (m *field) scrolled(w int) bloom.ViewportPos {
-	pos := m.pos
-	line := m.ed.Line(0)
-	end := ansi.StringWidth(line) + 1 // one more, for the caret's cell past the text
-	caret := ansi.StringWidth(line[:min(m.ed.Cursor().Col, len(line))])
-	w = max(w, 1)
-	switch {
-	case end <= w:
-		pos.X = 0
-	case caret < pos.X:
-		pos.X = caret
-	case caret >= pos.X+w:
-		pos.X = caret - w + 1
-	}
-	pos.X = min(pos.X, max(end-w, 0))
-	return pos
+	return bloom.ViewportPos{X: oneline.Scroll(m.ed, m.pos.X, w)}
 }
 
 // submit checks the value, and sends it if it's valid. It's added to the
@@ -269,7 +253,7 @@ func (m *field) submit() tea.Cmd {
 	if m.Check() != nil {
 		return nil
 	}
-	m.submitted()
+	m.past.Submitted(m.Value())
 	msg := SubmitMsg{ID: m.id, Value: m.Value()}
 	if m.onSubmit != nil {
 		return m.onSubmit(msg)

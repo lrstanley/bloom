@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/drawfocus"
 	"bloomfx.dev/petals/internal/match"
+	"bloomfx.dev/petals/internal/menubox"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
@@ -180,7 +181,7 @@ func (b menuBody[T]) Measure(avail bloom.Size) bloom.Size {
 	if st.MenuRows > 0 {
 		rows = min(rows, st.MenuRows)
 	}
-	h := rowsTall(rows, st.List.Rows.Gap) + m.footLines(st)
+	h := menubox.RowsTall(rows, st.List.Rows.Gap) + m.footLines(st)
 	w := rowW + st.Menu.GetHorizontalFrameSize()
 	h += st.Menu.GetVerticalFrameSize()
 	h = min(h, avail.H)
@@ -224,7 +225,7 @@ func (b menuBody[T]) Layout(ctx bloom.Context) bloom.Child {
 		node = node.Edge(bloom.Bottom, bloom.End, bloom.Text(" "+restore+" ").Style(style.Onto(st.Restore, bottom)).NoWrap())
 	}
 	if !m.noScrollbar && st.Menu.GetBorderRightSize() > 0 {
-		node = menuScrollbar(node, ctx, m.list, &st.MenuStyles)
+		node = menubox.BarOnBorder(node, &st.Menu, m.list.Scrollbar(ctx), st.List.Rows.Scrollbar)
 	}
 	return node
 }
@@ -232,7 +233,7 @@ func (b menuBody[T]) Layout(ctx bloom.Context) bloom.Child {
 // barBeside reports whether the scrollbar goes in a column beside the
 // options, in a menu h rows tall.
 func (m *Select[T]) barBeside(st *SelectStyles, h int) bool {
-	return !m.noScrollbar && barBeside(&st.MenuStyles, m.list.Len(), h, m.footLines(st))
+	return !m.noScrollbar && menubox.BarBeside(&st.Menu, menubox.RowsTall(m.list.Len(), st.List.Rows.Gap), h, m.footLines(st))
 }
 
 // restore returns the text that says how to put the value back. It's empty

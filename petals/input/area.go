@@ -6,6 +6,7 @@ package input
 
 import (
 	"bloomfx.dev/petals/input/textedit"
+	"bloomfx.dev/petals/internal/recall"
 	"bloomfx.dev/petals/internal/styled"
 
 	"bloomfx.dev/bloom"
@@ -242,7 +243,7 @@ func (m *Area) Disabled(on bool) *Area { m.disable(on); return m }
 // [Area.Limit]. The history has only the values, so a value with chips in it
 // comes back as text. The chips of the text that wasn't submitted, and those put
 // in an older value, are kept.
-func (m *Area) History(h *History) *Area { m.setHistory(h); return m }
+func (m *Area) History(h *History) *Area { m.past = recall.Of(h); return m }
 
 // Validate sets fn to check the value as it changes. Its error first shows
 // under the field when the focus leaves after an edit, or when the value is
@@ -296,7 +297,7 @@ func (m *Area) Intercept(hs ...key.Handler) *Area { m.first = hs; return m }
 // to the caret, and clears the undo history. It doesn't send a [ChangeMsg].
 func (m *Area) SetValue(s string) *Area {
 	m.ed.Reset(s)
-	m.past.reset()
+	m.past.Reset()
 	m.pos = bloom.ViewportEnd
 	m.errFor = nil // setting a value drops SetErr's error, even if the value is the same
 	m.check()
@@ -367,15 +368,15 @@ func (m *Area) handlers(frame func() *bloom.Frame) []key.Handler {
 	hs = append(hs, m.first...)
 	after := m.after(frame)
 	hs = append(hs, key.Do(km.Submit, m.submit))
-	if m.past.history != nil { // without one, help leaves the keys out
+	if m.past.HasHistory() { // without one, help leaves the keys out
 		// These come before the editor's bindings of the same keys, which move the
 		// caret.
 		hs = append(hs,
 			key.Do(km.Older, func() tea.Cmd { return m.recallOlder(after) }).When(func() bool {
-				return m.onFirstRow(frame()) && m.canRecall()
+				return m.onFirstRow(frame()) && m.past.CanGoBack(m.Value())
 			}),
 			key.Do(km.Newer, func() tea.Cmd { return m.recallNewer(after) }).When(func() bool {
-				return m.past.walking() && m.onLastRow(frame())
+				return m.past.Walking() && m.onLastRow(frame())
 			}),
 		)
 	}

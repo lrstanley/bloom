@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"bloomfx.dev/petals/input/textedit"
+	"bloomfx.dev/petals/internal/recall"
 	"bloomfx.dev/petals/internal/styled"
 
 	"bloomfx.dev/bloom"
@@ -210,7 +211,7 @@ func (m *Text) ghost(focused bool) string {
 //
 // A value brought back sends a [ChangeMsg], and can't be undone. It's cut to
 // [Text.Limit], but [Text.Restrict] and [Text.Pattern] don't check it.
-func (m *Text) History(h *History) *Text { m.setHistory(h); return m }
+func (m *Text) History(h *History) *Text { m.past = recall.Of(h); return m }
 
 // Validate sets fn to check the value as it changes. Its error first shows
 // under the field when the focus leaves after an edit, or when the value is
@@ -270,7 +271,7 @@ func (m *Text) Intercept(hs ...key.Handler) *Text { m.first = hs; return m }
 // undo history. It doesn't send a [ChangeMsg].
 func (m *Text) SetValue(s string) *Text {
 	m.ed.Reset(s)
-	m.past.reset()
+	m.past.Reset()
 	m.pos = bloom.ViewportPos{}
 	m.refreshSuggestion()
 	m.errFor = nil // setting a value drops SetErr's error, even if the value is the same
@@ -347,15 +348,12 @@ func (m *Text) handlers(frame func() *bloom.Frame) []key.Handler {
 			return m.clearable && !m.ed.Empty()
 		}),
 	)
-	if m.past.history != nil { // without one, help leaves the keys out
+	if m.past.HasHistory() { // without one, help leaves the keys out
 		hs = append(hs,
 			// At the oldest value, up does nothing rather than reach the nodes
 			// around the input, where it could move the focus away.
 			key.Do(km.Older, func() tea.Cmd { return m.recallOlder(after) }).When(func() bool {
-				return m.past.walking() || m.canRecall()
-			}),
-			key.Do(km.Newer, func() tea.Cmd { return m.recallNewer(after) }).When(func() bool {
-				return m.past.walking()
+				return m.past.Walking() || m.past.CanGoBack(m.Value())
 			}),
 		)
 	}
@@ -385,6 +383,7 @@ func (m *Text) accept(frame func() *bloom.Frame) tea.Cmd {
 	return m.after(frame)(true)
 }
 
+			key.Do(km.Newer, func() tea.Cmd { return m.recallNewer(after) }).When(m.past.Walking),
 // clear empties the value, as an edit that can be undone.
 func (m *Text) clear(frame func() *bloom.Frame) tea.Cmd {
 	if m.ed.Empty() {

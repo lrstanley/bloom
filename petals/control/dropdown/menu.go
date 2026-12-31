@@ -129,23 +129,6 @@ func hintLine(text string, rs *list.Styles, hs lipgloss.Style, n int) bloom.Chil
 	return bloom.Row(bloom.Fixed(pad, nil), bloom.Fill(fit.Lines(text, hs, n)), bloom.Fixed(rs.Rows.Pad, nil))
 }
 
-// scrollable is what has the scrollbar of a menu: its list, or the collection
-// of its rows.
-type scrollable interface {
-	Scrollbar(ctx bloom.Context) bloom.ScrollbarNode
-}
-
-// menuScrollbar puts the scrollbar of l on the right border of node, the
-// menu's box. If the scrollbar's thumb has no color of its own, it takes the
-// border's color.
-func menuScrollbar(node bloom.BoxNode, ctx bloom.Context, l scrollable, st *MenuStyles) bloom.BoxNode {
-	bars := st.List.Rows.Scrollbar
-	if _, unset := bars.ThumbStyle.GetForeground().(lipgloss.NoColor); unset {
-		bars.ThumbStyle = bars.ThumbStyle.Foreground(st.Menu.GetBorderRightForeground())
-	}
-	return node.Edge(bloom.Right, bloom.Stretch, l.Scrollbar(ctx).Style(bars))
-}
-
 // hintLines returns how many lines a menu of st keeps for the hint of the
 // option under the cursor: its HintLines, or zero if no option has a hint.
 func (w *widths) hintLines(st *MenuStyles) int {
@@ -153,22 +136,4 @@ func (w *widths) hintLines(st *MenuStyles) int {
 		return st.HintLines
 	}
 	return 0
-}
-
-// rowsTall returns how tall n rows are, with gap lines between them.
-func rowsTall(n, gap int) int {
-	if n <= 0 {
-		return 0
-	}
-	return n + (n-1)*gap
-}
-
-// barBeside reports whether the scrollbar goes in a column beside the n rows
-// of a menu of st, which is h rows tall and has foot lines under the rows.
-// It does if the menu has no right border and its rows don't all fit.
-func barBeside(st *MenuStyles, n, h, foot int) bool {
-	if st.Menu.GetBorderRightSize() > 0 {
-		return false
-	}
-	return rowsTall(n, st.List.Rows.Gap) > h-st.Menu.GetVerticalFrameSize()-foot
 }

@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"bloomfx.dev/petals/collection/list"
+	"bloomfx.dev/petals/internal/menubox"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
@@ -66,7 +67,7 @@ func (b comboBody[T]) Measure(avail bloom.Size) bloom.Size {
 		if st.MenuRows > 0 {
 			rows = min(rows, st.MenuRows)
 		}
-		h = rowsTall(rows, st.List.Rows.Gap) + m.wide.hintLines(&st.MenuStyles)
+		h = menubox.RowsTall(rows, st.List.Rows.Gap) + m.wide.hintLines(&st.MenuStyles)
 		if m.loading {
 			w = max(w, marks+ansi.StringWidth(m.spinner.Text())+2)
 		}
@@ -108,7 +109,7 @@ func (b comboBody[T]) Layout(ctx bloom.Context) bloom.Child {
 	}
 	node := bloom.Box(st.Menu, bloom.Column(parts...))
 	if st.Menu.GetBorderRightSize() > 0 {
-		node = menuScrollbar(node, ctx, m.list, &st.MenuStyles)
+		node = menubox.BarOnBorder(node, &st.Menu, m.list.Scrollbar(ctx), st.List.Rows.Scrollbar)
 	}
 	return node
 }
@@ -116,7 +117,7 @@ func (b comboBody[T]) Layout(ctx bloom.Context) bloom.Child {
 // barBeside reports whether the scrollbar goes in a column beside the
 // options, in a menu of st that is h rows tall.
 func (m *Combo[T]) barBeside(st *ComboStyles, h int) bool {
-	return barBeside(&st.MenuStyles, m.list.Len(), h, m.wide.hintLines(&st.MenuStyles))
+	return menubox.BarBeside(&st.Menu, menubox.RowsTall(m.list.Len(), st.List.Rows.Gap), h, m.wide.hintLines(&st.MenuStyles))
 }
 
 // createText returns the text of the row that creates what's typed, or empty
