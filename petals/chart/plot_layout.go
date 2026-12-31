@@ -56,6 +56,7 @@ type drawn struct {
 	plot  image.Rectangle // where the marks are, in cells
 	main  int             // the axis that the data go along: 0 for x, 1 for y
 	found []hit           // the data at the crosshair
+	away  bool            // the focus is elsewhere, so what the keys did doesn't show
 	axes  Axes            // the ones that there was room for
 
 	// Of each axis, sight is the part in sight, home the part without zooming, and
@@ -113,6 +114,7 @@ func (d *drawn) cellOf(h *hit) image.Point {
 func (m *Plot) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.Ref(ctx)
 	focused := drawfocus.Visible(ctx, m.Focused(), m.focus)
+	m.drawn.away = !drawfocus.Shown(ctx, m.Focused(), m.focus)
 	body := bloom.Fill(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return m.body(ctx, st, focused) }))
 
 	var node bloom.FlexNode

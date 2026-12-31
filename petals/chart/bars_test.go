@@ -203,7 +203,7 @@ func TestBarsBand(t *testing.T) {
 	t.Parallel()
 	tm := terminals()["truecolor"]
 	p := marks(NewSeries("", NewBars(4, 8))).X(Categories("one", "two")).Tip(func([]Datum) bloom.Child { return nil })
-	p.aim = aim{by: aimKeys, at: hit{x: 0}}
+	p.focused, p.aim = true, aim{by: aimKeys, at: hit{x: 0}}
 	tm.render(20, 4, p)
 	back := tm.theme.Row(style.Hover).GetBackground()
 	if c := p.drawn.cells.CellAt(5, 0); c.Style.Bg != back {
@@ -289,7 +289,7 @@ func TestBarsColor(t *testing.T) {
 		t.Errorf("the second bar is %v", st.Fg)
 	}
 	// Another series at the front fades it.
-	p.front = 1
+	p.focused, p.front = true, 1
 	bloom.Render(2, 1, p)
 	if _, st := p.drawn.area.Canvas.look(1); st.Fg == red {
 		t.Error("the second bar isn't faded")

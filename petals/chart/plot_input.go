@@ -22,7 +22,7 @@ const near = 4
 func (m *Plot) find(out []hit) []hit {
 	d := &m.drawn
 	out = out[:0]
-	if m.aim.by == aimNone || m.reach >= ReachNone {
+	if m.aim.by == aimNone || m.aim.by == aimKeys && d.away || m.reach >= ReachNone {
 		return out
 	}
 	var at [2]float64

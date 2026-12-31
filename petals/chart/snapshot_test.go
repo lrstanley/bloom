@@ -29,7 +29,7 @@ func TestPlotSnapshots(t *testing.T) {
 			t.Run(depth+"-"+size, func(t *testing.T) {
 				t.Parallel()
 				p := NewPlot(lines()...).Titles("minutes", "requests/s")
-				p.aim = aim{by: aimKeys, at: hit{x: 20}}
+				p.focused, p.aim = true, aim{by: aimKeys, at: hit{x: 20}}
 				snapshot.RequireEqual(t, tm.render(box.W, box.H, p), snapshot.WithSpinners(true))
 			})
 		}
@@ -43,7 +43,7 @@ func TestPointSnapshots(t *testing.T) {
 			t.Parallel()
 			p := NewPlot(NewSeries("a", cloud(9, 2, 3)), NewSeries("b", cloud(9, 6, 4)),
 				NewSeries("c", cloud(9, 4, 7)).Tone(style.Danger), NewSeries("line", wave(9, 8, 1))).Reach(ReachNear)
-			p.aim = aim{by: aimKeys, at: hit{series: 1, index: 4}}
+			p.focused, p.aim = true, aim{by: aimKeys, at: hit{series: 1, index: 4}}
 			snapshot.RequireEqual(t, tm.render(60, 14, p), snapshot.WithSpinners(true))
 		})
 	}
@@ -56,7 +56,7 @@ func TestMarkerSnapshots(t *testing.T) {
 			t.Run(depth+"-"+marker.String(), func(t *testing.T) {
 				t.Parallel()
 				left := NewPlot(lines()...).Marker(marker).Legend(LegendBottom)
-				left.front = 1
+				left.focused, left.front = true, 1
 				right := NewPlot(NewSeries("", bars{8, 5, -3, 2})).Marker(marker).
 					Axes(AxisX | AxisY | GridX | GridY)
 				snapshot.RequireEqual(t, tm.render(80, 12, bloom.Row(bloom.Fill(left), bloom.Fill(right)).Gap(2)),
@@ -88,7 +88,7 @@ func TestBarSnapshots(t *testing.T) {
 		} {
 			t.Run(depth+"-"+name, func(t *testing.T) {
 				t.Parallel()
-				p.aim = aim{by: aimKeys, at: hit{x: 1, y: 1}}
+				p.focused, p.aim = true, aim{by: aimKeys, at: hit{x: 1, y: 1}}
 				snapshot.RequireEqual(t, tm.render(60, 14, p), snapshot.WithSpinners(true))
 			})
 		}
@@ -113,7 +113,7 @@ func TestLineSnapshots(t *testing.T) {
 		} {
 			t.Run(depth+"-"+name, func(t *testing.T) {
 				t.Parallel()
-				p.aim = aim{by: aimKeys, at: hit{x: 30}}
+				p.focused, p.aim = true, aim{by: aimKeys, at: hit{x: 30}}
 				snapshot.RequireEqual(t, tm.render(64, 14, p), snapshot.WithSpinners(true))
 			})
 		}

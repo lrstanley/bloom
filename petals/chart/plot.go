@@ -401,10 +401,14 @@ func (m *Plot) legendary() bool {
 }
 
 // chosen returns the series that's marked in the legend, by the pointer or else
-// by the keys, or -1 if none is. It can be hidden.
+// by the keys, or -1 if none is. It can be hidden. What the keys chose only counts
+// while the plot has the focus.
 func (m *Plot) chosen() int {
-	if m.over >= 0 {
+	switch {
+	case m.over >= 0:
 		return m.over
+	case m.drawn.away:
+		return -1
 	}
 	return m.front
 }

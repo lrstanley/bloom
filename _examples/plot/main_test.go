@@ -80,8 +80,14 @@ func TestPlot(t *testing.T) {
 	beat(1000)
 	h.Key("v").Wait("braille")
 
-	// The keys go through the points, and pick one.
-	h.Key("tab").Key("tab").Key("home").Wait("duration  ")
+	// The keys go through the bars. What they show goes with the focus.
+	h.Key("tab").Key("home").Wait("not cached  240")
+	beat(700)
+	h.Key("tab").WaitNot("not cached  240")
+	beat(700)
+
+	// Then they go through the points, and pick one.
+	h.Key("home").Wait("duration  ")
 	for range 6 {
 		h.Key("right")
 		beat(250)

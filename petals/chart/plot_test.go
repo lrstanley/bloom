@@ -307,6 +307,60 @@ func TestPlotOwnFocus(t *testing.T) {
 	}
 }
 
+// What the keys did shows only while the plot has the focus, and is there again when it
+// comes back.
+func TestPlotLosesFocus(t *testing.T) {
+	t.Parallel()
+	for name, series := range map[string][]Series{
+		"lines":  {NewSeries("a", NewLine(1, 5, 9)), NewSeries("b", NewLine(3, 2, 1))},
+		"bars":   {NewSeries("a", NewBars(1, 5, 9)), NewSeries("b", NewBars(3, 2, 1))},
+		"points": {NewSeries("a", NewPoints(1, 5, 9)), NewSeries("b", NewPoints(3, 2, 1))},
+	} {
+		s := newScreen(quick(series...), 40, 12)
+		before := s.out
+		s.press(tea.KeyHome, tea.KeyRight, tea.KeyDown)
+		s.want(t, name+": with keys", "0:1 1:1")
+		with := s.out
+		s.focus.Set("other")
+		s.draw()
+		s.want(t, name+": without focus", "")
+		if s.out != before || s.p.raised() != -1 {
+			t.Errorf("%s: without focus, series %d is at the front:\n%s", name, s.p.raised(), s.out)
+		}
+		// The pointer works all the same.
+		s.hover(20, 6)
+		if s.found() == "" {
+			t.Errorf("%s: the pointer finds nothing without focus", name)
+		}
+		s.hover(100, 100)
+		s.focus.Set(s.p.ID())
+		s.press(tea.KeyHome, tea.KeyRight)
+		if s.out != with || s.p.raised() != 0 {
+			t.Errorf("%s: with the focus back, series %d is at the front:\n%s", name, s.p.raised(), s.out)
+		}
+	}
+
+	// A plot with a focus of its own does the same.
+	p := bare(NewSeries("a", ramp(0, 10, 20)))
+	p.Focus()
+	plain(p, 20, 5)
+	p.HandleKey(tea.KeyPressMsg{Code: tea.KeyRight})
+	plain(p, 20, 5)
+	if len(p.Pointed()) != 1 {
+		t.Error("the key found nothing")
+	}
+	p.Blur()
+	plain(p, 20, 5)
+	if len(p.Pointed()) != 0 {
+		t.Error("the crosshair is still there after Blur")
+	}
+	p.Focus()
+	plain(p, 20, 5)
+	if len(p.Pointed()) != 1 {
+		t.Error("the crosshair didn't come back with the focus")
+	}
+}
+
 func TestPlotTip(t *testing.T) {
 	t.Parallel()
 	s := newScreen(bare(NewSeries("a", ramp(0, 10, 20))), 41, 8)

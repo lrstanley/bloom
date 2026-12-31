@@ -195,6 +195,9 @@
 // the default keys. If [Plot.KeyMap] or [Plot.Rebind] changes one of them, each
 // does what its ID says. A keymap of the [bloom.Root] should change all four.
 //
+// The crosshair that the keys moved, and the series they brought to the front, show
+// only while the plot has the focus. Both are there again when it comes back.
+//
 // Keys that have nothing to do are left to the program, such as up and down
 // without a legend.
 //
