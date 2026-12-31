@@ -1,0 +1,8 @@
+«comment:// c»
+«keyword:datasource» «type:db» «punctuation:{» provider «operator:=» «string:"postgresql"» «punctuation:}»
+«keyword:model» «type:User» «punctuation:{»
+  id    «type:Int»     «attribute:@id» «attribute:@default»«punctuation:(»«function:autoincrement»«punctuation:())»
+  email «type:String»«operator:?» «attribute:@unique»
+  posts «type:Post»«punctuation:[]»
+  «operator:@»«attribute:@map»«punctuation:(»«string:"users"»«punctuation:)»
+«punctuation:}»

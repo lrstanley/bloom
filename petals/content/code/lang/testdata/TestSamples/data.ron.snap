@@ -1,0 +1,7 @@
+«comment:// c»
+«attribute:#![enable(implicit_some)]»
+«function:Config»«punctuation:(»
+    «tag:size»«punctuation::» «punctuation:(»«number:800»«punctuation:,» «number:600»«punctuation:),»
+    «tag:name»«punctuation::» «constant:Some»«punctuation:(»«string:"a»«escape:\n»«string:"»«punctuation:),»
+    «tag:raw»«punctuation::» «string:r#"\"#»«punctuation:,» «tag:on»«punctuation::» «constant:true»«punctuation:,» «tag:c»«punctuation::» «string:'c'»«punctuation:,»
+«punctuation:)»

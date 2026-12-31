@@ -1,0 +1,8 @@
+@import url("x.css");
+:root { --main-color: #ff0; }
+a:hover, .btn.primary > li::before, #id {
+  color: var(--main-color) !important; /* c
+  */ width: calc(100% - 1.5rem);
+  transition: all .2s ease-in-out;
+}
+@media (max-width: 600px) { .a { display: none } }

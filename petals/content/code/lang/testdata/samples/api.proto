@@ -1,0 +1,3 @@
+syntax = "proto3";
+message User { repeated string name = 1; map<string, int32> m = 2; }
+service Api { rpc Get(User) returns (stream User); } // c

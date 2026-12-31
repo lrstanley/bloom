@@ -1,0 +1,22 @@
+# settings
+%YAML 1.2
+---
+apiVersion: v1
+name: "quoted: \n text" # c
+list:
+  - item: &anchor 1.5
+    url: http://x.y/z#frag
+  - *anchor
+  - !!str true
+script: |
+  echo "hi" # not a comment
+    more: text
+
+  end
+after: 'it''s'
+"quoted key": {a: 1, b: [x, yes, ~]}
+folded: >-
+    text
+date: 2026-01-02
+multi: "a
+  b"

@@ -1,0 +1,4 @@
+"""Docs
+"""
+type User @key(fields: "id") { id: ID! posts(n: Int = 10): [Post!]! }
+query Get($id: ID!) { user(id: $id) { ...Fields } } # c

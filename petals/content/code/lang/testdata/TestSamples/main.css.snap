@@ -1,0 +1,8 @@
+«keyword:@import» «function:url»«punctuation:(»«string:"x.css"»«punctuation:);»
+«punctuation::»«keyword:root» «punctuation:{» «variable:--main-color»«punctuation::» «number:#ff0»«punctuation:;» «punctuation:}»
+«tag:a»«punctuation::»«keyword:hover»«punctuation:,» «type:.btn.primary» «operator:>» «tag:li»«punctuation:::»«keyword:before»«punctuation:,» «type:#id» «punctuation:{»
+  «attribute:color»«punctuation::» «function:var»«punctuation:(»«variable:--main-color»«punctuation:)» «keyword:!important»«punctuation:;» «comment:/* c»
+«comment:  */» «attribute:width»«punctuation::» «function:calc»«punctuation:(»«number:100%» «operator:-» «number:1.5rem»«punctuation:);»
+  «attribute:transition»«punctuation::» «constant:all» «number:.2s» «constant:ease-in-out»«punctuation:;»
+«punctuation:}»
+«keyword:@media» «punctuation:(»«attribute:max-width»«punctuation::» «number:600px»«punctuation:)» «punctuation:{» «type:.a» «punctuation:{» «attribute:display»«punctuation::» «constant:none» «punctuation:}» «punctuation:}»

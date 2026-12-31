@@ -1,0 +1,8 @@
+«keyword:resource» «string:"aws_instance"» «string:"web"» «punctuation:{»
+  «tag:ami»   «operator:=» «string:"ami-»«escape:${»var«punctuation:.»id«escape:}»«string:"» «comment:# c»
+  «tag:count» «operator:=» var«punctuation:.»on «operator:==» «constant:true» «operator:?» «number:1» «punctuation::» «number:0»
+  «tag:tags» «operator:=» «punctuation:{» «tag:Name» «operator:=» «string:"x"» «punctuation:}»
+  «keyword:data» «operator:=» «string:<<EOF»
+«string:text»
+«string:EOF»
+«punctuation:}»

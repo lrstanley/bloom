@@ -1,0 +1,8 @@
+# c
+example.com {
+	root * /var/www
+	encode gzip
+	@api path /api/*
+	reverse_proxy @api localhost:8080
+	respond "hi {http.request.host}" 200
+}

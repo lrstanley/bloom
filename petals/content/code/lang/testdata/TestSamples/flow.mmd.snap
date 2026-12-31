@@ -1,0 +1,6 @@
+«comment:%% c»
+«keyword:flowchart» «constant:LR»
+    A«punctuation:[»Start«punctuation:]» --«operator:>» B«punctuation:{»Is it«operator:?»«punctuation:}»
+    B --«operator:>|»yes«operator:|» C«punctuation:[»«string:"done (1)"»«punctuation:]»
+    «keyword:subgraph» one
+    «keyword:end»

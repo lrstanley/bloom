@@ -1,0 +1,9 @@
+«comment:// c»
+«keyword:package» main
+«keyword:import» «string:"core:fmt"»
+«type:Point» «punctuation:::» «keyword:struct» «punctuation:{» x«punctuation::» «type:f32» «punctuation:}»
+main «punctuation:::» «keyword:proc»«punctuation:()» «punctuation:{»
+	p «punctuation::»«operator:=» «type:Point»«punctuation:{»x «operator:=» «number:1.5»«punctuation:}»
+	«attribute:#partial» «keyword:switch» p«punctuation:.»x «punctuation:{» «keyword:case»«punctuation::» «punctuation:}»
+	«keyword:if» p«punctuation:.»x «operator:>» «number:1» «operator:&&» «constant:true» «punctuation:{» fmt«punctuation:.»«function:println»«punctuation:(»«string:"a»«escape:\n»«string:"»«punctuation:,» «string:'c'»«punctuation:)» «punctuation:}»
+«punctuation:}»

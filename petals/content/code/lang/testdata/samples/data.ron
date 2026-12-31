@@ -1,0 +1,7 @@
+// c
+#![enable(implicit_some)]
+Config(
+    size: (800, 600),
+    name: Some("a\n"),
+    raw: r#"\"#, on: true, c: 'c',
+)

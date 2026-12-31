@@ -1,0 +1,9 @@
+«comment:' c»
+«keyword:Imports» System
+«keyword:Module» «type:Main»
+    «keyword:Function» «function:Add»«punctuation:(»a «keyword:As» «type:Integer»«punctuation:)» «keyword:As» «type:Integer»
+        «keyword:Dim» s «keyword:As» «type:String» «operator:=» «string:"say »«escape:""»«string:hi»«escape:""»«string:"»
+        «keyword:If» a «operator:>» «number:1» «keyword:AndAlso» «constant:True» «keyword:Then» Console«punctuation:.»«function:WriteLine»«punctuation:(»«string:$"n »«escape:{»a«escape:}»«string:"»«punctuation:)»
+        «keyword:Return» a «operator:+» «number:1»
+    «keyword:End» «keyword:Function»
+«keyword:End» «keyword:Module»

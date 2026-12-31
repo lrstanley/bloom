@@ -1,0 +1,7 @@
+«keyword:import» «punctuation:{» a «keyword:as» b «punctuation:}» «keyword:from» «string:"./x.js"»«punctuation:;»
+«keyword:const» re «operator:=» «string:/[/"']+\/x/gi»«punctuation:,» half «operator:=» a «operator:/» b «operator:/» c«punctuation:;»
+«keyword:let» s «operator:=» «string:`a »«escape:${»«function:fn»«punctuation:({»x«punctuation::» «number:1»«punctuation:})»«escape:}»«string: b»
+«string:  still`»«punctuation:;»
+«keyword:class» «type:Foo» «keyword:extends» «type:Bar» «punctuation:{» «operator:#»count «operator:=» «number:0n»«punctuation:;» «keyword:static» «keyword:async» «operator:*»«function:run»«punctuation:()» «punctuation:{» «keyword:return» «keyword:typeof» «keyword:this»«punctuation:.»x «operator:===» «string:"y"» «operator:?» «constant:null» «punctuation::» «string:/re/»«punctuation:.»«function:test»«punctuation:(»s«punctuation:);» «punctuation:}» «punctuation:}»
+«keyword:function» «function:add»«punctuation:(»$a«punctuation:,» _b «operator:=» «number:1.5»«punctuation:)» «punctuation:{» «keyword:return» $a«operator:?»«punctuation:.»b «operator:??» «constant:undefined»«punctuation:;» «punctuation:}»
+«keyword:const» el «operator:=» «operator:<»div className«operator:=»«string:"x"» onClick«operator:=»«punctuation:{()» «operator:=>» «function:go»«punctuation:()}»«operator:>»«type:Text»«operator:</»div«operator:>»«punctuation:;»

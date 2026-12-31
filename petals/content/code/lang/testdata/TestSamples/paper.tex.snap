@@ -1,0 +1,6 @@
+«comment:% c»
+«attribute:\documentclass»«punctuation:[»«number:11pt»«punctuation:]{»article«punctuation:}»
+«attribute:\begin»«punctuation:{»document«punctuation:}»
+«attribute:\section»«punctuation:{»Intro«punctuation:}» Text with «number:50»«attribute:\%» and «string:$x^2 + \alpha$»«punctuation:.»
+«string:$$ E = mc^2 $$»
+«attribute:\end»«punctuation:{»document«punctuation:}»

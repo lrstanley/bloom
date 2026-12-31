@@ -1,0 +1,12 @@
+«operator:<?»php
+«keyword:namespace» «type:App»«operator:\»«type:Models»«punctuation:;»
+«comment:# comment»
+«keyword:final» «keyword:class» «type:User» «keyword:extends» «type:Model» «punctuation:{»
+    «keyword:public» «operator:?»«type:string» «variable:$name» «operator:=» «constant:null»«punctuation:;»
+    «keyword:public» «keyword:function» «function:hello»«punctuation:(»«type:int» «variable:$n»«punctuation:):» «type:string» «punctuation:{»
+        «variable:$text» «operator:=» «string:<<<EOT»
+«string:        Hi $name»
+«string:        EOT;»
+        «keyword:return» «string:"Hi »«escape:{»«variable:$this»«operator:->»name«escape:}»«string: »«variable:$n»«string:"» «punctuation:.» «string:'it»«escape:\'»«string:s'»«punctuation:;»
+    «punctuation:}»
+«punctuation:}»

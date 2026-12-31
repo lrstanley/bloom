@@ -1,0 +1,6 @@
+«comment:%% c»
+«attribute:-module»«punctuation:(»main«punctuation:).»
+«attribute:-export»«punctuation:([»start«operator:/»«number:1»«punctuation:]).»
+«function:start»«punctuation:(»«type:Name»«punctuation:)» «keyword:when» «function:is_list»«punctuation:(»«type:Name»«punctuation:)» «operator:->»
+    io«punctuation::»«function:format»«punctuation:(»«string:"hi ~s~n"»«punctuation:,» «punctuation:[»«type:Name»«punctuation:]),»
+    «keyword:case» «attribute:?LIMIT» «keyword:of» «number:16»«operator:#»«constant:FF» «operator:->» «punctuation:{»«constant:ok»«punctuation:,» «string:'an atom'»«punctuation:};» _ «operator:->» «constant:error» «keyword:end»«punctuation:.»

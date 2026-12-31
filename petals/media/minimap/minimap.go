@@ -53,8 +53,10 @@ type Map struct {
 
 	columns     int
 	linesPerDot int
+	noBar       bool
 	marks       []Marks
 	onMark      func(MarkMsg) tea.Cmd
+	onScroll    func(bloom.ViewportPos) tea.Cmd
 
 	focus   *bloom.Focus
 	focused bool
@@ -149,6 +151,19 @@ func (m *Map) Rebind(lk key.Lookup) *Map { m.keys.Use(lk); return m }
 // OnMark sets fn to run each time the user goes to a mark, for example to highlight
 // its line. Without it, the map sends a [MarkMsg].
 func (m *Map) OnMark(fn func(MarkMsg) tea.Cmd) *Map { m.onMark = fn; return m }
+
+// OnScroll sets fn to run after the user scrolled the text with the map, to pos. The map
+// has changed the model's position by then.
+func (m *Map) OnScroll(fn func(pos bloom.ViewportPos) tea.Cmd) *Map { m.onScroll = fn; return m }
+
+// HideBar sets whether the bar beside the lines in sight is left out, for a map that's
+// next to a scrollbar. Its column stays empty, and keeps the map apart from the text. A map
+// that's one column wide has the bar anyway.
+func (m *Map) HideBar(hide bool) *Map { m.noBar = hide; return m }
+
+// ShowsText reports whether the map shows the text, and not only the marks (see
+// [MarksOnly]). Without the text, one or two columns are enough for it.
+func (m *Map) ShowsText() bool { st := m.styles.Get(); return !st.MarksOnly }
 
 // FocusFrom makes the map take its focus from f, the model's focus. The map is then
 // focused while f has its ID, and with [bloom.WithFocus], tab and a click can focus

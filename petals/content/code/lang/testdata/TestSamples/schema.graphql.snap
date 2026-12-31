@@ -1,0 +1,4 @@
+«string:"""Docs»
+«string:"""»
+«keyword:type» «type:User» «attribute:@key»«punctuation:(»«tag:fields»«punctuation::» «string:"id"»«punctuation:)» «punctuation:{» «tag:id»«punctuation::» «constant:ID»«operator:!» posts«punctuation:(»«tag:n»«punctuation::» «type:Int» «operator:=» «number:10»«punctuation:):» «punctuation:[»«type:Post»«operator:!»«punctuation:]»«operator:!» «punctuation:}»
+«keyword:query» «function:Get»«punctuation:(»«variable:$id»«punctuation::» «constant:ID»«operator:!»«punctuation:)» «punctuation:{» user«punctuation:(»«tag:id»«punctuation::» «variable:$id»«punctuation:)» «punctuation:{» «punctuation:...»«type:Fields» «punctuation:}» «punctuation:}» «comment:# c»

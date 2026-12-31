@@ -1,0 +1,4 @@
+«comment:# c»
+«tag:name»«punctuation::» «string:"a»«escape:\n»«string:"»
+«tag:port»«punctuation::» «number:80»
+«tag:nested» «punctuation:{» «tag:on»«punctuation::» «constant:true» «tag:kind»«punctuation::» «constant:KIND_A» «punctuation:}»

@@ -1,0 +1,6 @@
+«comment:# c»
+«keyword:def» «function:greet» «punctuation:[»«tag:name»«punctuation::» «type:string»«punctuation:,» --loud«punctuation:]» «punctuation:{»
+    «keyword:let» n «operator:=» «number:1»«punctuation:;» «keyword:mut» m «operator:=» «variable:$n» «operator:+» «number:2»
+    «keyword:if» «variable:$loud» «punctuation:{» «string:$"hi »«escape:(»«variable:$name»«escape:)»«string:"» «operator:|» «function:str» upcase «punctuation:}» «keyword:else» «punctuation:{» «string:"a»«escape:\n»«string:"» «punctuation:}»
+«punctuation:}»
+«function:ls» «operator:|» «keyword:where» size «operator:>» «number:10kb» «operator:|» «function:sort-by» name

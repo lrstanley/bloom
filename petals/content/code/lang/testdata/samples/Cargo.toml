@@ -1,0 +1,9 @@
+# c
+[package]
+name = "x"
+version.workspace = true
+[[bin]] # c
+path = 'raw\n'
+dates = [1979-05-27T07:32:00Z, 0xff, inf]
+text = """
+multi"""

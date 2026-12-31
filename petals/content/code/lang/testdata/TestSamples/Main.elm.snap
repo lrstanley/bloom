@@ -1,0 +1,8 @@
+«keyword:module» «type:Main» «keyword:exposing» «punctuation:(»main«punctuation:)»
+«comment:-- c»
+«comment:{- a {- b -} -}»
+«keyword:import» «type:Html» «keyword:exposing» «punctuation:(»text«punctuation:)»
+«keyword:type» «keyword:alias» «type:Model» «operator:=» «punctuation:{» count «punctuation::» «type:Int» «punctuation:}»
+view «punctuation::» «type:Model» «operator:->» «type:Html»«punctuation:.»«type:Html» msg
+view model «operator:=»
+    «keyword:if» model«punctuation:.»count «operator:>» «number:1» «keyword:then» text «punctuation:(»«string:"n"» «operator:++» «type:String»«punctuation:.»fromInt model«punctuation:.»count«punctuation:)» «keyword:else» text «string:"a»«escape:\n»«string:"»

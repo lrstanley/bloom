@@ -1,0 +1,11 @@
+«comment:{ a }»
+«keyword:program» «type:Main»«punctuation:;» «comment:// c»
+«keyword:uses» SysUtils«punctuation:;»
+«comment:(* b *)»
+«keyword:var» n«punctuation::» «type:Integer» «operator:=» «operator:$»FF«punctuation:;»
+«keyword:function» «function:Add»«punctuation:(»a«punctuation:,» b«punctuation::» «type:Integer»«punctuation:):» «type:Integer»«punctuation:;»
+«keyword:begin»
+  Result «punctuation::»«operator:=» a «operator:+» b«punctuation:;»
+  «keyword:if» Result «operator:>» «number:1» «keyword:then» «function:WriteLn»«punctuation:(»«string:'it»«escape:''»«string:s '»«punctuation:,» Result«punctuation:);»
+«keyword:end»«punctuation:;»
+«keyword:begin» «keyword:end»«punctuation:.»

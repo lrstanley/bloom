@@ -1,0 +1,4 @@
+# c
+name: "a\n"
+port: 80
+nested { on: true kind: KIND_A }

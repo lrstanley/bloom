@@ -124,9 +124,11 @@ func (p *painter) Draw(scr uv.Screen, area uv.Rectangle) {
 	}
 	for y := range h {
 		inSight := y >= pl.from && y < pl.to
-		if inSight {
+		switch {
+		case m.noBar && w > 1:
+		case inSight:
 			put(0, y, bar.Thumb, bar.ThumbStyle)
-		} else {
+		default:
 			put(0, y, bar.Track, bar.TrackStyle)
 		}
 		if g, _ := m.marked(pl.cell(y)); g != nil {
@@ -150,7 +152,7 @@ func (p *painter) text(scr uv.Screen, area image.Rectangle, pl plan) {
 	s.make(shapeOf{
 		buf: m.buf, rev: m.buf.Rev(), first: pl.off * pl.per, per: perDot,
 		// A column of the text is never wider than a dot.
-		across: min(across, m.columns), down: rows, columns: m.columns, method: p.method,
+		across: min(across, m.columns), down: rows, columns: m.columns, tab: m.buf.TabWidth(), method: p.method,
 	})
 
 	// A cell of braille has one color, which is the last one drawn in it. So the marks

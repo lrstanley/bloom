@@ -1,0 +1,4 @@
+«comment:# c»
+«attribute:@prefix» foaf: «string:<http://xmlns.com/foaf/0.1/>» «punctuation:.»
+«string:<#me>» «keyword:a» foaf:Person «punctuation:;»
+    foaf:name «string:"A"»«attribute:@en» «punctuation:;» foaf:age «number:42» «punctuation:;» foaf:on «constant:true» «punctuation:.»

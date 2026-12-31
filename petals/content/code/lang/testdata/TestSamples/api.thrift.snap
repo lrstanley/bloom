@@ -1,0 +1,4 @@
+«comment:// c»
+«keyword:namespace» go api
+«keyword:struct» «type:User» «punctuation:{» «number:1»«punctuation::» «keyword:required» «type:i64» id«punctuation:,» «number:2»«punctuation::» «keyword:optional» «type:string» name «operator:=» «string:"a"» «punctuation:}»
+«keyword:service» «type:Users» «punctuation:{» «type:User» «function:get»«punctuation:(»«number:1»«punctuation::» «type:i64» id«punctuation:)» «keyword:throws» «punctuation:(»«number:1»«punctuation::» «type:NotFound» e«punctuation:)» «punctuation:}»

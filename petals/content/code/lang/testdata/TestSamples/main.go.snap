@@ -1,0 +1,27 @@
+«comment:// Package main has a server.»
+«keyword:package» main
+
+«keyword:import» «string:"fmt"»
+
+«comment:/* A Server»
+«comment:   /* isn't nested */»
+«keyword:type» «type:Server»«punctuation:[»T «type:any»«punctuation:]» «keyword:struct» «punctuation:{»
+	addr «type:string» «string:`json:"addr"`»
+	n    «type:int64»
+«punctuation:}»
+
+«keyword:func» «punctuation:(»s «operator:*»«type:Server»«punctuation:[»T«punctuation:])» «function:Run»«punctuation:(»ctx context«punctuation:.»«type:Context»«punctuation:,» fn «keyword:func»«punctuation:(»«type:int»«punctuation:)» «type:error»«punctuation:)» «punctuation:(»err «type:error»«punctuation:)» «punctuation:{»
+	«keyword:const» max«punctuation:,» hex«punctuation:,» big «operator:=» «number:1_000»«punctuation:,» «number:0xFF_e1»«punctuation:,» «number:1.5e-3»
+	«keyword:for» i «punctuation::»«operator:=» «keyword:range» «number:10» «punctuation:{»
+		«keyword:go» «keyword:func»«punctuation:()» «punctuation:{» fmt«punctuation:.»«function:Printf»«punctuation:(»«string:"»«escape:%-5.2f»«string: of »«escape:\"%d\"\n»«string:"»«punctuation:,» s«punctuation:.»n«punctuation:,» «string:'x'»«punctuation:)» «punctuation:}()»
+	«punctuation:}»
+	«keyword:var» raw «operator:=» «string:`a»
+«string:	raw \n string`» «operator:+» «string:"»«escape:\u00e9\x41»«string:"»
+	«keyword:if» err «operator:!=» «constant:nil» «operator:&&» «operator:!»ok «punctuation:{»
+		«keyword:return» «constant:nil» «comment:// done»
+	«punctuation:}»
+	s«punctuation:.»type_«punctuation:,» s«punctuation:.»kind «operator:=» x«punctuation:[»«number:1»«punctuation::»«number:2»«punctuation:],» «string:'»«escape:\'»«string:'»
+	«keyword:return» «constant:true»
+«punctuation:}»
+
+«keyword:func» «function:Map»«punctuation:[»K «type:comparable»«punctuation:,» V «type:any»«punctuation:](»m «keyword:map»«punctuation:[»K«punctuation:]»«type:V»«punctuation:)» «punctuation:[]»«type:V» «punctuation:{» «keyword:return» «function:make»«punctuation:([]»«type:V»«punctuation:,» «number:0»«punctuation:)» «punctuation:}»

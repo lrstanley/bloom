@@ -1,0 +1,18 @@
+«punctuation:<!»«tag:DOCTYPE» «attribute:html»«punctuation:>»
+«punctuation:<»«tag:html» «attribute:lang»«operator:=»«string:"en"»«punctuation:>»
+«comment:<!-- a»
+«comment:comment -->»«punctuation:<»«tag:head»«punctuation:>»
+  «punctuation:<»«tag:meta» «attribute:charset»«operator:=»«string:utf-8» «punctuation:/>»
+  «punctuation:<»«tag:style»«punctuation:>»
+    «type:.a» «operator:>» «tag:b»«punctuation::»«keyword:hover» «punctuation:{» «attribute:color»«punctuation::» «number:#fff»«punctuation:;» «attribute:margin»«punctuation::» «number:0» «number:1.5em» «punctuation:}»
+  «punctuation:</»«tag:style»«punctuation:>»
+  «punctuation:<»«tag:script» «attribute:type»«operator:=»«string:"module"»«punctuation:>»«keyword:const» x «operator:=» «string:"</b>"»«punctuation:;» «comment:/* c»
+«comment:    d */» «keyword:let» y «operator:=» «string:`a»
+«string:    b`»«punctuation:</»«tag:script»«punctuation:>»
+  «punctuation:<»«tag:script» «attribute:src»«operator:=»«string:"x.js"»«punctuation:></»«tag:script»«punctuation:>»
+«punctuation:</»«tag:head»«punctuation:>»
+«punctuation:<»«tag:body» «attribute:class»«operator:=»«string:"a»
+«string:  b"» «attribute:hidden» «attribute:data-x»«operator:=»«string:'1'»«punctuation:>»
+  a «escape:&lt;» b &amp «escape:&nbsp;» 1 < 2
+  «punctuation:<»«tag:style»«punctuation:>»«tag:b»«punctuation:{»«attribute:top»«punctuation::»«number:1px»«punctuation:}</»«tag:style»«punctuation:><»«tag:p»«punctuation:>»text«punctuation:</»«tag:p»«punctuation:>»
+«punctuation:</»«tag:body»«punctuation:>»

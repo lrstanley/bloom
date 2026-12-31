@@ -1,0 +1,8 @@
+«comment:// c»
+«keyword:local» lib «operator:=» «keyword:import» «string:'lib.libsonnet'»«punctuation:;»
+«keyword:local» «function:f»«punctuation:(»x«punctuation:)» «operator:=» x «operator:+» «number:1»«punctuation:;»
+«punctuation:{»
+  «tag:name»«punctuation::» «string:'a »«escape:%s»«string:'» «operator:%» «string:'b'»«punctuation:,»
+  «tag:n»«punctuation::» «function:f»«punctuation:(»«number:2»«punctuation:),» «comment:# c»
+  on«punctuation:::» «keyword:if» «constant:self»«punctuation:.»n «operator:>» «number:1» «keyword:then» «constant:true» «keyword:else» «constant:null»«punctuation:,»
+«punctuation:}»

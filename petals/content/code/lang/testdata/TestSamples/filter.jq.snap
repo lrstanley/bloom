@@ -1,0 +1,4 @@
+«comment:# c»
+«keyword:def» «function:add2»«punctuation:(»f«punctuation:):» «punctuation:.» «operator:+» f«punctuation:;»
+«punctuation:.»items«punctuation:[]» «operator:|» «function:select»«punctuation:(.»n «operator:>» «number:1» «keyword:and» «punctuation:.»on «operator:==» «constant:true»«punctuation:)» «operator:|» «punctuation:{»«tag:name»«punctuation::» «punctuation:.»name«punctuation:,» «tag:v»«punctuation::» «variable:$x»«punctuation:}»
+«operator:|» «string:"a »«escape:\(»«punctuation:.»n «operator:+» «number:1»«escape:)»«string:"» «operator:|» «attribute:@base64»

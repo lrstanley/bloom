@@ -1,0 +1,8 @@
+«comment:# c»
+«comment:#[ a #[ b ]# ]#»
+«keyword:import» std«operator:/»strformat
+«keyword:type» «type:Point» «operator:=» «keyword:object»
+  x«punctuation::» «type:int»
+«keyword:proc» «function:add»«punctuation:(»a«punctuation:,» b«punctuation::» «type:int»«punctuation:):» «type:int» «punctuation:{.»inline«punctuation:.}» «operator:=»
+  «constant:result» «operator:=» a «operator:+» b
+«keyword:if» «function:add»«punctuation:(»«number:1»«punctuation:,» «number:0xFF'i32»«punctuation:)» «operator:>» «number:1»«punctuation::» echo «string:fmt"n »«escape:{»a«escape:}»«string:"»«punctuation:,» «string:r"\d"»«punctuation:,» «string:"a»«escape:\n»«string:"»

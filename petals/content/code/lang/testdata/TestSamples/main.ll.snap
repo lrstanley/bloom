@@ -1,0 +1,8 @@
+«comment:; c»
+«variable:@.str» «operator:=» «keyword:private» «keyword:constant» «punctuation:[»«number:4» «type:x» «type:i8»«punctuation:]» c«string:"%d»«escape:\0»«string:A»«escape:\00»«string:"»
+«keyword:define» «type:i32» «variable:@main»«punctuation:(»«type:i32» «variable:%n»«punctuation:)» «attribute:#0» «punctuation:{»
+«keyword:entry»«punctuation::»
+  «variable:%1» «operator:=» «keyword:add» «keyword:nsw» «type:i32» «variable:%n»«punctuation:,» «number:1»
+  «variable:%2» «operator:=» «keyword:call» «type:i32» «variable:@printf»«punctuation:(»«type:ptr» «variable:@.str»«punctuation:,» «type:i32» «variable:%1»«punctuation:),» «attribute:!dbg» «attribute:!7»
+  «keyword:br» «keyword:label» «variable:%exit»
+«punctuation:}»

@@ -1,0 +1,5 @@
+«keyword:class» «type:Foo» «keyword:extends» «type:StatelessWidget» «punctuation:{»
+  «keyword:final» «type:String» name «operator:=» «string:'it»«escape:\'»«string:s »«escape:${»a«punctuation:.»b«escape:}»«string: ok'»«punctuation:;»
+  «attribute:@override»
+  «type:Widget» «function:build»«punctuation:(»«type:BuildContext» c«punctuation:)» «operator:=>» «type:Text»«punctuation:(»«string:r'raw \n'»«punctuation:);»
+«punctuation:}»

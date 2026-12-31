@@ -1,0 +1,8 @@
+«comment:# c»
+«attribute:@load» base«operator:/»protocols«operator:/»http
+«keyword:module» App«punctuation:;»
+«keyword:export» «punctuation:{» «keyword:const» port_n «operator:=» «number:80»«operator:/»tcp «attribute:&redef»«punctuation:;» «punctuation:}»
+«keyword:event» «function:connection»«punctuation:(»c«punctuation::» connection«punctuation:)»
+	«punctuation:{»
+	«keyword:if» «punctuation:(» c«operator:$»id«operator:$»resp_h «operator:==» «number:10.0.0.1» «punctuation:)» «keyword:print» «function:fmt»«punctuation:(»«string:"hi »«escape:%s»«string:"»«punctuation:,» c«operator:$»uid«punctuation:),» «constant:T»«punctuation:;»
+	«punctuation:}»

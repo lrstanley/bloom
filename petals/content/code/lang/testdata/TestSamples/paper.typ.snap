@@ -1,0 +1,6 @@
+«comment:// c»
+«attribute:#set» «function:page»«punctuation:(»«tag:width»«punctuation::» «number:10cm»«punctuation:)»
+«attribute:#let» «function:f»«punctuation:(»x«punctuation:)» «operator:=» x «operator:+» «number:1»
+«operator:=» Title
+Text «operator:*»bold«operator:*» with «operator:$»x«operator:^»«number:2»«operator:$» «keyword:and» «attribute:#f»«punctuation:(»«number:2»«punctuation:).»
+«attribute:#if» «constant:true» «punctuation:[»yes«punctuation:]» «keyword:else» «punctuation:{» «string:"a»«escape:\n»«string:"» «punctuation:}»

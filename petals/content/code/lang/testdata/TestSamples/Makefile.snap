@@ -1,0 +1,8 @@
+«comment:# c»
+VERSION «punctuation::»«operator:=» «variable:$(shell git describe)» x
+«keyword:export» «tag:FOO» «operator:=» bar
+«function:.PHONY»«punctuation::» build
+«function:build»«punctuation::» main«punctuation:.»go «variable:$(DEPS)» «comment:## Build»
+	«operator:@»go build -o «variable:$@» «string:"$<"» «variable:$${HOME}»
+«keyword:ifeq» «punctuation:(»«variable:$(OS)»«punctuation:,»Windows«punctuation:)»
+«keyword:endif»

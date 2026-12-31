@@ -1,0 +1,9 @@
+module example.com/app/v2 // c
+
+go 1.27.0
+
+require (
+	golang.org/x/text v0.3.0 // indirect
+	example.com/a-b/c v1.2.3-0.20250101000000-abcdefabcdef
+)
+replace example.com/a => ../a

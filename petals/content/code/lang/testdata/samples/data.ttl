@@ -1,0 +1,4 @@
+# c
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+<#me> a foaf:Person ;
+    foaf:name "A"@en ; foaf:age 42 ; foaf:on true .

@@ -1,0 +1,22 @@
+«comment:# settings»
+«keyword:%YAML 1.2»
+«punctuation:---»
+«tag:apiVersion»«punctuation::» v1
+«tag:name»«punctuation::» «string:"quoted: »«escape:\n»«string: text"» «comment:# c»
+«tag:list»«punctuation::»
+  «punctuation:-» «tag:item»«punctuation::» «variable:&anchor» «number:1.5»
+    «tag:url»«punctuation::» http://x.y/z#frag
+  «punctuation:-» «variable:*anchor»
+  «punctuation:-» «type:!!str» «constant:true»
+«tag:script»«punctuation::» «operator:|»
+«string:  echo "hi" # not a comment»
+«string:    more: text»
+
+«string:  end»
+«tag:after»«punctuation::» «string:'it''s'»
+«tag:"quoted key"»«punctuation::» «punctuation:{»«tag:a»«punctuation::» «number:1»«punctuation:,» «tag:b»«punctuation::» «punctuation:[»x«punctuation:,» «constant:yes»«punctuation:,» «constant:~»«punctuation:]}»
+«tag:folded»«punctuation::» «operator:>-»
+«string:    text»
+«tag:date»«punctuation::» «number:2026-01-02»
+«tag:multi»«punctuation::» «string:"a»
+«string:  b"»

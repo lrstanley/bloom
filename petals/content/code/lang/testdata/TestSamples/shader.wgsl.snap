@@ -1,0 +1,8 @@
+«comment:// c»
+«keyword:struct» «type:Out» «punctuation:{» «attribute:@builtin»«punctuation:(»position«punctuation:)» pos«punctuation::» «type:vec4f»«punctuation:,» «punctuation:}»
+«attribute:@group»«punctuation:(»«number:0»«punctuation:)» «attribute:@binding»«punctuation:(»«number:0»«punctuation:)» «keyword:var»«operator:<»uniform«operator:>» t«punctuation::» «type:f32»«punctuation:;»
+«attribute:@vertex»
+«keyword:fn» «function:main»«punctuation:(»«attribute:@builtin»«punctuation:(»vertex_index«punctuation:)» i«punctuation::» «type:u32»«punctuation:)» «operator:->» «type:Out» «punctuation:{»
+  «keyword:let» x «operator:=» «number:0.5f» «operator:+» «function:sin»«punctuation:(»t«punctuation:);»
+  «keyword:return» «type:Out»«punctuation:(»«type:vec4»«operator:<»«type:f32»«operator:>»«punctuation:(»x«punctuation:,» «number:1.0»«punctuation:,» «number:0.0»«punctuation:,» «number:1.0»«punctuation:));»
+«punctuation:}»

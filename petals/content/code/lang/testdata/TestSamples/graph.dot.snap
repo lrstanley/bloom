@@ -1,0 +1,7 @@
+«comment:// c»
+«keyword:digraph» «type:G» «punctuation:{»
+  «tag:rankdir»«operator:=»LR«punctuation:;»
+  «keyword:node» «punctuation:[»«tag:shape»«operator:=»box«punctuation:,» «tag:color»«operator:=»«string:"red"»«punctuation:];»
+  a «operator:->» b «punctuation:[»«tag:label»«operator:=»«string:"x»«escape:\n»«string:"»«punctuation:];»
+  «keyword:subgraph» «type:cluster_0» «punctuation:{» c«punctuation:;» «punctuation:}» «comment:# c»
+«punctuation:}»

@@ -1,0 +1,7 @@
+// c
+digraph G {
+  rankdir=LR;
+  node [shape=box, color="red"];
+  a -> b [label="x\n"];
+  subgraph cluster_0 { c; } # c
+}

@@ -1,0 +1,4 @@
+«comment:# c»
+requests«operator:>=»«number:2.31»«punctuation:,»«operator:<»«number:3»
+flask«punctuation:[»async«punctuation:]»«operator:==»«number:3.0.0» «punctuation:;» python_version «operator:>=» «string:"3.8"»
+«keyword:-r» base.txt

@@ -1,0 +1,7 @@
+«punctuation:{» pkgs «operator:?» «function:import» «operator:<»nixpkgs«operator:>» «punctuation:{},» «punctuation:...» «punctuation:}:» «comment:# c»
+«keyword:let» «tag:x» «operator:=» «string:"a »«escape:${»«function:toString» «number:1»«escape:}»«string:"»«punctuation:;» «keyword:in» «punctuation:{»
+  «tag:shell» «operator:=» «string:''»
+«string:    echo »«escape:${»x«escape:}»
+«string:  ''»«punctuation:;»
+  «keyword:inherit» x«punctuation:;» «tag:on» «operator:=» «constant:true»«punctuation:;»
+«punctuation:}»

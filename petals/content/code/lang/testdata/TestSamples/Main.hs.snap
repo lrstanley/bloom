@@ -1,0 +1,6 @@
+«comment:{- a {- nested -} comment -}»
+«keyword:module» «type:Main» «keyword:where»
+«keyword:import» «keyword:qualified» «type:Data»«punctuation:.»«type:Map» «keyword:as» «type:M»
+«keyword:data» «type:Tree» a «operator:=» «type:Leaf» «operator:|» «type:Node» «punctuation:(»«type:Tree» a«punctuation:)» «comment:-- c»
+go' «punctuation:::» «type:Int» «operator:->» «constant:IO» «punctuation:()»
+go' x' «operator:=» putStrLn «punctuation:(»«string:"n: "» «operator:++» show «string:'c'»«punctuation:)»

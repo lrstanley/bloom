@@ -1,0 +1,9 @@
+«comment:! c»
+«keyword:program» «function:main»
+  «keyword:implicit» «keyword:none»
+  «type:integer» «punctuation:::» i«punctuation:,» n «operator:=» «number:10»
+  «type:real»«punctuation:(»«number:8»«punctuation:)» «punctuation:::» x «operator:=» «number:1.5»
+  «keyword:do» i «operator:=» «number:1»«punctuation:,» n
+    «keyword:if» «punctuation:(»i «operator:==» «number:2» «punctuation:.»and«punctuation:.» «punctuation:.»true«punctuation:.)» «keyword:print» «operator:*»«punctuation:,» «string:'it»«escape:''»«string:s'»«punctuation:,» «function:sqrt»«punctuation:(»x«punctuation:)»
+  «keyword:end» «keyword:do»
+«keyword:end» «keyword:program» «function:main»

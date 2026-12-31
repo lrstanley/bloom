@@ -1,0 +1,3 @@
+«keyword:syntax» «operator:=» «string:"proto3"»«punctuation:;»
+«keyword:message» «type:User» «punctuation:{» «keyword:repeated» «type:string» name «operator:=» «number:1»«punctuation:;» «keyword:map»«operator:<»«type:string»«punctuation:,» «type:int32»«operator:>» m «operator:=» «number:2»«punctuation:;» «punctuation:}»
+«keyword:service» «type:Api» «punctuation:{» «keyword:rpc» «function:Get»«punctuation:(»«type:User»«punctuation:)» «keyword:returns» «punctuation:(»«keyword:stream» «type:User»«punctuation:);» «punctuation:}» «comment:// c»

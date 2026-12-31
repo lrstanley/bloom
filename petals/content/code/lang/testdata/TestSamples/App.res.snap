@@ -1,0 +1,7 @@
+«comment:// c»
+«attribute:@react.component»
+«keyword:let» make «operator:=» «punctuation:(»«operator:~»name«punctuation::» «type:string»«punctuation:)» «operator:=>» «punctuation:{»
+  «keyword:let» n «operator:=» «number:1.5»
+  «keyword:switch» name «punctuation:{» «operator:|» «string:"a»«escape:\n»«string:"» «operator:=>» «type:Some»«punctuation:(»«string:`x »«escape:${»name«escape:}»«string:`»«punctuation:)» «operator:|» _ «operator:=>» «type:None» «punctuation:}»
+«punctuation:}»
+«keyword:type» t «operator:=» «punctuation:{»«keyword:mutable» x«punctuation::» «type:int»«punctuation:}»

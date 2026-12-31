@@ -1,0 +1,14 @@
+«comment:# frozen»
+«comment:=begin»
+«comment:block»
+«comment:=end»
+«keyword:class» «type:User» «operator:<» «type:Base»
+  «keyword:attr_reader» «constant::name»
+  «keyword:def» «function:valid?»«punctuation:(»x «operator:=» «constant:nil»«punctuation:)»
+    «variable:@name» «operator:=~» «string:/a[b\/]c/i» «operator:&&» «function:puts»«punctuation:(»«string:"hi »«escape:#{»name«punctuation:.»map «punctuation:{» «operator:|»x«operator:|» x «punctuation:}»«escape:}»«string: »«escape:\n»«string:"»«punctuation:)»
+    sql «operator:=» «string:<<~SQL»
+«string:      select 1»
+«string:    SQL»
+    «punctuation:{» key«punctuation::» «constant::value»«punctuation:,» «string:"a"» «operator:=>» «type:Foo»«punctuation:::»«constant:BAR» «punctuation:}»
+  «keyword:end»
+«keyword:end»

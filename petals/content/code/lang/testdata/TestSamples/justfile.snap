@@ -1,0 +1,8 @@
+«comment:# c»
+«keyword:set» shell «punctuation::»«operator:=» «punctuation:[»«string:"bash"»«punctuation:,» «string:"-c"»«punctuation:]»
+version «punctuation::»«operator:=» «string:"1.0"»
+«punctuation:[»private«punctuation:]»
+build target«operator:=»«string:'all'»«punctuation::» clean
+    go build -o «punctuation:{{»target«punctuation:}}» «string:"»«variable:{{version}}»«string:"» «operator:&&» echo «variable:$HOME»
+«function:clean»«punctuation::»
+    «attribute:@rm» -rf dist

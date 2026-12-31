@@ -1,0 +1,9 @@
+«comment:// c»
+«keyword:#import» «operator:<»«type:UIKit»«operator:/»«type:UIKit»«punctuation:.»h«operator:>»
+«attribute:@interface» «type:View» «punctuation::» «type:UIView»
+«attribute:@property» «punctuation:(»«keyword:nonatomic»«punctuation:,» «keyword:strong»«punctuation:)» «type:NSString» «operator:*»name«punctuation:;»
+«operator:-» «punctuation:(»«type:void»«punctuation:)»draw«punctuation::(»«type:CGRect»«punctuation:)»rect«punctuation:;»
+«attribute:@end»
+«attribute:@implementation» «type:View»
+«operator:-» «punctuation:(»«type:void»«punctuation:)»draw«punctuation::(»«type:CGRect»«punctuation:)»rect «punctuation:{» «function:NSLog»«punctuation:(»«string:@"hi %@"»«punctuation:,» «constant:self»«punctuation:.»name«punctuation:);» «keyword:if» «punctuation:(»«constant:YES»«punctuation:)» «keyword:return»«punctuation:;» «punctuation:}»
+«attribute:@end»

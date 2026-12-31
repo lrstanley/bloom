@@ -1,0 +1,6 @@
+«comment:# c»
+«keyword:PREFIX» foaf: «operator:<»http:«operator://»xmlns«punctuation:.»com«operator:/»foaf«operator:/»«number:0.1»«operator:/>»
+«keyword:SELECT» «variable:?name» «punctuation:(»«function:COUNT»«punctuation:(»«variable:?x»«punctuation:)» «keyword:AS» «variable:?n»«punctuation:)» «keyword:WHERE» «punctuation:{»
+  «variable:?p» «keyword:a» foaf:Person «punctuation:;» foaf:name «string:"a"»«attribute:@en» «punctuation:.»
+  «keyword:FILTER» «punctuation:(»«variable:?age» «operator:>» «number:18» «operator:&&» «constant:true»«punctuation:)»
+«punctuation:}» «keyword:LIMIT» «number:10»

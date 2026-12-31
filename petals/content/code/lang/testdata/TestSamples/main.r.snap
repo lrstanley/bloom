@@ -1,0 +1,3 @@
+add «operator:<-» «keyword:function»«punctuation:(»x«punctuation:,» y «operator:=» «constant:NULL»«punctuation:)» «punctuation:{» «comment:# c»
+  x «operator:+» «function:sum»«punctuation:(»y«punctuation:,» na.rm «operator:=» «constant:TRUE»«punctuation:)» «operator:+» «number:1.5e3»
+«punctuation:}»

@@ -1,0 +1,9 @@
+«attribute:@echo» «constant:off»
+«comment:REM c»
+«comment::: also»
+«keyword:setlocal»
+«keyword:set» NAME«operator:=»«variable:%1»
+«keyword:if» «string:"%NAME%"»«operator:==»«string:""» «keyword:goto» «punctuation::»end
+«keyword:for» «variable:%%i» «keyword:in» «punctuation:(»«operator:*»«punctuation:.»txt«punctuation:)» «keyword:do» «function:echo» «variable:%%i» «variable:%PATH»«operator:%»
+«punctuation::»end
+«keyword:exit» «operator:/»b «number:0»

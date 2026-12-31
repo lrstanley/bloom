@@ -1,0 +1,12 @@
+\x1b[2m 1 \x1b[22;1mpackage\x1b[m main                                              ┃
+\x1b[2m 2 \x1b[m                                                          ┃
+\x1b[2m 3 \x1b[22;1mimport\x1b[m "fmt"                                              ┃
+\x1b[2m 4 \x1b[m                                                          ┃
+\x1b[2m 5 /* greet says hello,\x1b[m                                      ┃
+\x1b[2m 6    unless there's no one there. */\x1b[m                        ┃
+\x1b[2m 7 \x1b[22;1mfunc\x1b[m greet(i int) error {                                 ┃
+\x1b[2m 8 \x1b[m    \x1b[1mif\x1b[m i == 0 {                                           ┃
+\x1b[2m 9 \x1b[m        \x1b[1mreturn\x1b[m errors.New("no one\tthere")                ┃
+\x1b[2m10 \x1b[m    }                                                     ┃
+\x1b[2m11 \x1b[m    fmt.Println("hello", i)                                
+\x1b[2m12 \x1b[m                                                           

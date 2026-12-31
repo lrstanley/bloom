@@ -1,0 +1,6 @@
+«keyword:feat»«punctuation:(»code«punctuation:):» add a thing
+
+More on it«punctuation:.»
+
+«keyword:Signed-off-by»«punctuation::» A B «operator:<»a«operator:@»b«punctuation:.»c«operator:>»
+«comment:# Please enter the commit message»

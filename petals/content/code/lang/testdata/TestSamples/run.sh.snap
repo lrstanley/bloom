@@ -1,0 +1,15 @@
+«comment:#!/bin/bash»
+«function:set» -euo pipefail «comment:# strict»
+name«operator:=»«string:"»«variable:${1:-world}»«string: »«variable:$HOME»«string: »«escape:$(»date «operator:+%»s«escape:)»«string:"»
+«function:echo» «string:'it is $raw'» «string:"a »«escape:\"»«string: b"» «variable:${#name}» «variable:$?» «variable:$#»
+«function:cat» «string:<<EOF» «operator:>» out«punctuation:.»txt
+«string:hello $name»
+«string:EOF»
+«function:cat» «string:<<-'END'»
+«string:	raw»
+«string:	END»
+«keyword:for» f «keyword:in» «operator:*»«punctuation:.»txt«punctuation:;» «keyword:do» «punctuation:[[» -f «string:"»«variable:$f»«string:"» «punctuation:]]» «operator:&&» «function:echo» «string:"»«variable:$f»«string:"»«punctuation:;» «keyword:done»
+«keyword:function» «function:greet»«punctuation:()» «punctuation:{» «keyword:local» x«operator:=$»«punctuation:((»«number:1» «operator:+» «number:2»«punctuation:));» «keyword:return» «number:0»«punctuation:;» «punctuation:}»
+url«operator:=»http«punctuation::»«operator://»x«punctuation:.»y«operator:/#»anchor
+«function:git» commit -m «string:"multi»
+«string:line"» «operator:&&» «keyword:exit» «number:1»

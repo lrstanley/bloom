@@ -1,0 +1,6 @@
+«comment:# c»
+«keyword:class» «type:web»«punctuation:(»«variable:$port» «operator:=» «number:80»«punctuation:)» «punctuation:{»
+  package «punctuation:{» «string:'nginx'»«punctuation::» ensure «operator:=>» installed «punctuation:}»
+  «keyword:if» «variable:$port» «operator:>» «number:1» «punctuation:{» notify «punctuation:{» «string:"on »«variable:${port}»«string:"»«punctuation::» «punctuation:}» «punctuation:}»
+  file «punctuation:{» «string:'/etc/a'»«punctuation::» content «operator:=>» «string:"x»«escape:\n»«string:"»«punctuation:,» mode «operator:=>» «string:'0644'» «punctuation:}»
+«punctuation:}»

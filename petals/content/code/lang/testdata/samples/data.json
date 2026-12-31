@@ -1,0 +1,5 @@
+{
+  "name": "a \"b\" \u00e9", // c
+  "n": [1, -2.5e+3, true, null],
+  "nested": {"a:b": "c: d"}
+}

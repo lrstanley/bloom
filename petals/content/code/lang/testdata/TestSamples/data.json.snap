@@ -1,0 +1,5 @@
+«punctuation:{»
+  «tag:"name"»«punctuation::» «string:"a »«escape:\"»«string:b»«escape:\"»«string: »«escape:\u00e9»«string:"»«punctuation:,» «comment:// c»
+  «tag:"n"»«punctuation::» «punctuation:[»«number:1»«punctuation:,» «operator:-»«number:2.5e+3»«punctuation:,» «constant:true»«punctuation:,» «constant:null»«punctuation:],»
+  «tag:"nested"»«punctuation::» «punctuation:{»«tag:"a:b"»«punctuation::» «string:"c: d"»«punctuation:}»
+«punctuation:}»

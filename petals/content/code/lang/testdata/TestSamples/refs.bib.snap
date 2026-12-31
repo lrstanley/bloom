@@ -1,0 +1,6 @@
+«comment:% c»
+«attribute:@article»«punctuation:{»knuth:1984«punctuation:,»
+  «tag:author» «operator:=» «punctuation:{»Donald Knuth«punctuation:},»
+  «tag:title» «operator:=» «string:"Literate Programming"»«punctuation:,»
+  «tag:year» «operator:=» «number:1984»
+«punctuation:}»

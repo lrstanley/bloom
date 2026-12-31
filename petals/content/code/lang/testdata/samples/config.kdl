@@ -1,0 +1,6 @@
+// c
+node "arg" key="value" n=10 on=true {
+    child #true; bind "Ctrl a" { move-left; }
+}
+/* a /* b */ */
+raw r#"a\b"#

@@ -1,0 +1,12 @@
+\x1b[1mpackage\x1b[m main                                                  
+                                                              
+\x1b[1mimport\x1b[m "fmt"                                                  
+                                                              
+\x1b[2m/* greet says hello,\x1b[m                                          
+\x1b[2m   unless there's no one there. */\x1b[m                            
+\x1b[1mfunc\x1b[m greet(i int) error {                                     
+    \x1b[1mif\x1b[m i == 0 {                                               
+        \x1b[1mreturn\x1b[m errors.New("no one\tthere")                    
+    }                                                         
+    fmt.Println("hello", i)                                   
+                                                              

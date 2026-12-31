@@ -1,0 +1,6 @@
+«keyword:defmodule» «type:App»«punctuation:.»«type:User» «keyword:do»
+  «attribute:@moduledoc» «string:"""»
+«string:  Docs »«escape:#{»«number:1» «operator:+» «number:1»«escape:}»
+«string:  """»
+  «keyword:def» «function:run»«punctuation:(»«operator:%»«punctuation:{»name«punctuation::» name«punctuation:})» «keyword:when» «function:is_binary»«punctuation:(»name«punctuation:),» «keyword:do»«punctuation::» «punctuation:{»«constant::ok»«punctuation:,» «string:"hi »«escape:#{»name«escape:}»«string:"»«punctuation:}»
+«keyword:end»

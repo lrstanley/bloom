@@ -27,6 +27,9 @@ const GO_MODULES: GoModule[] = [{ path: "bloomfx.dev/bloom" }, { path: "bloomfx.
  */
 export const NESTED_GO_MODULES: GoModule[] = [
     { path: "bloomfx.dev/petals/content/data/yaml", dir: "petals/content/data/yaml" },
+    { path: "bloomfx.dev/petals/content/code/syntax/chroma", dir: "petals/content/code/syntax/chroma" },
+    { path: "bloomfx.dev/petals/content/code/syntax/glint", dir: "petals/content/code/syntax/glint" },
+    { path: "bloomfx.dev/petals/content/code/syntax/crayon", dir: "petals/content/code/syntax/crayon" },
 ];
 
 /** The go-import and go-source meta tags of a module. */

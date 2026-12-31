@@ -1,0 +1,5 @@
+«comment:#= a #= nested =# =#»
+«keyword:struct» «type:P»«punctuation:{»«type:T»«punctuation:}» x«punctuation:::»«type:T» «keyword:end»
+«keyword:function» «function:f»«punctuation:(»x«punctuation:::»«type:Int64»«punctuation:)»
+    «function:println»«punctuation:(»«string:"a »«escape:$(»x «operator:+» «number:1»«escape:)»«string: b"»«punctuation:,» «constant::sym»«punctuation:,» «string:r"a\d"»«punctuation:);» «function:push!»«punctuation:(»v«punctuation:,» «number:1»«punctuation:)»
+«keyword:end»

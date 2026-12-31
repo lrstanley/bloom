@@ -1,0 +1,12 @@
+╭────────────────────────────────────────────────────────────╮
+│\x1b[2m 1 \x1b[22;1mpackage\x1b[m main                                             ┃
+│\x1b[2m 2 \x1b[m                                                         ┃
+│\x1b[2m 3 \x1b[22;1mimport\x1b[m "fmt"                                             ┃
+│\x1b[2m 4 \x1b[m                                                         ┃
+│\x1b[2m 5 /* greet says hello,\x1b[m                                     ┃
+│\x1b[2m 6    unless there's no one there. */\x1b[m                       ┃
+│\x1b[2m 7 \x1b[22;1mfunc\x1b[m greet(i int) error {                                │
+│\x1b[2m 8 \x1b[m    \x1b[1mif\x1b[m i == 0 {                                          │
+│\x1b[1m/\x1b[m (                                    \x1b[1;3minvalid\x1b[m \x1b[2;3mAa\x1b[m \x1b[2;3mW\x1b[m \x1b[7m.*\x1b[m \x1b[2;3m↑\x1b[m \x1b[2;3m↓\x1b[m \x1b[2;3m×\x1b[m│
+│\x1b[1m→\x1b[m \x1b[2;3mreplace with\x1b[m                                   \x1b[2;3mReplace\x1b[m \x1b[2;3mAll\x1b[m│
+╰───────────────────────────────────────────────────── 7:12 ─╯

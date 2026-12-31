@@ -1,0 +1,8 @@
+«comment:// c»
+«keyword:package» app«punctuation:;»
+«operator:@»«punctuation::»keep «keyword:class» «type:Main» «keyword:extends» «type:Base» «punctuation:{»
+  «keyword:static» «keyword:public» «keyword:function» «function:main»«punctuation:():»«type:Void» «punctuation:{»
+    «keyword:var» n «operator:=» «number:0xFF»«punctuation:;» «operator:#»«keyword:if» js «function:trace»«punctuation:(»«string:'n: »«variable:$n»«string: »«escape:${»n «operator:+» «number:1»«escape:}»«string:'»«punctuation:);» «operator:#»end
+    «keyword:if» «punctuation:(»«operator:~»«string:/a+/i»«punctuation:.»«function:match»«punctuation:(»«string:"a»«escape:\n»«string:"»«punctuation:))» «keyword:return»«punctuation:;»
+  «punctuation:}»
+«punctuation:}»

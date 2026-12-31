@@ -1,0 +1,10 @@
+«comment:# c»
+«keyword:require» «string:"json"»
+«keyword:class» «type:Point» «operator:<» «type:Base»
+  «keyword:property» x «punctuation::» «type:Int32»
+  «variable:@y» «operator:=» «number:1.5_f64»
+  «keyword:def» «function:add»«punctuation:(»other «punctuation::» «type:Point»«punctuation:)» «punctuation::» «type:Point»
+    puts «string:"x: »«escape:#{»other«punctuation:.»x«escape:}»«string:"» «keyword:unless» other«punctuation:.»nil?
+    «type:Point»«punctuation:.»«function:new»«punctuation:(»«variable:@x» «operator:+» «number:1»«punctuation:,» «constant::sym»«punctuation:)»
+  «keyword:end»
+«keyword:end»

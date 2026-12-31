@@ -1,0 +1,3 @@
+«comment:# c»
+sum «keyword:by» «punctuation:(»job«punctuation:)» «punctuation:(»«function:rate»«punctuation:(»http_requests_total«punctuation:{»«tag:job»«operator:=»«string:"api"»«punctuation:,» «tag:code»«operator:=~»«string:"5.."»«punctuation:}[»«number:5m»«punctuation:]))» «operator:>» «number:0.5»
+«keyword:and» «keyword:on»«punctuation:(»job«punctuation:)» up «keyword:offset» «number:1h»

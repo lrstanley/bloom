@@ -1,0 +1,10 @@
+«keyword:module» «type:Main» «keyword:where»
+«comment:-- c»
+«comment:{- a -}»
+«keyword:import» «type:Prelude»
+«keyword:data» «type:Shape» «operator:=» «type:Circle» «type:Number» «operator:|» «type:Square»
+area «punctuation:::» «type:Shape» «operator:->» «type:Number»
+area «operator:=» «keyword:case» _ «keyword:of»
+  «type:Circle» r «operator:->» r «operator:*» «number:2.0»
+  _ «operator:->» «number:1.0»
+main «operator:=» log «punctuation:(»«string:"a»«escape:\n»«string:"» «operator:<>» show «constant:true»«punctuation:)»

@@ -1,0 +1,6 @@
+«comment:// c»
+node «string:"arg"» «tag:key»«operator:=»«string:"value"» «tag:n»«operator:=»«number:10» «tag:on»«operator:=»«constant:true» «punctuation:{»
+    child «constant:#true»«punctuation:;» bind «string:"Ctrl a"» «punctuation:{» move-left«punctuation:;» «punctuation:}»
+«punctuation:}»
+«comment:/* a /* b */ */»
+raw «string:r#"a\b"#»

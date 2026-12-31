@@ -1,0 +1,5 @@
+«comment:; c»
+«heading:[Unit]»
+«tag:Description»«operator:=»A thing «comment:# not here»
+«tag:ExecStart»«operator:=/»bin«operator:/»x --a
+«tag:enabled» «operator:=» «constant:yes»

@@ -1,0 +1,12 @@
+\x1b[90m 1 \x1b[34mpackage\x1b[m main                                              ┃
+\x1b[90m 2 \x1b[m                                                          ┃
+\x1b[90m 3 \x1b[34mimport\x1b[m \x1b[32m"fmt"\x1b[m                                              ┃
+\x1b[90m 4 \x1b[m                                                          ┃
+\x1b[90m 5 \x1b[39;2;3m/* greet says hello,\x1b[m                                      ┃
+\x1b[90m 6 \x1b[39;2;3m   unless there's no one there. */\x1b[m                        ┃
+\x1b[90m 7 \x1b[34mfunc\x1b[m \x1b[36mgreet\x1b[39;2m(\x1b[mi \x1b[35mint\x1b[39;2m)\x1b[m \x1b[35merror\x1b[m \x1b[2m{\x1b[m                                 ┃
+\x1b[90m 8 \x1b[m    \x1b[34mif\x1b[m i == \x1b[33m0\x1b[m \x1b[2m{\x1b[m                                           ┃
+\x1b[90m 9 \x1b[m        \x1b[34mreturn\x1b[m errors\x1b[2m.\x1b[36;22mNew\x1b[39;2m(\x1b[32;22m"no one\tthere"\x1b[39;2m)\x1b[m                ┃
+\x1b[90m10 \x1b[m    \x1b[2m}\x1b[m                                                     ┃
+\x1b[90m11 \x1b[m    fmt\x1b[2m.\x1b[36;22mPrintln\x1b[39;2m(\x1b[32;22m"hello"\x1b[39;2m,\x1b[m i\x1b[2m)\x1b[m                                
+\x1b[90m12 \x1b[m                                                           

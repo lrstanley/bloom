@@ -1,0 +1,9 @@
+«keyword:#version» «number:330» core
+«comment:// c»
+«keyword:layout»«punctuation:(»location «operator:=» «number:0»«punctuation:)» «keyword:in» «type:vec2» uv«punctuation:;»
+«keyword:uniform» «type:sampler2D» tex«punctuation:;»
+«keyword:out» «type:vec4» color«punctuation:;»
+«keyword:void» «function:main»«punctuation:()» «punctuation:{»
+  «keyword:if» «punctuation:(»uv«punctuation:.»x «operator:>» «number:0.5f»«punctuation:)» «keyword:discard»«punctuation:;»
+  color «operator:=» «function:texture»«punctuation:(»tex«punctuation:,» uv«punctuation:)» «operator:*» «type:vec4»«punctuation:(»«number:1.0»«punctuation:,» «number:.5»«punctuation:,» «number:0»«punctuation:,» «number:1»«punctuation:);»
+«punctuation:}»

@@ -1,0 +1,10 @@
+«comment:// c»
+«keyword:pragma» solidity «operator:^»«number:0.8.20»«punctuation:;»
+«keyword:contract» «type:Token» «keyword:is» «constant:ERC20» «punctuation:{»
+    «keyword:mapping»«punctuation:(»«type:address» «operator:=>» «type:uint256»«punctuation:)» «keyword:public» balances«punctuation:;»
+    «keyword:event» «function:Sent»«punctuation:(»«type:address» «keyword:indexed» to«punctuation:,» «type:uint256» n«punctuation:);»
+    «keyword:function» «function:send»«punctuation:(»«type:address» to«punctuation:)» «keyword:external» «keyword:payable» «keyword:returns» «punctuation:(»«type:bool»«punctuation:)» «punctuation:{»
+        «function:require»«punctuation:(»msg«punctuation:.»value «operator:>» «number:1» «constant:ether»«punctuation:,» «string:"no»«escape:\n»«string:"»«punctuation:);»
+        «keyword:emit» «type:Sent»«punctuation:(»to«punctuation:,» «number:0xFF»«punctuation:);» «keyword:return» «constant:true»«punctuation:;»
+    «punctuation:}»
+«punctuation:}»

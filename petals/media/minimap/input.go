@@ -32,13 +32,19 @@ func (m *Map) scrollable(f *bloom.Frame) bool {
 // if it's meant to.
 const bottom = math.MaxInt
 
-// scrollTo scrolls the text to have row at the top, or as near as it goes. It reports
-// whether that moved the text.
-func (m *Map) scrollTo(v bloom.ViewportView, row int) bool {
+// scrollTo scrolls the text to have row at the top, or as near as it goes. It returns
+// what the program wants to do then, and reports whether that moved the text.
+func (m *Map) scrollTo(v bloom.ViewportView, row int) (cmd tea.Cmd, moved bool) {
 	was := topRow(v)
 	v.Pos = v.AtRow(row)
 	*m.pos = v.Pos
-	return topRow(v) != was
+	if topRow(v) == was {
+		return nil, false
+	}
+	if m.onScroll != nil {
+		cmd = m.onScroll(v.Pos)
+	}
+	return cmd, true
 }
 
 // onDrag moves the part in sight along with the pointer. A press beside it goes there
@@ -61,7 +67,7 @@ func (m *Map) onDrag(e on.Event, f *bloom.Frame) tea.Cmd {
 		if g, line := m.marked(p.cell(e.Y)); g != nil && e.X == e.W-1 {
 			cmd = m.goTo(v, g, line)
 		} else if s.scrolls && (e.Y < p.from || e.Y >= p.to) {
-			m.scrollTo(v, rowOf(v, p.middle(e.Y))-v.Rows/2)
+			cmd, _ = m.scrollTo(v, rowOf(v, p.middle(e.Y))-v.Rows/2)
 		}
 		v.Pos = *m.pos
 		m.drag = drag{on: true, y: e.Y, first: seen(v).first}
@@ -72,38 +78,41 @@ func (m *Map) onDrag(e on.Event, f *bloom.Frame) tea.Cmd {
 	}
 	// The move is measured from where the drag started, so that coming back there
 	// undoes it.
+	var cmd tea.Cmd
 	if by := e.Y - m.drag.y; s.lastFirst > 0 && (by != 0 || m.drag.moved) {
 		m.drag.moved = true
 		if first := p.moved(m.drag.first, by, s.lastFirst); first == s.lastFirst {
-			m.scrollTo(v, bottom) // its last line can be partly above the top
+			cmd, _ = m.scrollTo(v, bottom) // its last line can be partly above the top
 		} else {
-			m.scrollTo(v, rowOf(v, first))
+			cmd, _ = m.scrollTo(v, rowOf(v, first))
 		}
 	}
 	if e.Done {
 		m.drag = drag{}
 	}
-	return nil
+	return cmd
 }
 
 // onWheel scrolls the text by rows. At its ends, the wheel is left to the nodes around
 // the map.
 func (m *Map) onWheel(rows int, f *bloom.Frame) tea.Cmd {
-	if v, ok := m.view(f); rows != 0 && ok && m.scrollTo(v, topRow(v)+rows) {
-		return nil
+	if v, ok := m.view(f); rows != 0 && ok {
+		if cmd, moved := m.scrollTo(v, topRow(v)+rows); moved {
+			return cmd
+		}
 	}
 	return on.Pass
 }
 
 // goTo scrolls to have line in the middle, which is marked in g.
 func (m *Map) goTo(v bloom.ViewportView, g *Marks, line int) tea.Cmd {
-	m.scrollTo(v, rowOf(v, line)-v.Rows/2)
+	cmd, _ := m.scrollTo(v, rowOf(v, line)-v.Rows/2)
 	m.at = line
 	msg := MarkMsg{ID: m.id, Name: g.Name, Line: line}
 	if m.onMark != nil {
-		return m.onMark(msg)
+		return tea.Batch(cmd, m.onMark(msg))
 	}
-	return func() tea.Msg { return msg }
+	return tea.Batch(cmd, func() tea.Msg { return msg })
 }
 
 // Next goes to the next mark, and starts over after the last one. It goes on from the
@@ -181,10 +190,12 @@ func (m *Map) handlers(frame func() *bloom.Frame) []key.Handler {
 	km := m.keys.Get()
 	scroll := func(b key.Binding, to func(v bloom.ViewportView) int) key.Handler {
 		return key.Do(b, func() tea.Cmd {
-			if v, ok := m.view(frame()); ok {
-				m.scrollTo(v, to(v))
+			v, ok := m.view(frame())
+			if !ok {
+				return nil
 			}
-			return nil
+			cmd, _ := m.scrollTo(v, to(v))
+			return cmd
 		}).When(func() bool { return m.scrollable(frame()) })
 	}
 	by := func(cells int) func(bloom.ViewportView) int {

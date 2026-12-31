@@ -1,0 +1,10 @@
+«comment:// c»
+«keyword:module» «type:App»«punctuation:.»«type:Main»
+«comment:(* a (* b *) *)»
+«keyword:open» «type:System»
+«keyword:type» «type:Shape» «operator:=» «type:Circle» «keyword:of» «type:float» «operator:|» «type:Square» «keyword:of» side«punctuation::» «type:float»
+«keyword:let» «keyword:rec» area «punctuation:(»s«punctuation::» «type:Shape»«punctuation:)» «punctuation::» «type:float» «operator:=»
+    «keyword:match» s «keyword:with»
+    «operator:|» «type:Circle» r «operator:->» «type:Math»«punctuation:.»«constant:PI» «operator:*» r «operator:**» «number:2.0»
+    «operator:|» «type:Square» x «keyword:when» x «operator:>» «number:1.0» «operator:->» printfn «string:"»«escape:%d»«string:"» «number:1»«punctuation:;» x
+«keyword:let» msg «operator:=» «string:$"n »«escape:{»area«escape:}»«string:"»

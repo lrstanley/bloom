@@ -1,0 +1,8 @@
+«keyword:interface» «type:User»«operator:<»«type:T» «operator:=» «type:string»«operator:>» «punctuation:{» «keyword:readonly» id«punctuation::» «type:number»«punctuation:;» name«operator:?»«punctuation::» «type:string» «punctuation:}»
+«keyword:export» «keyword:type» «type:Id» «operator:=» «type:User»«punctuation:[»«string:"id"»«punctuation:]» «operator:|» «type:never»«punctuation:;»
+«attribute:@Component»«punctuation:({» selector«punctuation::» «string:'app'» «punctuation:})»
+«keyword:export» «keyword:class» «type:App» «keyword:implements» «type:OnInit» «punctuation:{»
+  «function:constructor»«punctuation:(»«keyword:private» http«punctuation::» «type:Http»«punctuation:)» «punctuation:{» «keyword:super»«punctuation:();» «punctuation:}»
+  «keyword:get»«operator:<»«type:T»«operator:>»«punctuation:(»x«punctuation::» «type:unknown»«punctuation:):» «keyword:asserts» x «keyword:is» «type:T» «punctuation:{» «keyword:return» x «keyword:as» «type:T»«punctuation:;» «punctuation:}»
+«punctuation:}»
+«keyword:enum» «type:Color» «punctuation:{» «type:Red» «operator:=» «string:"RED"» «punctuation:}»

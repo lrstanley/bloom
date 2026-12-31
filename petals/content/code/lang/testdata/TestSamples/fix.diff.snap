@@ -1,0 +1,9 @@
+«heading:diff --git a/x b/x»
+«comment:index 123..456 100644»
+«heading:--- a/x»
+«heading:+++ b/x»
+«keyword:@@ -1,2 +1,2 @@»«comment: func main() {»
+ same
+«deleted:-old»
+«inserted:+new»
+\ No newline at end of file

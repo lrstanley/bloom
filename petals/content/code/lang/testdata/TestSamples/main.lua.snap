@@ -1,0 +1,5 @@
+«comment:--[[ block»
+«comment:comment ]]» «keyword:local» x «operator:=» «number:1» «comment:-- line»
+«keyword:function» «type:M»«punctuation:.»«function:add»«punctuation:(»a«punctuation:,» b«punctuation:)» «keyword:return» a «punctuation:..» «string:[[raw»
+«string:string]]» «keyword:end»
+«keyword:if» x «operator:~=» «constant:nil» «keyword:then» «function:print»«punctuation:(»«string:"a»«escape:\n»«string:"»«punctuation:,» «string:'b'»«punctuation:)» «keyword:end»

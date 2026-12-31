@@ -1,0 +1,9 @@
+«comment:-- c»
+«keyword:with» Ada«punctuation:.»Text_IO«punctuation:;» «keyword:use» Ada«punctuation:.»Text_IO«punctuation:;»
+«keyword:procedure» «function:Main» «keyword:is»
+   «keyword:type» «type:Color» «keyword:is» «punctuation:(»Red«punctuation:,» Green«punctuation:);»
+   X «punctuation::» «keyword:constant» «type:Integer» «punctuation::»«operator:=» «number:16»«operator:#»FF«operator:#» «operator:+» «number:1_000»«punctuation:;»
+   C «punctuation::» «type:Character» «punctuation::»«operator:=» «attribute:'a'»«punctuation:;»
+«keyword:begin»
+   Put_Line «punctuation:(»«string:"say »«escape:""»«string:hi»«escape:""»«string:"» «operator:&» «type:Integer»«attribute:'Image» «punctuation:(»X«punctuation:));»
+«keyword:end» Main«punctuation:;»

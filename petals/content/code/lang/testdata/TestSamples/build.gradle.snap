@@ -1,0 +1,8 @@
+«comment:// c»
+plugins «punctuation:{» id «string:'java'» «punctuation:}»
+«keyword:def» version «operator:=» «string:"1.»«escape:${»minor«escape:}»«string:-»«variable:$name»«string:"»
+dependencies «punctuation:{»
+    implementation «string:'a:b:1.0'»
+    «keyword:if» «punctuation:(»project«punctuation:.»«function:hasProperty»«punctuation:(»«string:'x'»«punctuation:))» «punctuation:{» «function:println»«punctuation:(»version«punctuation:)» «punctuation:}»
+«punctuation:}»
+«attribute:@Test» «keyword:class» «type:A» «keyword:extends» «type:Task» «punctuation:{» «type:int» n «operator:=» «number:1»«punctuation:;» «type:String» s «operator:=» «constant:null» «punctuation:}»

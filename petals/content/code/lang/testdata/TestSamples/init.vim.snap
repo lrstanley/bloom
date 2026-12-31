@@ -1,0 +1,8 @@
+«comment:" c»
+«keyword:set» number
+«keyword:let» g:name «operator:=» «string:'it»«escape:''»«string:s'»
+«keyword:nnoremap» «operator:<»leader«operator:>»f :Files«operator:<»CR«operator:>»
+«keyword:function»«operator:!» «function:Add»«punctuation:(»a«punctuation:,» b«punctuation:)» «keyword:abort»
+  «keyword:if» a:a «operator:>» «number:1» «operator:|» «keyword:return» a:a «operator:+» a:b «operator:|» «keyword:endif»
+  «keyword:echo» «string:"a»«escape:\n»«string:"»
+«keyword:endfunction»

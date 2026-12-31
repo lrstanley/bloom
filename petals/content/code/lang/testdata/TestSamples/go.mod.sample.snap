@@ -1,0 +1,9 @@
+«keyword:module» example.com/app/v2 «comment:// c»
+
+«keyword:go» «number:1.27.0»
+
+«keyword:require» «punctuation:(»
+	golang.org/x/text v0.3.0 «comment:// indirect»
+	example.com/a-b/c v1.2.3-0.20250101000000-abcdefabcdef
+«punctuation:)»
+«keyword:replace» example.com/a «operator:=>» ../a

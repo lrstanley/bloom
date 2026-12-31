@@ -1,0 +1,8 @@
+«keyword:extends» «type:CharacterBody2D»
+«keyword:class_name» «type:Player»
+«comment:# c»
+«attribute:@export» «keyword:var» speed«punctuation::» «type:float» «operator:=» «number:300.0»
+«keyword:func» «function:_ready»«punctuation:()» «operator:->» «type:void»«punctuation::»
+	«keyword:var» n «operator:=» «variable:$Sprite2D»
+	«keyword:if» n «operator:!=» «constant:null» «keyword:and» speed «operator:>» «number:1»«punctuation::»
+		«function:print»«punctuation:(»«string:"hi »«escape:%s»«string:"» «operator:%» n«punctuation:.»name«punctuation:,» «type:Vector2»«punctuation:(»«number:1»«punctuation:,» «number:2»«punctuation:))»

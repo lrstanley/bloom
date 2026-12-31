@@ -1,0 +1,7 @@
+«comment:;; c»
+«comment:#| a #| b |# |#»
+«punctuation:(»«keyword:defun» «function:fact» «punctuation:(»«function:n» «constant:&optional» «punctuation:(»«function:acc» «number:1»«punctuation:))»
+  «string:"docs"»
+  «punctuation:(»«keyword:if» «punctuation:(»«function:<=» n «number:1»«punctuation:)» acc «punctuation:(»«function:fact» «punctuation:(»«function:-» n «number:1»«punctuation:)» «punctuation:(»«function:*» n acc«punctuation:))))»
+«punctuation:(»«keyword:defvar» *debug* «constant:nil»«punctuation:)»
+«punctuation:(»«function:format» «constant:t» «string:"~a~%"» «punctuation:(»«function:list» «constant::key» «operator:'»sym «number:1.5»«punctuation:))»

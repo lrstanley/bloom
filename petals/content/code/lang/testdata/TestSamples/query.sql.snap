@@ -1,0 +1,7 @@
+«comment:-- users»
+«keyword:SELECT» u«punctuation:.»id«punctuation:,» «function:count»«punctuation:(»«operator:*»«punctuation:)» «keyword:AS» n«punctuation:,» «string:'it»«escape:''»«string:s'» «operator:||» «string:"Name"»
+«keyword:FROM» users u «keyword:LEFT» «keyword:JOIN» orders o «keyword:ON» o«punctuation:.»user_id «operator:=» u«punctuation:.»id
+«keyword:WHERE» u«punctuation:.»created_at «operator:>» «function:now»«punctuation:()» «operator:-» «type:interval» «string:'1 day'» «keyword:AND» u«punctuation:.»x «keyword:IS» «keyword:NOT» «constant:NULL»
+«comment:/* block»
+«comment:*/» «keyword:LIMIT» «number:10.5»«punctuation:;»
+«keyword:create» «keyword:table» t «punctuation:(»id «type:bigserial» «keyword:primary» «keyword:key»«punctuation:,» name «type:varchar»«punctuation:(»«number:20»«punctuation:)» «keyword:default» «string:'x'»«punctuation:);»

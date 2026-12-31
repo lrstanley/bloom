@@ -1,0 +1,9 @@
+«comment:// c»
+«comment:/+ a +/»
+«keyword:import» std«punctuation:.»stdio«punctuation:;»
+«attribute:@safe» «keyword:struct» «type:Point» «punctuation:{» «type:int» x«punctuation:;» «punctuation:}»
+«type:void» «function:main»«punctuation:(»«type:string»«punctuation:[]» args«punctuation:)» «punctuation:{»
+    «keyword:auto» n «operator:=» «number:0xFF» «operator:+» «number:1_000»«punctuation:;»
+    «function:writeln»«punctuation:(»«string:"n: »«escape:%s\n»«string:"»«punctuation:,» n«punctuation:,» «string:'a'»«punctuation:,» «string:`raw\`»«punctuation:);»
+    «keyword:foreach» «punctuation:(»i«punctuation:;» «number:0» «punctuation:..» «number:3»«punctuation:)» «keyword:if» «punctuation:(»i «keyword:is» «constant:null»«punctuation:)» «keyword:return»«punctuation:;»
+«punctuation:}»

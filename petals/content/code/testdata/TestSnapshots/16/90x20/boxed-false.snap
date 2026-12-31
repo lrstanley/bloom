@@ -1,0 +1,20 @@
+\x1b[1mgreet.go\x1b[m                                                                                \x1b[90mGo\x1b[m
+  \x1b[90m 1 \x1b[m  \x1b[34mpackage\x1b[90m·\x1b[mmain\x1b[90m¬\x1b[m                                                \x1b[90mana 2d\x1b[m  \x1b[33m⠭⠭\x1b[m          \x1b[33m!\x1b[m 
+  \x1b[90m 2 \x1b[32m┃\x1b[m \x1b[90m¬\x1b[m                                                            \x1b[90mana 2d\x1b[m  \x1b[34m⢿⣿⡿⠶⠒\x1b[m       \x1b[34m◆\x1b[m 
+\x1b[33m! \x1b[90m 3 \x1b[33m┃\x1b[m \x1b[34mimport\x1b[90m·\x1b[33;4m"fmt"\x1b[90;24m¬\x1b[m  \x1b[33m■ "fmt" could be shorter\x1b[m                      \x1b[90mana 2d\x1b[m  \x1b[90m⠰\x1b[31m⠭⠭⠭⠉⠉⠁\x1b[m     \x1b[31m✗\x1b[m 
+  \x1b[90m 4 \x1b[31m┃\x1b[m \x1b[90m¬\x1b[m                                                            \x1b[90mana 2d\x1b[m  \x1b[90m⢮⣭\x1b[m            
+  \x1b[90m 5 \x1b[32m┃\x1b[m \x1b[2;3m/*\x1b[90m·\x1b[39mgreet\x1b[90m·\x1b[39msays\x1b[90m·\x1b[39mhello,\x1b[90;22;23m¬\x1b[m                                        \x1b[90mana 2d\x1b[m                
+  \x1b[90m 6 \x1b[36m┃\x1b[m \x1b[90m│\x1b[2;3m··\x1b[39munless\x1b[90m·\x1b[39mthere's\x1b[90m·\x1b[33;1mno\x1b[90;22;2m·\x1b[39mone\x1b[90m·\x1b[39mthere.\x1b[90m·\x1b[39m*/\x1b[90;22;23m¬\x1b[m                        \x1b[90mmarek 1y\x1b[m                
+\x1b[2m• \x1b[90;22m 7 \x1b[31m▔\x1b[m \x1b[34mfunc\x1b[90m·\x1b[36mgreet\x1b[39;2m(\x1b[4mi\x1b[90;22;24m·\x1b[35mint\x1b[39;2m)\x1b[90;22m·\x1b[35merror\x1b[90m·\x1b[39;2m{\x1b[90;22m¬\x1b[m  \x1b[2m■ i is short\x1b[m                   \x1b[90mmarek 1y\x1b[m                
+  \x1b[90m 8 \x1b[m  \x1b[90m│   \x1b[34mif\x1b[90m·\x1b[mi\x1b[90m·\x1b[m==\x1b[90m·\x1b[33m0\x1b[90m·\x1b[39;2m{\x1b[90;22m¬\x1b[m                                           \x1b[90mmarek 1y\x1b[m                
+\x1b[31m✗ \x1b[90m 9 \x1b[32m┃\x1b[m \x1b[90m│   │   \x1b[34mreturn\x1b[90m·\x1b[31;4merrors\x1b[39;24;2m.\x1b[36;22mNew\x1b[39;2m(\x1b[32;22m"\x1b[33;1;7mno\x1b[90;22;27m·\x1b[32mone\tthere"\x1b[39;2m)\x1b[90;22m¬\x1b[m  \x1b[31m■ undefined: errors\x1b[m                   
+  \x1b[90m10 \x1b[33m┃\x1b[m \x1b[90m│   \x1b[39;2m}\x1b[90;22m¬\x1b[m                                                     \x1b[90mmarek 1y\x1b[m                
+\x1b[1m  \x1b[90m11 \x1b[31m┃\x1b[39m \x1b[90m│   \x1b[39mfmt\x1b[2m.\x1b[36;22;1mPrintln\x1b[39;2m(\x1b[32;22;1m"hello"\x1b[39;2m,\x1b[90;22;1m·\x1b[39mi\x1b[2m)\x1b[90;22;1m¬\x1b[39m                                 \x1b[90mana 2d\x1b[m                
+\x1b[1m  \x1b[90m12 \x1b[32m┃\x1b[39m \x1b[90m│\x1b[39m   \x1b[90m¬\x1b[39m                                                        \x1b[90mana 2d\x1b[m                
+  \x1b[90m13 \x1b[36m┃\x1b[m \x1b[90m│   \x1b[34mreturn\x1b[90m·\x1b[33mnil\x1b[90m¬\x1b[m                                              \x1b[90mana 2d\x1b[m                
+  \x1b[90m14 \x1b[31m▔\x1b[m \x1b[2m}\x1b[90;22m¬\x1b[m                                                           \x1b[90mana 2d\x1b[m                
+  \x1b[90m15 \x1b[m  \x1b[33m^[\x1b[m[\x1b[33m31\x1b[mmred\x1b[33m<202e>\x1b[90m·\x1b[33m<e9>\x1b[90m¬\x1b[m                                        \x1b[90mana 2d\x1b[m                
+  \x1b[90m16 \x1b[32m┃\x1b[m \x1b[90m│   \x1b[mtrailing\x1b[90m··→ ¬\x1b[m                                          \x1b[90mmarek 1y\x1b[m                
+                                                                                          
+                                                                                          
+                                                                                          

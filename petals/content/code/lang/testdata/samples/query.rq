@@ -1,0 +1,6 @@
+# c
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+SELECT ?name (COUNT(?x) AS ?n) WHERE {
+  ?p a foaf:Person ; foaf:name "a"@en .
+  FILTER (?age > 18 && true)
+} LIMIT 10

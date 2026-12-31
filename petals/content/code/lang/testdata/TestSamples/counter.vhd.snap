@@ -1,0 +1,11 @@
+«comment:-- c»
+«keyword:library» ieee«punctuation:;»
+«keyword:entity» «type:counter» «keyword:is»
+  «keyword:port» «punctuation:(»clk «punctuation::» «keyword:in» «type:std_logic»«punctuation:;» q «punctuation::» «keyword:out» «type:std_logic_vector»«punctuation:(»«number:7» «keyword:downto» «number:0»«punctuation:));»
+«keyword:end» «keyword:entity»«punctuation:;»
+«keyword:architecture» «type:rtl» «keyword:of» counter «keyword:is»
+«keyword:begin»
+  «keyword:process» «punctuation:(»clk«punctuation:)» «keyword:begin»
+    «keyword:if» «function:rising_edge»«punctuation:(»clk«punctuation:)» «keyword:and» clk«attribute:'event» «keyword:then» q «operator:<=» x«string:"FF"» «operator:&» «string:'1'»«punctuation:;» «keyword:end» «keyword:if»«punctuation:;»
+  «keyword:end» «keyword:process»«punctuation:;»
+«keyword:end» «keyword:architecture»«punctuation:;»

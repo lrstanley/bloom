@@ -1,0 +1,4 @@
+«keyword:object» «type:Main» «keyword:extends» «type:App» «punctuation:{»
+  «keyword:case» «keyword:class» «type:P»«punctuation:(»x«punctuation::» «type:Int»«punctuation:)»
+  «keyword:def» «function:run»«punctuation:[»«type:A»«punctuation:](»a«punctuation::» «type:A»«punctuation:):» «type:Unit» «operator:=» «function:println»«punctuation:(»«string:s"»«escape:${»a«punctuation:.»x«escape:}»«string: b"»«punctuation:)»
+«punctuation:}»

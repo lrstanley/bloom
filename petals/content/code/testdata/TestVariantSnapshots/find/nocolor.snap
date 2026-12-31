@@ -1,0 +1,12 @@
+\x1b[2m 5 /* greet says hello,\x1b[m                                       
+\x1b[2m 6    unless there's \x1b[7mno\x1b[27m one there. */\x1b[m                         
+\x1b[2m 7 \x1b[22;1mfunc\x1b[m \x1b[7mgreet(i int) error { \x1b[m                                 
+\x1b[2m 8 \x1b[22;7m    \x1b[1mif\x1b[22m i == 0 { \x1b[m                                          ┃
+\x1b[2m 9 \x1b[22;7m        \x1b[1mr\x1b[27meturn\x1b[m errors.New("\x1b[4mno\x1b[m one\tthere")                ┃
+\x1b[2m10 \x1b[m    }                                                     ┃
+\x1b[2m11 \x1b[m    fmt.Println("hello", i)                               ┃
+\x1b[2m12 \x1b[m                                                          ┃
+\x1b[2m13 \x1b[m    \x1b[1mreturn\x1b[m nil                                            ┃
+\x1b[2m14 \x1b[m}                                                         ┃
+\x1b[1m/\x1b[m no                                      \x1b[2m1 of 2\x1b[m \x1b[2;3mAa\x1b[m \x1b[7mW\x1b[m \x1b[2;3m.*\x1b[m \x1b[2;3m↑\x1b[m \x1b[2;3m↓\x1b[m \x1b[2;3m×\x1b[m
+NORMAL                                                    7:12

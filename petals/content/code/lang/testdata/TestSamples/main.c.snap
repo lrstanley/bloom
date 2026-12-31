@@ -1,0 +1,12 @@
+«keyword:#include» «string:<stdio.h>»
+«keyword:#  define» «function:MAX»«punctuation:(»a«punctuation:,» b«punctuation:)» «punctuation:((»a«punctuation:)» «operator:>» «punctuation:(»b«punctuation:)» «operator:?» «punctuation:(»a«punctuation:)» «punctuation::» «punctuation:(»b«punctuation:))»
+«comment:/* one /* two */»
+«keyword:static» «keyword:const» «type:char» «operator:*»name «operator:=» «string:"a »«escape:%s\n\»
+«string:goes on"»«punctuation:;»
+«keyword:struct» «type:point» «punctuation:{» «type:int» x«punctuation:,» y«punctuation:;» «punctuation:};»
+«type:int» «function:main»«punctuation:(»«type:int» argc«punctuation:,» «type:char» «operator:**»argv«punctuation:)» «punctuation:{»
+    «type:unsigned» «type:long» n «operator:=» «number:0x1fUL»«punctuation:;» «type:float» f «operator:=» «number:.5f»«punctuation:;»
+    «type:char» c «operator:=» «string:'»«escape:\0»«string:'»«punctuation:;»
+    «keyword:if» «punctuation:(»argc «operator:>» «number:1» «operator:&&» argv«punctuation:[»«number:1»«punctuation:]» «operator:!=» «constant:NULL»«punctuation:)» «punctuation:{» «function:printf»«punctuation:(»«string:"»«escape:%d\n»«string:"»«punctuation:,» n«punctuation:);» «punctuation:}»
+    «keyword:return» «number:0»«punctuation:;» «comment:// end»
+«punctuation:}»

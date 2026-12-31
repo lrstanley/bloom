@@ -1,0 +1,9 @@
+«comment:// c»
+«keyword:using» «type:Gtk»«punctuation:;»
+«keyword:public» «keyword:class» «type:App» «punctuation::» «type:Object» «punctuation:{»
+    «keyword:public» «type:string» name «punctuation:{» «keyword:get»«punctuation:;» «keyword:set»«punctuation:;» «keyword:default» «operator:=» «string:"a»«escape:\n»«string:"»«punctuation:;» «punctuation:}»
+    «keyword:public» «keyword:static» «type:int» main «punctuation:(»«type:string»«punctuation:[]» args«punctuation:)» «punctuation:{»
+        «type:var» app «operator:=» «keyword:new» «type:App» «punctuation:();» print «punctuation:(»«string:@"n »«escape:$(»app«punctuation:.»name«escape:)»«string: %d"»«punctuation:,» «number:1»«punctuation:);»
+        «keyword:return» «number:0»«punctuation:;»
+    «punctuation:}»
+«punctuation:}»

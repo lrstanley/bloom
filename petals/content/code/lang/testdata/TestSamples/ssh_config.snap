@@ -1,0 +1,6 @@
+«comment:# c»
+«keyword:Host» «operator:*».example.com
+    «keyword:HostName» example.com
+    «keyword:Port» «number:2222»
+    «keyword:IdentityFile» «operator:~/».ssh«operator:/»«variable:%h»
+    «keyword:ForwardAgent» «constant:yes»

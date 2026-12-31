@@ -1,0 +1,2 @@
+«punctuation:<?»«tag:xml» «attribute:version»«operator:=»«string:"1.0"»«punctuation:?>»
+«punctuation:<»«tag:a:root» «attribute:xmlns:a»«operator:=»«string:"x"»«punctuation:>»«string:<![CDATA[ <b> ]]>»«punctuation:<»«tag:script»«punctuation:>»not js«punctuation:</»«tag:script»«punctuation:></»«tag:a:root»«punctuation:>»

@@ -1,0 +1,12 @@
+«keyword:package» a«punctuation:.»b«punctuation:;»
+«attribute:@Override»
+«keyword:public» «keyword:final» «keyword:class» «type:Main»«operator:<»«type:T» «keyword:extends» «type:Object»«operator:>» «keyword:implements» «type:Runnable» «punctuation:{»
+    «keyword:private» «keyword:static» «keyword:final» «type:int» «constant:MAX_SIZE» «operator:=» «number:10_000L»«punctuation:;»
+    «comment:/** Doc. */»
+    «keyword:public» «type:void» «function:run»«punctuation:(»«type:String»«punctuation:...» args«punctuation:)» «keyword:throws» «type:IOException» «punctuation:{»
+        «keyword:var» text «operator:=» «string:"""»
+«string:            Hello "there"»
+«string:            """»«punctuation:;»
+        «type:System»«punctuation:.»out«punctuation:.»«function:println»«punctuation:(»«keyword:new» «type:Main»«operator:<>»«punctuation:(»text«punctuation:)» «operator:+» «string:'c'» «operator:+» «number:1.0f»«punctuation:);»
+    «punctuation:}»
+«punctuation:}»

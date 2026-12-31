@@ -1,0 +1,8 @@
+«comment:# c»
+example«punctuation:.»com «punctuation:{»
+	«keyword:root» «operator:*» «operator:/»var«operator:/»www
+	«keyword:encode» gzip
+	«attribute:@api» path «operator:/»api«operator:/*»
+	«keyword:reverse_proxy» «attribute:@api» localhost«punctuation::»«number:8080»
+	«keyword:respond» «string:"hi »«variable:{http.request.host}»«string:"» «number:200»
+«punctuation:}»

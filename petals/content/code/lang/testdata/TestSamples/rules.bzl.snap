@@ -1,0 +1,7 @@
+«comment:# c»
+«keyword:load»«punctuation:(»«string:"@rules_go//go:def.bzl"»«punctuation:,» «string:"go_library"»«punctuation:)»
+«keyword:def» «function:_impl»«punctuation:(»ctx«punctuation:):»
+    «string:"""docs"""»
+    «keyword:if» ctx«punctuation:.»attr«punctuation:.»n «operator:>» «number:1» «keyword:and» «keyword:not» «constant:None»«punctuation::»
+        «keyword:return» «punctuation:[»«function:DefaultInfo»«punctuation:(»files «operator:=» «function:depset»«punctuation:())]»
+«function:go_library»«punctuation:(»name «operator:=» «string:"a"»«punctuation:,» srcs «operator:=» «function:glob»«punctuation:([»«string:"*.go"»«punctuation:]))»

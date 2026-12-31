@@ -12,13 +12,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-const (
-	// samples is the most lines that are read for a row of dots. More would hardly
-	// change what most of them have in common.
-	samples = 8
-	// tabStop is how far apart the tab stops of a [bloom.Buffer] are.
-	tabStop = 4
-)
+// samples is the most lines that are read for a row of dots. More would hardly change
+// what most of them have in common.
+const samples = 8
 
 // shape is the text in dots, and what they were made for.
 type shape struct {
@@ -31,7 +27,7 @@ type shapeOf struct {
 	rev          uint64
 	first, per   int // the line of the first row of dots, and how many lines a row has
 	across, down int // in dots
-	columns      int
+	columns, tab int
 	method       ansi.Method
 	buf          *bloom.Buffer
 }
@@ -53,7 +49,7 @@ func (s *shape) make(of shapeOf) {
 		clear(s.ink)
 		lines, from := 0, of.first+y*of.per
 		for l := from; l < min(from+of.per, of.buf.Len()); l += step {
-			if s.scan(of.buf.Line(l)) {
+			if s.scan(of.buf.Line(l), of.buf.Literal()) {
 				lines++
 			}
 		}
@@ -66,7 +62,7 @@ func (s *shape) make(of shapeOf) {
 
 // scan adds a line to the ink, and reports whether there's anything in it but
 // spaces. It reads only as far as the map shows, however long the line is.
-func (s *shape) scan(line string) (inked bool) {
+func (s *shape) scan(line string, literal bool) (inked bool) {
 	last := -1 // the last dot with ink
 	fill := func(col, w int) {
 		x := col * s.of.across / s.of.columns
@@ -83,7 +79,7 @@ func (s *shape) scan(line string) (inked bool) {
 		if state == ansi.NormalState {
 			switch b := line[i]; {
 			case b == '\t':
-				col += tabStop - col%tabStop
+				col += s.of.tab - col%s.of.tab
 				i++
 				continue
 			case b == ' ':
@@ -96,6 +92,18 @@ func (s *shape) scan(line string) (inked bool) {
 				i++
 				continue
 			}
+		}
+		if literal {
+			// Nothing in it is a style, and what can't be shown is drawn as a code.
+			g, w := ansi.FirstGraphemeCluster(line[i:], s.of.method)
+			if w <= 0 {
+				w = 2
+			}
+			if strings.TrimSpace(g) != "" {
+				fill(col, w)
+			}
+			col, i = col+w, i+len(g)
+			continue
 		}
 		decode := ansi.DecodeSequence[string]
 		if s.of.method == ansi.WcWidth {

@@ -1,0 +1,5 @@
+«comment:% c»
+«punctuation::»«operator:-» «keyword:module»«punctuation:(»facts«punctuation:,» «punctuation:[»parent«operator:/»«number:2»«punctuation:]).»
+«function:parent»«punctuation:(»tom«punctuation:,» «string:'Bob'»«punctuation:).»
+«function:ancestor»«punctuation:(»«type:X»«punctuation:,» «type:Y»«punctuation:)» «punctuation::»«operator:-» «function:parent»«punctuation:(»«type:X»«punctuation:,» «type:Z»«punctuation:),» «function:ancestor»«punctuation:(»«type:Z»«punctuation:,» «type:Y»«punctuation:),» «type:N» «keyword:is» «number:1» «operator:+» «number:2.»
+«comment:/* a */»

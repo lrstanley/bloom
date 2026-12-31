@@ -1,0 +1,8 @@
+# c
+set shell := ["bash", "-c"]
+version := "1.0"
+[private]
+build target='all': clean
+    go build -o {{target}} "{{version}}" && echo $HOME
+clean:
+    @rm -rf dist

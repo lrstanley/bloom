@@ -1,0 +1,8 @@
+«comment:% c»
+«keyword:function» «function:r» «operator:=» «function:area»«punctuation:(»x«punctuation:)»
+«comment:%{»
+«comment:block»
+«comment:%}»
+    y «operator:=» x«punctuation:.»«operator:^»«number:2» «operator:+» «number:1.5e3»«punctuation:;» z «operator:=» y«operator:'»«punctuation:;»
+    «keyword:if» y «operator:>» «number:1» «operator:&&» «constant:true»«punctuation:,» «function:disp»«punctuation:(»«string:'it»«escape:''»«string:s'»«punctuation:);» «function:fprintf»«punctuation:(»«string:"»«escape:%d\n»«string:"»«punctuation:,» y«punctuation:);» «keyword:end»
+«keyword:end»

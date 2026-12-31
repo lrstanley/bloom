@@ -1,0 +1,14 @@
+«comment://! Docs»
+«comment:/* a /* nested»
+«comment:*/ still */»
+«attribute:#![allow(dead_code)]»
+«attribute:#[derive(Debug, Clone)]»
+«keyword:pub» «keyword:struct» «type:Parser»«operator:<»«attribute:'a»«punctuation:,» «type:T»«punctuation::» «type:Iterator»«operator:>» «punctuation:{» input«punctuation::» «operator:&»«attribute:'a» «type:str»«punctuation:,» n«punctuation::» «type:u8» «punctuation:}»
+«keyword:impl»«operator:<»«attribute:'a»«punctuation:,» «type:T»«operator:>» «type:Parser»«operator:<»«attribute:'a»«punctuation:,» «type:T»«operator:>» «punctuation:{»
+    «keyword:pub» «keyword:fn» «function:next»«punctuation:(»«operator:&»«keyword:mut» «keyword:self»«punctuation:)» «operator:->» «type:Option»«operator:<»«type:char»«operator:>» «punctuation:{»
+        «keyword:let» c «operator:=» «string:'»«escape:\'»«string:'» «punctuation:;» «keyword:let» d «operator:=» «string:'x'»«punctuation:;» «keyword:let» e «operator:=» «string:b'y'»«punctuation:;»
+        «function:println»«operator:!»«punctuation:(»«string:"»«variable:{}»«string: »«variable:{name}»«escape:\n»«string:"»«punctuation:,» «string:r#"raw "quoted" text"#»«punctuation:);»
+        «keyword:for» i «keyword:in» «number:0»«punctuation:..»«number:10» «punctuation:{» «keyword:self»«punctuation:.»n «operator:+=» «number:1.5e3» «keyword:as» «type:u8»«punctuation:;» «punctuation:}»
+        «keyword:match» x «punctuation:{» «constant:Some»«punctuation:(»«constant:MAX»«punctuation:)» «keyword:if» a «operator:!=» b «operator:=>» «type:Self»«punctuation:::»«function:new»«punctuation:(),» _ «operator:=>» «constant:None» «punctuation:}»
+    «punctuation:}»
+«punctuation:}»

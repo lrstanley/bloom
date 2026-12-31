@@ -1,0 +1,5 @@
+«comment:#!/usr/bin/perl»
+«keyword:use» strict«punctuation:;»
+«keyword:my» «punctuation:(»«variable:$x»«punctuation:,» «variable:@list»«punctuation:)» «operator:=» «punctuation:(»«number:1»«punctuation:,» «function:qw»«punctuation:(»a b«punctuation:));» «comment:# c»
+«keyword:sub» «function:run» «punctuation:{» «keyword:my» «variable:$s» «operator:=» «string:"hi »«variable:$x»«string:->{a} »«variable:@list»«escape:\n»«string:"»«punctuation:;» «keyword:return» «variable:$s» «operator:=~» «string:/a.b/i»«punctuation:;» «punctuation:}»
+«keyword:print» «variable:$#list»«punctuation:,» «variable:$hash»«punctuation:{»key«punctuation:};»

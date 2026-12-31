@@ -1,0 +1,5 @@
+«punctuation:(»«keyword:ns» «type:app.core» «punctuation:(»«constant::require» «punctuation:[»clojure.string «constant::as» str«punctuation:]))» «comment:; c»
+«punctuation:(»«keyword:defn» «function:greet!» «punctuation:[»name & more«punctuation:]»
+  «punctuation:(»«keyword:let» «punctuation:[»n «number:1»/2 s «string:"a»«escape:\n»«string:"»«punctuation:]»
+    «punctuation:(»«keyword:when-not» «punctuation:(»«function:nil?» name«punctuation:)» «punctuation:(»«function:str/join» «string:", "» «punctuation:[»name s «constant::key» 'sym«punctuation:]))))»
+«punctuation:(»«keyword:def» ok? «constant:true»«punctuation:)»

@@ -1,0 +1,7 @@
+«comment:// c»
+«keyword:package» app
+«tag:#Port»«punctuation::» «type:int» «operator:&» «operator:>»«number:0» «operator:&» «operator:<»«number:65536»
+«tag:name»«punctuation::» «string:"x-»«escape:\(»id«escape:)»«string:"»
+«tag:port»«punctuation::» #Port «operator:|» «operator:*»«number:8080»
+«tag:tags»«punctuation::» «punctuation:[»«type:string»«punctuation:]:» «type:string»
+«keyword:if» port «operator:>» «number:1» «punctuation:{» «tag:on»«punctuation::» «constant:true» «punctuation:}»

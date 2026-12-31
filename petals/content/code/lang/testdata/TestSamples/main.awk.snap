@@ -1,0 +1,5 @@
+«comment:#!/usr/bin/awk -f»
+«keyword:BEGIN» «punctuation:{» «constant:FS» «operator:=» «string:":"»«punctuation:;» n «operator:=» «number:0» «punctuation:}»
+«string:/^root/» «operator:&&» «variable:$3» «operator:>» «number:10» «punctuation:{» «keyword:print» «variable:$1»«punctuation:,» «constant:NF»«punctuation:;» n«operator:++» «punctuation:}»
+«keyword:function» «function:add»«punctuation:(»a«punctuation:,» b«punctuation:)» «punctuation:{» «keyword:return» a «operator:+» b «punctuation:}» «comment:# c»
+«keyword:END» «punctuation:{» «keyword:printf» «string:"»«escape:%d\n»«string:"»«punctuation:,» «function:add»«punctuation:(»n«punctuation:,» «number:1.5»«punctuation:)» «punctuation:}»

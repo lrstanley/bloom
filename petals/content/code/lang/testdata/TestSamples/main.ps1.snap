@@ -1,0 +1,5 @@
+«comment:<# block»
+«comment:#>»
+«keyword:function» «function:Get-Thing» «punctuation:{» «keyword:param»«punctuation:([»string«punctuation:]»«variable:$Name» «operator:=» «string:"x »«variable:$env»«string::PATH"»«punctuation:)»
+  «keyword:if» «punctuation:(»«variable:$Name» «keyword:-eq» «string:'it»«escape:''»«string:s'»«punctuation:)» «punctuation:{» Write-Host «string:"a »«escape:""»«string:b»«escape:""»«string:"» «punctuation:}»
+«punctuation:}»

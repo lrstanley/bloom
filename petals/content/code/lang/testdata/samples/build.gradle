@@ -1,0 +1,8 @@
+// c
+plugins { id 'java' }
+def version = "1.${minor}-$name"
+dependencies {
+    implementation 'a:b:1.0'
+    if (project.hasProperty('x')) { println(version) }
+}
+@Test class A extends Task { int n = 1; String s = null }

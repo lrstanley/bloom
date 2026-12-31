@@ -1,0 +1,5 @@
+# c
+*.log
+/build/
+!keep.log
+**/node_modules

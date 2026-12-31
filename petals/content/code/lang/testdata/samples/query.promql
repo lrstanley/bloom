@@ -1,0 +1,3 @@
+# c
+sum by (job) (rate(http_requests_total{job="api", code=~"5.."}[5m])) > 0.5
+and on(job) up offset 1h

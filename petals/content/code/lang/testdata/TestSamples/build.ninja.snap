@@ -1,0 +1,6 @@
+«comment:# c»
+«keyword:rule» «function:cc»
+  «tag:command» «operator:=» gcc «variable:$in» -o «variable:$out»
+  «tag:description» «operator:=» CC «variable:$out»
+«keyword:build» app«punctuation::» cc main.c
+«keyword:default» app

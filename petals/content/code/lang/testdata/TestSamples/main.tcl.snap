@@ -1,0 +1,6 @@
+«comment:# c»
+«keyword:proc» «function:add» «punctuation:{»a b«punctuation:}» «punctuation:{»
+    «keyword:return» «punctuation:[»«keyword:expr» «punctuation:{»«variable:$a» «operator:+» «variable:$b»«punctuation:}]»
+«punctuation:}»
+«function:set» n «number:1.5»
+«keyword:if» «punctuation:{»«variable:$n» «operator:>» «number:1»«punctuation:}» «punctuation:{» «function:puts» «string:"n: »«variable:$n»«escape:\n»«string:"» «punctuation:}» «keyword:else» «punctuation:{» ns::go «punctuation:}»

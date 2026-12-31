@@ -1,0 +1,9 @@
+«comment:; c»
+«keyword:section» .text
+«keyword:global» _start
+«function:_start»«punctuation::»
+    «keyword:mov» «function:rax»«punctuation:,» «number:0x3c»   «comment:; exit»
+    «keyword:mov» «type:byte» «punctuation:[»«function:rsp»«operator:+»«number:8»«punctuation:],» «string:'a'»
+    «keyword:movq» «variable:$1»«punctuation:,» «variable:%rdi» «comment:# gas»
+    «type:db» «string:"text»«escape:\n»«string:"»«punctuation:,» «number:10»
+«keyword:.loop»«punctuation::» «keyword:jne» .loop

@@ -1,0 +1,20 @@
+╭─\x1b[1m greet.go \x1b[m────────────────────────────────────────────────────────────────────────\x1b[2;3m Go \x1b[m─╮
+│  \x1b[2m 1 \x1b[m  \x1b[1mpackage\x1b[22;2m·\x1b[mmain\x1b[2m¬\x1b[m                                               \x1b[2;3mana 2d\x1b[m  \x1b[1m⠭⠭\x1b[m          \x1b[1m!\x1b[m│
+│  \x1b[2m 2 \x1b[m│ \x1b[2m¬\x1b[m                                                           \x1b[2;3mana 2d\x1b[m  \x1b[1m⢿⣿⡿⠶⠒\x1b[m       \x1b[1m◆\x1b[m│
+│\x1b[1m! \x1b[22;2m 3 \x1b[22;1m┆\x1b[m \x1b[1mimport\x1b[22;2m·\x1b[22;4:3m"fmt"\x1b[24;2m¬\x1b[m  \x1b[1m■ "fmt" could be shorter\x1b[m                     \x1b[2;3mana 2d\x1b[m  \x1b[1;3m⠰⠭⠭⠭⠉⠉⠁\x1b[m     \x1b[1;3m✗\x1b[m│
+│  \x1b[2m 4 \x1b[22;1;3m┃\x1b[m \x1b[2m¬\x1b[m                                                           \x1b[2;3mana 2d\x1b[m  \x1b[2;3m⢮⣭\x1b[m           │
+│  \x1b[2m 5 \x1b[m+ \x1b[2m/*·greet·says·hello,¬\x1b[m                                       \x1b[2;3mana 2d\x1b[m               │
+│  \x1b[2m 6 \x1b[m~ \x1b[2m│··unless·there's·\x1b[4mno\x1b[24m·one·there.·*/¬\x1b[m                       \x1b[2;3mmarek 1y\x1b[m               │
+│\x1b[2m•  7 \x1b[22;1;3m▔\x1b[m \x1b[1mfunc\x1b[22;2m·\x1b[mgreet(\x1b[4:3mi\x1b[24;2m·\x1b[mint)\x1b[2m·\x1b[merror\x1b[2m·\x1b[m{\x1b[2m¬\x1b[m  \x1b[2m■ i is short\x1b[m                  \x1b[2;3mmarek 1y\x1b[m               │
+│  \x1b[2m 8 \x1b[m  \x1b[2m│   \x1b[22;1mif\x1b[22;2m·\x1b[mi\x1b[2m·\x1b[m==\x1b[2m·\x1b[m0\x1b[2m·\x1b[m{\x1b[2m¬\x1b[m                                          \x1b[2;3mmarek 1y\x1b[m               │
+│\x1b[1;3m✗ \x1b[22;23;2m 9 \x1b[m│ \x1b[2m│   │   \x1b[22;1mreturn\x1b[22;2m·\x1b[22;4:3merrors\x1b[m.New("\x1b[7mno\x1b[27;2m·\x1b[mone\tthere")\x1b[2m¬\x1b[m  \x1b[1;3m■ undefined: errors\x1b[m                 │
+│  \x1b[2m10 \x1b[22;1m┆\x1b[m \x1b[2m│   \x1b[m}\x1b[2m¬\x1b[m                                                    \x1b[2;3mmarek 1y\x1b[m               │
+│\x1b[1m  \x1b[2m11 \x1b[22;1;3m┃\x1b[23m \x1b[2m│   \x1b[22;1mfmt.Println("hello",\x1b[2m·\x1b[22;1mi)\x1b[2m¬\x1b[22;1m                                \x1b[2;3mana 2d\x1b[m               │
+│\x1b[1m  \x1b[2m12 \x1b[22;1m+ \x1b[2m│\x1b[22;1m   \x1b[2m¬\x1b[22;1m                                                       \x1b[2;3mana 2d\x1b[m               │
+│  \x1b[2m13 \x1b[m~ \x1b[2m│   \x1b[22;1mreturn\x1b[22;2m·\x1b[mnil\x1b[2m¬\x1b[m                                             \x1b[2;3mana 2d\x1b[m               │
+│  \x1b[2m14 \x1b[22;1;3m▔\x1b[m }\x1b[2m¬\x1b[m                                                          \x1b[2;3mana 2d\x1b[m               │
+│  \x1b[2m15 \x1b[m  \x1b[7m^[\x1b[m[31mred\x1b[7m<202e>\x1b[27;2m·\x1b[22;7m<e9>\x1b[27;2m¬\x1b[m                                       \x1b[2;3mana 2d\x1b[m               │
+│  \x1b[2m16 \x1b[m│ \x1b[2m│   \x1b[mtrailing\x1b[2m··→ ¬\x1b[m                                         \x1b[2;3mmarek 1y\x1b[m               │
+│                                                                                        │
+│                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────╯

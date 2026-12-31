@@ -28,7 +28,7 @@ func dots(per, columns int, lines ...string) string {
 	buf.SetLines(lines...)
 	var s shape
 	down := (len(lines) + per - 1) / per
-	s.make(shapeOf{buf: &buf, rev: buf.Rev(), per: per, across: columns, down: down, columns: columns, method: ansi.GraphemeWidth})
+	s.make(shapeOf{buf: &buf, rev: buf.Rev(), per: per, across: columns, down: down, columns: columns, tab: buf.TabWidth(), method: ansi.GraphemeWidth})
 	rows := make([]string, down)
 	for y := range rows {
 		for _, on := range s.dots[y*columns : (y+1)*columns] {

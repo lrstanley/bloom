@@ -1,0 +1,5 @@
+«comment:# c»
+«operator:*».log
+«operator:/»build«operator:/»
+«operator:!»keep.log
+«operator:**/»node_modules

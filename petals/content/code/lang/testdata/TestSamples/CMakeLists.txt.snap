@@ -1,0 +1,9 @@
+«comment:# c»
+«function:cmake_minimum_required»«punctuation:(»«constant:VERSION» «number:3.20»«punctuation:)»
+«function:project»«punctuation:(»app «constant:LANGUAGES» «constant:CXX»«punctuation:)»
+«function:set»«punctuation:(»«constant:SRC» «string:"»«variable:${CMAKE_SOURCE_DIR}»«string:/main.cpp"»«punctuation:)»
+«keyword:if»«punctuation:(»«keyword:NOT» «constant:WIN32» «keyword:AND» «constant:TRUE»«punctuation:)»
+  «function:add_executable»«punctuation:(»app «variable:${SRC}»«punctuation:)»
+«keyword:endif»«punctuation:()»
+«comment:#[[ a»
+«comment:block ]]»

@@ -1,0 +1,9 @@
+diff --git a/x b/x
+index 123..456 100644
+--- a/x
++++ b/x
+@@ -1,2 +1,2 @@ func main() {
+ same
+-old
++new
+\ No newline at end of file

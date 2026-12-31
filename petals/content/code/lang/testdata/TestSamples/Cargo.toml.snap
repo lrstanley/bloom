@@ -1,0 +1,9 @@
+«comment:# c»
+«heading:[package]»
+«tag:name» «operator:=» «string:"x"»
+«tag:version»«punctuation:.»«tag:workspace» «operator:=» «constant:true»
+«heading:[[bin]]» «comment:# c»
+«tag:path» «operator:=» «string:'raw\n'»
+«tag:dates» «operator:=» «punctuation:[»«number:1979-05-27T07:32:00Z»«punctuation:,» «number:0xff»«punctuation:,» «constant:inf»«punctuation:]»
+«tag:text» «operator:=» «string:"""»
+«string:multi"""»

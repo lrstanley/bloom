@@ -1,0 +1,5 @@
+«comment:; c»
+«punctuation:(»«keyword:define» «punctuation:(»«function:fact» n«punctuation:)»
+  «punctuation:(»«keyword:if» «punctuation:(»«function:<=» n «number:1»«punctuation:)» «number:1» «punctuation:(»«function:*» n «punctuation:(»«function:fact» «punctuation:(»«function:-» n «number:1»«punctuation:)))))»
+«comment:#| a |#»
+«punctuation:(»«keyword:let» «punctuation:([»x «constant:#t»«punctuation:]» «punctuation:[»y «string:"a»«escape:\n»«string:"»«punctuation:])» «punctuation:(»«function:display» x«punctuation:)» «punctuation:(»«keyword:set!» y «operator:'»sym«punctuation:))»

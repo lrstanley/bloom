@@ -1,0 +1,7 @@
+«comment:// c»
+«attribute:`timescale» «number:1ns»«operator:/»«number:1ps»
+«keyword:module» «type:counter» «operator:#»«punctuation:(»«keyword:parameter» N «operator:=» «number:8»«punctuation:)» «punctuation:(»«keyword:input» «type:logic» clk«punctuation:,» «keyword:output» «type:logic» «punctuation:[»N«operator:-»«number:1»«punctuation::»«number:0»«punctuation:]» q«punctuation:);»
+  «keyword:always_ff» «operator:@»«punctuation:(»«keyword:posedge» clk«punctuation:)» «keyword:begin»
+    q «operator:<=» q «operator:+» «number:8'hFF»«punctuation:;» «attribute:$display»«punctuation:(»«string:"q »«escape:%d\n»«string:"»«punctuation:,» q«punctuation:);»
+  «keyword:end»
+«keyword:endmodule»

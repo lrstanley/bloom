@@ -1,0 +1,13 @@
+«comment:#!/usr/bin/env python3»
+«string:"""Module»
+«string:docs."""»
+«keyword:from» __future__ «keyword:import» annotations
+«attribute:@dataclass»«punctuation:(»frozen«operator:=»«constant:True»«punctuation:)»
+«keyword:class» «type:User»«punctuation:(»«type:Base»«punctuation:):»
+    name«punctuation::» «type:str» «operator:=» «string:"it's »«escape:%s\n»«string:"» «operator:%» x
+    «keyword:async» «keyword:def» «function:run»«punctuation:(»«constant:self»«punctuation:,» «operator:*»args«punctuation:)» «operator:->» «constant:None»«punctuation::»
+        text «operator:=» «string:f"hi »«escape:{»«constant:self»«punctuation:.»name«operator:!»r«escape:}»«string:"» «operator:+» «string:rb'\d+\' x'» «operator:+» «string:r"\w"»
+        «keyword:if» x «keyword:is» «keyword:not» «constant:None» «keyword:and» y «keyword:in» «punctuation:{»«number:1»«punctuation:,» «number:2.5e3»«punctuation:,» «number:0x1F»«punctuation:}:»
+            «function:print»«punctuation:(»«string:f'''multi»
+«string:              line'''»«punctuation:,» end«operator:=»«string:""»«punctuation:)»
+        «keyword:return» «constant:MAX_SIZE»

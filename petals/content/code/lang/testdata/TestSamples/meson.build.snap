@@ -1,0 +1,6 @@
+«comment:# c»
+«function:project»«punctuation:(»«string:'app'»«punctuation:,» «string:'c'»«punctuation:,» «tag:version»«punctuation::» «string:'1.0'»«punctuation:,» «tag:default_options»«punctuation::» «punctuation:[»«string:'warning_level=3'»«punctuation:])»
+src «operator:=» «function:files»«punctuation:(»«string:'main.c'»«punctuation:)»
+«keyword:if» «constant:host_machine»«punctuation:.»«function:system»«punctuation:()» «operator:==» «string:'linux'» «keyword:and» «constant:true»
+  «function:executable»«punctuation:(»«string:'app'»«punctuation:,» src«punctuation:,» «tag:install»«punctuation::» «constant:true»«punctuation:)»
+«keyword:endif»

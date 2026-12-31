@@ -1,0 +1,4 @@
+«comment:# c»
+«keyword:class» «type:Point» «punctuation:{» «keyword:has» «operator:$»«punctuation:.»x«punctuation:;» «keyword:method» «function:add»«punctuation:(»«variable:$n»«punctuation:)» «punctuation:{» «variable:$!»x «operator:+» «variable:$n» «punctuation:}» «punctuation:}»
+«keyword:sub» «function:greet»«punctuation:(»«type:Str» «variable:$name»«punctuation:)» «punctuation:{» say «string:"hi »«variable:$name»«string: »«escape:{»«number:1» «operator:+» «number:2»«escape:}»«string:"»«punctuation:;» «punctuation:}»
+«keyword:my» «variable:@list» «operator:=» «number:1»«punctuation:,» «number:2»«punctuation:;» «keyword:for» «variable:@list» -«operator:>» «variable:$i» «punctuation:{» «function:greet»«punctuation:(»«string:'a'»«punctuation:)» «keyword:if» «variable:$i» «operator:>» «number:1» «punctuation:}»

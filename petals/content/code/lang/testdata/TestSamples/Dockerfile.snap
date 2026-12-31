@@ -1,0 +1,7 @@
+«comment:# c»
+«keyword:FROM» golang«punctuation::»«number:1.27» AS build
+«keyword:ARG» «tag:VERSION»«operator:=»«number:1»
+«keyword:RUN» apk add --no-cache git «operator:&&» «operator:\»
+    echo «string:"»«variable:$VERSION»«string: »«variable:${X:-1}»«string:"»
+«keyword:COPY» «tag:--from»«operator:=»build «operator:/»a «operator:/»b
+«keyword:CMD» «punctuation:[»«string:"x"»«punctuation:,» «string:"run"»«punctuation:]»

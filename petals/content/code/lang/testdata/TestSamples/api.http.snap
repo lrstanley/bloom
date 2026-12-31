@@ -1,0 +1,7 @@
+«comment:### c»
+«comment:# c»
+«keyword:POST» https«punctuation::»«operator://»example«punctuation:.»com«operator:/»api«operator:?»q«operator:=»«number:1» HTTP«operator:/»«number:1.1»
+«tag:Content-Type»«punctuation::» application«operator:/»json
+«tag:Authorization»«punctuation::» Bearer «punctuation:{{»token«punctuation:}}»
+
+«punctuation:{»«tag:"name"»«punctuation::» «string:"x »«variable:{{id}}»«string:"»«punctuation:,» «tag:"on"»«punctuation::» «constant:true»«punctuation:}»

@@ -1,0 +1,7 @@
+«comment:(* a (* b *) *)»
+«keyword:open» «type:Printf»
+«keyword:type» 'a tree «operator:=» «type:Leaf» «operator:|» «type:Node» «keyword:of» 'a «operator:*» 'a tree
+«keyword:let» «keyword:rec» size «operator:=» «keyword:function»
+  «operator:|» «type:Leaf» «operator:->» «number:0»
+  «operator:|» «type:Node» «punctuation:(»_«punctuation:,» t«punctuation:)» «operator:->» «number:1» «operator:+» size t
+«keyword:let» «punctuation:()» «operator:=» printf «string:"»«escape:%d\n»«string:"» «punctuation:(»size «type:Leaf»«punctuation:);» «keyword:let» c' «operator:=» «string:'c'» «keyword:in» ignore c'

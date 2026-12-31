@@ -1,0 +1,9 @@
+«comment:// c»
+«attribute:@description»«punctuation:(»«string:'the name'»«punctuation:)»
+«keyword:param» name «type:string» «operator:=» «string:'app-»«escape:${»env«escape:}»«string:'»
+«keyword:var» n «operator:=» «number:3»
+«keyword:resource» store «string:'Microsoft.Storage/storageAccounts@2023-01-01'» «operator:=» «punctuation:{»
+  «tag:name»«punctuation::» «function:toLower»«punctuation:(»name«punctuation:)»
+  «tag:tags»«punctuation::» «punctuation:{» «tag:on»«punctuation::» «constant:true» «punctuation:}»
+«punctuation:}»
+«keyword:output» id «type:string» «operator:=» store«punctuation:.»id

@@ -1,0 +1,7 @@
+«comment:;; c»
+«punctuation:(»«keyword:module» «comment:(; a (; b ;) ;)»
+  «punctuation:(»«keyword:func» «variable:$add» «punctuation:(»«keyword:export» «string:"add"»«punctuation:)» «punctuation:(»«keyword:param» «variable:$a» «type:i32»«punctuation:)» «punctuation:(»«keyword:result» «type:i32»«punctuation:)»
+    local.get «variable:$a»
+    i32.const «number:0xFF»
+    i32.add«punctuation:)»
+  «punctuation:(»«keyword:memory» «number:1»«punctuation:))»

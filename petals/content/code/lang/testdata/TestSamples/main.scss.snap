@@ -1,0 +1,6 @@
+«variable:$size»«punctuation::» «number:10px»«punctuation:;» «comment:// c»
+«type:.card» «punctuation:{»
+  «tag:&»«punctuation::»«keyword:hover» «punctuation:{» «attribute:color»«punctuation::» «variable:$size»«punctuation:;» «punctuation:}»
+  «type:.title» «punctuation:{» «keyword:@include» «function:big»«punctuation:(»«variable:$size»«punctuation:);» «attribute:font»«punctuation::» «punctuation:{» «attribute:family»«punctuation::» «constant:x»«punctuation:;» «punctuation:}» «punctuation:}»
+  «attribute:padding»«punctuation::» «variable:$size» «operator:*» «number:2»«punctuation:;»
+«punctuation:}»

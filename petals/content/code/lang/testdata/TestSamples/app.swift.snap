@@ -1,0 +1,7 @@
+«keyword:import» «type:SwiftUI»
+«keyword:#if» «function:os»«punctuation:(»iOS«punctuation:)»
+«attribute:@MainActor» «keyword:struct» «type:App»«punctuation::» «type:View» «punctuation:{»
+    «keyword:let» name«punctuation::» «type:String» «operator:=» «string:"hi »«escape:\(»user«punctuation:.»«function:name»«punctuation:(»«number:1»«punctuation:)»«escape:)»«string: »«escape:\n»«string:"»
+    «keyword:func» «function:body»«punctuation:()» «operator:->» «keyword:some» «type:View» «punctuation:{» «type:Text»«punctuation:(»«string:"x"»«punctuation:).»«function:padding»«punctuation:(»«number:10»«punctuation:)» «punctuation:}»
+«punctuation:}»
+«keyword:#endif»

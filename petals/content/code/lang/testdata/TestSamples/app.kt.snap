@@ -1,0 +1,7 @@
+«comment:/* a /* nested */ comment */»
+«keyword:data» «keyword:class» «type:User»«punctuation:(»«keyword:val» name«punctuation::» «type:String»«punctuation:,» «keyword:var» age«punctuation::» «type:Int» «operator:=» «number:1»«punctuation:)»
+«attribute:@Composable»
+«keyword:fun» «type:User»«punctuation:.»«function:greet»«punctuation:():» «type:String»«operator:?» «operator:=» «keyword:when» «punctuation:(»age«punctuation:)» «punctuation:{»
+    «keyword:in» «number:0»«punctuation:..»«number:9» «operator:->» «string:"Hi »«escape:${»name«punctuation:.»«function:trim»«punctuation:()»«escape:}»«string: »«variable:$age»«string:"»
+    «keyword:else» «operator:->» «string:"""raw \n »«escape:${»age«escape:}»«string:"""»
+«punctuation:}»

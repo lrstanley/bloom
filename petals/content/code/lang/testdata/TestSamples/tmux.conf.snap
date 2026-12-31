@@ -1,0 +1,4 @@
+«comment:# c»
+«keyword:set» -g mouse «constant:on»
+«keyword:set-option» -g status-left «string:"»«variable:#{session_name}»«string: "»
+«keyword:bind-key» r source-file «operator:~/»«punctuation:.»tmux«punctuation:.»conf «operator:\»«punctuation:;» display-message «string:"ok"»

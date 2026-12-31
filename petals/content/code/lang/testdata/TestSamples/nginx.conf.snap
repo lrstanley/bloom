@@ -1,0 +1,11 @@
+«comment:# c»
+«keyword:worker_processes» «number:4»«punctuation:;»
+«keyword:http» «punctuation:{»
+    «keyword:server» «punctuation:{»
+        «keyword:listen» «number:443» ssl«punctuation:;»
+        «keyword:server_name» example«punctuation:.»com«punctuation:;»
+        «keyword:location» «operator:~» «operator:\»«punctuation:.»php«operator:$» «punctuation:{» return «number:301» https«punctuation::»«operator://»«variable:$host$request_uri»«punctuation:;» «punctuation:}»
+        «keyword:add_header» X-A «string:"b »«variable:$host»«string:"» always«punctuation:;»
+        «keyword:gzip» «constant:on»«punctuation:;»
+    «punctuation:}»
+«punctuation:}»

@@ -1,0 +1,10 @@
+«comment:// c»
+«keyword:module» main
+«keyword:import» os
+«keyword:struct» «type:Point» «punctuation:{» «keyword:mut»«punctuation::» x «type:int» «punctuation:}»
+«keyword:fn» «punctuation:(»p «type:Point»«punctuation:)» «function:add»«punctuation:(»n «type:int»«punctuation:)» «type:int» «punctuation:{» «keyword:return» p«punctuation:.»x «operator:+» n «punctuation:}»
+«keyword:fn» «function:main»«punctuation:()» «punctuation:{»
+	name «punctuation::»«operator:=» «string:'a'»
+	«function:println»«punctuation:(»«string:'hi »«variable:$name»«string: »«escape:${»«number:1» «operator:+» «number:2»«escape:}»«string:'»«punctuation:)»
+	«keyword:if» name «keyword:in» «punctuation:[»«string:'a'»«punctuation:]» «punctuation:{» «keyword:return» «punctuation:}»
+«punctuation:}»

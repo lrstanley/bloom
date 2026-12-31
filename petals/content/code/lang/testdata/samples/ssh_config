@@ -1,0 +1,6 @@
+# c
+Host *.example.com
+    HostName example.com
+    Port 2222
+    IdentityFile ~/.ssh/%h
+    ForwardAgent yes

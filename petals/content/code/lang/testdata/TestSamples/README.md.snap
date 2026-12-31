@@ -1,0 +1,34 @@
+«punctuation:---»
+«tag:title»«punctuation::» x
+«tag:draft»«punctuation::» «constant:true»
+«punctuation:---»
+«heading:# Title»
+Some «emphasis:*emphasis*», «strong:**strong**», «string:`code`», snake_case_name and «tag:[a link]»«link:(https://x.y)».
+«keyword:-» item with «tag:<b>»html«tag:</b>» «escape:\*» escaped
+«keyword:-» «constant:[x]» done
+«keyword:1.» first
+«comment:>» quote with «link:https://x.y/z.»
+
+«punctuation:```»«tag:go»
+«keyword:func» «function:main»«punctuation:()» «punctuation:{» «comment:/* open»
+«comment:*/» s «punctuation::»«operator:=» «string:`raw»
+«string:`» «punctuation:}»
+«punctuation:```»
+«punctuation:~~~»
+«string:no language»
+«punctuation:~~~»
+«punctuation:|» a «punctuation:|» b «punctuation:|»
+«punctuation:|»---«punctuation:|»---«punctuation:|»
+«comment:<!-- a»
+«comment:comment -->» after
+
+«punctuation:```»«tag:unknown»
+«string:x := 1»
+«punctuation:```»
+«punctuation:***»
+«punctuation:```»«tag:html»
+«punctuation:<»«tag:script»«punctuation:>»
+«keyword:let» x «operator:=» «string:`a»
+«string:b`»
+«punctuation:</»«tag:script»«punctuation:>»
+«punctuation:```»

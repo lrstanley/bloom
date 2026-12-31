@@ -1,0 +1,8 @@
+«comment:// c»
+«keyword:import» gleam«operator:/»io
+«keyword:pub» «keyword:type» «type:User» «punctuation:{» «type:User»«punctuation:(»name«punctuation::» «type:String»«punctuation:,» age«punctuation::» «type:Int»«punctuation:)» «punctuation:}»
+«attribute:@external»«punctuation:(»erlang«punctuation:,» «string:"a"»«punctuation:,» «string:"b"»«punctuation:)»
+«keyword:pub» «keyword:fn» «function:main»«punctuation:()» «punctuation:{»
+  «keyword:let» n «operator:=» «number:1_000»
+  «keyword:case» n «punctuation:{» «number:1» «operator:->» «type:Ok»«punctuation:(»«string:"a»«escape:\n»«string:"»«punctuation:)» _ «operator:->» «type:Error»«punctuation:(»«type:Nil»«punctuation:)» «punctuation:}» «operator:|>» io«punctuation:.»debug
+«punctuation:}»

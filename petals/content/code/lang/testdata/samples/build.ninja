@@ -1,0 +1,6 @@
+# c
+rule cc
+  command = gcc $in -o $out
+  description = CC $out
+build app: cc main.c
+default app

@@ -1,0 +1,9 @@
+«keyword:#include» «string:<vector>»
+«keyword:template» «operator:<»«keyword:typename» T«operator:>»
+«keyword:class» «type:Stack» «punctuation::» «keyword:public» Base «punctuation:{»
+  «keyword:public»«punctuation::»
+    «keyword:auto» «function:push»«punctuation:(»«keyword:const» T«operator:&» v«punctuation:)» «operator:->» «type:void» «punctuation:{» items_«punctuation:.»«function:push_back»«punctuation:(»std«punctuation:::»«function:move»«punctuation:(»v«punctuation:));» «punctuation:}»
+    «keyword:const» «type:char»«operator:*» raw «operator:=» «string:R"(a "raw"»
+«string:      string)"»«punctuation:;»
+    std«punctuation:::»«type:vector»«operator:<»T«operator:>» items_«punctuation:{};»
+«punctuation:};»

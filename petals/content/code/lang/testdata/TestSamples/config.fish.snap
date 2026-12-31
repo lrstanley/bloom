@@ -1,0 +1,7 @@
+«comment:# c»
+«function:set» -gx PATH «variable:$HOME»«operator:/»bin «variable:$PATH»
+«keyword:function» «function:greet» --argument name
+    «keyword:if» «function:test» -n «string:"»«variable:$name»«string:"»
+        «function:echo» «string:"hi »«variable:$name»«string: »«escape:$(»date«escape:)»«string:"»«punctuation:;» «keyword:and» «keyword:return» «number:0»
+    «keyword:end»
+«keyword:end»

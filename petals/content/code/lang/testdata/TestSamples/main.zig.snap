@@ -1,0 +1,5 @@
+«keyword:const» std «operator:=» «attribute:@import»«punctuation:(»«string:"std"»«punctuation:);»
+«keyword:pub» «keyword:fn» «function:main»«punctuation:()» «operator:!»«type:void» «punctuation:{»
+    «keyword:var» x«punctuation::» «type:u32» «operator:=» «number:0b101»«punctuation:;» «comment:// c»
+    std«punctuation:.»debug«punctuation:.»«function:print»«punctuation:(»«string:"hi {s}»«escape:\n»«string:"»«punctuation:,» «punctuation:.{»«string:"x"»«punctuation:});»
+«punctuation:}»

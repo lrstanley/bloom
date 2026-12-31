@@ -1,0 +1,9 @@
+«comment:# c»
+«keyword:package» authz
+«keyword:import» rego«punctuation:.»v1
+«keyword:default» allow «punctuation::»«operator:=» «constant:false»
+allow «keyword:if» «punctuation:{»
+	«constant:input»«punctuation:.»user «operator:==» «string:"admin"»
+	«keyword:some» r «keyword:in» «constant:data»«punctuation:.»roles
+	«function:count»«punctuation:(»r«punctuation:)» «operator:>» «number:1»
+«punctuation:}»

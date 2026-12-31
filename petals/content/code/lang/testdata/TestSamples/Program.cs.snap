@@ -1,0 +1,12 @@
+«keyword:using» «type:System»«punctuation:;»
+«keyword:namespace» «type:App»«punctuation:;»
+«keyword:#region» x
+«comment:/// <summary>Doc</summary>»
+«keyword:public» «keyword:record» «type:Person»«punctuation:(»«type:string» «type:Name»«punctuation:,» «type:int» «type:Age»«punctuation:)» «punctuation:{»
+    «type:string» «type:Path» «operator:=>» «string:@"C:\dir\»«escape:""»«string:quoted»«escape:""»«string:"»«punctuation:;»
+    «type:string» «type:Hello» «operator:=>» «string:$"Hi »«escape:{»«type:Name»«escape:}»«string: »«escape:\t»«string:"»«punctuation:;»
+    «keyword:var» t «operator:=» «string:"""»
+«string:      raw "text"»
+«string:      """»«punctuation:;»
+    «keyword:async» «type:Task»«operator:<»«type:int»«operator:>» «function:Run»«punctuation:()» «operator:=>» «keyword:await» «type:Task»«punctuation:.»«function:FromResult»«punctuation:(»«constant:MAX_SIZE» «operator:??» «number:1»«punctuation:);»
+«punctuation:}»
