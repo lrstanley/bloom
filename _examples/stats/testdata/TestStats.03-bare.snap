@@ -1,0 +1,16 @@
+ api-gateway  up to Mar 25 · bare                                                               
+Uptime                                   30 days  Requests                Errors                
+┌─┐ ┌─┐   ┌─┐ ┌─┐                                 1.316M ▲ 8.1%           0.41% ▲ 21%           
+└─┤ └─┤   └─┤ │ │                                 ▁▁▂▂▂▃▃▃▄▄▆▆▆▇▇▇███ 7d  ▁▁▂▂▂▃▃▃▆▆██████▆▆▆ 7d
+╶─┘ ╶─┘ . ╶─┘ └─┘ %                                                                             
+                                                  Latency p95             Signups               
+▼ 0.05 pts vs 30d before                          127ms ▼ 3.6%            287 ▼ 17% vs 7d before
+▂▂▂▂▁▁▂▂▂▂▂▂▃▃▄▄▄▅▅▆▇▇▇▇█████████▇▇▇▆▆▆▆▅▅▅▅▄▄▄▄  ▃▃▂▂▂▂▂▂▁▁▂▂▂▅▅▅███ 7d  ████████▇▇▅▅▅▃▃▃▁▁▁ 7d
+                                                                                                
+                                                                                                
+                                                                                                
+                                                                                                
+                                                                                                
+                                                                                                
+                                                                                                
+ api-gateway  p95 127ms ▼ 3.6% ▃▂▂▁▂▅█ 7d  left day before · right day after · f frame · q quit 

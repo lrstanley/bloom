@@ -339,3 +339,58 @@ func ExamplePie_Look() {
 	// █████████████████████████████████████████████████████▎███▍██
 	// ■ passed 182 89%  ■ skipped 14 7%  ■ failed 9 4%
 }
+
+// Latency went up, which is bad, so the change is in the danger tone.
+func ExampleNewStat() {
+	s := chart.NewStat("Latency p95", 0.142).Format(chart.Duration().Text).
+		Compare(0.120, "vs last week").Goal(chart.LessIsBetter).
+		Trend(chart.NewSparkline(118, 121, 130, 128, 139, 144, 142).FromLowest(true)).Period("7d")
+	fmt.Println(show(s, 32, 4))
+	fmt.Println(show(s.Look(chart.StatInline), 60, 1))
+	// Output:
+	// ╭─ Latency p95 ────────────────╮
+	// │ 142ms ▲ 18% vs last week     │
+	// │ ▁▁▁▂▂▂▂▄▄▄▄▄▄▄▇▇▇████▇▇▇▇ 7d │
+	// ╰──────────────────────────────╯
+	// Latency p95 142ms ▲ 18% vs last week ▁▂▄▄▇█▇ 7d
+}
+
+// The value in large digits, and a change that isn't written as a percent.
+func ExampleStat_Look() {
+	s := chart.NewStat("Uptime", 99.98).Look(chart.StatLarge).
+		Format(func(v float64) string { return fmt.Sprintf("%.2f%%", v) }).
+		Compare(99.96, "vs last 30d").
+		Change(func(by float64) string { return fmt.Sprintf("%.2f pts", by) }).
+		Period("30 days")
+	fmt.Println(show(s, 32, 7))
+	// Output:
+	// ╭─ Uptime ─────────── 30 days ─╮
+	// │ ┌─┐ ┌─┐   ┌─┐ ┌─┐            │
+	// │ └─┤ └─┤   └─┤ ├─┤            │
+	// │ ╶─┘ ╶─┘ . ╶─┘ └─┘ %          │
+	// │                              │
+	// │ ▲ 0.02 pts vs last 30d       │
+	// ╰──────────────────────────────╯
+}
+
+// The columns follow the width.
+func ExampleNewStatGrid() {
+	g := chart.NewStatGrid(
+		chart.NewStat("Requests", 1.24e6).Compare(1.15e6, ""),
+		chart.NewStat("Errors", 31).Compare(35, "").Goal(chart.LessIsBetter),
+		chart.NewStat("Signups", 318).Compare(306, ""),
+		chart.NewStat("Refunds", 4).Compare(4, ""),
+	)
+	fmt.Println(show(g, 76, 3))
+	fmt.Println(show(g, 60, 6))
+	// Output:
+	// ╭─ Requests ──────╮╭─ Errors ────────╮╭─ Signups ───────╮╭─ Refunds ───────╮
+	// │ 1.24M ▲ 7.8%    ││ 31 ▼ 11%        ││ 318 ▲ 3.9%      ││ 4 → 0%          │
+	// ╰─────────────────╯╰─────────────────╯╰─────────────────╯╰─────────────────╯
+	// ╭─ Requests ─────────────────╮╭─ Errors ───────────────────╮
+	// │ 1.24M ▲ 7.8%               ││ 31 ▼ 11%                   │
+	// ╰────────────────────────────╯╰────────────────────────────╯
+	// ╭─ Signups ──────────────────╮╭─ Refunds ──────────────────╮
+	// │ 318 ▲ 3.9%                 ││ 4 → 0%                     │
+	// ╰────────────────────────────╯╰────────────────────────────╯
+}

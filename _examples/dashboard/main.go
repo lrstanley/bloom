@@ -66,6 +66,7 @@ type model struct {
 	frame int
 	drawn time.Duration // time the last frame took to lay out and draw
 
+	metrics  metrics
 	sidebar  sidebar
 	logs     logs
 	confirm  *overlay.Dialog // the restart dialog
@@ -77,6 +78,7 @@ func newModel() *model {
 	m := &model{st: newStyles(theme.New(tint.TintAtomOneDark, colorprofile.TrueColor)), keys: defaultKeys()}
 	m.ui = bloom.New(bloom.WithTheme(m.st.theme), bloom.WithFocus(&m.focus))
 	m.sidebar = sidebar{st: m.st, keys: defaultSidebarKeys(), open: true}
+	m.metrics = newMetrics()
 	m.logs = logs{st: m.st}
 	m.requests = newRequests(&m.sidebar.selected)
 	m.confirm = overlay.NewDialog(m.ui, "").
@@ -117,6 +119,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tickMsg:
 		m.frame++
+		m.metrics.tick(m.frame)
 		m.requests.tick(m.frame)
 		if m.frame%6 == 0 {
 			at := time.Time(msg).Format("15:04:05")
@@ -203,7 +206,7 @@ func (m *model) layout() bloom.Child {
 		Focusable().
 		Collapsible(2)
 	content := bloom.Fill(bloom.Column(
-		metrics{st: &m.st, frame: m.frame},
+		m.metrics,
 		bloom.Fill(bloom.Row(requests, logs).Gap(1)),
 	)).ID(paneMain).Min(40).Animate(spring...)
 

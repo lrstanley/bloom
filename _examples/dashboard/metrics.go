@@ -5,30 +5,45 @@
 package main
 
 import (
+	"fmt"
 	"math"
 
-	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/chart"
 )
 
-// metrics shows the cards along the top, each with a live sparkline.
+// metrics are the tiles along the top, each with a live number and how it went.
 type metrics struct {
-	st    *styles
-	frame int
+	*chart.StatGrid
+
+	stats  []*chart.Stat
+	trends []*chart.Sparkline
 }
 
-// Layout lays the cards out in a row.
-func (m metrics) Layout(bloom.Context) bloom.Child {
-	names := []string{"requests/s", "p99 latency", "errors", "saturation"}
-	cards := make([]bloom.Child, len(names))
-	for i, name := range names {
-		cards[i] = bloom.Fill(bloom.Box(m.st.panel, bloom.Column(
-			bloom.Text(name).Style(m.st.label),
-			chart.NewSparkline(traffic(m.frame, i, 40)...).Y(chart.Linear().Range(0, 4)).Tone(style.Success),
-		)))
+func newMetrics() metrics {
+	var m metrics
+	add := func(label, format string, scale float64) {
+		trend := chart.NewSparkline().Y(chart.Linear().Range(0, 4)).Tone(style.Success)
+		m.trends = append(m.trends, trend)
+		m.stats = append(m.stats, chart.NewStat(label, 0).Trend(trend).
+			Format(func(v float64) string { return fmt.Sprintf(format, v*scale) }))
 	}
-	return bloom.Row(cards...).Gap(1)
+	add("requests", "%.0f/s", 310)
+	add("p99", "%.0fms", 24)
+	add("errors", "%.1f%%", 0.4)
+	add("load", "%.0f%%", 25)
+	m.StatGrid = chart.NewStatGrid(m.stats...).Gap(1, 0).MinWidth(14)
+	m.tick(0)
+	return m
+}
+
+// tick shows the numbers as they are at the given frame.
+func (m *metrics) tick(frame int) {
+	for i, s := range m.stats {
+		values := traffic(frame, i, 40)
+		m.trends[i].SetValues(values...)
+		s.Set(values[len(values)-1])
+	}
 }
 
 // traffic returns n values of a made-up series, from 0 to 4, as it is at the given frame.

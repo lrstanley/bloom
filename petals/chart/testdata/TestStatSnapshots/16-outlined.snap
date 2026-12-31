@@ -1,0 +1,15 @@
+\x1b[90m╭─\x1b[m \x1b[2mUptime\x1b[m \x1b[90m───────────────────────────────────\x1b[m \x1b[90m30 days\x1b[m \x1b[90m─╮╭─\x1b[m \x1b[2mRequests\x1b[m \x1b[90m───────────────╮\x1b[m
+\x1b[90m│\x1b[m ┌─┐ ┌─┐   ┌─┐ ┌─┐                                    \x1b[90m││\x1b[m \x1b[1m1.24M\x1b[m \x1b[32m▲ 8%\x1b[m \x1b[90mvs last week\x1b[m  \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m └─┤ └─┤   └─┤ ├─┤                                    \x1b[90m││\x1b[m \x1b[34m███▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇\x1b[m \x1b[90m7d\x1b[m \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m ╶─┘ ╶─┘ . ╶─┘ └─┘ %                                  \x1b[90m│╰──────────────────────────╯\x1b[m
+\x1b[90m│\x1b[m                                                      \x1b[90m│╭─\x1b[m \x1b[2mErrors\x1b[m \x1b[90m─────────────────╮\x1b[m
+\x1b[90m│\x1b[m \x1b[32m▲ 0.02 pts\x1b[m \x1b[90mvs last 30d\x1b[m                               \x1b[90m││\x1b[m \x1b[1m0.31%\x1b[m \x1b[32m▼ 12%\x1b[m \x1b[90mvs last week\x1b[m \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[32m▅▅▅▅▃▃▃▃▃▃▃▃▃▃▂▂▂▂▄▄▄▄▄▅▅▅▅▅▆▆▆▆▆▇▇▇▇█████▅▅▅▅▅▆▆▆▆▆\x1b[m \x1b[90m││\x1b[m \x1b[34m███▇▇▇███▇▇▇▄▄▄▄▄▄▂▂▂\x1b[m \x1b[90m7d\x1b[m \x1b[90m│\x1b[m
+\x1b[90m╰──────────────────────────────────────────────────────╯╰──────────────────────────╯\x1b[m
+\x1b[90m╭─\x1b[m \x1b[2mLatency p95\x1b[m \x1b[90m────────────╮╭─\x1b[m \x1b[2mSignups\x1b[m \x1b[90m────────────────╮\x1b[31m╭─\x1b[m \x1b[2mLatency p95\x1b[m \x1b[31m────────────╮\x1b[m
+\x1b[90m│\x1b[m \x1b[1m142ms\x1b[m \x1b[31m▲ 18%\x1b[m \x1b[90mvs last week\x1b[m \x1b[90m││\x1b[m \x1b[1m318\x1b[m \x1b[32m▲ 3.9%\x1b[m \x1b[90mvs last week\x1b[m  \x1b[90m│\x1b[31m│\x1b[m \x1b[31;1m142ms\x1b[m \x1b[31m▲ 18%\x1b[m \x1b[90mvs last week\x1b[m \x1b[31m│\x1b[m
+\x1b[90m│\x1b[m \x1b[34m▂▂▂▄▄▄▆▆▆▆▆▆██████▆▆▆\x1b[m \x1b[90m7d\x1b[m \x1b[90m││\x1b[m \x1b[34m██████▆▆▆▇▇▇█████████\x1b[m \x1b[90m7d\x1b[m \x1b[90m│\x1b[31m│\x1b[m \x1b[34m▂▂▂▄▄▄▆▆▆▆▆▆██████▆▆▆\x1b[m \x1b[90m7d\x1b[m \x1b[31m│\x1b[m
+\x1b[90m╰──────────────────────────╯╰──────────────────────────╯\x1b[31m╰──────────────────────────╯\x1b[m
+\x1b[2mLatency p95\x1b[m \x1b[1m142ms\x1b[m \x1b[31m▲ 18%\x1b[m \x1b[90mvs last week\x1b[m \x1b[34m▂▄▆▆██▆\x1b[m \x1b[90m7d\x1b[m                                     
+                                                                                    
+                                                                                    

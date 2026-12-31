@@ -470,6 +470,15 @@ func looks() map[string]look {
 				return chart.NewPie(share).Styles(chart.PieStylesFor(sc, chart.Disc, chart.HalfBlock))
 			},
 		},
+		"stat": {
+			func() bloom.Child {
+				return chart.NewStat("users", 42).Compare(40, "").Look(chart.StatLarge).Frame(chart.StatFilled).Tone(style.Info)
+			},
+			func(sc style.Scope) bloom.Child {
+				return chart.NewStat("users", 42).Compare(40, "").Look(chart.StatLarge).
+					Styles(chart.StatStylesFor(sc, chart.StatFilled, style.Info))
+			},
+		},
 		"heatmap": {
 			func() bloom.Child { return heatmap.New(grid).Look(heatmap.Filled) },
 			func(sc style.Scope) bloom.Child {

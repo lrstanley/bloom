@@ -153,7 +153,7 @@ func NewPie(of ...Slice) *Pie {
 	return m.Set(of...)
 }
 
-// pieNumber is the default format of a [Pie].
+// pieNumber is the default format of a [Pie] and a [Stat].
 func pieNumber(v float64) string { return compactText(v, digitsFrom(v, 4), v) }
 
 // ID returns the pie's ID. It's the ID of the pie's node in the frame, which takes focus.

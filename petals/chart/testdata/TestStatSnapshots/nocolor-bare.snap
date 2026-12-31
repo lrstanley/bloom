@@ -1,0 +1,15 @@
+\x1b[2mUptime\x1b[m                                           \x1b[2;3m30 days\x1b[m  \x1b[2mRequests\x1b[m                  
+┌─┐ ┌─┐   ┌─┐ ┌─┐                                         \x1b[1m1.24M\x1b[m ▲ 8% \x1b[2;3mvs last week\x1b[m   
+└─┤ └─┤   └─┤ ├─┤                                         ███▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇ \x1b[2;3m7d\x1b[m
+╶─┘ ╶─┘ . ╶─┘ └─┘ %                                                                 
+                                                          \x1b[2mErrors\x1b[m                    
+▲ 0.02 pts \x1b[2;3mvs last 30d\x1b[m                                    \x1b[1m0.31%\x1b[m ▼ 12% \x1b[2;3mvs last week\x1b[m  
+▅▅▅▅▅▃▃▃▃▃▃▃▃▃▃▂▂▂▂▂▄▄▄▄▄▅▅▅▅▅▆▆▆▆▆▇▇▇▇▇█████▅▅▅▅▅▆▆▆▆▆▆  ███▇▇▇███▇▇▇▇▄▄▄▄▄▄▂▂▂▂ \x1b[2;3m7d\x1b[m
+                                                                                    
+\x1b[2mLatency p95\x1b[m                  \x1b[2mSignups\x1b[m                      \x1b[2mLatency p95\x1b[m               
+\x1b[1m142ms\x1b[m \x1b[1;3m▲ 18%!\x1b[m \x1b[2;3mvs last week\x1b[m    \x1b[1m318\x1b[m ▲ 3.9% \x1b[2;3mvs last week\x1b[m      \x1b[1m142ms\x1b[m \x1b[1;3m▲ 18%!\x1b[m \x1b[2;3mvs last week\x1b[m 
+▂▂▂▄▄▄▆▆▆▆▆▆▆███████▆▆▆▆ \x1b[2;3m7d\x1b[m  ██████▆▆▆▆▇▇▇███████████ \x1b[2;3m7d\x1b[m  ▂▂▂▄▄▄▆▆▆▆▆▆▆██████▆▆▆▆ \x1b[2;3m7d\x1b[m
+\x1b[2mLatency p95\x1b[m \x1b[1m142ms\x1b[m \x1b[1;3m▲ 18%!\x1b[m \x1b[2;3mvs last week\x1b[m ▂▄▆▆██▆ \x1b[2;3m7d\x1b[m                                    
+                                                                                    
+                                                                                    
+                                                                                    

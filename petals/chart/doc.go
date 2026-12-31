@@ -6,7 +6,7 @@
 // axes with ticks, a grid, a legend, and a crosshair that shows the values
 // under the pointer. What it shows are its marks, such as lines, histories, points or bars,
 // which only say which values they cover and draw themselves. A [Pie] shows the parts of
-// a whole.
+// a whole, and a [Stat] a single number that matters.
 //
 //	m.load = chart.NewPlot(
 //		chart.NewSeries("api", chart.NewLine(api...).At(times...)),
@@ -194,6 +194,30 @@
 // [Slice.Tone] gives one a color that means something. Many slices are hard to compare,
 // so put the small ones together. To compare sizes rather than shares, use [Bars].
 //
+// # Stats
+//
+// A [Stat] is a number that matters, with how much it changed, a trend and its period:
+//
+//	╭─ Latency p95 ────╮
+//	│ 142ms ▲ 18%      │
+//	│ ▂▄▄▆▆▆▆████▆▆ 7d │
+//	╰──────────────────╯
+//
+//	m.latency = chart.NewStat("Latency p95", 0.142).Format(chart.Duration().Text).
+//		Compare(0.120, "vs last week").Goal(chart.LessIsBetter).
+//		Trend(chart.NewSparkline(week...)).Period("7d")
+//
+// The change is in the success or the danger tone, by [Stat.Goal]. The trend is a
+// [Sparkline], with options of its own. [Stat.Look] draws the value in large digits, or
+// all of it on one row, for a status bar. [Stat.Frame] is an outline, a fill, or nothing.
+//
+// A [StatGrid] puts tiles in as many columns as fit. A large one takes the room of four:
+//
+//	m.tiles = chart.NewStatGrid(uptime.Look(chart.StatLarge), requests, errors, latency, signups)
+//
+// [Stat.Set] changes the value. With [Stat.To], the digits that change roll over. For
+// that, pass every message to [StatGrid.Update], or to [Stat.Update] without a grid.
+//
 // # Scales
 //
 // [Plot.X] and [Plot.Y] set the scales: [Linear], [Log], [Time] for values from
@@ -279,8 +303,8 @@
 // # Styles
 //
 // [PlotStyles] says how a plot looks. [PlotStylesFor] makes one from a theme.
-// [SparklineStyles] and [SparklineStylesFor] do the same for a sparkline, and [PieStyles]
-// and [PieStylesFor] for a pie.
+// [SparklineStyles] and [SparklineStylesFor] do the same for a sparkline, [PieStyles]
+// and [PieStylesFor] for a pie, and [StatStyles] and [StatStylesFor] for a stat.
 //
 // [bloom.Root]: https://pkg.go.dev/bloomfx.dev/bloom#Root
 package chart

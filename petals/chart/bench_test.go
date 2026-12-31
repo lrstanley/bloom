@@ -162,3 +162,31 @@ func BenchmarkPie(b *testing.B) {
 		}
 	})
 }
+
+// BenchmarkStatGrid measures drawing the tiles of a dashboard again, and with new values.
+func BenchmarkStatGrid(b *testing.B) {
+	all := tiles()
+	g, r := NewStatGrid(all...), bloom.New()
+	b.Run("still", func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			r.Render(120, 30, g)
+		}
+	})
+	b.Run("measured", func(b *testing.B) {
+		b.ReportAllocs()
+		page := bloom.Column(g, bloom.Fill(nil))
+		for b.Loop() {
+			r.Render(120, 30, page)
+		}
+	})
+	b.Run("live", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; b.Loop(); i++ {
+			for _, s := range all {
+				s.Set(float64(100 + i%100))
+			}
+			r.Render(120, 30, g)
+		}
+	})
+}

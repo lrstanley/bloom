@@ -223,3 +223,29 @@ func TestPieSnapshots(t *testing.T) {
 		}
 	}
 }
+
+func TestStatSnapshots(t *testing.T) {
+	t.Parallel()
+	for depth, tm := range terminals() {
+		for _, frame := range StatFrames() {
+			t.Run(depth+"-"+frame.String(), func(t *testing.T) {
+				t.Parallel()
+				all := append(tiles(), latency().Tone(style.Danger))
+				for _, s := range all {
+					s.Frame(frame)
+				}
+				g := NewStatGrid(all...)
+				if frame != StatOutlined {
+					g.Gap(2, 1)
+				}
+				snapshot.RequireEqual(t, tm.render(84, 15, bloom.Column(g, latency().Look(StatInline))), snapshot.WithSpinners(true))
+			})
+		}
+		for size, box := range map[string]bloom.Size{"narrow": {W: 40, H: 17}, "low": {W: 84, H: 2}} {
+			t.Run(depth+"-"+size, func(t *testing.T) {
+				t.Parallel()
+				snapshot.RequireEqual(t, tm.render(box.W, box.H, NewStatGrid(tiles()...)), snapshot.WithSpinners(true))
+			})
+		}
+	}
+}

@@ -64,7 +64,8 @@
 //     every action from one box.
 //   - [bloomfx.dev/petals/chart] draws lines, points, bars and filled histories,
 //     also live, on axes with a legend and a crosshair, and zooms into them. It also
-//     shows the parts of a whole, as a donut, a disc or a strip.
+//     shows the parts of a whole, as a donut, a disc or a strip, and numbers that
+//     matter, as tiles with their change and trend.
 //   - [bloomfx.dev/petals/chart/treemap] shows what takes up the most of
 //     a whole, such as a disk, in tiles to zoom into.
 //   - [bloomfx.dev/petals/chart/heatmap] colors the cells of a grid by their
