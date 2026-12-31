@@ -66,7 +66,8 @@ func TestSanitize(t *testing.T) {
 		{"unterminated", "a\x1b_Gab", "a"},
 		{"joined by taking one out", "a\x1b\x1b_x\x1b\\Pq\x1b\\b", "aPqb"},
 		{"after an emoji", "🙂\x1b_Gx\x1b\\b", "🙂b"},
-		{"hyperlink ended inside a character", "a\x1b]8;;ꛜb", "ab"},
+		{"hyperlink a terminal may end inside a character", "a\x1b]8;;https://x/✛2J\x07b", "ab"},
+		{"the same, unterminated", "a\x1b]8;;ꛜb", "a"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

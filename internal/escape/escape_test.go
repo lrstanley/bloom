@@ -71,9 +71,10 @@ func TestDropOverflows(t *testing.T) {
 		{"a\x1b[" + seps + " ;b", "a;b"},
 		{"a\x1bP" + seps + "<b", "a<b"},
 		{"a\x1bP" + seps + "0qdata\x9cb", "ab"},
-		// A string that the decoder ends inside a character leaves the rest
-		// of the character, which starts a sequence of its own.
-		{"\x1b]8;;✛" + seps + "0mb", "\x1b]8;;\xe2\x9cb"},
+		// A one-byte ST ends a string, and what follows is a sequence of its
+		// own. The same byte inside a character doesn't.
+		{"\x1b]8;;a\x9c\x9b" + seps + "0mb", "\x1b]8;;a\x9cb"},
+		{"\x1b]8;;✛" + seps + "0mb", "\x1b]8;;✛" + seps + "0mb"},
 		// A byte inside a character is not an introducer.
 		{"✛" + seps + "0m", "✛" + seps + "0m"},
 	}
@@ -103,7 +104,9 @@ func TestCleanLink(t *testing.T) {
 		{"\x1b]8;;https://x\x1by\x07", false},
 		{"\x1b]8;;https://x\ty\x07", false},
 		{"\x1b]8;;https://x\x9c", true},
-		{"\x1b]8;;https://xꛜ", false}, // the decoder ends it inside the ꛜ
+		{"\x1b]8;;https://xꛜ", false}, // a terminal may end it inside the ꛜ
+		{"\x1b]8;;https://x/✛2J\x07", false},
+		{"\x1b]8;;https://x/✛2J\x1b\\", false},
 		{"\x1b]8;;" + strings.Repeat("a", linkData-3) + "\x07", true},
 		{"\x1b]8;;" + strings.Repeat("a", linkData-5) + "ꛛ\x07", false}, // a parser cuts it inside the ꛛ
 	}

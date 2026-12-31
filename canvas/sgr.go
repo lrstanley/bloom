@@ -131,9 +131,11 @@ func styleEqual(a, b *uv.Style) bool {
 	return colorEqual(a.Fg, b.Fg) && colorEqual(a.Bg, b.Bg) && colorEqual(a.UnderlineColor, b.UnderlineColor)
 }
 
-// colorEqual reports whether a and b are the same color. It compares their
-// 16-bit channels, as ultraviolet does, with a fast path for [color.RGBA],
-// which is the type of blended colors.
+// colorEqual reports whether a and b are the same color, as ultraviolet does.
+// A palette color is only the same as that entry of the palette, because the
+// user's theme sets what it looks like. Others are compared by their 16-bit
+// channels, with a fast path for [color.RGBA], which is the type of blended
+// colors.
 func colorEqual(a, b color.Color) bool {
 	if a == nil || b == nil {
 		return a == nil && b == nil
@@ -143,9 +145,23 @@ func colorEqual(a, b color.Color) bool {
 			return x == y
 		}
 	}
+	if x, y := paletteIndex(a), paletteIndex(b); x >= 0 || y >= 0 {
+		return x == y
+	}
 	ar, ag, ab, aa := a.RGBA()
 	br, bg, bb, ba := b.RGBA()
 	return ar == br && ag == bg && ab == bb && aa == ba
+}
+
+// paletteIndex returns which entry of the palette c is, or -1 if it isn't one.
+func paletteIndex(c color.Color) int {
+	switch c := c.(type) {
+	case ansi.BasicColor:
+		return int(c)
+	case ansi.IndexedColor:
+		return int(c)
+	}
+	return -1
 }
 
 // colorKind is what a color in an escape sequence applies to.

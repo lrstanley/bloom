@@ -122,8 +122,8 @@ func DropOverflows(s string) string {
 }
 
 // mayOverflow reports whether [Overflows] is true of s from any of its bytes
-// on. It checks even bytes inside a character, because the decoder may end a
-// string inside a character and then read its next byte on its own.
+// on. It checks even bytes inside a character, which costs less than decoding
+// the characters, and only means that some strings are decoded for nothing.
 func mayOverflow(s string) bool {
 	for i := range len(s) {
 		if c := s[i]; (c == ansi.ESC || c == ansi.CSI || c == ansi.DCS) && Overflows(s[i:]) {
@@ -171,6 +171,10 @@ const linkData = 4 << 10
 // characters between its introducer and its terminator, if it has one.
 // Writing such a hyperlink to the terminal again cannot end it early or
 // start another sequence inside it.
+//
+// It reports false for a character that has the byte of a one-byte ST in it,
+// such as "✛". The decoder reads the whole character, but a terminal that
+// goes byte by byte ends the hyperlink there, and takes the rest for a command.
 func CleanLink(seq string) bool {
 	switch {
 	case strings.HasPrefix(seq, "\x1b]"):
@@ -178,15 +182,13 @@ func CleanLink(seq string) bool {
 	case seq != "" && seq[0] == ansi.OSC:
 		seq = seq[1:]
 	}
-	// The decoder also ends a hyperlink at a one-byte ST, even one inside a
-	// character. The start of that character is then left in the hyperlink.
 	switch {
 	case strings.HasSuffix(seq, "\x1b\\"):
 		seq = seq[:len(seq)-2]
 	case strings.HasSuffix(seq, "\x07"), strings.HasSuffix(seq, "\x9c"):
 		seq = seq[:len(seq)-1]
 	}
-	if len(seq) > linkData {
+	if len(seq) > linkData || strings.IndexByte(seq, ansi.ST) >= 0 {
 		return false
 	}
 	for i := 0; i < len(seq); {
