@@ -1,0 +1,14 @@
+ 1 package \x1b[38;2;221;221;221;48;2;66;66;66;1mmain\x1b[m                                                             
+\x1b[90m 2 \x1b[m                                                                         
+\x1b[90m 3 \x1b[mimport "fmt"                                                             
+\x1b[90m 4 \x1b[m                                                                         
+\x1b[90m 5 \x1b[mfunc \x1b[33;1mmain\x1b[m() {                                                            
+\x1b[90m 6 \x1b[m    for i := range 3 {                                                   
+\x1b[90m 7 \x1b[m        fmt.Println("hello", i)                                          
+\x1b[90m 8 \x1b[m    }                                                                    
+\x1b[90m 9 \x1b[m    return 1                                                             
+\x1b[90m10 \x1b[m}                                                                        
+                                                                            
+\x1b[34m/\x1b[m main                                                  \x1b[2m1 of 2\x1b[m \x1b[90mAa\x1b[m \x1b[90mW\x1b[m \x1b[90m.*\x1b[m \x1b[90m↑\x1b[m \x1b[90m↓\x1b[m \x1b[90m×\x1b[m
+\x1b[34m→\x1b[m start                                                          \x1b[90mReplace\x1b[m \x1b[90mAll\x1b[m
+                                                                        \x1b[2m1:13\x1b[m

@@ -1,0 +1,9 @@
+\x1b[90m 1 \x1b[mpackage main                  ┃
+\x1b[90m 2 \x1b[m  \x1b[90m╭───────────────────────────╮\x1b[m
+\x1b[90m 3 \x1b[mim\x1b[90m│\x1b[m \x1b[90m2/2\x1b[m Fprint(w io.Writer, \x1b[34;1;4ma\x1b[m \x1b[90m│\x1b[m
+\x1b[90m 4 \x1b[m  \x1b[90m│\x1b[m \x1b[34;1;4m...any\x1b[m)                   \x1b[90m│\x1b[m
+\x1b[90m 5 \x1b[mfu\x1b[90m│\x1b[m Fprint writes to w.       \x1b[90m│\x1b[m
+\x1b[90m 6 \x1b[m  \x1b[90m╰───────────────────────────╯\x1b[m
+ 7         fmt.Pr(println("hello  
+\x1b[90m 8 \x1b[m    }                          
+                              \x1b[2m7:18\x1b[m

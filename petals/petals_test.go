@@ -24,6 +24,7 @@ import (
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/collection/tree"
+	"bloomfx.dev/petals/content/code"
 	"bloomfx.dev/petals/content/data"
 	"bloomfx.dev/petals/content/timeline"
 	"bloomfx.dev/petals/control"
@@ -41,6 +42,7 @@ import (
 	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/input/editor"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/fig"
 	"bloomfx.dev/petals/media/minimap"
@@ -561,6 +563,20 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return tree.New(tree.Strings(services...)).
 					Styles(tree.StylesFor(sc, tree.Rounded, tree.Arrow, tree.Compact))
+			},
+		},
+		"code": {
+			func() bloom.Child { return code.New("one\n\ttwo").Guides(code.AllGuides) },
+			func(sc style.Scope) bloom.Child {
+				return code.New("one\n\ttwo").Guides(code.AllGuides).Styles(code.DefaultStyles(sc))
+			},
+		},
+		"editor": {
+			func() bloom.Child { return editor.New("one\ntwo") },
+			func(sc style.Scope) bloom.Child {
+				e := editor.New("one\ntwo").Styles(editor.DefaultStyles(sc))
+				e.View().Styles(code.DefaultStyles(sc))
+				return e
 			},
 		},
 		"data": {

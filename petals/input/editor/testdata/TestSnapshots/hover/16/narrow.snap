@@ -1,0 +1,9 @@
+\x1b[90m 1 \x1b[mpackage main                  ┃
+\x1b[90m 2 \x1b[m                              ┃
+\x1b[90m 3 \x1b[mimpor\x1b[90m╭────────────────────────╮\x1b[m
+\x1b[90m 4 \x1b[m     \x1b[90m│\x1b[m \x1b[34mfunc\x1b[m \x1b[36mPrintln\x1b[m(a ...\x1b[35many\x1b[m) \x1b[90m│\x1b[m
+\x1b[90m 5 \x1b[mfunc \x1b[90m│\x1b[m Println writes a line. \x1b[90m│\x1b[m
+\x1b[90m 6 \x1b[m    f\x1b[90m╰────────────────────────╯\x1b[m
+ 7         fmt.Println("hello",   
+\x1b[90m 8 \x1b[m    }                          
+                              \x1b[2m7:16\x1b[m

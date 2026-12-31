@@ -20,6 +20,13 @@
 //     or as a tree, previews files, and picks them.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
 //     as the details of something. Values can be copied, and secrets revealed.
+//   - [bloomfx.dev/petals/content/code] shows source code or any other file,
+//     with line numbers, syntax highlighting, a search, diagnostics, folds and
+//     a minimap. [bloomfx.dev/petals/content/code/lang] highlights more than
+//     100 languages, bloomfx.dev/petals/content/code/syntax/chroma and the packages
+//     beside it, each a module of its own, do it with other libraries, and
+//     [bloomfx.dev/petals/content/code/syntax] is what a highlighter
+//     of your own implements.
 //   - [bloomfx.dev/petals/content/data] explores structured data, such as a
 //     JSON file, as a tree that folds, with a filter for paths and conditions.
 //     [bloomfx.dev/petals/content/data/yaml], a module of its own, reads YAML
@@ -42,6 +49,11 @@
 //   - [bloomfx.dev/petals/feedback/timer] shows time that passes, as a stopwatch
 //     with laps, a countdown, or how long until something expires.
 //   - [bloomfx.dev/petals/input] is for entering text and numbers.
+//   - [bloomfx.dev/petals/input/editor] edits code, with completions and
+//     problems from what knows the language. Its keys are those of most
+//     editors, or from [bloomfx.dev/petals/input/editor/vim] those of vim.
+//     [bloomfx.dev/petals/input/editor/lsp] connects it to a language server,
+//     in a process of its own or in the program.
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
 //     radio buttons, checkboxes, switches, sliders and ratings.
 //   - [bloomfx.dev/petals/control/dropdown] holds fields that open a menu of

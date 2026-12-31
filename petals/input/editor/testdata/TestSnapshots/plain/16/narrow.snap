@@ -1,0 +1,9 @@
+\x1b[90m 1 \x1b[mpackage main                  ┃
+ 2                               ┃
+\x1b[90m 3 \x1b[mimport "fmt"                  ┃
+\x1b[90m 4 \x1b[m                              ┃
+\x1b[90m 5 \x1b[mfunc main() {                 ┃
+\x1b[90m 6 \x1b[m    for i := range 3 {        ┃
+\x1b[90m 7 \x1b[m        fmt.Println("hello",   
+\x1b[90m 8 \x1b[m    }                          
+                               \x1b[2m2:1\x1b[m
