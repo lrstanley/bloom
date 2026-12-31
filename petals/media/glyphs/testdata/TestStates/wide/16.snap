@@ -1,0 +1,16 @@
+\x1b[34m╭─\x1b[39;1m Characters \x1b[34;22m─────────────────────────────────────────────────╮\x1b[m
+\x1b[34m│\x1b[39;2m‹\x1b[m \x1b[2mBraille\x1b[m \x1b[2mArrows\x1b[m \x1b[2mShapes\x1b[m \x1b[34;7m \x1b[1mSymbols\x1b[22m \x1b[m \x1b[2mDingbats\x1b[m \x1b[2mTechnical\x1b[m \x1b[2mMath\x1b[m \x1b[2m›\x1b[m   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ▴  ▵  ▶  ▷  ▸  ▹  ►  ▻  ▼  ▽  ▾  ▿  ◀  ◁  ◂  ◃  ◄  ◅  ◆  ◇   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ◈  ◉  ◊  ○  ◌  ◍  ◎  ?  ◐  ◑  ◒  ◓  ◔  ◕  ◖  ◗  ◘  ◙  ◚  ◛   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ◜  ◝  ◞  ◟  ◠  ◡  ◢  ◣  ◤  ◥  ◦  ◧  ◨  ◩  ◪  ◫  ◬  ◭  ◮  ◯   \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m ◰  ◱  ◲  ◳  ◴  ◵  ◶  ◷  ◸  ◹  ◺  ◻  ◼  ◽ ◾ ◿               \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;1;2mMiscellaneous Symbols\x1b[m                                         \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ☀  ☁  ☂  ☃  ☄  ★  ☆  ☇  ☈  ☉  ☊  ☋  ☌  ☍  ☎  ☏  ☐  ☑  ☒  ☓   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ☔ ☕ ☖  ☗  ☘  ☙  ☚  ☛  ☜  ☝  ☞  ☟  ☠  ☡  ☢  ☣  ☤  ☥  ☦  ☧   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ☨  ☩  ☪  ☫  ☬  ☭  ☮  ☯  ☰ ? ? ☳ ? ☵ ☶ ☷ ☸  ☹  ☺  ☻   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ☼  ☽  ☾  ☿  ♀  ♁  ♂  ♃  ♄  ♅  ♆  ♇ \x1b[34;1;7m ♈\x1b[m ♉ ♊ ♋ ♌ ♍ ♎ ♏  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                              \x1b[34m│\x1b[m
+\x1b[34m│╭───╮\x1b[m \x1b[1mARIES\x1b[m                                                   \x1b[34m│\x1b[m
+\x1b[34m││\x1b[1m ♈\x1b[22m│\x1b[m \x1b[2mU+2648 · e2 99 88 · \x1b[33;22m2 cells\x1b[m                             \x1b[34m│\x1b[m
+\x1b[34m│╰───╯\x1b[m \x1b[1menter\x1b[m \x1b[2mpick · \x1b[22;1my\x1b[m \x1b[2mcopy\x1b[m                                     \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────────────────────────╯\x1b[m

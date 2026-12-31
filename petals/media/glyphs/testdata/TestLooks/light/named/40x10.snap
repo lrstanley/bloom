@@ -1,0 +1,10 @@
+\x1b[34;7m \x1b[1mBox\x1b[22m \x1b[m \x1b[38;2;110;110;110mBlocks\x1b[m \x1b[38;2;110;110;110mBraille\x1b[m \x1b[38;2;110;110;110mArrows\x1b[m \x1b[38;2;110;110;110mShapes\x1b[m \x1b[38;2;110;110;110m›\x1b[m    
+\x1b[38;2;110;110;110;1mBox Drawing\x1b[m                            \x1b[38;2;199;199;199m┃\x1b[m
+\x1b[38;2;42;42;42m ─ \x1b[38;2;110;110;110mBOX DRAWINGS LIGHT HORIZONTAL       \x1b[m 
+\x1b[38;2;42;42;42m ━ \x1b[38;2;110;110;110mBOX DRAWINGS HEAVY HORIZONTAL       \x1b[m 
+\x1b[38;2;42;42;42m │ \x1b[38;2;110;110;110mBOX DRAWINGS LIGHT VERTICAL         \x1b[m 
+\x1b[34;1;7m ┃ BOX DRAWINGS HEAVY VERTICAL         \x1b[m 
+\x1b[38;2;42;42;42m ┄ \x1b[38;2;110;110;110mBOX DRAWINGS LIGHT TRIPLE DASH HORI…\x1b[m 
+\x1b[38;2;42;42;42m ┅ \x1b[38;2;110;110;110mBOX DRAWINGS HEAVY TRIPLE DASH HORI…\x1b[m 
+\x1b[38;2;42;42;42m ┆ \x1b[38;2;110;110;110mBOX DRAWINGS LIGHT TRIPLE DASH VERT…\x1b[m 
+  \x1b[38;2;42;42;42;1m┃\x1b[m \x1b[38;2;42;42;42;1mBOX DRAWINGS HEAVY…\x1b[m \x1b[38;2;110;110;110mU+2503 · \x1b[32m1 cell\x1b[m 

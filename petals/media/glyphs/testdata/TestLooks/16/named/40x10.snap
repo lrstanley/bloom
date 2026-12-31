@@ -1,0 +1,10 @@
+\x1b[34;7m \x1b[1mBox\x1b[22m \x1b[m \x1b[2mBlocks\x1b[m \x1b[2mBraille\x1b[m \x1b[2mArrows\x1b[m \x1b[2mShapes\x1b[m \x1b[2m›\x1b[m    
+\x1b[1;2mBox Drawing\x1b[m                            \x1b[90m┃\x1b[m
+ ─ \x1b[2mBOX DRAWINGS LIGHT HORIZONTAL       \x1b[m 
+ ━ \x1b[2mBOX DRAWINGS HEAVY HORIZONTAL       \x1b[m 
+ │ \x1b[2mBOX DRAWINGS LIGHT VERTICAL         \x1b[m 
+\x1b[34;1;7m ┃ BOX DRAWINGS HEAVY VERTICAL         \x1b[m 
+ ┄ \x1b[2mBOX DRAWINGS LIGHT TRIPLE DASH HORI…\x1b[m 
+ ┅ \x1b[2mBOX DRAWINGS HEAVY TRIPLE DASH HORI…\x1b[m 
+ ┆ \x1b[2mBOX DRAWINGS LIGHT TRIPLE DASH VERT…\x1b[m 
+  \x1b[1m┃\x1b[m \x1b[1mBOX DRAWINGS HEAVY…\x1b[m \x1b[2mU+2503 · \x1b[32;22m1 cell\x1b[m 

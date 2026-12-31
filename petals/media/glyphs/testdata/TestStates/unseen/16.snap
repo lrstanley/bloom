@@ -1,0 +1,16 @@
+\x1b[34m╭─\x1b[39;1m Characters \x1b[34;22m─────────────────────────────────────────────────╮\x1b[m
+\x1b[34m│\x1b[39;2m‹\x1b[m \x1b[2mTechnical\x1b[m \x1b[2mMath\x1b[m \x1b[34;7m \x1b[1mPunctuation\x1b[22m \x1b[m \x1b[2mCurrency\x1b[m \x1b[2mLetterlike\x1b[m \x1b[2mNumbers\x1b[m \x1b[2m›\x1b[m  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ≸  ≹  ≺  ≻  ≼  ≽  ≾  ≿  ⊀  ⊁  ⊂  ⊃  ⊄  ⊅  ⊆  ⊇  ⊈  ⊉  ⊊  ⊋   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ⊌  ⊍  ⊎  ⊏  ⊐  ⊑  ⊒  ⊓  ⊔  ⊕  ⊖  ⊗  ⊘  ⊙  ⊚  ⊛  ⊜  ⊝  ⊞  ⊟   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ⊠  ⊡  ⊢  ⊣  ⊤  ⊥  ⊦  ⊧  ⊨  ⊩  ⊪  ⊫  ⊬  ⊭  ⊮  ⊯  ⊰  ⊱  ⊲  ⊳   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ⊴  ⊵  ⊶  ⊷  ⊸  ⊹  ⊺  ⊻  ⊼  ⊽  ⊾  ⊿  ⋀  ⋁  ⋂  ⋃  ⋄  ⋅  ⋆  ⋇   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ⋈  ⋉  ⋊  ⋋  ⋌  ⋍  ⋎  ⋏  ⋐  ⋑  ⋒  ⋓  ⋔  ⋕  ⋖  ⋗  ⋘  ⋙  ⋚  ⋛   \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m ⋜  ⋝  ⋞  ⋟  ⋠  ⋡  ⋢  ⋣  ⋤  ⋥  ⋦  ⋧  ⋨  ⋩  ⋪  ⋫  ⋬  ⋭  ⋮  ⋯   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ⋰  ⋱  ⋲  ⋳  ⋴  ⋵  ⋶  ⋷  ⋸  ⋹  ⋺  ⋻  ⋼  ⋽  ⋾  ⋿               \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;1;2mGeneral Punctuation\x1b[m                                           \x1b[34m│\x1b[m
+\x1b[34m│\x1b[90m ␣  ␣  ␣  ␣  ␣  ␣  ␣  ␣  ␣  ␣  ␣ \x1b[34;1;7m ▯ \x1b[90;22;27m ▯  ▯  ▯  ▯ \x1b[m ‐  ‑  ‒  –   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                              \x1b[34m│\x1b[m
+\x1b[34m│╭───╮\x1b[m \x1b[1mZERO WIDTH SPACE\x1b[m                                        \x1b[34m│\x1b[m
+\x1b[34m││\x1b[90m ▯ \x1b[34m│\x1b[m \x1b[2mU+200B · e2 80 8b · \x1b[33;22m0 cells\x1b[m                             \x1b[34m│\x1b[m
+\x1b[34m│╰───╯\x1b[m \x1b[1menter\x1b[m \x1b[2mpick · \x1b[22;1my\x1b[m \x1b[2mcopy\x1b[m                                     \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────────────────────────╯\x1b[m

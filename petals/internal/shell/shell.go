@@ -66,7 +66,7 @@ type Model struct {
 	// Without it, the count is how many keys the rows have selected.
 	Selected func() int
 	// FilterRows, if set, filters the rows by a query, in place of the rows' own
-	// Filter.
+	// Filter. It can also only dim those that don't match.
 	FilterRows func(query string)
 
 	// Title is the petal's title. Empty is the text that shows when there
@@ -244,7 +244,12 @@ func (s *Model) Counted() {
 }
 
 // query returns the filter's query.
-func (s *Model) query() string { return s.Rows.Query() }
+func (s *Model) query() string {
+	if s.FilterRows != nil {
+		return strings.TrimSpace(s.Filter.Value())
+	}
+	return s.Rows.Query()
+}
 
 // Filtering reports whether the filter is open for typing.
 func (s *Model) Filtering() bool { return s.filtering }

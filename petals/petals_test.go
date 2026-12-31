@@ -47,6 +47,7 @@ import (
 	"bloomfx.dev/petals/input/query"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/fig"
+	"bloomfx.dev/petals/media/glyphs"
 	"bloomfx.dev/petals/media/minimap"
 	"bloomfx.dev/petals/media/picture"
 	"bloomfx.dev/petals/media/qr"
@@ -90,6 +91,7 @@ func looks() map[string]look {
 	share := chart.Slice{Label: "a", Value: 3}
 	sizes := treemap.Item{Text: "all", Children: []treemap.Item{{Text: "a", Value: 3}, {Text: "b", Value: 1}}}
 	route := barlist.Item{Text: "/login", Value: 220}
+	icons := glyphs.Set{Glyphs: []glyphs.Glyph{{Text: "✓", Name: "check"}, {Text: "✗", Name: "cross"}}}
 	grid := heatmap.NewMatrix(heatmap.Row{Label: "a", Values: []float64{1, 2, 3}})
 	column := func() table.Column[string] {
 		return table.NewColumn("NAME", func(s string) string { return s })
@@ -462,6 +464,10 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return fig.NewDisplay("12:48").Styles(fig.StylesFor(sc, fig.Segment, style.Success, style.Neutral))
 			},
+		},
+		"glyphs": {
+			func() bloom.Child { return glyphs.New(icons).Look(glyphs.Named) },
+			func(sc style.Scope) bloom.Child { return glyphs.New(icons).Styles(glyphs.StylesFor(sc, glyphs.Named)) },
 		},
 		"minimap": {
 			func() bloom.Child { return newMap().Look(minimap.HalfBlock) },

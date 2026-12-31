@@ -92,6 +92,8 @@
 //     each, such as the busiest routes of a server, to open them.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
+//   - [bloomfx.dev/petals/media/glyphs] picks a character or an emoji to insert or
+//     copy, from those of Unicode, or an icon from the program's own.
 //   - [bloomfx.dev/petals/media/minimap] shows all of a long text in a few
 //     columns beside it, with the part in sight and the lines that matter marked.
 //   - [bloomfx.dev/petals/media/picture] shows images, with captions, as
