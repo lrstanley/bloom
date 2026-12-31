@@ -5,10 +5,9 @@
 package dropdown
 
 import (
-	"strings"
-
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/list"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/match"
 
 	"bloomfx.dev/bloom"
@@ -127,15 +126,7 @@ func hintLine(text string, rs *list.Styles, hs lipgloss.Style, n int) bloom.Chil
 		return nil
 	}
 	pad := ansi.StringWidth(rs.Rows.Lead) + rs.Rows.Pad
-	return bloom.Row(bloom.Fixed(pad, nil), bloom.Fill(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		w := max(ctx.Width()-rs.Rows.Pad, 1)
-		lines := strings.Split(ansi.Wrap(text, w, ""), "\n")
-		if len(lines) <= n {
-			return bloom.Text(strings.Join(lines, "\n")).Style(hs).NoWrap()
-		}
-		lines[n-1] = ansi.Truncate(strings.Join(lines[n-1:], " "), w, "…")
-		return bloom.Text(strings.Join(lines[:n], "\n")).Style(hs).NoWrap().Tooltip(text)
-	})))
+	return bloom.Row(bloom.Fixed(pad, nil), bloom.Fill(fit.Lines(text, hs, n)), bloom.Fixed(rs.Rows.Pad, nil))
 }
 
 // scrollable is what has the scrollbar of a menu: its list, or the collection

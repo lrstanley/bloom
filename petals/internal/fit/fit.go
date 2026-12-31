@@ -8,6 +8,7 @@ package fit
 
 import (
 	"slices"
+	"strings"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
@@ -31,6 +32,20 @@ func Lead(glyph string, st lipgloss.Style) (parts []bloom.Child, width int) {
 		return nil, 0
 	}
 	return []bloom.Child{Sep(glyph, st), bloom.Fixed(1, nil)}, ansi.StringWidth(glyph) + 1
+}
+
+// Lines is text in st, wrapped at words to at most n lines. If it doesn't fit,
+// the last line is cut with "…", and the whole text shows as its tooltip.
+func Lines(text string, st lipgloss.Style, n int) bloom.Child {
+	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		w := max(ctx.Width(), 1)
+		lines := strings.Split(ansi.Wrap(text, w, ""), "\n")
+		if len(lines) <= n {
+			return bloom.Text(strings.Join(lines, "\n")).Style(st).NoWrap()
+		}
+		lines[n-1] = ansi.Truncate(strings.Join(lines[n-1:], " "), w, "…")
+		return bloom.Text(strings.Join(lines[:n], "\n")).Style(st).NoWrap().Tooltip(text)
+	})
 }
 
 // minText is the fewest cells of a [Line]'s text that show.

@@ -5,9 +5,8 @@
 package list
 
 import (
-	"strings"
-
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/shell"
 
 	"bloomfx.dev/bloom"
@@ -103,21 +102,5 @@ func (m *Model) Content(r Row) bloom.Child {
 	if m.detailLines == 0 || detail == "" {
 		return row
 	}
-	return bloom.Column(bloom.Fixed(1, row), bloom.Auto(m.under(detail, ds)))
-}
-
-// under returns text for the lines under a row's title, in ts. It is wrapped
-// at words to at most [Model.DetailLines] lines. If it doesn't fit, the last
-// line is cut with "…", and the whole text shows as its tooltip.
-func (m *Model) under(text string, ts lipgloss.Style) bloom.Child {
-	n := m.detailLines
-	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		w := max(ctx.Width(), 1)
-		lines := strings.Split(ansi.Wrap(text, w, ""), "\n")
-		if len(lines) <= n {
-			return bloom.Text(strings.Join(lines, "\n")).Style(ts).NoWrap()
-		}
-		lines[n-1] = ansi.Truncate(strings.Join(lines[n-1:], " "), w, "…")
-		return bloom.Text(strings.Join(lines[:n], "\n")).Style(ts).NoWrap().Tooltip(text)
-	})
+	return bloom.Column(bloom.Fixed(1, row), bloom.Auto(fit.Lines(detail, ds, m.detailLines)))
 }
