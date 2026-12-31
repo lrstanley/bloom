@@ -35,6 +35,7 @@ import (
 	"bloomfx.dev/petals/feedback/alert"
 	"bloomfx.dev/petals/feedback/blank"
 	"bloomfx.dev/petals/feedback/gauge"
+	"bloomfx.dev/petals/feedback/timer"
 	"bloomfx.dev/petals/feedback/toast"
 	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/help"
@@ -422,6 +423,15 @@ func looks() map[string]look {
 			func() bloom.Child { return gauge.NewArc("cpu").Set(0.5).Tone(style.Info) },
 			func(sc style.Scope) bloom.Child {
 				return gauge.NewArc("cpu").Set(0.5).Styles(gauge.ArcStylesFor(sc, style.Info))
+			},
+		},
+		"timer": {
+			func() bloom.Child {
+				return timer.New(time.Minute).Look(timer.Digits).Title("Break").Controls(true).Bar(feedback.LineBar).Tone(style.Info)
+			},
+			func(sc style.Scope) bloom.Child {
+				return timer.New(time.Minute).Look(timer.Digits).Title("Break").Controls(true).
+					Styles(timer.StylesFor(sc, feedback.LineBar, style.Info))
 			},
 		},
 		"display": {

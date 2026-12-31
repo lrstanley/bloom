@@ -37,6 +37,8 @@
 //     nothing to show, such as in an empty list or after an error.
 //   - [bloomfx.dev/petals/feedback/gauge] shows how full things are and what
 //     they're made of, as meters, a split bar or an arc.
+//   - [bloomfx.dev/petals/feedback/timer] shows time that passes, as a stopwatch
+//     with laps, a countdown, or how long until something expires.
 //   - [bloomfx.dev/petals/input] is for entering text and numbers.
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
 //     radio buttons, checkboxes, switches, sliders and ratings.

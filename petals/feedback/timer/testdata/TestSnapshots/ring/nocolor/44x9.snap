@@ -1,0 +1,9 @@
+╭─ \x1b[1mStopwatch\x1b[m ─────────────────── \x1b[1m■ paused\x1b[m ─╮
+│                 ⣠⡴⠞⠛⠛⠳⠢⣄                 │
+│                ⣰⠏      ⠈⢆                │
+│                ⣿\x1b[1;2m03:35.0\x1b[m ⢸                │
+│                ⠹⣆      ⢀⠎                │
+│                 ⠙⠳⢦⣤⣀⡠⠔⠋                 │
+│ \x1b[2mlap 4\x1b[m  00:30.5                           │
+│ \x1b[2;3m… 3 earlier\x1b[m                              │
+╰───────────────── \x1b[1mspace\x1b[m \x1b[2mresume · \x1b[22;1mr\x1b[m \x1b[2mreset\x1b[m ─╯

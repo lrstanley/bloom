@@ -15,7 +15,8 @@
 //     filters, the state of a service, and people.
 //
 // For how full something is, such as a disk, see
-// [bloomfx.dev/petals/feedback/gauge].
+// [bloomfx.dev/petals/feedback/gauge]. For a stopwatch or a countdown, see
+// [bloomfx.dev/petals/feedback/timer].
 //
 // # Spinners
 //
