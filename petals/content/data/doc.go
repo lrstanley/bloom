@@ -84,6 +84,7 @@
 //   - While a name at the end is being typed, it finds the keys that start with
 //     it.
 //
+// The parts of an expression are colored as it's typed, as they are in the rows.
 // While an expression isn't finished or has something wrong with it, the end of
 // the filter's line says what, and the rows stay as they were. See
 // [Model.FilterErr].

@@ -127,14 +127,9 @@ func (m *Area) Layout(ctx bloom.Context) bloom.Child {
 // it.
 func (m *Area) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		chip := st.Chip
-		if m.disabled {
-			chip = st.ChipDisabled
-		}
 		vp := bloom.Viewport(m.ed.Buffer()).ID(m.TextID()).At(m.pos).Wrap(m.wrap).Style(ink).WheelStep(m.wheel).
-			Marks(m.ed.ChipMarks(chip)).
-			SelectionText(m.ed.CopyText).
 			OnScroll(func(p bloom.ViewportPos) tea.Cmd { m.pos = p; return nil })
+		vp = m.marked(vp, st, ctx.Theme(), ink)
 		gutter := 0
 		if m.numbers {
 			w := len(strconv.Itoa(m.ed.Len())) + 1

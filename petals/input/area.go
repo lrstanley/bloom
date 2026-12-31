@@ -136,6 +136,25 @@ func (m *Area) InsertChip(c textedit.Chip, f *bloom.Frame) (tea.Cmd, bool) {
 	return m.after(func() *bloom.Frame { return f })(true), true
 }
 
+// Marks sets fn to draw parts of the text in styles of their own, for example the
+// mentions in a message or what's wrong in an expression. fn returns the function
+// that gives the marks of a line, as for [bloom.ViewportNode.Marks]. It makes their
+// styles from sc, the theme and the layer the area is drawn on:
+//
+//	m.msg.Marks(func(sc style.Scope) func(int, string) []bloom.Mark {
+//		return bloom.MarkMatches(mention, sc.ToneText(style.Primary))
+//	})
+//
+// The marks are drawn on the field's fill, unless their styles have a fill of their
+// own. They only change how the text looks, and not its value. A chip covers the
+// marks in it, and a disabled area has none.
+//
+// Both functions run each time the area is drawn, so they should be quick.
+func (m *Area) Marks(fn func(sc style.Scope) func(line int, text string) []bloom.Mark) *Area {
+	m.marks = fn
+	return m
+}
+
 // Placeholder sets the text shown while the area is empty. The text wraps.
 func (m *Area) Placeholder(s string) *Area { m.placeholder = s; return m }
 

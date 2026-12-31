@@ -1,5 +1,5 @@
 ╭─\x1b[1m pod.json \x1b[m──────────────────────────────────\x1b[2;3m 1.2 KB \x1b[m─╮
-│\x1b[1m/ \x1b[m.spec.containers[] | select(.privileged)    \x1b[2;3m 1 match\x1b[m│
+│\x1b[1m/ .spec.containers\x1b[22;2;3m[]\x1b[m \x1b[2;3m|\x1b[m select\x1b[2;3m(\x1b[22;23;1m.privileged\x1b[22;2;3m)\x1b[m    \x1b[2;3m 1 match\x1b[m│
 │  \x1b[2m▾ \x1b[3m{  4 keys\x1b[m                                         │
 │  │ \x1b[2m▾ "spec"\x1b[3m:\x1b[m \x1b[2;3m{\x1b[m \x1b[2;3m&spec  2 keys\x1b[m                         │
 │  │ │ \x1b[2m▾ "containers"\x1b[3m:\x1b[m \x1b[2;3m[  2 items\x1b[m                      │

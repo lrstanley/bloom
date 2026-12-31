@@ -64,7 +64,7 @@ func (m *line) oneLine(
 ) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		pos := m.scrolled(ctx.Width())
-		vp := m.viewport(st.Cursor, ink, pos, focused, nil)
+		vp := m.marked(m.viewport(st.Cursor, ink, pos, focused, nil), st, ctx.Theme(), ink)
 		s, sty := m.placeholder, st.Placeholder
 		if !m.ed.Empty() {
 			s, sty = ghost, st.Ghost

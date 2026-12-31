@@ -117,6 +117,34 @@ func (m *Text) Clearable(on bool) *Text { m.clearable = on; return m }
 // with a top border, and otherwise at the end of the field.
 func (m *Text) Counter(on bool) *Text { m.counter = on; return m }
 
+// Marks sets fn to draw parts of the text in styles of their own, for example the
+// mentions in a message or what's wrong in an expression. fn returns the function
+// that gives the marks of a line, as for [bloom.ViewportNode.Marks]. It makes their
+// styles from sc, the theme and the layer the input is drawn on:
+//
+//	m.msg.Marks(func(sc style.Scope) func(int, string) []bloom.Mark {
+//		return bloom.MarkMatches(mention, sc.ToneText(style.Primary))
+//	})
+//
+// The marks are drawn on the field's fill, unless their styles have a fill of their
+// own. They only change how the text looks, and not its value. A chip covers the
+// marks in it, and a disabled input has none.
+//
+// Both functions run each time the input is drawn, so they should be quick.
+func (m *Text) Marks(fn func(sc style.Scope) func(line int, text string) []bloom.Mark) *Text {
+	m.marks = fn
+	return m
+}
+
+// InsertChip puts c at the caret and replaces the selection, as [Area.InsertChip]
+// does, for example for a mention picked from a menu.
+func (m *Text) InsertChip(c textedit.Chip, f *bloom.Frame) (tea.Cmd, bool) {
+	if !m.ed.InsertChip(c) {
+		return nil, false
+	}
+	return m.after(func() *bloom.Frame { return f })(true), true
+}
+
 // Limit caps the value at n characters, counted as graphemes. What's typed
 // or pasted is cut to fit. Zero, the default, means no limit.
 func (m *Text) Limit(n int) *Text { m.ed.Limit(n); return m }
@@ -355,6 +383,7 @@ func (m *Text) handlers(frame func() *bloom.Frame) []key.Handler {
 			key.Do(km.Older, func() tea.Cmd { return m.recallOlder(after) }).When(func() bool {
 				return m.past.Walking() || m.past.CanGoBack(m.Value())
 			}),
+			key.Do(km.Newer, func() tea.Cmd { return m.recallNewer(after) }).When(m.past.Walking),
 		)
 	}
 	hs = append(hs, m.ed.Handlers(after)...)
@@ -383,7 +412,6 @@ func (m *Text) accept(frame func() *bloom.Frame) tea.Cmd {
 	return m.after(frame)(true)
 }
 
-			key.Do(km.Newer, func() tea.Cmd { return m.recallNewer(after) }).When(m.past.Walking),
 // clear empties the value, as an edit that can be undone.
 func (m *Text) clear(frame func() *bloom.Frame) tea.Cmd {
 	if m.ed.Empty() {

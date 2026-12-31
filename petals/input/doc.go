@@ -56,6 +56,19 @@
 // [Text.Suggest] completes what's typed with ghost text. Tab accepts it, as
 // do a click on it and the right key at the end of the value.
 //
+// # Marks
+//
+// [Text.Marks] and [Area.Marks] draw parts of the text in styles of their own as
+// it's typed, such as the mentions in a message, the parts of an expression, or a
+// line that's too long:
+//
+//	m.msg = input.NewArea().Marks(func(sc style.Scope) func(int, string) []bloom.Mark {
+//		return bloom.MarkMatches(mention, sc.ToneText(style.Primary))
+//	})
+//
+// They only change how the text looks. For a part that the caret should step over as
+// one character, put in a chip (see Text areas).
+//
 // # History
 //
 // [Text.History] and [Area.History] have up and down bring back the values
@@ -109,7 +122,7 @@
 //			// c.Data is the file
 //		}
 //
-// Only an Area has chips.
+// A Text has [Text.InsertChip] too. Only an Area folds pastes.
 //
 // [Area.LineNumbers] numbers the lines. [Area.Prompt] and [Area.PromptFunc]
 // put a prompt before each row. The area's label goes above the field and

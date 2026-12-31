@@ -56,6 +56,11 @@ var states = []struct {
 	{"disabled", func(st Styles) *Text {
 		return NewText().Styles(st).Label("Region").SetValue("us-east-1").Disabled(true)
 	}},
+	{"marks", func(st Styles) *Text {
+		in := NewText().Styles(st).Label("Reply").Marks(mentions).SetValue("ask @sam about ")
+		in.InsertChip(textedit.Chip{Label: "trace.json"}, nil)
+		return in
+	}},
 }
 
 var looks = []struct {
@@ -132,6 +137,9 @@ var areaStates = []struct {
 	}},
 	{"disabled", func(st Styles) *Area {
 		return NewArea().Styles(st).Label("Notes").Rows(1, 4).SetValue("signed off by the release team").Disabled(true)
+	}},
+	{"marks", func(st Styles) *Area {
+		return NewArea().Styles(st).Label("Reply").Rows(2, 4).Marks(mentions).SetValue("ask @sam about it,\nor @mei")
 	}},
 	{"chips", chipArea},
 	{"chips-blurred", func(st Styles) *Area {

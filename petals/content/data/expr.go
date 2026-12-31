@@ -425,6 +425,7 @@ const (
 type parser struct {
 	src string
 	pos int
+	at  int // where the token starts
 
 	tok   token
 	text  string // the token's text, or what a string or field says
@@ -473,7 +474,7 @@ func (p *parser) next() {
 	}
 	from := p.pos
 	p.pos = len(p.src) - len(strings.TrimLeftFunc(p.src[p.pos:], unicode.IsSpace))
-	p.space, p.begun = p.pos > from, false
+	p.at, p.space, p.begun = p.pos, p.pos > from, false
 	rest := p.src[p.pos:]
 	if rest == "" {
 		p.tok, p.text = tokEnd, ""
@@ -485,7 +486,7 @@ func (p *parser) next() {
 	case c == '.':
 		p.dot()
 	case c == '"':
-		p.tok, p.text = tokString, p.quoted()
+		p.string(tokString)
 	case c >= '0' && c <= '9', c == '-' && len(rest) > 1 && rest[1] >= '0' && rest[1] <= '9':
 		n := 1
 		for n < len(rest) && (strings.IndexByte("0123456789.eE", rest[n]) >= 0 ||
@@ -523,7 +524,7 @@ func (p *parser) op(s string) {
 func (p *parser) dot() {
 	p.pos++
 	if p.pos < len(p.src) && p.src[p.pos] == '"' {
-		p.tok, p.text = tokField, p.quoted()
+		p.string(tokField)
 		return
 	}
 	name := p.name()
@@ -535,8 +536,9 @@ func (p *parser) dot() {
 	p.tok, p.text = tokField, name
 }
 
-// quoted reads a string in quotes, and returns what it says.
-func (p *parser) quoted() string {
+// string reads a string in quotes as a token of kind tok, which says what the string
+// does.
+func (p *parser) string(tok token) {
 	end := p.pos + 1
 	for end < len(p.src) && p.src[end] != '"' {
 		if p.src[end] == '\\' {
@@ -546,15 +548,15 @@ func (p *parser) quoted() string {
 	}
 	if end >= len(p.src) {
 		p.failf("no closing quote")
-		return ""
+		return
 	}
 	s, err := jsontext.AppendUnquote(nil, p.src[p.pos:end+1])
 	if err != nil {
 		p.failf("bad string")
-		return ""
+		return
 	}
 	p.pos = end + 1
-	return string(s)
+	p.tok, p.text = tok, string(s)
 }
 
 // accept reads past the operator op if it's next, and reports whether it was.

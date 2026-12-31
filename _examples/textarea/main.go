@@ -6,7 +6,8 @@
 //
 //   - A commit message has its label, counter, and scrollbar on its border.
 //     It grows from 4 rows to 6, and then scrolls. Up from its first row brings
-//     back the messages submitted before.
+//     back the messages submitted before. The part of the first line that's
+//     past 50 characters is marked as it's typed.
 //   - Notes have a placeholder in a filled well, which grows from 1 row
 //     to 4. A paste of more than 4 lines or 200 characters becomes a chip,
 //     and so does a file attached with ctrl+t. The caret steps over a chip as
@@ -34,7 +35,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -78,6 +78,9 @@ const (
 	fieldHosts   bloom.ID = "hosts"
 )
 
+// maxSubject is how long the first line of a commit message can be.
+const maxSubject = 50
+
 const hosts = `127.0.0.1   localhost
 ::1         localhost ip6-localhost ip6-loopback
 10.0.4.12   api.internal.example.com api
@@ -120,9 +123,18 @@ func newModel() *model {
 	m.message = area(fieldMessage, input.Boxed).Label("Commit message").Rows(4, 6).
 		Limit(500).Counter(true).Required(true).
 		History(input.NewHistory(messages...)).
+		Marks(func(sc style.Scope) func(int, string) []bloom.Mark {
+			over := sc.ToneText(style.Danger).Underline(true)
+			return func(line int, text string) []bloom.Mark {
+				if line > 0 || len(text) <= maxSubject {
+					return nil
+				}
+				return []bloom.Mark{{Start: maxSubject, End: len(text), Style: over}}
+			}
+		}).
 		Validate(func(v string) error {
-			if subject, _, _ := strings.Cut(v, "\n"); len(subject) > 50 {
-				return errors.New("keep the subject to 50 characters")
+			if subject, _, _ := strings.Cut(v, "\n"); len(subject) > maxSubject {
+				return fmt.Errorf("keep the subject to %d characters", maxSubject)
 			}
 			return nil
 		})

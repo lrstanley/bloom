@@ -79,6 +79,8 @@ type field struct {
 
 	past recall.Walk // the values submitted before; only a Text and an Area can have any
 
+	marks func(sc style.Scope) func(line int, text string) []bloom.Mark // the program's; only a Text and an Area can have any
+
 	pos   bloom.ViewportPos // where the text is scrolled to
 	wheel int               // rows, or columns in a Text, for each step of the wheel; 0 for the Root's
 
@@ -350,6 +352,46 @@ func (m *field) clicked() {
 	}
 }
 
+// marked returns vp with the chips and the program's marks drawn on ink. sc is the
+// theme and the layer the input is drawn on.
+func (m *field) marked(vp bloom.ViewportNode, st *Styles, sc style.Scope, ink lipgloss.Style) bloom.ViewportNode {
+	sty := st.Chip
+	var marks func(line int, text string) []bloom.Mark
+	switch {
+	case m.disabled:
+		sty = st.ChipDisabled
+	case m.marks != nil:
+		marks = m.marks(sc)
+	}
+	chips := m.ed.ChipMarks(sty)
+	if chips != nil {
+		vp = vp.SelectionText(m.ed.CopyText)
+	}
+	if marks == nil {
+		return vp.Marks(chips)
+	}
+	return vp.Marks(func(line int, text string) []bloom.Mark {
+		var out []bloom.Mark
+		if chips != nil {
+			out = chips(line, text)
+		}
+		covers := out
+		own := marks(line, text)
+		for i := range own {
+			mark := own[i] // a copy, since the program may keep them
+			mark.Style = style.Onto(mark.Style, ink)
+			for k := range covers { // in order, so what's left of the mark is after the chip
+				if chip := &covers[k]; chip.Start < mark.End && chip.End > mark.Start {
+					out = append(out, bloom.Mark{Start: mark.Start, End: chip.Start, Style: mark.Style})
+					mark.Start = chip.End
+				}
+			}
+			out = append(out, mark)
+		}
+		return out
+	})
+}
+
 // viewport returns the value in a viewport, scrolled to pos. It has the caret,
 // and with focused, cur as the terminal's cursor. onCaret runs after the mouse moves
 // the caret, and can be nil.
@@ -359,7 +401,8 @@ func (m *field) viewport(cur tea.Cursor, ink lipgloss.Style, pos bloom.ViewportP
 	if m.disabled {
 		return vp
 	}
-	vp = vp.Caret(m.ed.Caret()).OnCaret(func(bloom.Range) tea.Cmd {
+	vp = vp.Caret(m.ed.Caret()).OnCaret(func(sel bloom.Range) tea.Cmd {
+		m.ed.SetRange(sel) // moves the caret out of a chip
 		m.clicked()
 		if onCaret == nil {
 			return nil

@@ -1,5 +1,5 @@
 ╭─\x1b[1m pod.json \x1b[m──────────────────────────────────\x1b[2;3m 1.2 KB \x1b[m─╮
-│\x1b[1m/ \x1b[m.nope                                     \x1b[2;3m 0 matches\x1b[m│
+│\x1b[1m/ .nope\x1b[m                                     \x1b[2;3m 0 matches\x1b[m│
 │  \x1b[2mNothing matches \x1b[22;1m.nope\x1b[m                               │
 │  \x1b[2;3mesc clears the filter\x1b[m                               │
 │                                                      │

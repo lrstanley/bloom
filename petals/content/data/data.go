@@ -96,7 +96,8 @@ func New(docs ...Node) *Model {
 		OnExpand(func(collection.ExpandMsg) tea.Cmd { return nil })
 	m.sh = shell.New(m.rows, func(style.Scope) input.Styles { return m.filterStyles() }, m.matchSuffix)
 	m.sh.FilterRows = m.filterRows
-	m.sh.Filter.Placeholder(".path, select(…) or text")
+	m.sh.Filter.Placeholder(".path, select(…) or text").
+		Marks(func(style.Scope) func(int, string) []bloom.Mark { return m.drawn.Tokens.marks })
 	m.path = nav.NewBreadcrumbs[string]().
 		StylesFunc(func(style.Scope) nav.BreadcrumbsStyles { return m.drawn.Path }).
 		OnGo(func(msg nav.CrumbMsg[string]) tea.Cmd {

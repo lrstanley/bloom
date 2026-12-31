@@ -6,7 +6,9 @@ package data
 
 import (
 	"strconv"
+	"strings"
 
+	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/input"
@@ -78,6 +80,42 @@ func (t Tokens) onto(fill lipgloss.Style) Tokens {
 	return t
 }
 
+// marks returns how the filter's query q is drawn. The parts of an expression look
+// as they do in the rows, and a query that's text to find has no marks.
+func (t Tokens) marks(_ int, q string) []bloom.Mark {
+	if !isExpr(strings.TrimSpace(q)) {
+		return nil
+	}
+	var out []bloom.Mark
+	p := parser{src: q}
+	for p.next(); p.tok != tokEnd; p.next() {
+		sty := t.Punct
+		switch p.tok {
+		case tokField:
+			sty = t.Key
+		case tokString:
+			sty = t.String
+		case tokNumber:
+			sty = t.Number
+		case tokName:
+			switch p.text {
+			case yes.Value, no.Value:
+				sty = t.Bool
+			case nullText:
+				sty = t.Null
+			default: // a function, or a word such as "and"
+				continue
+			}
+		case tokOp, tokEnd:
+		}
+		out = append(out, bloom.Mark{Start: p.at, End: p.pos, Style: sty})
+	}
+	if p.err != nil && q[p.at] == '"' { // a string that's still being typed
+		out = append(out, bloom.Mark{Start: p.at, End: len(q), Style: t.String})
+	}
+	return out
+}
+
 // Styles is how an explorer looks. Build one from a theme with [DefaultStyles] or
 // [StylesFor].
 type Styles struct {
@@ -86,7 +124,8 @@ type Styles struct {
 	// each level of the indent. Its text styles aren't used, because Tokens
 	// has those.
 	Rows collection.Styles
-	// Tokens are the styles of the values. CursorTokens replaces them on the
+	// Tokens are the styles of the values, and of the expression in the filter.
+	// CursorTokens replaces them on the
 	// cursor's row while the explorer has focus. Both are drawn onto the row's
 	// fill.
 	Tokens, CursorTokens Tokens

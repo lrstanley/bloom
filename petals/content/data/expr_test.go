@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"charm.land/lipgloss/v2"
 )
 
 // shop is a document with a value of each kind, and keys that aren't names.
@@ -226,4 +228,34 @@ func FuzzFilter(f *testing.F) {
 		}
 		render(m)
 	})
+}
+
+// TestFilterMarks checks which parts of a query are drawn as the values are. Each
+// mark is written with the letter of its token.
+func TestFilterMarks(t *testing.T) {
+	t.Parallel()
+
+	letter := func(s string) lipgloss.Style { return lipgloss.NewStyle().SetString(s) }
+	tokens := Tokens{
+		Key: letter("k"), String: letter("s"), Number: letter("n"), Bool: letter("b"), Null: letter("0"), Punct: letter("p"),
+	}
+	for q, want := range map[string]string{
+		"":                                    "",
+		"name: web 8080":                      "",
+		`.spec.items[-1] | select(.on==true)`: `kkkkkkkkkkkpnnp p       pkkkppbbbbp`,
+		`  .a["b c"], null`:                   `  kkpsssssp` + "p 0000",
+		`.é`:                                  `ppp`,
+		`select(.name == "we`:                 `      pkkkkk pp sss`,
+		`.a | .b |`:                           `kk p kk p`,
+	} {
+		got := []byte(strings.Repeat(" ", len(q)))
+		for _, m := range tokens.marks(0, q) {
+			for i := m.Start; i < m.End; i++ {
+				got[i] = m.Style.Value()[0]
+			}
+		}
+		if s := strings.TrimRight(string(got), " "); s != want {
+			t.Errorf("%s is drawn as\n%s, want\n%s", q, s, want)
+		}
+	}
 }
