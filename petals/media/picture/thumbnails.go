@@ -6,12 +6,13 @@ package picture
 
 import (
 	"slices"
+	"strconv"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
-	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -30,43 +31,59 @@ type OpenMsg struct {
 // Thumbnails is a grid of pictures to pick from, which scrolls. It lays out only
 // the ones in sight. Make one with [NewThumbnails].
 type Thumbnails struct {
-	id, listID bloom.ID
-	pics       []*Picture
-	cur        int
+	// grid moves over the pictures, and lays out those in sight. The item of
+	// each has its position in pics as its key.
+	grid *collection.Model
+	pics []*Picture
 
 	tile   bloom.Size // the least size of a thumbnail, without its box and caption
 	sizing Sizing
-	empty  string
 	keys   key.Keys[ThumbnailsKeyMap]
 	styles styled.Styles[ThumbnailsStyles]
 	onOpen func(OpenMsg) tea.Cmd
+	focus  *bloom.Focus
 
-	focus   *bloom.Focus
-	focused bool
-
-	off   int  // the first row, while loose
-	loose bool // scrolled away from the selected one, until that changes
-
-	// From the last layout.
-	cols  int
-	frame func() *bloom.Frame
+	// From the last layout: its styles, whether any picture has a caption, and
+	// the frame on screen.
+	st       *ThumbnailsStyles
+	captions bool
+	frame    func() *bloom.Frame
 }
 
 // NewThumbnails returns a grid of ps, with the first one selected.
 func NewThumbnails(ps ...*Picture) *Thumbnails {
 	t := &Thumbnails{
-		tile: bloom.Size{W: 20, H: 6}, sizing: Crop, empty: "No pictures", cols: 1,
-		keys: key.NewKeys(DefaultThumbnailsKeyMap()),
+		tile: bloom.Size{W: 20, H: 6}, sizing: Crop,
+		keys:   key.NewKeys(DefaultThumbnailsKeyMap()),
+		styles: styled.New(DefaultThumbnailsStyles),
 	}
-	t.styles = styled.New(DefaultThumbnailsStyles)
-	return t.SetID(bloom.NewID("thumbnails")).Pictures(ps...)
+	// Until the layout knows the width, there's one to a row.
+	t.grid = collection.New(nil).Grid(collection.Grid{MinWidth: 1}).Free(true).Drag(false).ActivateOnDoubleClick(true).
+		Render(t.thumbnail).
+		StylesFunc(func(style.Scope) collection.Styles {
+			return collection.Styles{Note: t.st.Empty, Scrollbar: t.st.Scrollbar, ScrollbarHover: t.st.ScrollbarHover}
+		}).
+		OnMove(func(collection.Event) tea.Cmd { return nil }).
+		OnActivate(func(collection.Event) tea.Cmd { return t.Open() })
+	t.grid.Blur()
+	t.bind()
+	return t.SetID(bloom.NewID("thumbnails")).Empty("No pictures").Pictures(ps...)
+}
+
+// shots are the items of the grid, for its pictures.
+type shots []*Picture
+
+func (s shots) Len() int { return len(s) }
+
+func (s shots) Item(i int) collection.Item {
+	return collection.Item{Key: strconv.Itoa(i), Text: s[i].caption}
 }
 
 // ID returns the ID of the grid's node in the frame.
-func (t *Thumbnails) ID() bloom.ID { return t.id }
+func (t *Thumbnails) ID() bloom.ID { return t.grid.ID() }
 
 // SetID replaces the ID that [NewThumbnails] made.
-func (t *Thumbnails) SetID(id bloom.ID) *Thumbnails { t.id, t.listID = id, id.Sub("rows"); return t }
+func (t *Thumbnails) SetID(id bloom.ID) *Thumbnails { t.grid.SetID(id); return t }
 
 // Pictures sets the pictures. Each one's [Picture.Caption] goes under it. The
 // other options of a picture, such as its [Picture.Sizing], are for where it's
@@ -74,6 +91,7 @@ func (t *Thumbnails) SetID(id bloom.ID) *Thumbnails { t.id, t.listID = id, id.Su
 func (t *Thumbnails) Pictures(ps ...*Picture) *Thumbnails {
 	_, was := t.Selected()
 	t.pics = slices.Clone(ps)
+	t.grid.SetSource(shots(t.pics))
 	return t.Select(max(slices.Index(t.pics, was), 0))
 }
 
@@ -88,7 +106,7 @@ func (t *Thumbnails) Tile(w, h int) *Thumbnails {
 func (t *Thumbnails) Sizing(s Sizing) *Thumbnails { t.sizing = s; return t }
 
 // Empty sets the text that shows when there are no pictures.
-func (t *Thumbnails) Empty(s string) *Thumbnails { t.empty = s; return t }
+func (t *Thumbnails) Empty(s string) *Thumbnails { t.grid.Empty(s); return t }
 
 // OnOpen sets fn to run when a thumbnail is opened. Without it, an [OpenMsg] is
 // sent.
@@ -96,17 +114,18 @@ func (t *Thumbnails) OnOpen(fn func(msg OpenMsg) tea.Cmd) *Thumbnails { t.onOpen
 
 // Select selects picture i, or the nearest one there is, and scrolls to it.
 func (t *Thumbnails) Select(i int) *Thumbnails {
-	t.cur, t.loose = max(min(i, len(t.pics)-1), 0), false
+	t.grid.MoveTo(i, 1) // each picture has a row
 	return t
 }
 
 // Selected returns the selected picture, and which one it is. Without any
 // pictures, it returns -1 and nil.
 func (t *Thumbnails) Selected() (int, *Picture) {
-	if t.cur >= len(t.pics) {
+	r, ok := t.grid.Cursor()
+	if !ok {
 		return -1, nil
 	}
-	return t.cur, t.pics[t.cur]
+	return r.Index, t.pics[r.Index]
 }
 
 // Open opens the selected picture, as enter does.
@@ -115,7 +134,7 @@ func (t *Thumbnails) Open() tea.Cmd {
 	if p == nil {
 		return nil
 	}
-	msg := OpenMsg{ID: t.id, Index: i, Picture: p}
+	msg := OpenMsg{ID: t.ID(), Index: i, Picture: p}
 	if t.onOpen != nil {
 		return t.onOpen(msg)
 	}
@@ -133,149 +152,73 @@ func (t *Thumbnails) StylesFunc(fn func(sc style.Scope) ThumbnailsStyles) *Thumb
 }
 
 // KeyMap sets the keys the thumbnails handle while they have focus.
-func (t *Thumbnails) KeyMap(km ThumbnailsKeyMap) *Thumbnails { t.keys.Set(km); return t }
+func (t *Thumbnails) KeyMap(km ThumbnailsKeyMap) *Thumbnails { t.keys.Set(km); t.bind(); return t }
 
 // Rebind makes the thumbnails take their keys from lk, such as the user's keymap,
 // by the IDs of their bindings.
-func (t *Thumbnails) Rebind(lk key.Lookup) *Thumbnails { t.keys.Use(lk); return t }
+func (t *Thumbnails) Rebind(lk key.Lookup) *Thumbnails { t.keys.Use(lk); t.bind(); return t }
 
 // FocusFrom makes the thumbnails take their focus from f, the model's focus. They
 // are then one stop for the tab key, and a click focuses them.
 //
 // Without FocusFrom, they keep their own focus, which [Thumbnails.Focus] and
 // [Thumbnails.Blur] change.
-func (t *Thumbnails) FocusFrom(f *bloom.Focus) *Thumbnails { t.focus = f; return t }
+func (t *Thumbnails) FocusFrom(f *bloom.Focus) *Thumbnails {
+	t.focus = f
+	t.grid.FocusFrom(f)
+	return t
+}
 
 // Focus focuses the thumbnails.
-func (t *Thumbnails) Focus() tea.Cmd {
-	if t.focus != nil {
-		t.focus.Set(t.id)
-	}
-	t.focused = true
-	return nil
-}
+func (t *Thumbnails) Focus() tea.Cmd { return t.grid.Focus() }
 
 // Blur removes the focus from the thumbnails.
-func (t *Thumbnails) Blur() {
-	if t.focus != nil && t.focus.Is(t.id) {
-		t.focus.Clear()
-	}
-	t.focused = false
-}
+func (t *Thumbnails) Blur() { t.grid.Blur() }
 
 // Focused reports whether the thumbnails have focus.
-func (t *Thumbnails) Focused() bool {
-	if t.focus != nil {
-		return t.focus.Is(t.id)
-	}
-	return t.focused
-}
+func (t *Thumbnails) Focused() bool { return t.grid.Focused() }
 
 // Layout implements [bloom.Child].
 func (t *Thumbnails) Layout(ctx bloom.Context) bloom.Child {
-	st := t.styles.Ref(ctx)
-	t.frame = ctx.Frame
-
-	var body bloom.Child
-	if len(t.pics) == 0 {
-		body = bloom.Text(t.empty).Style(st.Empty).Truncate()
-	} else {
-		body = bloom.Row(
-			bloom.Fill(t.rows(ctx, st)),
-			bloom.Fixed(1, bloom.ScrollbarOf(t.listID).Style(st.Scrollbar).HoverStyle(st.ScrollbarHover).OnScroll(func(at int) tea.Cmd {
-				t.off, t.loose = at, true
-				return nil
-			})),
-		)
-	}
-	node := bloom.Box(lipgloss.NewStyle(), body).ID(t.id)
-	if t.focus != nil || t.focused {
-		node = node.Keys(t.handlers()...)
-	}
-	if t.focus != nil {
-		node = node.Focusable()
+	t.st, t.frame = t.styles.Ref(ctx), ctx.Frame
+	t.captions = slices.ContainsFunc(t.pics, func(p *Picture) bool { return p.caption != "" })
+	t.bind() // the user's keymap can have changed
+	t.grid.Grid(collection.Grid{MinWidth: t.tile.W + t.st.Tile.GetHorizontalFrameSize()})
+	node := bloom.Box(lipgloss.NewStyle(), t.grid)
+	if t.Focused() {
+		// This box doesn't take the focus itself, so its keys would work
+		// wherever the focus is.
+		node = node.Keys(t.pages()...)
 	}
 	return node
 }
 
-func (t *Thumbnails) rows(ctx bloom.Context, st *ThumbnailsStyles) bloom.Child {
-	boxW, boxH := st.Tile.GetHorizontalFrameSize(), st.Tile.GetVerticalFrameSize()
-	t.cols = max((ctx.Width()-1)/(t.tile.W+boxW), 1)
-	captions := slices.ContainsFunc(t.pics, func(p *Picture) bool { return p.caption != "" })
-	h := t.tile.H + boxH
-	if captions {
-		h++
-	}
-	focused := drawfocus.Shown(ctx, t.Focused(), t.focus)
-	list := bloom.List((len(t.pics)+t.cols-1)/t.cols, func(row int) bloom.Child {
-		tiles := make([]bloom.Child, t.cols)
-		for i := range tiles {
-			if at := row*t.cols + i; at < len(t.pics) {
-				tiles[i] = bloom.Fill(t.thumbnail(st, at, captions, focused))
-			} else {
-				tiles[i] = bloom.Fill(nil)
-			}
-		}
-		return bloom.Column(bloom.Fixed(h, bloom.Row(tiles...)))
-	}).ID(t.listID).On(on.Scroll(func(_, dy int) tea.Cmd { return t.scroll(dy) }))
-	if t.loose {
-		return list.Offset(t.off)
-	}
-	if v, ok := ctx.Frame().List(t.listID); ok {
-		list = list.Offset(v.First)
-	}
-	return list.Keep(t.cur / t.cols)
-}
-
-func (t *Thumbnails) thumbnail(st *ThumbnailsStyles, i int, caption, focused bool) bloom.Child {
-	p := t.pics[i]
+// thumbnail draws the picture of row r.
+func (t *Thumbnails) thumbnail(r collection.Row) bloom.Child {
+	p, st := t.pics[r.Index], t.st
 	box, look := st.Tile, st.Caption
-	if i == t.cur {
-		if box, look = st.Selected, st.CaptionSelected; focused {
-			box = st.SelectedFocused
-		}
+	switch {
+	case r.Cursor && r.Focused:
+		box, look = st.SelectedFocused, st.CaptionSelected
+	case r.Cursor:
+		box, look = st.Selected, st.CaptionSelected
+	case r.Hovered:
+		box = st.TileHover
 	}
 	body := bloom.Column(bloom.Fill(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		return bloom.Centered(p.body(ctx, &st.Picture, p.thumbID, t.sizing, bloom.Size{W: ctx.Width(), H: ctx.Height()}))
 	})))
-	if caption {
+	h := t.tile.H + box.GetVerticalFrameSize()
+	if t.captions {
 		body = bloom.Column(bloom.Fill(body), bloom.Fixed(1, bloom.Centered(bloom.Text(p.caption).Style(look).Truncate())))
+		h++
 	}
-	node := bloom.Box(box, body).On(
-		on.Click(func() tea.Cmd {
-			if t.focus == nil {
-				t.focused = true
-			}
-			t.cur = i // it's in sight, so there's nothing to scroll to
-			return nil
-		}),
-		on.DoubleClick(func() tea.Cmd { t.cur = i; return t.Open() }),
-	)
-	if i != t.cur {
-		node = node.HoverStyle(st.TileHover)
-	}
-	return node
-}
-
-// scroll scrolls by dy rows. What it can't use goes to what's around the grid.
-func (t *Thumbnails) scroll(dy int) tea.Cmd {
-	v, ok := t.view()
-	if !ok || dy == 0 {
-		return on.Pass
-	}
-	to := max(min(v.First+dy, v.Count-v.Visible), 0)
-	if to == v.First {
-		return on.Pass
-	}
-	t.off, t.loose = to, true
-	return nil
-}
-
-func (t *Thumbnails) view() (bloom.ListView, bool) {
-	if t.frame == nil {
-		return bloom.ListView{}, false
-	}
-	return t.frame().List(t.listID)
+	return bloom.Column(bloom.Fixed(h, bloom.Box(box, body).On(on.Down(func() tea.Cmd {
+		if t.focus == nil {
+			t.grid.Focus() // with the model's focus, the Root does this
+		}
+		return nil
+	}))))
 }
 
 // HandleKey handles the keys of the thumbnails while they have focus, and reports
@@ -285,46 +228,38 @@ func (t *Thumbnails) HandleKey(k tea.KeyPressMsg) (tea.Cmd, bool) {
 	if !t.Focused() {
 		return nil, false
 	}
-	return key.Run(k, t.handlers()...)
+	if cmd, used := t.grid.HandleKey(k, t.onScreen()); used {
+		return cmd, true
+	}
+	return key.Run(k, t.pages()...)
 }
 
-func (t *Thumbnails) handlers() []key.Handler {
-	km := t.keys.Get()
-	to := func(b key.Binding, at func() int) key.Handler {
-		return key.Do(b, func() tea.Cmd { t.Select(at()); return nil })
+// onScreen returns the frame on screen, or nil before the first one.
+func (t *Thumbnails) onScreen() *bloom.Frame {
+	if t.frame == nil {
+		return nil
 	}
-	// A step that would leave the grid goes nowhere, so that a column is kept.
-	by := func(b key.Binding, n func() int) key.Handler {
-		return to(b, func() int {
-			if i := t.cur + n(); i >= 0 && i < len(t.pics) {
-				return i
-			}
-			return t.cur
-		})
-	}
-	page := func(dir int) func() int {
-		return func() int {
-			v, _ := t.view()
-			row := t.cur / t.cols
-			last := (len(t.pics) - 1) / t.cols
-			at := max(min(row+dir*max(v.Visible, 1), last), 0)*t.cols + t.cur%t.cols
-			return at
+	return t.frame()
+}
+
+// pages are the keys that move by as many rows as show. The grid's own would
+// move by one less.
+func (t *Thumbnails) pages() []key.Handler {
+	by := func(dir int) func() tea.Cmd {
+		return func() tea.Cmd {
+			v, _ := t.grid.Scrolled(t.onScreen())
+			return t.grid.StepLines(dir * max(v.Visible, 1))
 		}
 	}
-	return []key.Handler{
-		by(km.Left, func() int { return -1 }),
-		by(km.Right, func() int { return 1 }),
-		by(km.Up, func() int { return -t.cols }),
-		to(km.Down, func() int {
-			if t.cur/t.cols == (len(t.pics)-1)/t.cols {
-				return t.cur
-			}
-			return t.cur + t.cols // the last one, if the last row is shorter
-		}),
-		to(km.PageUp, page(-1)),
-		to(km.PageDown, page(1)),
-		to(km.First, func() int { return 0 }),
-		to(km.Last, func() int { return len(t.pics) - 1 }),
-		key.Do(km.Open, t.Open),
-	}
+	km := t.keys.Get()
+	return []key.Handler{key.Do(km.PageUp, by(-1)), key.Do(km.PageDown, by(1))}
+}
+
+// bind gives the grid the keys of the thumbnails.
+func (t *Thumbnails) bind() {
+	km := t.keys.Get()
+	t.grid.KeyMap(collection.KeyMap{
+		Left: km.Left, Right: km.Right, Up: km.Up, Down: km.Down,
+		Home: km.First, End: km.Last, Activate: km.Open,
+	})
 }

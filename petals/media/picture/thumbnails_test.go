@@ -44,7 +44,7 @@ func TestThumbnailsKeys(t *testing.T) {
 			{"up", 6},
 			{"home", 0},
 			{"right pgdown", 9},
-			{"pgup", 0},
+			{"pgup", 1}, // back to its column
 			{"end", 9},
 		} {
 			s.press(strings.Fields(tt.keys)...)
@@ -108,4 +108,44 @@ func TestThumbnailsPictures(t *testing.T) {
 	if i, _ := g.Pictures(ps[:2]...).Selected(); i != 0 {
 		t.Errorf("%d is selected once it's gone", i)
 	}
+}
+
+// Keys work before the first frame too, one thumbnail to a row.
+func TestThumbnailsBeforeLayout(t *testing.T) {
+	t.Parallel()
+	g := NewThumbnails(numbered(30)...)
+	g.Focus()
+	g.HandleKey(tea.KeyPressMsg{Code: tea.KeyDown})
+	g.HandleKey(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	g.HandleKey(tea.KeyPressMsg{Code: tea.KeyRight})
+	if i, _ := g.Selected(); i != 3 {
+		t.Errorf("%d is selected", i)
+	}
+}
+
+// Without the focus, they take no keys.
+func TestThumbnailsWithoutFocus(t *testing.T) {
+	t.Parallel()
+	g := NewThumbnails(numbered(30)...).Tile(8, 2)
+	onScreen(t, tea.ImageProtocolKitty, 34, 15, nil, child(g), func(s *screen) {
+		g.FocusFrom(&s.focus)
+		s.focus.Set("elsewhere")
+		s.send(nil)
+		s.press("pgdown", "down", "right")
+		if i, _ := g.Selected(); i != 0 {
+			t.Errorf("%d is selected", i)
+		}
+	})
+}
+
+// TestThumbnailsWheelFromSelected checks that the wheel goes on from the
+// pictures in sight, with one selected before the first layout.
+func TestThumbnailsWheelFromSelected(t *testing.T) {
+	t.Parallel()
+	g := NewThumbnails(numbered(30)...).Tile(8, 2).Select(25)
+	onScreen(t, tea.ImageProtocolKitty, 34, 15, nil, child(g), func(s *screen) {
+		s.shows("pic 18", "pic 26")
+		s.wheel(5, 5, -1)
+		s.shows("pic 21", "pic 29")
+	})
 }
