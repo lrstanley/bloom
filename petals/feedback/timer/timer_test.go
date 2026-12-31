@@ -303,6 +303,29 @@ func TestKeys(t *testing.T) {
 	})
 }
 
+// TestClickFocuses checks that a click on a control counts when the timer is drawn again
+// before the button is up, now with focus, so with the keys beside the controls.
+func TestClickFocuses(t *testing.T) {
+	inTime(t, func(t *testing.T) {
+		var focus bloom.Focus
+		ui := bloom.New(bloom.WithFocus(&focus))
+		tm := New(time.Minute).Boxed(true).Controls(true).FocusFrom(&focus)
+		for y, line := range strings.Split(ansi.Strip(ui.Render(50, 12, tm)), "\n") {
+			before, _, ok := strings.Cut(line, "start")
+			if !ok {
+				continue
+			}
+			x := ansi.StringWidth(before)
+			ui.Update(tea.MouseClickMsg{X: x, Y: y, Button: tea.MouseLeft})
+			if drawn := ansi.Strip(ui.Render(50, 12, tm)); !strings.Contains(drawn, "space start") {
+				t.Fatalf("the press didn't focus it:\n%s", drawn)
+			}
+			ui.Update(tea.MouseReleaseMsg{X: x, Y: y, Button: tea.MouseLeft})
+		}
+		eq(t, "state", tm.State(), Running)
+	})
+}
+
 // TestClicks checks that the controls do what the keys do.
 func TestClicks(t *testing.T) {
 	inTime(t, func(t *testing.T) {

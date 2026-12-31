@@ -205,10 +205,14 @@ func (t *Timer) controlled(d *drawing, w int) bloom.Child {
 		if i > 0 {
 			parts = append(parts, bloom.Text(st.Control.Render(between)).NoWrap())
 		}
+		label := bloom.Text(a.Label).Style(st.Control).HoverStyle(st.ControlHover).NoWrap()
+		// The click is on the row, which is the same node with and without the key. The key
+		// shows up between a press that focuses the timer and its release.
+		control := bloom.Row(label)
 		if keys[i] != "" {
-			parts = append(parts, bloom.Text(keys[i]).NoWrap().On(on.Click(a.run)))
+			control = bloom.Row(bloom.Text(keys[i]).NoWrap(), label)
 		}
-		parts = append(parts, bloom.Text(a.Label).Style(st.Control).HoverStyle(st.ControlHover).NoWrap().On(on.Click(a.run)))
+		parts = append(parts, control.On(on.Click(a.run)))
 	}
 	if len(parts) == 0 {
 		return nil
