@@ -56,8 +56,8 @@ func TestGlyphs(t *testing.T) {
 	h.Wait("deploy ⇒ done ✓")
 	beat(900)
 
-	// The button opens the emoji, which only shows what's found. t goes to the next
-	// skin tone.
+	// The button opens the emoji, which only shows what's found. t goes from skin
+	// tone to skin tone.
 	h.Locate(reel.Contains("☺")).LeftClick()
 	h.Wait("name or code point")
 	beat(700)
@@ -65,8 +65,11 @@ func TestGlyphs(t *testing.T) {
 	beat(700)
 	h.Key("enter")
 	beat(300)
-	// Once, because the terminal of the test doesn't see one tone replace another.
-	h.Key("t").Wait("U+1F3FB").WaitSettle()
+	h.Key("t").Wait("U+1F3FB").Wait("👍🏻")
+	beat(400)
+	h.Key("t").Wait("U+1F3FC").Wait("👍🏼")
+	beat(400)
+	h.Key("t").Wait("U+1F3FD").Wait("👍🏽").WaitNot("👍🏻").WaitNot("👍🏼").WaitSettle()
 	beat(700)
 	h.AssertSnapshot(snapshot.WithSuffix("popover"))
 	h.Key("enter").Wait("done ✓👍").WaitNot("thumbs up")
