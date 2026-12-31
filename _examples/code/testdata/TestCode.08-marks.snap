@@ -1,0 +1,40 @@
+ server.go   alerts.rules   server.log   suspicious.sh                                                                  
+╭───────────────────────────────────────────────────────────────────────────╮ ╭─[Options] Themes ──────────────────────╮
+│   19379   14:44:14.786 DEBUG payments: attempt 3 of 3 for order 752, with │ │ Text ───────────────────────────────── │
+│   19380   14:44:14.923 INFO  GET /refunds 200 in 6ms                      │ │ Guides             │ off  all  block │ │
+│   19381   14:44:15.060 DEBUG payments: attempt 2 of 3 for order 214, with ! │ Wrap                              ○─── │
+│   19382   14:44:15.197 DEBUG payments: attempt 2 of 3 for order 4042, wit ! │ Uses of the word                  ━━━● │
+│   19383   14:44:15.334 DEBUG payments: attempt 3 of 3 for order 3773, wit │ │ Colors as they look               ━━━● │
+│   19384   14:44:15.471 DEBUG payments: attempt 2 of 3 for order 3505, wit │ │ Whitespace                        ○─── │
+│   19385   14:44:15.608 DEBUG payments: attempt 3 of 3 for order 3236, wit ✗ │ Tabs of 8                         ○─── │
+│   19386   14:44:15.745 INFO  GET /refunds 200 in 10ms                     ✗ │                                        │
+│   19387   14:44:15.882 DEBUG payments: attempt 3 of 3 for order 2699, wit ✗ │ Lines ──────────────────────────────── │
+│   19388   14:44:16.019 INFO  GET /coupons 200 in 33ms                     ✗ │ Relative numbers                  ○─── │
+│   19389   14:44:16.156 DEBUG payments: attempt 2 of 3 for order 2161, wit │ │ Folds                             ━━━● │
+│   19390   14:44:16.293 INFO  GET /sessions 200 in 16ms                    │ │ Sticky first lines                ━━━● │
+│   19391   14:44:16.430 DEBUG payments: attempt 2 of 3 for order 1624, wit │ │ Coverage                          ○─── │
+│   19392   14:44:16.567 INFO  GET /users 200 in 39ms                       ! │                                        │
+│   19393   14:44:16.704 DEBUG payments: attempt 2 of 3 for order 1087, wit ! │ Minimap ────────────────────────────── │
+│   19394   14:44:16.841 DEBUG payments: attempt 3 of 3 for order 818, with │ │ Place            │ off  beside  over │ │
+│   19395   14:44:16.978 DEBUG payments: attempt 2 of 3 for order 550, with │ │ Style   │ braille  half-block  marks │ │
+│   19396   14:44:17.115 DEBUG payments: attempt 3 of 3 for order 281, with │ │ All of the text                   ━━━● │
+│✗  19397   14:44:17.252 ERROR POST /refunds 502 in 913ms: payments: dial t │ │                                        │
+│   19398   14:44:17.389 INFO  GET /users 200 in 3ms                        ✗ │                                        │
+│   19399   14:44:17.526 DEBUG payments: attempt 2 of 3 for order 3571, wit ✗ │                                        │
+│   19400   14:44:17.663 INFO  GET /refunds 200 in 26ms                     ✗ │                                        │
+│   19401   14:44:17.800 DEBUG payments: attempt 2 of 3 for order 3034, wit ✗ │                                        │
+│   19402   14:44:17.937 DEBUG payments: attempt 3 of 3 for order 2765, wit ! │                                        │
+│   19403   14:44:18.074 DEBUG payments: attempt 2 of 3 for order 2497, wit ! │                                        │
+│   19404   14:44:18.211 DEBUG payments: attempt 3 of 3 for order 2228, wit ! │                                        │
+│   19405   14:44:18.348 DEBUG payments: attempt 2 of 3 for order 1960, wit │ │                                        │
+│   19406   14:44:18.485 DEBUG payments: attempt 3 of 3 for order 1691, wit │ │                                        │
+│   19407   14:44:18.622 INFO  GET /coupons 200 in 25ms                     │ │                                        │
+│   19408   14:44:18.759 DEBUG payments: attempt 3 of 3 for order 1154, wit │ │                                        │
+│   19409   14:44:18.896 INFO  GET /sessions 200 in 8ms                     │ │                                        │
+│   19410   14:44:19.033 DEBUG payments: attempt 3 of 3 for order 617, with │ │                                        │
+│   19411   14:44:19.170 INFO  GET /users 200 in 31ms                       ✗ │                                        │
+│   19412   14:44:19.307 DEBUG payments: attempt 2 of 3 for order 79, with  ✗ │                                        │
+│   19413   14:44:19.444 DEBUG payments: attempt 2 of 3 for order 3907, wit ✗ │                                        │
+│   19414   14:44:19.581 DEBUG payments: attempt 3 of 3 for order 3638, wit ✗ │                                        │
+╰───────────────────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────╯
+ left/right choose · tab next · f6 options · f7 themes · ctrl+q quit · f10 help                                         

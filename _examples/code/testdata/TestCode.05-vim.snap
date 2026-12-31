@@ -1,0 +1,40 @@
+ server.go   alerts.rules   server.log   suspicious.sh                                                                  
+╭────────────────────────────────────────────────────────────────────── go ─╮ ╭─[Options] Themes ──────────────────────╮
+│    1   package server                                        ⢽⣿⣤⣤⣤⣤⣄⡀     ┃ │ Editing ────────────────────────────── │
+│    2                                                         ⢸⣿⣿⣿⣿⣿⣿⣿⡆    ┃ │ Keys                 │ modeless  vim │ │
+│    3 ▾ import (                             ana, 2 days ago  ⢺⣿⣿⣛⣛⣛⣛⣛⣀⡀   │ │ Scrolling moves the caret         ━━━● │
+│    4   │   "context"                                         ⢺⣶⠶⠶⠶⠶⠶⠶⠖    │ │ Read only                         ○─── │
+│    5   │   "encoding/json"                                   ⣸⣿⣿⣛⣛⣒⣒⡒⠒⠒   │ │                                        │
+│    6   │   "fmt"                                             ⣀⣙⣛⣒⣒⣂⣀⣀    ✗│ │ Text ───────────────────────────────── │
+│    7   │   "net/http"                                        ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣂   │ │ Lexer  │ lang  chroma  glint  crayon │ │
+│    8   )                                                     ⢼⣿⣿⣿⣿⣯⣉⠉    !│ │ Guides             │ off  all  block │ │
+│    9                                                         ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   │ │ Wrap                              ○─── │
+│   10   // routes connects each path to its handler.          ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Uses of the word                  ━━━● │
+│   11 ▾ func (s *Server) routes() {                           ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Colors as they look               ━━━● │
+│   12   │   s.mux.HandleFunc("GET /users", s.listUsers)       ⠘⢲⠶⠶⠤⠤      ✗│ │ Whitespace                        ○─── │
+│   13   │   s.mux.HandleFunc("POST /users", s.createUser)     ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │ Tabs of 8                         ○─── │
+│   14   │   s.mux.HandleFunc("GET /teams", s.listTeams)       ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠉   │ │                                        │
+│   15   │   s.mux.HandleFunc("POST /teams", s.createTeam)     ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⣒  │ │ Lines ──────────────────────────────── │
+│   16   │   s.mux.HandleFunc("GET /orders", s.listOrders)     ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Blame               │ off  line  all │ │
+│   17   │   s.mux.HandleFunc("POST /orders", s.createOrder)   ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ Relative numbers                  ○─── │
+│   18   │   s.mux.HandleFunc("GET /refunds", s.listRefunds)   ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Folds                             ━━━● │
+│   19   │   s.mux.HandleFunc("POST /refunds", s.createRefund  ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Sticky first lines                ━━━● │
+│   20   │   s.mux.HandleFunc("GET /invoices", s.listInvoices  ⢺⣶⠶⠶⠶⠶⠶⠶⠖⠂   │ │ Coverage                          ○─── │
+│   21   │   s.mux.HandleFunc("POST /invoices", s.createInvoi  ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │                                        │
+│   22   │   s.mux.HandleFunc("GET /products", s.listProducts  ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │ Minimap ────────────────────────────── │
+│   23   │   s.mux.HandleFunc("POST /products", s.createProdu  ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Place            │ off  beside  over │ │
+│   24   │   s.mux.HandleFunc("GET /coupons", s.listCoupons)   ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Style   │ braille  half-block  marks │ │
+│   25   │   s.mux.HandleFunc("POST /coupons", s.createCoupon  ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ All of the text                   ━━━● │
+│   26   │   s.mux.HandleFunc("GET /shipments", s.listShipmen  ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│   27   │   s.mux.HandleFunc("POST /shipments", s.createShip  ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │                                        │
+│   28   │   s.mux.HandleFunc("GET /webhooks", s.listWebhooks  ⠘⢲⠶⠶⠤⠤⠄     ✗│ │                                        │
+│   29   │   s.mux.HandleFunc("POST /webhooks", s.createWebho  ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │                                        │
+│   30   │   s.mux.HandleFunc("GET /sessions", s.listSessions  ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠁   │ │                                        │
+│   31   │   s.mux.HandleFunc("POST /sessions", s.createSessi  ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⡒  │ │                                        │
+│   32   │   s.mux.HandleFunc("GET /reports", s.listReports)   ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │                                        │
+│   33   │   s.mux.HandleFunc("POST /reports", s.createReport  ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   │ │                                        │
+│   34   │   s.mux.HandleFunc("GET /exports", s.listExports)   ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│   35   │   s.mux.HandleFunc("POST /exports", s.createExport  ⠈⠉           │ │                                        │
+│   36   }                                                                  │ │                                        │
+╰─ :'<,'>s/net/web/  ───────────────────────────────────────────────────────╯ ╰────────────────────────────────────────╯
+ tab next · f6 options · f7 themes · ctrl+q quit · f10 help                                                             

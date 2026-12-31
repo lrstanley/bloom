@@ -1,0 +1,40 @@
+ server.go   alerts.rules   server.log   suspicious.sh                                                                  
+╭────────────────────────────────────────────────────────────────────── go ─╮ ╭─[Options] Themes ──────────────────────╮
+│    3 ▸ import ( ⋯ 4 lines                                    ⢽⣿⣤⣤⣤⣤⣄⡀     │ │ Editing ────────────────────────────── │
+│    8   )                                                     ⢸⣿⣿⣿⣿⣿⣿⣿⡆    ┃ │ Keys                 │ modeless  vim │ │
+│    9                                                         ⢺⣿⣿⣛⣛⣛⣛⣛⣀⡀   ┃ │ Scrolling moves the caret         ━━━● │
+│   10   // routes connects each path to its handler.          ⢺⣶⠶⠶⠶⠶⠶⠶⠖    ┃ │ Read only                         ○─── │
+│   11 ▸ func (s *Server) routes() { ⋯ 24 lines                ⣸⣿⣿⣛⣛⣒⣒⡒⠒⠒   ┃ │                                        │
+│   36   }                                                     ⣀⣙⣛⣒⣒⣂⣀⣀    ✗┃ │ Text ───────────────────────────────── │
+│   37                                                         ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣂   ┃ │ Lexer  │ lang  chroma  glint  crayon │ │
+│   38   // listUsers returns a page of users, newest first.   ⢼⣿⣿⣿⣿⣯⣉⠉    !┃ │ Guides             │ off  all  block │ │
+│   39 ▸ func (s *Server) listUsers(w http.ResponseWriter, r   ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   ┃ │ Wrap                              ○─── │
+│   51   }                                                     ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  ┃ │ Uses of the word                  ━━━● │
+│   52                                                         ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   ┃ │ Colors as they look               ━━━● │
+│   53   // createUser checks the user in the request, and st  ⠘⢲⠶⠶⠤⠤      ✗│ │ Whitespace                        ○─── │
+│   54 ▸ func (s *Server) createUser(w http.ResponseWriter, r  ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │ Tabs of 8                         ○─── │
+│   78   }                                                     ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠉   │ │                                        │
+│   79                                                         ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⣒  │ │ Lines ──────────────────────────────── │
+│   80 ▾ func (s *Server) syncUsers(ctx context.Context) {     ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Blame               │ off  line  all │ │
+│   81 ▾ │   for {                                             ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ Relative numbers                  ○─── │
+│   82   │   │   select {                                      ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Folds                             ━━━● │
+│   83 ▸ │   │   case <-ctx.Done(): ⋯ 1 line                   ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Sticky first lines                ━━━● │
+│   85 ▾ │   │   case user, ok := <-s.users:                   ⢺⣶⠶⠶⠶⠶⠶⠶⠖⠂   │ │ Coverage                          ○─── │
+│   86 ▾ │   │   │   if !ok {                                  ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │                                        │
+│✗  87   │   │   │   │   panic("the user queue closed")        ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │ Minimap ────────────────────────────── │
+│   88   │   │   │   }                                         ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Place            │ off  beside  over │ │
+│   89   │   │   │   s.index.Add(user)                         ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Style   │ braille  half-block  marks │ │
+│   90   │   │   }                                             ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ All of the text                   ━━━● │
+│   91   │   }                                                 ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│   92   }                                                     ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │                                        │
+│   93                                                         ⠘⢲⠶⠶⠤⠤⠄     ✗│ │                                        │
+│   94   // listTeams returns a page of teams, newest first.   ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │                                        │
+│   95 ▸ func (s *Server) listTeams(w http.ResponseWriter, r   ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠁   │ │                                        │
+│  107   }                                                     ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⡒  │ │                                        │
+│  108                                                         ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │                                        │
+│  109   // deleteTeam removes a team, unless something still  ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   │ │                                        │
+│! 110 ▸ func (s *Server) deleteTeam(w http.ResponseWriter, r  ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│  122   }                                                     ⠈⠉           │ │                                        │
+│  123                                                                      │ │                                        │
+╰─a closed queue shouldn't end the program──────────────────✗ 4──! 4──87:17─╯ ╰────────────────────────────────────────╯
+ ctrl+f find · ctrl+r replace · f6 options · f7 themes · ctrl+q quit · f10 help                                         

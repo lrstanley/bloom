@@ -1,0 +1,40 @@
+ server.go   alerts.rules   server.log   suspicious.sh                                                                  
+╭───────────────────────────────────────────────────────────────────────────╮ ╭─[Options] Themes ──────────────────────╮
+│   19379   14:44:14.786 DEBUG payments: attempt 3 of 3 for o  ████████████ │ │ Text ───────────────────────────────── │
+│   19380   14:44:14.923 INFO  GET /refunds 200 in 6ms         ███████▀▀▀▀▀ │ │ Guides             │ off  all  block │ │
+│   19381   14:44:15.060 DEBUG payments: attempt 2 of 3 for o  ███████▀▀▀▀▀ │ │ Wrap                              ○─── │
+│   19382   14:44:15.197 DEBUG payments: attempt 2 of 3 for o  ███████▀▀▀▀▀ │ │ Uses of the word                  ━━━● │
+│   19383   14:44:15.334 DEBUG payments: attempt 3 of 3 for o  ████████████ │ │ Colors as they look               ━━━● │
+│   19384   14:44:15.471 DEBUG payments: attempt 2 of 3 for o  ████████████ │ │ Whitespace                        ○─── │
+│   19385   14:44:15.608 DEBUG payments: attempt 3 of 3 for o  ███████▀▀▀▀▀ │ │ Tabs of 8                         ○─── │
+│   19386   14:44:15.745 INFO  GET /refunds 200 in 10ms        ███████▀▀▀▀▀ ┃ │                                        │
+│   19387   14:44:15.882 DEBUG payments: attempt 3 of 3 for o  ███████▀▀▀▀▀ │ │ Lines ──────────────────────────────── │
+│   19388   14:44:16.019 INFO  GET /coupons 200 in 33ms        ███████▀▀▀▀▀ │ │ Relative numbers                  ○─── │
+│   19389   14:44:16.156 DEBUG payments: attempt 2 of 3 for o  ████████████ │ │ Folds                             ━━━● │
+│   19390   14:44:16.293 INFO  GET /sessions 200 in 16ms       ████████████ │ │ Sticky first lines                ━━━● │
+│   19391   14:44:16.430 DEBUG payments: attempt 2 of 3 for o  ▀▀▀▀▀▀▀▀▀▀▀▀✗│ │ Coverage                          ○─── │
+│   19392   14:44:16.567 INFO  GET /users 200 in 39ms          ███████▀▀▀▀▀ │ │                                        │
+│   19393   14:44:16.704 DEBUG payments: attempt 2 of 3 for o  ████████████ │ │ Minimap ────────────────────────────── │
+│   19394   14:44:16.841 DEBUG payments: attempt 3 of 3 for o  ████████████ │ │ Place            │ off  beside  over │ │
+│   19395   14:44:16.978 DEBUG payments: attempt 2 of 3 for o  ████████████ │ │ Style   │ braille  half-block  marks │ │
+│   19396   14:44:17.115 DEBUG payments: attempt 3 of 3 for o  ███████▄▄▄▄▄ │ │ All of the text                   ○─── │
+│✗  19397   14:44:17.252 ERROR POST /refunds 502 in 913ms: pa  ███████▄▄▄▄▄ │ │                                        │
+│   19398   14:44:17.389 INFO  GET /users 200 in 3ms           ███████▄▄▄▄▄ │ │                                        │
+│   19399   14:44:17.526 DEBUG payments: attempt 2 of 3 for o  ████████████ │ │                                        │
+│   19400   14:44:17.663 INFO  GET /refunds 200 in 26ms        ███████▄▄▄▄▄ │ │                                        │
+│   19401   14:44:17.800 DEBUG payments: attempt 2 of 3 for o  ███████▄▄▄▄▄ │ │                                        │
+│   19402   14:44:17.937 DEBUG payments: attempt 3 of 3 for o  ███████▄▄▄▄▄ │ │                                        │
+│   19403   14:44:18.074 DEBUG payments: attempt 2 of 3 for o  ███████▄▄▄▄▄ │ │                                        │
+│   19404   14:44:18.211 DEBUG payments: attempt 3 of 3 for o  ████████████ │ │                                        │
+│   19405   14:44:18.348 DEBUG payments: attempt 2 of 3 for o  ████████████ │ │                                        │
+│   19406   14:44:18.485 DEBUG payments: attempt 3 of 3 for o  ████████████ │ │                                        │
+│   19407   14:44:18.622 INFO  GET /coupons 200 in 25ms        ███████▄▄▄▄▄ │ │                                        │
+│   19408   14:44:18.759 DEBUG payments: attempt 3 of 3 for o  ███████▄▄▄▄▄ │ │                                        │
+│   19409   14:44:18.896 INFO  GET /sessions 200 in 8ms        ████████████ │ │                                        │
+│   19410   14:44:19.033 DEBUG payments: attempt 3 of 3 for o  ███████▀▀▀▀▀ │ │                                        │
+│   19411   14:44:19.170 INFO  GET /users 200 in 31ms          ███████▀▀▀▀▀ │ │                                        │
+│   19412   14:44:19.307 DEBUG payments: attempt 2 of 3 for o  ███████▀▀▀▀▀ │ │                                        │
+│   19413   14:44:19.444 DEBUG payments: attempt 2 of 3 for o  ███████▀▀▀▀▀ │ │                                        │
+│   19414   14:44:19.581 DEBUG payments: attempt 3 of 3 for o  ████████████ │ │                                        │
+╰───────────────────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────╯
+ space toggle · tab next · f6 options · f7 themes · ctrl+q quit · f10 help                                              

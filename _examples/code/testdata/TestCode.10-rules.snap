@@ -1,0 +1,40 @@
+ server.go   alerts.rules   server.log   suspicious.sh                                                                  
+╭───────────────────────────────────────────────────────────────────────────╮ ╭─[Options] Themes ──────────────────────╮
+│   1   // Who is told, and when. This program checks the nam  ⣭⣭⣭⡍⠉⠉⠉⠉⠉⠉⠉  │ │ Editing ────────────────────────────── │
+│   2                                                          ⣶⡶⠶⠆         │ │ Keys                 │ modeless  vim │ │
+│   3   let ops = "#ops-alerts"                                ⠟⠛⠂          │ │ Scrolling moves the caret         ━━━● │
+│   4   let owners = "@payments"                               ⣿⣟⡛⠓         │ │ Read only                         ○─── │
+│   5                                                          ⣋⣉⣁          │ │                                        │
+│   6 ▾ alert disk-almost-full {                               ⣿⣯⡉⠉        ✗│ │ Text ───────────────────────────────── │
+│   7   │ when disk.used > 90%                                 ⠁            │ │ Guides             │ off  all  block │ │
+│   8   │ for 5m                                                            │ │ Wrap                              ○─── │
+│   9   │ notify ops                                                        │ │ Uses of the word                  ━━━● │
+│  10   │ color #e0af68                                                     │ │ Colors as they look               ━━━● │
+│  11   }                                                                   │ │ Whitespace                        ○─── │
+│  12                                                                       │ │ Tabs of 8                         ○─── │
+│  13 ▾ alert payments-slow {                                               │ │                                        │
+│  14   │ when http.latency > 700ms                                         │ │ Lines ──────────────────────────────── │
+│  15   │ for 2m                                                            │ │ Relative numbers                  ○─── │
+│  16   │ notify owners                                                     │ │ Folds                             ━━━● │
+│  17   │ color #f7768e                                                     │ │ Sticky first lines                ━━━● │
+│  18   }                                                                   │ │ Coverage                          ○─── │
+│  19                                                                       │ │                                        │
+│  20 ▾ alert queue-stuck {                                                 │ │ Minimap ────────────────────────────── │
+│✗ 21   │ when queue.lenght > 1000  ■ there's no metric queu…               │ │ Place            │ off  beside  over │ │
+│  22   │ for 10m                                                           │ │ Style   │ braille  half-block  marks │ │
+│✗ 23   │ notify opps  ■ opps isn't set with let                            │ │ All of the text                   ━━━● │
+│  24   │ color #7dcfff                                                     │ │                                        │
+│  25   }                                                                   │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+╰─ NORMAL ─────────────────────────────────────────────────────────✗ 2──1:1─╯ ╰────────────────────────────────────────╯
+ i insert · v select · : command · / find · u undo · tab next · f6 options · f7 themes · ctrl+q quit · f10 help         

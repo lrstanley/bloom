@@ -1,0 +1,40 @@
+ server.go   alerts.rules   server.log   suspicious.sh                                                                  
+╭────────────────────────────────────────────────────────────────────── go ─╮ ╭─[Options] Themes ──────────────────────╮
+│    3 ┃▾ import (                                             ⢽⣿⣤⣤⣤⣤⣄⡀     ┃ │ Editing ────────────────────────────── │
+│    7 ┃  │   "net/http"                                       ⢸⣿⣿⣿⣿⣿⣿⣿⡆    ┃ │ Keys                 │ modeless  vim │ │
+│    8 ┃  )                                                    ⢺⣿⣿⣛⣛⣛⣛⣛⣀⡀   │ │ Scrolling moves the caret         ━━━● │
+│    9 ┃                                                       ⢺⣶⠶⠶⠶⠶⠶⠶⠖    │ │ Read only                         ○─── │
+│   10 ┃  // routes connects each path to its handler.         ⣸⣿⣿⣛⣛⣒⣒⡒⠒⠒   │ │                                        │
+│   11 ┃▾ func (s *Server) routes() {                          ⣀⣙⣛⣒⣒⣂⣀⣀    ✗│ │ Text ───────────────────────────────── │
+│   12 ┃  │   s.mux.HandleFunc("GET /users", s.listUsers)      ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣂   │ │ Lexer  │ lang  chroma  glint  crayon │ │
+│   13 ┃  │   s.mux.HandleFunc("POST /users", s.createUser)    ⢼⣿⣿⣿⣿⣯⣉⠉    !│ │ Guides             │ off  all  block │ │
+│   14 ┃  │   s.mux.HandleFunc("GET /teams", s.listTeams)      ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   │ │ Wrap                              ○─── │
+│   15 ┃  │   s.mux.HandleFunc("POST /teams", s.createTeam)    ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Uses of the word                  ━━━● │
+│   16 ┃  │   s.mux.HandleFunc("GET /orders", s.listOrders)    ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Colors as they look               ━━━● │
+│   17 ┃  │   s.mux.HandleFunc("POST /orders", s.createOrder)  ⠘⢲⠶⠶⠤⠤      ✗│ │ Whitespace                        ○─── │
+│   18 ┃  │   s.mux.HandleFunc("GET /refunds", s.listRefunds)  ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │ Tabs of 8                         ○─── │
+│   19 ┃  │   s.mux.HandleFunc("POST /refunds", s.createRefund ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠉   │ │                                        │
+│   20 ┃  │   s.mux.HandleFunc("GET /invoices", s.listInvoices ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⣒  │ │ Lines ──────────────────────────────── │
+│   21 ┃  │   s.mux.HandleFunc("POST /invoices", s.createInvoi ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Blame               │ off  line  all │ │
+│   22 ┃  │   s.mux.HandleFunc("GET /products", s.listProducts ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ Relative numbers                  ○─── │
+│   23 ┃  │   s.mux.HandleFunc("POST /products", s.createProdu ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Folds                             ━━━● │
+│   24 ┃  │   s.mux.HandleFunc("GET /coupons", s.listCoupons)  ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Sticky first lines                ━━━● │
+│   25 ┃  │   s.mux.HandleFunc("POST /coupons", s.createCoupon ⢺⣶⠶⠶⠶⠶⠶⠶⠖⠂   │ │ Coverage                          ━━━● │
+│   26 ┃  │   s.mux.HandleFunc("GET /shipments", s.listShipmen ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │                                        │
+│   27 ┃  │   s.mux.HandleFunc("POST /shipments", s.createShip ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │ Minimap ────────────────────────────── │
+│   28 ┃  │   s.mux.HandleFunc("GET /webhooks", s.listWebhooks ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Place            │ off  beside  over │ │
+│   29 ┃  │   s.mux.HandleFunc("POST /webhooks", s.createWebho ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Style   │ braille  half-block  marks │ │
+│   30 ┃  │   s.mux.HandleFunc("GET /sessions", s.listSessions ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ All of the text                   ━━━● │
+│   31 ┃  │   s.mux.HandleFunc("POST /sessions", s.createSessi ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│   32 ┃  │   s.mux.HandleFunc("GET /reports", s.listReports)  ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │                                        │
+│   33 ┃  │   s.mux.HandleFunc("POST /reports", s.createReport ⠘⢲⠶⠶⠤⠤⠄     ✗│ │                                        │
+│   34 ┃  │   s.mux.HandleFunc("GET /exports", s.listExports)  ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │                                        │
+│   35 ┃  │   s.mux.HandleFunc("POST /exports", s.createExport ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠁   │ │                                        │
+│   36 ┃  }                                                    ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⡒  │ │                                        │
+│   37 ┃                                                       ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │                                        │
+│   38 ┃  // listUsers returns a page of users, newest first.  ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   │ │                                        │
+│   39 ┃▾ func (s *Server) listUsers(w http.ResponseWriter, r  ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│   40 ┃  │   page, err := pageOf(r)                           ⠈⠉           │ │                                        │
+│   41 ┃▾ │   if err != nil {                                               │ │                                        │
+╰───────────────────────────────────────────────────────────✗ 4──! 4──87:17─╯ ╰────────────────────────────────────────╯
+ left/right choose · tab next · f6 options · f7 themes · ctrl+q quit · f10 help                                         

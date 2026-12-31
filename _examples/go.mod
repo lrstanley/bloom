@@ -6,12 +6,18 @@ replace (
 	bloomfx.dev/bloom => ../
 	bloomfx.dev/petals => ../petals
 	bloomfx.dev/petals/content/data/yaml => ../petals/content/data/yaml
+	bloomfx.dev/petals/content/code/syntax/chroma => ../petals/content/code/syntax/chroma
+	bloomfx.dev/petals/content/code/syntax/crayon => ../petals/content/code/syntax/crayon
+	bloomfx.dev/petals/content/code/syntax/glint => ../petals/content/code/syntax/glint
 )
 
 require (
 	bloomfx.dev/bloom v0.0.0-alpha.20
 	bloomfx.dev/petals v0.0.0-alpha.20
 	bloomfx.dev/petals/content/data/yaml v0.0.0-alpha.20
+	bloomfx.dev/petals/content/code/syntax/chroma v0.0.0-alpha.20
+	bloomfx.dev/petals/content/code/syntax/crayon v0.0.0-alpha.20
+	bloomfx.dev/petals/content/code/syntax/glint v0.0.0-alpha.20
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1

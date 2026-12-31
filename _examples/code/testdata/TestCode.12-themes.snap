@@ -1,0 +1,40 @@
+ server.go   alerts.rules   server.log   suspicious.sh                                                                  
+╭───────────────────────────────────────────────────────────────────────────╮ ╭─ Options [Themes]──────────────────────╮
+│   1   // Who is told, and when. This program checks the nam  ⣭⣭⣭⡍⠉⠉⠉⠉⠉⠉⠉  │ │ Shade             │ all  dark  light │ │
+│   2                                                          ⣶⡶⠶⠆         │ │                                        │
+│   3   let ops = "#ops-alerts"                                ⠟⠛⠂          │ │ / gruvbox l                   5 of 913 │
+│   4   let owners = "@payments"                               ⣿⣟⡛⠓         │ │ ▎ Gruvbox Light              ●●●●●●    │
+│   5                                                          ⣋⣉⣁          │ │   Gruvbox Light Hard         ●●●●●●    │
+│   6 ▾ alert disk-almost-full {                               ⣿⣯⡉⠉        ✗│ │   Gruvbox Material Light     ●●●●●●    │
+│   7   │ when disk.used > 90%                                 ⠁            │ │   Gruvbox Material           ●●●●●●    │
+│   8   │ for 5m                                                            │ │   Gruvbox Material Dark      ●●●●●●    │
+│   9   │ notify ops                                                        │ │                                        │
+│  10   │ color #e0af68                                                     │ │                                        │
+│  11   }                                                                   │ │                                        │
+│  12                                                                       │ │                                        │
+│  13 ▾ alert payments-slow {                                               │ │                                        │
+│  14   │ when http.latency > 700ms                                         │ │                                        │
+│  15   │ for 2m                                                            │ │                                        │
+│  16   │ notify owners                                                     │ │                                        │
+│  17   │ color #f7768e                                                     │ │                                        │
+│  18   }                                                                   │ │                                        │
+│  19                                                                       │ │                                        │
+│  20 ▾ alert queue-stuck {                                                 │ │                                        │
+│✗ 21   │ when queue.lenght > 1000  ■ there's no metric queu…               │ │                                        │
+│  22   │ for 10m                                                           │ │                                        │
+│✗ 23   │ notify opps  ■ opps isn't set with let                            │ │                                        │
+│  24   │ color #7dcfff                                                     │ │                                        │
+│  25   }                                                                   │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+│                                                                           │ │                                        │
+╰─ NORMAL ─────────────────────────────────────────────────────────✗ 2──1:1─╯ ╰───────────────────────────────5 themes─╯
+ ↑↓ move · enter apply filter · esc clear filter · tab next · f6 options · f7 themes · ctrl+q quit · f10 help           
