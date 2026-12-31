@@ -88,3 +88,7 @@ golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=
 golang.org/x/text v0.44.0/go.mod h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY=
 golang.org/x/tools v0.53.0 h1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=
 golang.org/x/tools v0.53.0/go.mod h1:vg+Vrb7y5mTTtxZLTdbTK8G745wcaLcsCtgCWgQONCI=
+samouly.fun/crayon v0.0.0-20261229004819-cd4ccd76e3d2 h1:MuNlkh03ddtyTlaS0hXemk/IRUKbG/iPUmsOYsUYIGk=
+samouly.fun/crayon v0.0.0-20261229004819-cd4ccd76e3d2/go.mod h1:qMJ86tES8DCW9xAiLRlcX2oMhDBaycx4S4YtdZgVocw=
+tuios.dev/glint v0.0.0-20261231100508-40cf77973049 h1:KK08FBY9v/Iw13e46h9Wd23THMrAwCF+dgnB2UFgxRI=
+tuios.dev/glint v0.0.0-20261231100508-40cf77973049/go.mod h1:fpHLKxEQDo8YjcmFJEuAgyRu2EnrkPZYtE76IAjXBsk=

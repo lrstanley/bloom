@@ -5,19 +5,19 @@ go 1.27.3
 replace (
 	bloomfx.dev/bloom => ../
 	bloomfx.dev/petals => ../petals
-	bloomfx.dev/petals/content/data/yaml => ../petals/content/data/yaml
 	bloomfx.dev/petals/content/code/syntax/chroma => ../petals/content/code/syntax/chroma
 	bloomfx.dev/petals/content/code/syntax/crayon => ../petals/content/code/syntax/crayon
 	bloomfx.dev/petals/content/code/syntax/glint => ../petals/content/code/syntax/glint
+	bloomfx.dev/petals/content/data/yaml => ../petals/content/data/yaml
 )
 
 require (
 	bloomfx.dev/bloom v0.0.0-alpha.20
 	bloomfx.dev/petals v0.0.0-alpha.20
-	bloomfx.dev/petals/content/data/yaml v0.0.0-alpha.20
 	bloomfx.dev/petals/content/code/syntax/chroma v0.0.0-alpha.20
 	bloomfx.dev/petals/content/code/syntax/crayon v0.0.0-alpha.20
 	bloomfx.dev/petals/content/code/syntax/glint v0.0.0-alpha.20
+	bloomfx.dev/petals/content/data/yaml v0.0.0-alpha.20
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1
@@ -59,4 +59,6 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
+	samouly.fun/crayon v0.0.0-20261229004819-cd4ccd76e3d2 // indirect
+	tuios.dev/glint v0.0.0-20261231100508-40cf77973049 // indirect
 )
