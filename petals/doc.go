@@ -35,6 +35,8 @@
 //     rail, grouped by day.
 //   - [bloomfx.dev/petals/overlay] holds what goes over the rest of
 //     a program: popovers, hover cards, and dialogs that ask a question.
+//   - [bloomfx.dev/petals/overlay/tour] leads the user through a program, and
+//     shows what's new in it.
 //   - [bloomfx.dev/petals/feedback] shows status and progress, for example
 //     whether an action can run or how many downloads are going, and has
 //     badges, tags and avatars.

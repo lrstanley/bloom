@@ -54,6 +54,7 @@ import (
 	"bloomfx.dev/petals/nav/accordion"
 	"bloomfx.dev/petals/nav/menu"
 	"bloomfx.dev/petals/overlay"
+	"bloomfx.dev/petals/overlay/tour"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -728,6 +729,11 @@ func TestRootPetalsFollowTheTheme(t *testing.T) {
 			p := overlay.NewPopover()
 			p.Open()
 			return func() string { return root.Render(40, 6, p.Attach(bloom.Text("Filter"), bloom.Text("by name"))) }
+		},
+		"tour": func(root *bloom.Root) func() string {
+			tr := tour.New(tour.Step{Title: "Welcome"})
+			tr.Start()
+			return func() string { return root.Render(60, 12, tr.Attach(bloom.Text("page"))) }
 		},
 		"dialog layer": func(root *bloom.Root) func() string {
 			d := overlay.NewDialog(root, "Quit?").Text("Nothing is lost.")

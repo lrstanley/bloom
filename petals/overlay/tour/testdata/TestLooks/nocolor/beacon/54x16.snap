@@ -1,0 +1,16 @@
+\x1b[2m Mail                                      ◉ Compose  \x1b[m
+\x1b[1m┏━ Folders ━━━━━━┓\x1b[22;2m╭──────────╮╭─ Message ──────────◉─╮\x1b[m
+\x1b[1m┃\x1b[m Inbox     12   \x1b[1m┃\x1b[22;2m│ Ana      ││ Hi all,              │\x1b[m
+\x1b[1m┃\x1b[m Drafts     2   \x1b[1m┃\x1b[22;2m│ Release  ││                      │\x1b[m
+\x1b[1m┃\x1b[m Sent           \x1b[1m┃\x1b[22;2m│ notes    ││ the notes for 0.9    │\x1b[m
+\x1b[1m┃\x1b[m Archive        \x1b[1m┃\x1b[22;2m│\x1b[m╭───────────────────── Later esc ─╮
+\x1b[1m┃\x1b[m                \x1b[1m┃\x1b[22;2m│\x1b[m│ \x1b[1mFolders live here\x1b[m               │
+\x1b[1m┃\x1b[m                \x1b[1m┃\x1b[m◀│ Press g then a letter to jump.  │
+\x1b[1m┃\x1b[m                \x1b[1m┃\x1b[22;2m│\x1b[m│                                 │
+\x1b[1m┃\x1b[m                \x1b[1m┃\x1b[22;2m│\x1b[m│                  \x1b[1;3;7m Got it \x1b[22menter\x1b[1m \x1b[m │
+\x1b[1m┃\x1b[m                \x1b[1m┃\x1b[22;2m│\x1b[m╰─────────────────────────────────╯
+\x1b[1m┃\x1b[m                \x1b[1m┃\x1b[22;2m│          ││                      │\x1b[m
+\x1b[1m┃\x1b[m                \x1b[1m┃\x1b[22;2m│          ││                      │\x1b[m
+\x1b[1m┃\x1b[m                \x1b[1m┃\x1b[22;2m│          ││                      │\x1b[m
+\x1b[1m┗━━━━━━━━━━━━━━━━┛\x1b[22;2m╰──────────╯╰──────────────────────╯\x1b[m
+\x1b[2m c compose   g go to   ? tour                         \x1b[m

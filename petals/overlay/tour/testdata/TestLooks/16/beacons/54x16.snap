@@ -1,0 +1,16 @@
+\x1b[1m Mail\x1b[m                                      \x1b[34m◉\x1b[m \x1b[34mCompose\x1b[m  
+\x1b[90m╭─\x1b[39;1m Folders \x1b[90;22m────\x1b[34m◉\x1b[90m─╮╭──────────╮╭─\x1b[39;1m Message \x1b[90;22m──────────\x1b[34m◉\x1b[90m─╮\x1b[m
+\x1b[90m│\x1b[m Inbox     12   \x1b[90m││\x1b[m Ana      \x1b[90m││\x1b[m Hi all,              \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m Drafts     2   \x1b[90m││\x1b[m Release  \x1b[90m││\x1b[m                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m Sent           \x1b[90m││\x1b[m notes    \x1b[90m││\x1b[m the notes for 0.9    \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m Archive        \x1b[90m││\x1b[m Ben      \x1b[90m││\x1b[m are ready to read.   \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[90m││\x1b[m Lunch on \x1b[90m││\x1b[m Please look over     \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[90m││\x1b[m Friday?  \x1b[90m││\x1b[m them today.          \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[90m││\x1b[m Cleo     \x1b[90m││\x1b[m                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[90m││\x1b[m Invoice  \x1b[90m││\x1b[m                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[90m││\x1b[m 2041     \x1b[90m││\x1b[m                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[90m││\x1b[m          \x1b[90m││\x1b[m                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[90m││\x1b[m          \x1b[90m││\x1b[m                      \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m                \x1b[90m││\x1b[m          \x1b[90m││\x1b[m                      \x1b[90m│\x1b[m
+\x1b[90m╰────────────────╯╰──────────╯╰──────────────────────╯\x1b[m
+\x1b[2m c compose   g go to   ? tour\x1b[m                         

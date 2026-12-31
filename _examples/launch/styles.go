@@ -23,7 +23,6 @@ type styles struct {
 	label   lipgloss.Style
 	big     lipgloss.Style
 	success lipgloss.Style
-	tour    lipgloss.Style
 	status  lipgloss.Style // the state, beside the key hints
 }
 
@@ -39,9 +38,6 @@ func newStyles(t *style.Theme) styles {
 		label:   t.Muted(),
 		big:     t.Heading(),
 		success: t.ToneText(style.Success),
-		// The tour's note is a box in the primary tone, with a heavier line
-		// than the cards have.
-		tour:   t.Box(style.Focus).Border(lipgloss.ThickBorder()).Padding(0, 2),
-		status: t.Muted(),
+		status:  t.Muted(),
 	}
 }

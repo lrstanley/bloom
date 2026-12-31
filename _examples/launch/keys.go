@@ -7,16 +7,17 @@ package main
 import "bloomfx.dev/bloom/key"
 
 // keys are the app's own bindings, which go on the outermost node, so they
-// work wherever the focus is. The bindings of the form, the tour and the
-// numbers are in those components' files.
+// work wherever the focus is. The bindings of the form and the numbers
+// are in those components' files, and the tour has its own.
 type keys struct {
-	Quit key.Binding
+	Quit, Tour key.Binding
 }
 
 func defaultKeys() keys {
 	return keys{
 		// ctrl+c quits even while typing in the input.
 		Quit: key.New("app.quit", "quit", "ctrl+c").WithPriority().WithSecondary(), // expected, so short help omits it
+		Tour: key.New("app.tour", "tour", "ctrl+t").WithWeight(1),
 	}
 }
 

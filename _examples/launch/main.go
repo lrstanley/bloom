@@ -16,8 +16,8 @@
 // typing goes to it.
 //
 // Keys: tab and shift+tab move focus, typing edits the input, enter deploys,
-// ctrl+t steps the tour, ctrl+p pauses the numbers, ctrl+r starts over, esc
-// ends the tour, ctrl+c quits.
+// ctrl+t starts the tour, enter and the arrows step it, esc ends it, ctrl+p
+// pauses the numbers, ctrl+r starts over, ctrl+c quits.
 package main
 
 import (
@@ -32,6 +32,7 @@ import (
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/petals/help"
+	"bloomfx.dev/petals/overlay/tour"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
@@ -50,8 +51,9 @@ type model struct {
 
 	stats stats
 	form  form
-	tour  tour
-	bar   *help.Bar // the key hints, made from the bindings
+	tour  *tour.Tour
+	text  anim.Value // what the tour says, as it decodes
+	bar   *help.Bar  // the key hints, made from the bindings
 
 	focus bloom.Focus
 }
@@ -83,12 +85,8 @@ func newModel() *model {
 		badge: effect(700 * time.Millisecond),
 	}
 	m.form.in, m.form.button = m.form.newConfirm(), m.form.newButton()
-	m.tour = tour{
-		st:       m.st,
-		keys:     defaultTourKeys(),
-		presence: anim.NewPresence(anim.Duration(250 * time.Millisecond)),
-		text:     effect(800 * time.Millisecond),
-	}
+	m.text = effect(800 * time.Millisecond)
+	m.tour = newTour(&m.text).Focus(&m.focus)
 	m.bar = help.NewBar(m.ui).Annotate(m.annotate)
 	m.focus.Set(inputConfirm)
 	return m
@@ -125,8 +123,10 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmds = append(cmds, anim.Update(msg,
 		&m.stats.shimmer, &m.stats.roll,
 		&m.form.shake, &m.form.burst, &m.form.badge,
-		&m.tour.presence, &m.tour.text,
+		&m.text,
 	))
+	toured, _ := m.tour.Update(msg, m.ui.Frame())
+	cmds = append(cmds, toured)
 	return m, tea.Batch(cmds...)
 }
 
@@ -134,13 +134,12 @@ func (m *model) View() tea.View {
 	return m.ui.View(m.layout())
 }
 
-// handlers returns the app's bindings, for the outermost node. The tour's are
-// there too, because the tour's layer isn't in the frame while the tour is
-// off.
+// handlers returns the app's bindings, for the outermost node.
 func (m *model) handlers() []key.Handler {
-	return append([]key.Handler{
+	return []key.Handler{
 		key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }),
-	}, m.tour.handlers()...)
+		key.Do(m.keys.Tour, m.tour.Start),
+	}
 }
 
 // layout places the header, the cards, the form and the key hints, with the
@@ -157,7 +156,7 @@ func (m *model) layout() bloom.Child {
 	if m.stats.paused {
 		paused = " (paused)"
 	}
-	state := fmt.Sprintf("updates: %d%s · tour: %d", m.stats.updates, paused, m.tour.step)
+	state := fmt.Sprintf("updates: %d%s · tour: %d", m.stats.updates, paused, m.tour.Index()+1)
 
 	base := bloom.Child(bloom.Column(
 		header,
@@ -177,7 +176,7 @@ func (m *model) layout() bloom.Child {
 			base = bloom.Transition(m.form.burst.Float(), base, burst)
 		}
 	}
-	return bloom.Overlay(base, m.tour.Layer(m.ui.Frame())).Keys(m.handlers()...)
+	return bloom.Overlay(m.tour.Attach(base)).Keys(m.handlers()...)
 }
 
 func main() {

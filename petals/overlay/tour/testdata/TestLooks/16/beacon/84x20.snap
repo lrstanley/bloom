@@ -1,0 +1,20 @@
+\x1b[2m Mail                                                                    \x1b[34m◉\x1b[39m \x1b[34mCompose\x1b[39m  \x1b[m
+\x1b[34m┏━\x1b[39;1m Folders \x1b[34;22m━━━━━━┓\x1b[90;2m╭───────────────────────────────╮╭─\x1b[39m Message \x1b[90m───────────────────\x1b[34m◉\x1b[90m─╮\x1b[m
+\x1b[34m┃\x1b[m Inbox     12   \x1b[34m┃\x1b[90;2m│\x1b[39m Ana    Release notes          \x1b[90m││\x1b[39m Hi all,                       \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m Drafts     2   \x1b[34m┃\x1b[90;2m│\x1b[39m Ben    Lunch on Friday?       \x1b[90m││\x1b[39m                               \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m Sent           \x1b[34m┃\x1b[90;2m│\x1b[39m Cleo   Invoice 2041           \x1b[90m││\x1b[39m the notes for 0.9 are ready   \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m Archive        \x1b[34m┃\x1b[90;2m│\x1b[39m                               \x1b[90m││\x1b[39m to read. Please look over     \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[39m                               \x1b[90m││\x1b[39m them today.                   \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[34;22m╭────────────────────────────────\x1b[m Later esc \x1b[34m─╮\x1b[39;2m                  \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[34;22m│\x1b[m \x1b[1mFolders live here\x1b[m                          \x1b[34m│\x1b[39;2m                  \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃◀│\x1b[m Press g then a letter to jump.             \x1b[34m│\x1b[39;2m                  \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[34;22m│\x1b[m                                            \x1b[34m│\x1b[39;2m                  \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[34;22m│\x1b[m                             \x1b[34;1;3;7m Got it \x1b[22menter\x1b[1m \x1b[m \x1b[34m│\x1b[39;2m                  \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[34;22m╰────────────────────────────────────────────╯\x1b[39;2m                  \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[39m                               \x1b[90m││\x1b[39m                               \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[39m                               \x1b[90m││\x1b[39m                               \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[39m                               \x1b[90m││\x1b[39m                               \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[39m                               \x1b[90m││\x1b[39m                               \x1b[90m│\x1b[m
+\x1b[34m┃\x1b[m                \x1b[34m┃\x1b[90;2m│\x1b[39m                               \x1b[90m││\x1b[39m                               \x1b[90m│\x1b[m
+\x1b[34m┗━━━━━━━━━━━━━━━━┛\x1b[90;2m╰───────────────────────────────╯╰───────────────────────────────╯\x1b[m
+\x1b[2m c compose   g go to   ? tour                                                       \x1b[m

@@ -74,9 +74,9 @@ func TestShowcase(t *testing.T) {
 
 	// The tour spotlights each part in turn.
 	h.Key("?").Wait("Click one to switch").Sleep(demo.Hold(1600 * time.Millisecond))
-	h.Key("?").Wait("Double click to zoom").Sleep(demo.Hold(1600 * time.Millisecond))
-	h.Key("?").Wait("lowest priority first").Sleep(demo.Hold(1600 * time.Millisecond))
-	h.Key("esc").WaitNot("lowest priority first").Sleep(demo.Hold(300 * time.Millisecond))
+	h.Key("enter").Wait("2 / 3").Sleep(demo.Hold(1600 * time.Millisecond))
+	h.Key("enter").Wait("3 / 3").Sleep(demo.Hold(1600 * time.Millisecond))
+	h.Key("esc").WaitNot("3 / 3").Sleep(demo.Hold(300 * time.Millisecond))
 	pick(h, "Kanagawa Wave")
 
 	// Narrowing the terminal collapses the palette, then the sidebar.

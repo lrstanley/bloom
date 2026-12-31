@@ -1,0 +1,10 @@
+\x1b[2m Mail                Compose  \x1b[m
+\x1b[1m┏━ Folders ━━━━━━┓\x1b[22;2m╭──────────╮\x1b[m
+╭─\x1b[1;3m ✦ What's new …\x1b[m─ Skip esc ─╮
+│ \x1b[1mFolders count\x1b[m              │
+│ \x1b[3m•\x1b[m Each shows how many      │
+│   messages are unread.     │
+│ \x1b[3m•\x1b[m Spam doesn't.            │
+│                            │
+│               \x1b[1;3;7m Next \x1b[22menter\x1b[1m \x1b[m │
+╰────────────────────────────╯

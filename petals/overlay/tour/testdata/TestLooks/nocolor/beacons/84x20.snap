@@ -1,0 +1,20 @@
+\x1b[1m Mail\x1b[m                                                                    \x1b[1m◉\x1b[m \x1b[1mCompose\x1b[m  
+╭─\x1b[1m Folders \x1b[m────\x1b[1m◉\x1b[m─╮╭───────────────────────────────╮╭─\x1b[1m Message \x1b[m───────────────────\x1b[1m◉\x1b[m─╮
+│ Inbox     12   ││ Ana    Release notes          ││ Hi all,                       │
+│ Drafts     2   ││ Ben    Lunch on Friday?       ││                               │
+│ Sent           ││ Cleo   Invoice 2041           ││ the notes for 0.9 are ready   │
+│ Archive        ││                               ││ to read. Please look over     │
+│                ││                               ││ them today.                   │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+│                ││                               ││                               │
+╰────────────────╯╰───────────────────────────────╯╰───────────────────────────────╯
+\x1b[2m c compose   g go to   ? tour\x1b[m                                                       

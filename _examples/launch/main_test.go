@@ -80,10 +80,10 @@ func TestLaunch(t *testing.T) {
 
 	// The tour spotlights each card in turn and decodes what it says.
 	h.Key("ctrl+t").Wait("Traffic").Wait("tour: 1").Sleep(demo.Hold(1200 * time.Millisecond))
-	h.Key("ctrl+t").Wait("Latency").Wait("tour: 2").Sleep(1200 * time.Millisecond)
+	h.Key("enter").Wait("How long the slowest").Wait("tour: 2").Sleep(1200 * time.Millisecond)
 	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("tour"))
-	h.Key("ctrl+t").Wait("Failed requests").Sleep(demo.Hold(1200 * time.Millisecond))
-	h.Key("ctrl+t").WaitNot("Failed requests").Wait("tour: 0").Sleep(demo.Hold(300 * time.Millisecond))
+	h.Key("enter").Wait("Failed requests").Sleep(demo.Hold(1200 * time.Millisecond))
+	h.Key("enter").WaitNot("Failed requests").Wait("tour: 0").Sleep(demo.Hold(300 * time.Millisecond))
 
 	// A wrong confirmation shakes the input.
 	h.Type("paymets", reel.Delay(30*time.Millisecond)).Wait("paymets")

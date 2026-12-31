@@ -1,0 +1,20 @@
+\x1b[2m Mail                                                                      Compose  \x1b[m
+\x1b[2m╭─ Folders ──────╮╭───────────────────────────────╮╭─ Message ─────────────────────╮\x1b[m
+\x1b[2m│ Inbox     12   ││ Ana    Release notes          ││ Hi all,                       │\x1b[m
+\x1b[2m│ Drafts     2   ││ Ben    Lunch on Friday?       ││                               │\x1b[m
+\x1b[2m│ Sent           ││ Cleo   Invoice 2041           ││ the notes for 0.9 are ready   │\x1b[m
+\x1b[2m│ Archive        ││                               ││ to read. Please look over     │\x1b[m
+\x1b[2m│                ││\x1b[m╭─\x1b[2m 1 / 4 \x1b[m───────────────────────── Skip esc ─╮\x1b[2m                  │\x1b[m
+\x1b[2m│                ││\x1b[m│ \x1b[1mWelcome to Mail\x1b[m                            │\x1b[2m                  │\x1b[m
+\x1b[2m│                ││\x1b[m│ A quick look around. It takes less than a  │\x1b[2m                  │\x1b[m
+\x1b[2m│                ││\x1b[m│ minute.                                    │\x1b[2m                  │\x1b[m
+\x1b[2m│                ││\x1b[m│                                            │\x1b[2m                  │\x1b[m
+\x1b[2m│                ││\x1b[m│                 \x1b[1m? \x1b[22;2;3m○ ○ ○ \x1b[m      \x1b[1;3;7m Next \x1b[22menter\x1b[1m \x1b[m │\x1b[2m                  │\x1b[m
+\x1b[2m│                ││\x1b[m╰────────────────────────────────────────────╯\x1b[2m                  │\x1b[m
+\x1b[2m│                ││                               ││                               │\x1b[m
+\x1b[2m│                ││                               ││                               │\x1b[m
+\x1b[2m│                ││                               ││                               │\x1b[m
+\x1b[2m│                ││                               ││                               │\x1b[m
+\x1b[2m│                ││                               ││                               │\x1b[m
+\x1b[2m╰────────────────╯╰───────────────────────────────╯╰───────────────────────────────╯\x1b[m
+\x1b[2m c compose   g go to   ? tour                                                       \x1b[m

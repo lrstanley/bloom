@@ -9,14 +9,15 @@ import "bloomfx.dev/bloom/key"
 // keys are the example's own bindings, which go on the outermost node, so
 // they work wherever the pointer is.
 type keys struct {
-	NextTint, PrevTint, Quit key.Binding
+	NextTint, PrevTint, Tour, Quit key.Binding
 }
 
 func defaultKeys() keys {
 	return keys{
 		NextTint: key.New("app.next-tint", "tint", "t"),
 		PrevTint: key.New("app.prev-tint", "previous tint", "T").WithSecondary(), // implied by t, so short help omits it
-		Quit:     key.New("app.quit", "quit", "q", "ctrl+c").WithWeight(1),
+		Tour:     key.New("app.tour", "tour", "?"),
+		Quit:     key.New("app.quit", "quit", "q", "ctrl+c").WithWeight(1).WithPriority(), // during the tour too
 	}
 }
 

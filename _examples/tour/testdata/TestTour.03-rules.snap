@@ -1,0 +1,26 @@
+ Mail  Rules                                                                                Compose  c  
+──────━━━━━━━                                                                                           
+┏━ Rules ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃▎ Invoices  move to Archive                                                                           ┃
+┃  Newsletters  mark as read                                                                           ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                                                                                                      ┃
+┃                            ╭─ 4 / 5 ───────────────────────── Skip esc ─╮                            ┃
+┃                            │ Rules tidy up                              │                            ┃
+┃                            │ They run on each message as it arrives, in │                            ┃
+┃                            │ this order.                                │                            ┃
+┃                            │                                            │                            ┃
+┃                            │  Back left     ○ ○ ○ ? ○      Next  enter  │                            ┃
+┃                            ╰────────────────────────────────────────────╯                            ┃
+┃                                                                                                      ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ press ? for a tour · enter press · tab next                                                            

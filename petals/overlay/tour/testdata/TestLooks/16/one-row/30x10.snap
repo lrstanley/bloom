@@ -1,0 +1,10 @@
+\x1b[2m Mail               \x1b[34;22m┃Compose┃\x1b[39;2m \x1b[m
+\x1b[90;2m╭─\x1b[39m Folders \x1b[90m──────╮╭─\x1b[34;22m┗━━━▲━━━┛\x1b[90;2m╮\x1b[m
+\x1b[34m╭─\x1b[39;2m 4 / 4 \x1b[34;22m────────────────────╮\x1b[m
+\x1b[34m│\x1b[m \x1b[1mWrite a message\x1b[m            \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m Press c from anywhere.     \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                            \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  Back left    \x1b[34;1;3;7m Done \x1b[22menter\x1b[1m \x1b[m \x1b[34m│\x1b[m
+\x1b[34m╰────────────────────────────╯\x1b[m
+\x1b[90;2m╰────────────────╯╰──────────╯\x1b[m
+\x1b[2m c compose   g go to   ? tour \x1b[m

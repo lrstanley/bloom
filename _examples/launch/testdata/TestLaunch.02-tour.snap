@@ -1,28 +1,28 @@
 ◆ deploy · production                                                                        STAGED 
                                                                                                     
-╭──────────────────────────────╮  ╭──────────────────────────────╮  ╭──────────────────────────────╮
-│  Requests                    │  │  p95 latency                 │  │  Errors                      │
-│                              │  │                              │  │                              │
-│  1,069                       │  │  157                         │  │  8                           │
-│  per minute                  │  │  milliseconds                │  │  per hour                    │
-╰──────────────────────────────╯  ╰──────────────────────────────╯  ╰──────────────────────────────╯
-                                                                                                    
-Deploy payments to production                                                                       
-Type the service name to confirm.                                                                   
-                                                                                                    
- payments                                                                                    deploy 
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+╭──────────────────────────────╮  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓  ╭──────────────────────────────╮
+│  Requests                    │  ┃  p95 latency                 ┃  │  Errors                      │
+│                              │  ┃                              ┃  │                              │
+│  1,069                       │  ┃  157                         ┃  │  8                           │
+│  per minute                  │  ┃  milliseconds                ┃  │  per hour                    │
+╰──────────────────────────────╯  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  ╰──────────────────────────────╯
+                                                 ▲                                                  
+Deploy payments to producti╭─ 2 / 3 ───────────────────────── Skip esc ─╮                           
+Type the service name to co│ Latency                                    │                           
+                           │ How long the slowest 5% of requests take.  │                           
+ payments                  │                                            │                    deploy 
+                           │  Back left       ○ ? ○        Next  enter  │                           
+                           ╰────────────────────────────────────────────╯                           
                                                                                                     
                                                                                                     
                                                                                                     
                                                                                                     
                                                                                                     
-                          ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                           
-                          ┃  Latency                                    ┃                           
-                          ┃  How long the slowest 5% of requests take.  ┃                           
-                          ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                           
                                                                                                     
-enter deploy · ctrl+r reset · ctrl+t tour · esc end tour · ctrl+p pause         updates: 1 · tour: 2
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+enter press                                                                     updates: 1 · tour: 2

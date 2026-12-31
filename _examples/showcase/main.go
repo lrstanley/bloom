@@ -10,11 +10,11 @@
 // width. As the terminal narrows, panes collapse by priority. A tour
 // spotlights each part of the screen in turn.
 //
-// Keys: t and T cycle the tints, ? steps the tour, esc ends it, and q or
-// ctrl+c quits. Everything else is done with the mouse. Each key is a
-// bloom/key binding with an ID. The app's are in keys.go, and the tour's are
-// in tour.go. The styles are made in styles.go, from a bloom/style theme of
-// each tint.
+// Keys: t and T cycle the tints, ? starts the tour, enter and the arrows step
+// it, esc ends it, and q or ctrl+c quits. Everything else is done with the
+// mouse. Each key is a bloom/key binding with an ID. The app's are in keys.go,
+// and the tour has its own. The styles are made in styles.go, from a
+// bloom/style theme of each tint.
 package main
 
 import (
@@ -31,6 +31,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/help"
+	"bloomfx.dev/petals/overlay/tour"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
@@ -80,7 +81,7 @@ type model struct {
 	activity activity
 	services serviceList
 	toast    toast
-	tour     tour
+	tour     *tour.Tour
 }
 
 func newModel() *model {
@@ -104,10 +105,7 @@ func newModel() *model {
 	m.activity = activity{st: m.st, bars: anim.NewLoop(6 * time.Second)}
 	m.services = serviceList{st: m.st}
 	m.toast = toast{st: m.st, shown: anim.NewPresence(anim.Spring(9, 0.6)), text: effect(700 * time.Millisecond)}
-	m.tour = tour{
-		st: m.st, keys: defaultTourKeys(),
-		shown: anim.NewPresence(anim.Duration(250 * time.Millisecond)), text: effect(800 * time.Millisecond),
-	}
+	m.tour = newTour()
 	// The bar makes its hints from the bindings, in the colors of the tint in
 	// use.
 	m.bar = help.NewBar(m.ui)
@@ -119,14 +117,16 @@ func (m *model) Init() tea.Cmd {
 }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	return m, tea.Batch(m.ui.Update(msg), m.updateComponents(msg), anim.Update(msg, &m.wave))
+	cmd := tea.Batch(m.ui.Update(msg), m.updateComponents(msg), anim.Update(msg, &m.wave))
+	toured, _ := m.tour.Update(msg, m.ui.Frame())
+	return m, tea.Batch(cmd, toured)
 }
 
 // updateComponents gives msg to each component. The message may advance a
 // component's animations, or be a themeMsg with new styles for it.
 func (m *model) updateComponents(msg tea.Msg) tea.Cmd {
 	m.services.Update(msg)
-	return tea.Batch(m.activity.Update(msg), m.toast.Update(msg), m.tour.Update(msg))
+	return tea.Batch(m.activity.Update(msg), m.toast.Update(msg))
 }
 
 func (m *model) View() tea.View {
@@ -136,14 +136,14 @@ func (m *model) View() tea.View {
 	return v
 }
 
-// handlers returns the bindings for the outermost node, which are the app's
-// and the tour's.
+// handlers returns the app's bindings, for the outermost node.
 func (m *model) handlers() []key.Handler {
-	hs := append([]key.Handler{
+	return []key.Handler{
 		key.Do(m.keys.NextTint, func() tea.Cmd { return m.switchTint(m.tint + 1) }),
 		key.Do(m.keys.PrevTint, func() tea.Cmd { return m.switchTint(m.tint - 1) }),
-	}, m.tour.handlers()...)
-	return append(hs, key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }))
+		key.Do(m.keys.Tour, m.tour.Start),
+		key.Do(m.keys.Quit, func() tea.Cmd { return tea.Quit }),
+	}
 }
 
 // switchTint changes to tint i, wrapping around at either end, and waves the
@@ -205,11 +205,11 @@ func (m *model) layout() bloom.Child {
 			bloom.Fill(bloom.Text(" · drag a title to move a pane · double click it to zoom").Style(m.st.muted).Truncate()),
 		)),
 	))
-	layers := []bloom.LayerNode{m.toast.Layer(), m.tour.Layer(m.ui.Frame())}
+	layers := []bloom.LayerNode{m.toast.Layer()}
 	if !m.dragging.IsZero() {
 		layers = append([]bloom.LayerNode{m.dragLayer()}, layers...)
 	}
-	return bloom.Overlay(screen, layers...).Keys(m.handlers()...)
+	return bloom.Overlay(m.tour.Attach(bloom.Overlay(screen, layers...))).Keys(m.handlers()...)
 }
 
 func main() {

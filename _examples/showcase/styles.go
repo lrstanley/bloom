@@ -44,7 +44,6 @@ type styles struct {
 	highlight lipgloss.Style
 	current   lipgloss.Style // the current tint's name, on its selected row
 	toast     lipgloss.Style
-	tour      lipgloss.Style
 	status    [3]lipgloss.Style // indexed by a service's status
 	shadow    color.Color
 	bars      chart.Ramp          // the activity bars' gradient
@@ -63,7 +62,7 @@ var dotTones = []style.Tone{style.Danger, style.Warning, style.Success, style.In
 // all holds the themes of every tint. The dots beside a tint's name are drawn
 // with that tint's theme.
 func newStyles(tn *tint.Tint, t *style.Theme, all []*style.Theme) styles {
-	raised := t.On(style.Raised) // for drawing on the toast and the tour's note
+	raised := t.On(style.Raised) // for drawing on the toast
 	// Text on the selected row takes its styles from the row's own scope, so
 	// that it is readable there.
 	onRow := t.On(style.SelectedRow)
@@ -104,7 +103,6 @@ func newStyles(tn *tint.Tint, t *style.Theme, all []*style.Theme) styles {
 		highlight: t.ToneText(style.Primary).Bold(true),
 		current:   onRow.ToneText(style.Primary).Bold(true),
 		toast:     raised.Frame(style.Primary, style.Idle).Padding(0, 2),
-		tour:      raised.Frame(style.Info, style.Idle).Padding(0, 2),
 		status:    [3]lipgloss.Style{t.ToneText(style.Success), t.ToneText(style.Warning), t.ToneText(style.Danger)},
 		// The shadow under a dragged pane is the color of an inset, which is
 		// a step darker than the background.
