@@ -193,7 +193,8 @@ func RightClickAt(fn func(e Event) tea.Cmd) Handler { return Handler{kind: KindR
 func MiddleClick(fn func() tea.Cmd) Handler { return simple(KindMiddleClick, fn) }
 
 // DoubleClick runs fn on the second of two left clicks on the node in quick
-// succession. The node's [Click] handlers still run for both clicks.
+// succession and in the same place, give or take a column. The node's [Click]
+// handlers still run for both clicks.
 func DoubleClick(fn func() tea.Cmd) Handler { return simple(KindDoubleClick, fn) }
 
 // Press runs fn when the node is clicked with the left button, like [Click],

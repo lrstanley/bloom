@@ -108,6 +108,7 @@ type mouse struct {
 	dragStart   image.Point
 	lastClick   nodeKey // the node clicked last, if it has a double click handler
 	lastClickAt time.Time
+	lastClickP  image.Point // where on screen it was clicked
 
 	// clicks counts the quick presses in a row on a selectable node, so that
 	// a double click selects a word and a triple click a line. selKey is the
@@ -347,12 +348,12 @@ func (r *Root) release(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Point
 		return cmds
 	}
 	now := r.now()
-	if s.lastClick == pr.double && now.Sub(s.lastClickAt) <= doubleClick {
+	if s.lastClick == pr.double && now.Sub(s.lastClickAt) <= doubleClick && textsel.Near(s.lastClickP, p, clickSlop) {
 		// A third click starts the next double click.
 		s.lastClick = nodeKey{}
 		return f.offer(cmds, from, kindsOf(on.KindDoubleClick), msg, p, true)
 	}
-	s.lastClick, s.lastClickAt = pr.double, now
+	s.lastClick, s.lastClickAt, s.lastClickP = pr.double, now, p
 	return cmds
 }
 

@@ -62,7 +62,7 @@ slots to boxes, rows, columns, layers, lists, and viewports.
 | --- | --- |
 | `on.Click(fn)` | a left click: the button goes down and comes up over the node |
 | `on.RightClick(fn)`, `on.MiddleClick(fn)` | a click with those buttons |
-| `on.DoubleClick(fn)` | the second of two clicks within 400ms; both clicks still run `Click` |
+| `on.DoubleClick(fn)` | the second of two clicks in the same place, give or take a column, within 400ms; both clicks still run `Click` |
 | `on.Press(fn)` | a left click, or <kbd>enter</kbd> or <kbd>space</kbd> while the node has [focus](/input/focus#press-buttons-with-the-keyboard), through `m.ui.Update` |
 | `on.ClickAt(fn)`, `on.RightClickAt(fn)` | a left or right click, with where the button came up |
 | `on.Scroll(fn)` | the wheel, as `dx, dy` steps |

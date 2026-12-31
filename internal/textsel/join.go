@@ -112,8 +112,12 @@ type Clicks struct {
 // it. The press must be on the same row, within slop columns and within d of
 // the last press. A triple click cannot be continued.
 func (c *Clicks) Next(p image.Point, now time.Time, slop int, d time.Duration) bool {
-	return c.ok && c.at.Y == p.Y && abs(c.at.X-p.X) <= slop && c.unit < UnitLine && now.Sub(c.time) <= d
+	return c.ok && Near(c.at, p, slop) && c.unit < UnitLine && now.Sub(c.time) <= d
 }
+
+// Near reports whether two clicks, at a and b, are close enough together to be
+// a double click: on the same row, and within slop columns.
+func Near(a, b image.Point, slop int) bool { return a.Y == b.Y && abs(a.X-b.X) <= slop }
 
 // Press records a press at p at time now, and returns the unit it selects.
 // next is whether the press continues the last one, as [Clicks.Next]

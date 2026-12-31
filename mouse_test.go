@@ -320,9 +320,11 @@ func TestDoubleClick(t *testing.T) {
 	var l log
 	now := time.Unix(0, 0)
 	r := New(WithClock(func() time.Time { return now }))
-	r.Render(10, 3, Column(
+	r.Render(10, 5, Column(
 		Text("a").On(on.Click(l.add("click")), on.DoubleClick(l.add("double"))),
 		Text("b").On(on.DoubleClick(l.add("b double"))),
+		Space(),
+		Text("one two\nthree").On(on.DoubleClick(l.add("c double"))),
 	))
 
 	r.ClickAt(0, 0)
@@ -345,6 +347,15 @@ func TestDoubleClick(t *testing.T) {
 	r.ClickAt(0, 2) // below both
 	r.ClickAt(0, 1)
 	expect(t, &l, "click")
+
+	// Neither are clicks in two places of one node, such as on two words. The
+	// second can start a double click where it is.
+	r.ClickAt(0, 3)
+	r.ClickAt(4, 3)
+	r.ClickAt(4, 4)
+	expect(t, &l)
+	r.ClickAt(3, 4)
+	expect(t, &l, "c double")
 }
 
 func TestHover(t *testing.T) {
