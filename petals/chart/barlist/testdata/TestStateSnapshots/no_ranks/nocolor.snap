@@ -1,0 +1,9 @@
+\x1b[1m▎\x1b[22;7m /api/v2/orders             ████████████████\x1b[1m    18,420\x1b[22m \x1b[m
+  /api/v2/search             ███████████▎    \x1b[1m    12,904\x1b[m 
+  /api/v2/users/{id}/sessi…  ████████▎       \x1b[1m   ✗ 9,511\x1b[m 
+  /healthz                   █████▍          \x1b[1m     6,240\x1b[m 
+  /api/v2/carts              ██▊             \x1b[1m     3,120\x1b[m 
+  /login                     ▎               \x1b[1m     ! 220\x1b[m 
+  /robots.txt                ▏               \x1b[1m         3\x1b[m 
+  /metrics                                   \x1b[1m         0\x1b[m 
+                                                        

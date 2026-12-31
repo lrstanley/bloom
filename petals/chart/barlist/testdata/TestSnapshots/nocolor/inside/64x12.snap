@@ -1,0 +1,12 @@
+  \x1b[2m1  \x1b[22;7m /api/v2/orders                                 \x1b[27;1m    18,420\x1b[m 
+\x1b[1m›\x1b[m \x1b[2m2  \x1b[22;7m /api/v2/search                  \x1b[m▋\x1b[1m                  12,904\x1b[m 
+  \x1b[2m3  \x1b[22;7m /api/v2/users/{id}/sessi\x1b[mons                    \x1b[1m   ✗ 9,511\x1b[m 
+  \x1b[2m4  \x1b[22;7m /healthz       \x1b[m▎                               \x1b[1m     6,240\x1b[m 
+  \x1b[2m5  \x1b[22;7m /api/v2\x1b[m/carts                                  \x1b[1m     3,120\x1b[m 
+  \x1b[2m6  \x1b[m▋/login                                         \x1b[1m     ! 220\x1b[m 
+  \x1b[1mShow all 8 ▾\x1b[m                                                  
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                

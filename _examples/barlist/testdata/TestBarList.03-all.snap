@@ -1,0 +1,22 @@
+╭─ Requests by route ────────────────────────────────────────────╮╭─ Clients of /api/v2/payments ────────────╮
+│   1  /api/v2/orders               ████████████████████  18,420 ││   crawler    ▏                       36% │
+│   2  /api/v2/search               ██████████████████▍   16,904 ││   partner-api                        26% │
+│   3  /api/v2/users/{id}           ████████████████▉     15,511 ││   android                            18% │
+│   4  /healthz                     █████████████▎        12,240 ││   ios                                12% │
+│   5  /api/v2/carts/{id}/items     ████████████▉         11,820 ││   web                                 7% │
+│   6  /assets/app.js               ██████████▎            9,433 ││  ▍curl                                1% │
+│   7  /api/v2/payments             ████████▉              8,207 ││                                          │
+│   8  /login                       ███████▉               7,310 ││                                          │
+│▎  9  /assets/app.css              ███████▋               6,982 ││                                          │
+│  10  /api/v2/users/{id}/sessions  ████▌                  4,145 ││                                          │
+│  11  /metrics                     ███▏                   2,880 ││                                          │
+│  12  /api/v1/orders               █▎                     1,204 ││                                          │
+│  13  /robots.txt                  ▍                        312 ││                                          │
+│  14  /favicon.ico                 ▏                         97 ││                                          │
+│  Show fewer ▴                                                  ││                                          │
+│                                                                ││                                          │
+│                                                                ││                                          │
+│                                                                ││                                          │
+│                                                                ││                                          │
+╰───────────────────────────────────────────columns · descending─╯╰──────────────────────────────────────────╯
+↑↓ move · enter open · a all · v look · s order · p pause · q quit · tab next                                 

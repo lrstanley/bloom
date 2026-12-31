@@ -84,6 +84,8 @@
 //     a whole, such as a disk, in tiles to zoom into.
 //   - [bloomfx.dev/petals/chart/heatmap] colors the cells of a grid by their
 //     values, or the days of a year as a calendar, with a cursor to open them.
+//   - [bloomfx.dev/petals/chart/barlist] ranks items by a value, with a bar for
+//     each, such as the busiest routes of a server, to open them.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
 //   - [bloomfx.dev/petals/media/minimap] shows all of a long text in a few

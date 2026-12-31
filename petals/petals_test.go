@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/chart"
+	"bloomfx.dev/petals/chart/barlist"
 	"bloomfx.dev/petals/chart/heatmap"
 	"bloomfx.dev/petals/chart/treemap"
 	"bloomfx.dev/petals/collection"
@@ -86,6 +87,7 @@ func looks() map[string]look {
 	services := []string{"api", "web"}
 	share := chart.Slice{Label: "a", Value: 3}
 	sizes := treemap.Item{Text: "all", Children: []treemap.Item{{Text: "a", Value: 3}, {Text: "b", Value: 1}}}
+	route := barlist.Item{Text: "/login", Value: 220}
 	grid := heatmap.NewMatrix(heatmap.Row{Label: "a", Values: []float64{1, 2, 3}})
 	column := func() table.Column[string] {
 		return table.NewColumn("NAME", func(s string) string { return s })
@@ -486,6 +488,12 @@ func looks() map[string]look {
 			func() bloom.Child { return heatmap.New(grid).Look(heatmap.Filled) },
 			func(sc style.Scope) bloom.Child {
 				return heatmap.New(grid).Styles(heatmap.StylesFor(sc, heatmap.Filled))
+			},
+		},
+		"bar list": {
+			func() bloom.Child { return barlist.New(route).Look(barlist.Thin).Tone(style.Info) },
+			func(sc style.Scope) bloom.Child {
+				return barlist.New(route).Styles(barlist.StylesFor(sc, barlist.Thin, style.Info))
 			},
 		},
 		"treemap": {

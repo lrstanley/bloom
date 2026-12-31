@@ -1,0 +1,7 @@
+  \x1b[2m1  \x1b[34;22;7m /api/v2/orders \x1b[39;27;1m  18,420\x1b[m 
+\x1b[34m▎\x1b[39;7m \x1b[2m2  \x1b[34;22m /api/v2/se\x1b[39march \x1b[1m  12,904\x1b[22m \x1b[m
+  \x1b[2m3  \x1b[31;22;7m /api/v2\x1b[m/users/…\x1b[1m   9,511\x1b[m 
+  \x1b[2m4  \x1b[34;22;7m /hea\x1b[mlthz       \x1b[1m   6,240\x1b[m 
+  \x1b[2m5  \x1b[34;22;7m /a\x1b[mpi/v2/carts  \x1b[1m   3,120\x1b[m 
+  \x1b[2m6  \x1b[33;22m▎\x1b[m/login         \x1b[1m     220\x1b[m 
+  \x1b[34mShow all 8 ▾\x1b[m                

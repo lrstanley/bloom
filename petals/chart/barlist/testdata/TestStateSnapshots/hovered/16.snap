@@ -1,0 +1,9 @@
+\x1b[34m▎\x1b[39;7m \x1b[2m1  \x1b[22m/api/v2/orders            \x1b[44m████████████████\x1b[49;1m  18,420\x1b[22m \x1b[m
+  \x1b[2m2  \x1b[m/api/v2/search            \x1b[34m███████████▎    \x1b[39;1m  12,904\x1b[m 
+  \x1b[2;4m3\x1b[22m  /api/v2/users/{id}/sess…  \x1b[31;24m████████▎       \x1b[39;4m   \x1b[1m9,511\x1b[m 
+  \x1b[2m4  \x1b[m/healthz                  \x1b[34m█████▍          \x1b[39;1m   6,240\x1b[m 
+  \x1b[2m5  \x1b[m/api/v2/carts             \x1b[34m██▊             \x1b[39;1m   3,120\x1b[m 
+  \x1b[2m6  \x1b[m/login                    \x1b[33m▎               \x1b[39;1m     220\x1b[m 
+  \x1b[2m7  \x1b[m/robots.txt               \x1b[34m▏               \x1b[39;1m       3\x1b[m 
+  \x1b[2m8  \x1b[m/metrics                  \x1b[34m                \x1b[39;1m       0\x1b[m 
+                                                        
