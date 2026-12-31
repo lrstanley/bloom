@@ -12,7 +12,9 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/scope"
 	"bloomfx.dev/petals/internal/styled"
+	"bloomfx.dev/petals/internal/tall"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -71,12 +73,10 @@ type Dialog struct {
 	require string // what has to be typed into input, or ""
 
 	focus *bloom.Focus
-	seen  bloom.FocusSession // the focus that the body was last scrolled to
 
 	open   bool
 	keep   bool
-	offset int // how far the body is scrolled
-	extent scrollExtent
+	scroll tall.Body
 	texts  textHeight
 
 	onCancel  func() tea.Cmd
@@ -383,7 +383,7 @@ func (d *Dialog) Open() tea.Cmd {
 	if d.open {
 		return nil
 	}
-	d.open, d.offset = true, 0
+	d.open, d.scroll = true, tall.Body{}
 	if d.focus != nil {
 		d.focus.Push(d.id)
 	}
@@ -426,21 +426,7 @@ func (d *Dialog) Close() tea.Cmd {
 		return nil
 	}
 	d.open = false
-	if d.focus == nil {
-		return nil
-	}
-	scopes := d.focus.Scopes()
-	i := slices.IndexFunc(scopes, func(s bloom.FocusScope) bool { return s.ID == d.id })
-	switch {
-	case i < 0:
-	case i == len(scopes)-1:
-		d.focus.Pop()
-	default:
-		// Something opened over the dialog, and still has the focus. When it
-		// closes, the focus goes back to what had it before this dialog.
-		scopes[i+1].Return = scopes[i].Return
-		d.focus.SetScopes(slices.Delete(scopes, i, i+1)...)
-	}
+	scope.Leave(d.focus, d.id)
 	return nil
 }
 
@@ -518,16 +504,13 @@ func (d *Dialog) handlers() []key.Handler {
 	km := d.km()
 	onButton := func() bool { return focused(d.Buttons()) >= 0 }
 	// The buttons show these keys, so short help doesn't repeat them.
-	return []key.Handler{
+	own := []key.Handler{
 		key.Do(km.Close.WithSecondary(), func() tea.Cmd { return d.dismiss(Escape) }),
 		key.Do(km.Submit.WithSecondary(), d.enter),
 		key.Do(km.Prev, d.step(-1)).When(onButton),
 		key.Do(km.Next, d.step(1)).When(onButton),
-		key.Do(km.Up, func() tea.Cmd { return d.scrollBy(-1) }).When(d.extent.scrolls),
-		key.Do(km.Down, func() tea.Cmd { return d.scrollBy(1) }).When(d.extent.scrolls),
-		key.Do(km.PageUp, func() tea.Cmd { return d.scrollBy(-d.extent.page()) }).When(d.extent.scrolls),
-		key.Do(km.PageDown, func() tea.Cmd { return d.scrollBy(d.extent.page()) }).When(d.extent.scrolls),
 	}
+	return append(own, d.scroll.Handlers(km.Up, km.Down, km.PageUp, km.PageDown)...)
 }
 
 // HandleKey handles key press k while the dialog is open, and reports whether
@@ -575,14 +558,8 @@ func (d *Dialog) Update(msg tea.Msg, frame *bloom.Frame) (tea.Cmd, bool) {
 	if d.open && d.input != nil {
 		add(d.input.Update(msg, frame))
 	}
-	if d.open && d.focus != nil && !d.focus.Holds(d.seen) {
-		if at, ok := frame.Reveal(d.bodyID(), d.focus.Current()); ok {
-			d.offset = at.Y
-		}
-		// Right after Open, the frame on screen doesn't have the dialog yet.
-		if _, shown := frame.Rect(d.id); shown {
-			d.seen = d.focus.Session()
-		}
+	if d.open {
+		d.scroll.Follow(d.focus, frame, d.bodyID())
 	}
 	return tea.Batch(cmds...), used
 }

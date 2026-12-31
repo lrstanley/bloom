@@ -9,6 +9,8 @@
 package redraw
 
 import (
+	"image"
+	"math"
 	"time"
 
 	"bloomfx.dev/bloom/style"
@@ -62,4 +64,11 @@ func Progress(tr style.Transition, start, now time.Time) float64 {
 		t = tr.Ease(t)
 	}
 	return t
+}
+
+// Between returns the rectangle that's t of the way from a to b, for what moves
+// with [Progress].
+func Between(a, b image.Rectangle, t float64) image.Rectangle {
+	at := func(a, b int) int { return int(math.Round(float64(a) + float64(b-a)*t)) }
+	return image.Rect(at(a.Min.X, b.Min.X), at(a.Min.Y, b.Min.Y), at(a.Max.X, b.Max.X), at(a.Max.Y, b.Max.Y))
 }

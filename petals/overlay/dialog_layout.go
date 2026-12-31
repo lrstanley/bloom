@@ -21,46 +21,8 @@ import (
 // room.
 const minInput = 32
 
-// minBody is the fewest rows of a longer body that show before a dialog gives
-// up its blank lines for more.
-const minBody = 3
-
-// scrollExtent is how much of a dialog's body the last layout showed.
-type scrollExtent struct {
-	body int // how many rows the body has
-	// view is the context of the space the body shows in. Once the layout is
-	// done, it holds the final size.
-	view *bloom.Context
-}
-
-// rows returns how many rows of the body show.
-func (e *scrollExtent) rows() int {
-	if e.view == nil {
-		return 0
-	}
-	return e.view.Height()
-}
-
-// most returns how far the body can scroll.
-func (e *scrollExtent) most() int { return max(e.body-e.rows(), 0) }
-
-// page returns how far a page key scrolls.
-func (e *scrollExtent) page() int { return max(e.rows()-1, 1) }
-
-// scrolls reports whether the body is taller than the space it shows in.
-func (e *scrollExtent) scrolls() bool { return e.most() > 0 }
-
 // bodyID returns the ID of the scroll that the dialog's body is in.
 func (d *Dialog) bodyID() bloom.ID { return d.id.Sub("body") }
-
-// scrollTo scrolls the body to row y, or as near as it can.
-func (d *Dialog) scrollTo(y int) tea.Cmd {
-	d.offset = max(min(y, d.extent.most()), 0)
-	return nil
-}
-
-// scrollBy scrolls the body by n rows.
-func (d *Dialog) scrollBy(n int) tea.Cmd { return d.scrollTo(min(d.offset, d.extent.most()) + n) }
 
 // Attach returns page with the dialog over it while the dialog is open. Wrap
 // the app's whole layout, including its own layers, so that the dialog goes
@@ -137,7 +99,7 @@ func (d *Dialog) layout(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	content := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return d.rows(ctx, st) })
 	box := bloom.Box(st.Box.PaddingTop(0).PaddingRight(0).PaddingBottom(0), content).
 		Theme(ctx.Theme().On(style.Raised)).
-		On(on.Scroll(func(_, dy int) tea.Cmd { return d.scrollBy(dy * ctx.WheelStep()) }))
+		On(on.Scroll(func(_, dy int) tea.Cmd { return d.scroll.By(dy * ctx.WheelStep()) }))
 	if d.title != "" {
 		box = box.Edge(bloom.Top, bloom.Start, bloom.Text(" "+d.title+" ").Style(style.Onto(st.Title, edge)).Truncate())
 	}
@@ -180,7 +142,7 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	rows = append(rows, bloom.Fixed(0, bloom.Text(strings.Repeat(" ", least+padR)).NoWrap()))
 	blank(st.Box.GetPaddingTop(), dropPadding)
 
-	d.extent = scrollExtent{}
+	d.scroll.Clear()
 	body := d.content(st)
 	bodyAt := len(rows)
 	if body != nil {
@@ -206,7 +168,7 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 
 	if body != nil {
 		h := d.contentHeight(sc, st, w)
-		rows[bodyAt] = bloom.Fill(d.scrolled(st, body, h, padR)).Min(max(min(h, minBody, ctx.Height()-fixed), 0))
+		rows[bodyAt] = d.scroll.Layout(d.bodyID(), body, h, ctx.Height()-fixed, padR, st.Scrollbar, st.ScrollbarHover)
 	}
 	return bloom.Column(rows...)
 }
@@ -282,23 +244,6 @@ func (d *Dialog) contentHeight(sc style.Scope, st *DialogStyles, w int) int {
 		h += fit.Size(sc, w, 0, d.body).H
 	}
 	return h
-}
-
-// scrolled returns body, which is h rows tall, in a scroll. The scrollbar is
-// at the end of the box's right padding, which is padR cells wide.
-func (d *Dialog) scrolled(st *DialogStyles, body bloom.Child, h, padR int) bloom.Child {
-	return bloom.LayoutFunc(func(view bloom.Context) bloom.Child {
-		d.extent = scrollExtent{body: h, view: &view}
-		// The offset can be past the end, because the screen has grown or the
-		// text has changed since.
-		off := min(d.offset, d.extent.most())
-		bar := bloom.ScrollbarOf(d.bodyID()).Style(st.Scrollbar).HoverStyle(st.ScrollbarHover).OnScroll(d.scrollTo)
-		return bloom.Row(
-			bloom.Fill(bloom.Scroll(body, off).ID(d.bodyID())),
-			bloom.Fixed(padR-1, nil),
-			bloom.Fixed(1, bar),
-		)
-	})
 }
 
 // ask returns the line that says what to type, for [Dialog.Require].

@@ -93,10 +93,10 @@ func (m *Model) compose(st *Styles, now time.Time) *frame {
 				f.put(s, m.glide(d.from, s, t), false)
 			case in:
 				f.put(d.from, nil, true)
-				f.put(s, into(all, between(window, all, t)), true)
+				f.put(s, into(all, redraw.Between(window, all, t)), true)
 			default:
 				f.put(s, nil, true)
-				f.put(d.from, into(all, between(all, window, t)), true)
+				f.put(d.from, into(all, redraw.Between(all, window, t)), true)
 			}
 			f.own = f.mixed
 		} else if t >= 1 {
@@ -167,12 +167,6 @@ func way(from, to *scene) (window image.Rectangle, in, zooms bool) {
 	return outer.tiles[i].r, in, true
 }
 
-// between returns the rectangle that's t of the way from a to b.
-func between(a, b image.Rectangle, t float64) image.Rectangle {
-	at := func(a, b int) int { return int(math.Round(float64(a) + float64(b-a)*t)) }
-	return image.Rect(at(a.Min.X, b.Min.X), at(a.Min.Y, b.Min.Y), at(a.Max.X, b.Max.X), at(a.Max.Y, b.Max.Y))
-}
-
 // into returns a function that moves what's in all to the same place in window. Tiles
 // beside each other in all still are there.
 func into(all, window image.Rectangle) func(int, image.Rectangle) image.Rectangle {
@@ -208,7 +202,7 @@ func (m *Model) glide(from, to *scene, t float64) func(int, image.Rectangle) ima
 			return r
 		}
 		if was, ok := old[name{now.id, now.rest > 0}]; ok {
-			return between(was, r, t)
+			return redraw.Between(was, r, t)
 		}
 		return r
 	}
