@@ -119,3 +119,33 @@ func TestLineSnapshots(t *testing.T) {
 		}
 	}
 }
+
+func TestHistorySnapshots(t *testing.T) {
+	t.Parallel()
+	load := func(size, phase float64) *History { return NewHistory(wave(90, size, phase).ys...) }
+	for depth, tm := range terminals() {
+		for name, plot := range map[string]func() *Plot{
+			"single": func() *Plot { return NewPlot(NewSeries("cpu", load(96, 0))).Y(Linear().Range(0, 100)) },
+			"solid":  func() *Plot { return NewPlot(NewSeries("cpu", load(96, 0).Solid(true))).Y(Linear().Range(0, 100)) },
+			"ramp": func() *Plot {
+				return NewPlot(NewSeries("cpu", load(96, 0).Ramp(Heat).Labels(true))).Y(Linear().Range(0, 100)).Axes(NoAxes)
+			},
+			"mirrored": func() *Plot { return mirrored(load(112, 0), load(48, 2)).Titles("", "MB/s") },
+			"split": func() *Plot {
+				return mirrored(load(112, 0), load(9, 2)).Y(Linear().Split(true)).Axes(AxisX | AxisY | ZeroLine)
+			},
+			"half-block": func() *Plot {
+				return mirrored(load(112, 0).Ramp(Heat).Labels(true), load(98, 2).Ramp(Heat).Labels(true)).Axes(NoAxes).Marker(HalfBlock)
+			},
+		} {
+			for size, box := range map[string]bloom.Size{"wide": {W: 64, H: 14}, "small": {W: 24, H: 5}} {
+				t.Run(depth+"-"+name+"-"+size, func(t *testing.T) {
+					t.Parallel()
+					p := plot()
+					p.focused, p.aim = true, aim{by: aimKeys, at: hit{x: 30}}
+					snapshot.RequireEqual(t, tm.render(box.W, box.H, p), snapshot.WithSpinners(true))
+				})
+			}
+		}
+	}
+}

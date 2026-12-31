@@ -50,8 +50,8 @@ type Canvas struct {
 	// points has the shape in each cell, if there is one.
 	points []point
 
-	// owners has the series that last drew in each cell, other than fills, plus
-	// one, or 0 for none. series is the one that draws now.
+	// owners has the series that last drew in each cell, plus one, or 0 for none.
+	// A fill only counts once it's claimed. series is the one that draws now.
 	owners []uint16
 	series uint16
 
@@ -174,6 +174,14 @@ func (c *Canvas) Point(x, y float64, pen Pen) {
 	if ok && ok2 {
 		cell := row/c.down*c.cols + col/c.across
 		c.points[cell] = point{ink: c.ink(pen.Color), shape: pen.Shape}
+		c.owners[cell] = c.series
+	}
+}
+
+// claim makes a cell with a fill that of the series that draws now, as if it were
+// more than a fill. What's in front of the fill stays with its own series.
+func (c *Canvas) claim(cell int) {
+	if c.top[cell]&behind != 0 && c.points[cell].ink == 0 {
 		c.owners[cell] = c.series
 	}
 }

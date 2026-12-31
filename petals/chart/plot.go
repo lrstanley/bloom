@@ -29,6 +29,9 @@ const (
 	// from each tick of the y-axis.
 	GridX
 	GridY
+	// ZeroLine is a line at zero that sets apart what's above it and what's below,
+	// if there's both. Two mirrored histories make room for it (see [History.Down]).
+	ZeroLine
 
 	// NoAxes leaves all of the room to the marks.
 	NoAxes Axes = 0
@@ -106,6 +109,7 @@ type Plot struct {
 	bars           barGroup
 	legend         Legend
 	reach          Reach
+	highlight      bool
 	empty          string
 
 	focus   *bloom.Focus
@@ -136,6 +140,8 @@ type aim struct {
 	by   aimBy
 	cell [2]int // the pointer, from the top left of the plot with its axes
 	at   hit    // where the keys went
+	// quiet is whether the keys chose a series since, so the pointer has no say in it.
+	quiet bool
 }
 
 type aimBy uint8
@@ -158,6 +164,7 @@ func NewPlot(series ...Series) *Plot {
 		front:  -1,
 		over:   -1,
 	}
+	m.drawn.lit = -1
 	m.drawn.cells = canvas.New(0, 0, ansi.GraphemeWidth)
 	m.drawn.area.Canvas = NewCanvas(0, 0, Braille)
 	m.styles = styled.New(func(sc style.Scope) PlotStyles { return PlotStylesFor(sc, m.marker) })
@@ -250,6 +257,11 @@ func (m *Plot) Legend(l Legend) *Plot { m.legend = l; return m }
 // Reach sets which data the pointer and the keys find. The default is
 // [ReachColumn].
 func (m *Plot) Reach(r Reach) *Plot { m.reach = r; m.aim = aim{}; return m }
+
+// Highlight makes a series stand out while the pointer is on what it draws, such as
+// its line or a bar: the others fade, as they do for its name in the legend. In
+// a mirrored plot, the pointer can be anywhere on that side of zero.
+func (m *Plot) Highlight(on bool) *Plot { m.highlight = on; return m }
 
 // Zoom sets which axes the user can zoom into: with the wheel, around the pointer,
 // or with keys. A drag moves the plot, and so does the wheel sideways or with
@@ -374,7 +386,11 @@ func (m *Plot) data(hits []hit) []Datum {
 	out := make([]Datum, 0, len(hits))
 	for _, h := range hits {
 		if h.series < len(m.series) {
-			out = append(out, Datum{Series: h.series, Name: m.series[h.series].name, Index: h.index, X: h.x, Y: h.y})
+			y := h.y
+			if h.down {
+				y = -y
+			}
+			out = append(out, Datum{Series: h.series, Name: m.series[h.series].name, Index: h.index, X: h.x, Y: y})
 		}
 	}
 	return out
@@ -407,10 +423,48 @@ func (m *Plot) chosen() int {
 	switch {
 	case m.over >= 0:
 		return m.over
+	case m.Shown(m.drawn.lit):
+		return m.drawn.lit
 	case m.drawn.away:
 		return -1
 	}
 	return m.front
+}
+
+// pointed returns the series to highlight because the pointer is on it, in the plot
+// as it was last drawn, or -1.
+func (m *Plot) pointed() int {
+	d := &m.drawn
+	if !m.highlight || m.aim.by != aimPointer || m.aim.quiet {
+		return -1
+	}
+	at, ok := d.dotAt(m.aim.cell)
+	if !ok {
+		return -1
+	}
+	if i := d.area.Canvas.ownerAt(m.aim.cell[0]-d.plot.Min.X, m.aim.cell[1]-d.plot.Min.Y); i >= 0 {
+		return i
+	}
+	if m.reach == ReachNear {
+		// Close to a point is as good as on it.
+		if d.found = m.find(d.found); len(d.found) > 0 {
+			return d.found[0].series
+		}
+		return -1
+	}
+	if !d.area.YScale.mirror.halves() {
+		return -1
+	}
+	found, below := -1, at[1] > d.area.Base()
+	for i := range d.area.hits {
+		if h := &d.area.hits[i]; h.dotted && h.down == below && h.series != found {
+			if found >= 0 {
+				return -1 // it could be either
+			}
+			found = h.series
+		}
+	}
+	return found
 }
 
 // raised returns the series at the front, or -1 if none is.

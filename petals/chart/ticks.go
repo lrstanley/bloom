@@ -6,6 +6,7 @@ package chart
 
 import (
 	"math"
+	"slices"
 	"time"
 )
 
@@ -93,6 +94,11 @@ func (s Scale) Nice(n int) Scale {
 		n = 3 // zero is always one, so with only two the ends would move out forever
 	}
 	n = min(n, maxTicks)
+	if s.split && s.mirror.halves() && !s.empty && n > 2 {
+		up, down := s.half(false).Nice((n+1)/2), s.half(true).Nice((n+1)/2)
+		s.lo, s.hi = -down.hi, up.hi
+		return s
+	}
 	if n < 2 || s.empty || !(s.lo < s.hi) { //nolint:staticcheck // false for NaN too
 		return s
 	}
@@ -119,6 +125,21 @@ func (s Scale) Nice(n int) Scale {
 	return s
 }
 
+// half returns the scale of what goes up, or of what goes down, which has a scale of its
+// own. It starts at zero.
+func (s Scale) half(down bool) Scale {
+	hi := s.hi
+	if down {
+		hi = -s.lo
+	}
+	s.split, s.times, s.mirror = false, 0, mirror{}
+	if hi <= 0 { // nothing goes there, which still has a place
+		hi = 1
+	}
+	s.lo, s.hi = 0, hi
+	return s
+}
+
 func (s Scale) stepFor(n int) (st step, unit float64) {
 	if s.kind == durationScale {
 		return durationStep(s.lo, s.hi, n)
@@ -132,6 +153,16 @@ func (s Scale) Ticks(n int) []Tick {
 	n = min(n, maxTicks)
 	if n < 1 || s.empty || !(s.lo < s.hi) { //nolint:staticcheck // false for NaN too
 		return nil
+	}
+	if s.times > 0 && s.lo < 0 && s.hi > 0 {
+		// Each half has round values of its own.
+		up, down := s.half(false).Ticks((n+1)/2), s.half(true).Ticks((n+1)/2)
+		slices.Reverse(down)
+		out := down[:max(len(down)-1, 0)] // zero is in both
+		for i := range out {
+			out[i].Value = -out[i].Value
+		}
+		return append(out, up...)
 	}
 	var out []Tick
 	least := math.Inf(-1) // the smallest exponent of a step, for how many decimals to show
@@ -165,6 +196,9 @@ func (s Scale) label(ts []Tick, exp float64) {
 	}
 	for i := range ts {
 		v := ts[i].Value
+		if s.mirror.down {
+			v = math.Abs(v)
+		}
 		switch {
 		case s.format != nil:
 			ts[i].Label = s.format(v)

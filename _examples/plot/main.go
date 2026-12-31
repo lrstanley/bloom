@@ -14,9 +14,10 @@
 // duration of requests as points, both on logarithmic scales. Each kind of point
 // has a shape. The wheel and drags work on both axes there.
 //
-// Point at a plot to see the values there. Click a name in a legend to hide its
-// series, or point at it to bring that to the front. The keys do the same in the
-// plot that has focus, which tab moves on. A click on a line, an axis or a point
+// Point at a plot to see the values there. On a line, a bar or a point, the other
+// series fade. Click a name in a legend to hide its series, or point at it to bring
+// that to the front. The keys do the same in the plot that has focus, which tab moves
+// on. What they did there is out of sight until it has the focus again. A click on a line, an axis or a point
 // says what's there.
 //
 // v changes the marker: braille, octants, sextants, quadrants, half blocks, or
@@ -155,7 +156,7 @@ func newModel() *model {
 		Reach(chart.ReachNear).Zoom(chart.ZoomBoth).Legend(chart.LegendBottom).OnPick(m.pick)
 
 	for _, p := range m.plots() {
-		p.FocusFrom(&m.focus)
+		p.FocusFrom(&m.focus).Highlight(true)
 	}
 	m.focus.Set(m.requests.ID())
 	return m

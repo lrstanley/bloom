@@ -50,6 +50,48 @@ func Example() {
 	//                         seconds
 }
 
+// The load of a machine, with its last value and its peak in the corners.
+func ExampleHistory() {
+	cpu := chart.NewHistory().Labels(true).Ramp(chart.Heat)
+	for i := range 60 {
+		cpu.Push(float64(i), math.Round(45+30*math.Sin(float64(i)/6)+15*math.Sin(float64(i)/1.7)))
+	}
+	p := chart.NewPlot(chart.NewSeries("cpu", cpu)).Y(chart.Linear().Range(0, 100)).Axes(chart.NoAxes)
+	fmt.Println(show(p, 50, 6))
+	// Output:
+	// peak 89   ⢀                          ⢀⣀         31
+	//  ⢀⣤⣤⡀   ⣠⣾⣿⣿⣄                       ⣸⣿⣿⣿⣄
+	// ⢠⣿⣿⣿⣿⣷⣶⣶⣿⣿⣿⣿⣿⣆                    ⢀⣼⣿⣿⣿⣿⣿⣧⣄⣤⣴⣾⣷⣦
+	// ⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⡀  ⣀⣤⡄       ⣤⣿⣿⣦⣤⣤⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡀
+	// ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⡀   ⢠⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+	// ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣤⣀⣰⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+}
+
+// What a network receives goes up, and what it sends goes down.
+func ExampleHistory_Down() {
+	rx, tx := chart.NewHistory(), chart.NewHistory().Down(true)
+	for i := range 60 {
+		rx.Push(float64(i), 50+40*math.Sin(float64(i)/5))
+		tx.Push(float64(i), 25+20*math.Sin(float64(i)/3))
+	}
+	p := chart.NewPlot(chart.NewSeries("rx", rx), chart.NewSeries("tx", tx)).
+		Titles("", "MB/s").Axes(chart.AxisX | chart.AxisY)
+	fmt.Println(show(p, 50, 12))
+	// Output:
+	// ▄▄ rx  ▀▀ tx
+	// MB/s
+	// 100 ┤   ⣀⣤⣤⣤⣤⣀                 ⢀⣠⣤⣤⣤⣤⡀
+	//     │⢀⣴⣿⣿⣿⣿⣿⣿⣿⣷⣦⡀            ⣠⣶⣿⣿⣿⣿⣿⣿⣿⣷⣤
+	//     │⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣤       ⢀⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⣄
+	//     │⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣤⣤⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣴⣶⣿
+	//   0 ┤⣿⣿⣿⣿⣿⣿⣿⣿⠟⠋⠉⠙⠻⢿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠉⠉⠛⢿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠉⠙⠛⠿⣿⣿⣿
+	//     │⠈⠛⠿⠿⠿⠟⠋       ⠉⠛⠿⠿⠿⠿⠋⠁      ⠈⠛⠿⠿⠿⠟⠛⠁      ⠈⠙⠻
+	//     │
+	// 100 ┤
+	//     └┬──────┬───────┬──────┬───────┬──────┬───────
+	//      0      10      20     30      40     50
+}
+
 // Values that come in one by one. Only the last 30 seconds are in sight.
 func ExampleLine_Push() {
 	load := chart.NewLine().Keep(1000)

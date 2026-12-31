@@ -84,8 +84,10 @@ func (m *Plot) zooms(axis int) bool {
 
 // whole returns the scale of an axis over all of its data.
 func (m *Plot) whole(axis int) Scale {
-	full := m.drawn.full[axis]
-	return m.scale(axis).Range(full.lo, full.hi)
+	d := &m.drawn
+	s := m.scale(axis).Range(d.full[axis].lo, d.full[axis].hi)
+	s.times = [2]*Scale{&d.area.XScale, &d.area.YScale}[axis].times
+	return s
 }
 
 // within returns the part of v that's on s, moved to its end if v is live.

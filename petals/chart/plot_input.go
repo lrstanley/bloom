@@ -60,12 +60,23 @@ func (m *Plot) find(out []hit) []hit {
 		switch {
 		case j < 0:
 			out = append(out, *h)
-		case math.Abs(h.place(main)-first.place(main)) < math.Abs(out[j].place(main)-first.place(main)):
+		case first.closer(h, &out[j], main):
 			out[j] = *h
 		}
 	}
 	slices.SortFunc(out, func(a, b hit) int { return a.series - b.series })
 	return out
+}
+
+// closer reports whether a is closer to h than b is, along an axis. Histories have
+// several values to a column, and show one, so the same column comes first for them.
+func (h *hit) closer(a, b *hit, axis int) bool {
+	if h.dotted && a.dotted && b.dotted {
+		if da, db := math.Abs(a.at[axis]-h.at[axis]), math.Abs(b.at[axis]-h.at[axis]); da != db {
+			return da < db
+		}
+	}
+	return math.Abs(a.place(axis)-h.place(axis)) < math.Abs(b.place(axis)-h.place(axis))
 }
 
 // nearest returns the hit in sight that's the least far away, and how far that is.
@@ -157,6 +168,9 @@ func (m *Plot) step(back, far bool) tea.Cmd {
 		if from != nil && (back && !m.before(h, from) || !back && !m.before(from, h)) {
 			continue
 		}
+		if from != nil && slices.ContainsFunc(d.found, func(f hit) bool { return f.series == h.series && f.index == h.index }) {
+			continue // the crosshair is on it already, along with those of other series
+		}
 		if to == nil || last && m.before(to, h) || !last && m.before(h, to) {
 			to = h
 		}
@@ -169,13 +183,13 @@ func (m *Plot) step(back, far bool) tea.Cmd {
 }
 
 // stepSeries brings the next named series to the front, or the one before it.
-// Past either end, none is. It goes on from the one under the pointer, and the
-// pointer has no say until it moves to another.
+// Past either end, none is. It goes on from the one under the pointer, which then has
+// no say until it moves.
 func (m *Plot) stepSeries(by int) tea.Cmd {
 	n := len(m.series) + 1 // with none, which comes before the first
 	for i := (m.chosen() + 1 + by + n) % n; ; i = (i + by + n) % n {
 		if i == 0 || m.series[i-1].name != "" {
-			m.front, m.over = i-1, -1
+			m.front, m.over, m.aim.quiet, m.drawn.lit = i-1, -1, true, -1
 			return nil
 		}
 	}

@@ -28,7 +28,7 @@ const (
 // A scale fits the data, unless [Scale.Range] sets where it starts and ends.
 // The methods that change a scale return the changed one, and leave the
 // original as it is.
-type Scale struct {
+type Scale struct { //nolint:recvcheck // at and length run for every value, where a copy costs more than the rest
 	kind   scaleKind
 	lo, hi float64
 	fixed  bool      // Range or Fit set lo and hi
@@ -39,7 +39,16 @@ type Scale struct {
 	loc    *time.Location
 	names  []string // of categories
 	flip   bool     // it starts at the other end
+	mirror mirror
+	split  bool    // each direction has a scale of its own
+	times  float64 // how much more room a value below zero takes than one above, or 0 if as much
 }
+
+// mirror is which ways the values on a scale go from zero, if some go down as those of
+// a [History] can. They're below zero on the scale, but are written without a sign.
+type mirror struct{ up, down bool }
+
+func (m mirror) halves() bool { return m.up && m.down }
 
 // Linear returns a scale with even steps between numbers.
 func Linear() Scale { return Scale{} }
@@ -148,6 +157,12 @@ func (s Scale) Last(span float64) Scale {
 	return s
 }
 
+// Split gives each direction of two mirrored histories a scale of its own, so that the
+// smaller one can be read too (see [History.Down]). Each then has half of the plot, and
+// their sizes can't be compared, so it's best to show the values of [AxisY]. It has no
+// effect on a scale with a [Scale.Range].
+func (s Scale) Split(split bool) Scale { s.split = split; return s }
+
 // Format sets fn to write a value, for the ticks and for the value under the
 // pointer. By default, numbers are written like 2.5 or 12k, times like 14:05
 // or Mar 4, and durations like 250ms or 1h30m.
@@ -165,10 +180,20 @@ func (s Scale) Extent() Extent {
 // Fit returns the scale with its range fitted to e. A scale that has a
 // [Scale.Range] stays as it is.
 func (s Scale) Fit(e Extent) Scale {
+	s.mirror = e.mirror
 	if s.fixed {
+		if s.mirror.down && s.lo >= 0 { // it's how far they go
+			s = s.Range(s.reflect(s.lo, s.hi))
+		}
 		return s
 	}
-	e.Add(s.keep...)
+	for _, v := range s.keep {
+		if s.mirror.down && v >= 0 {
+			e.Add(s.reflect(v, v))
+			continue
+		}
+		e.Add(v)
+	}
 	if n := len(s.names); n > 0 {
 		e.Add(-0.5, float64(n)-0.5)
 	}
@@ -181,7 +206,55 @@ func (s Scale) Fit(e Extent) Scale {
 	if s.last > 0 {
 		lo = hi - s.last
 	}
+	if s.mirror.down && lo == 0 && hi == 0 {
+		lo, hi = s.reflect(0, 1)
+	}
 	return s.Range(lo, hi)
+}
+
+// reflect returns the range for values from lo to hi, which are positive, in the
+// directions that the scale's values go.
+func (s Scale) reflect(lo, hi float64) (from, to float64) {
+	switch {
+	case !s.mirror.down:
+		return lo, hi
+	case !s.mirror.up:
+		return -hi, -lo
+	}
+	return -hi, hi
+}
+
+// halve moves the ends of a scale that has values on both sides of zero out, so that
+// zero is between two of its cells, each with so many dots. What goes up and what goes
+// down then share no cell, which can have only one color, and both have room. If there's
+// a line at zero, that has the cell in the middle instead.
+func (s Scale) halve(cells, dots int, line bool) Scale {
+	if !s.mirror.halves() || s.empty || cells < 2 || s.lo > 0 || s.hi < 0 {
+		return s
+	}
+	last := float64(cells*dots - 1)
+	// above returns where zero is, in dots from the top, with n cells above it.
+	above := func(n int) float64 { return float64(n*dots) - 0.5 }
+	most := cells - 1
+	if line {
+		above = func(n int) float64 { return float64(n*dots) + float64(dots-1)/2 }
+		most--
+	}
+	if s.split && s.lo < 0 && s.hi > 0 {
+		up := above((most + 1) / 2)
+		s.times = s.hi * (last - up) / (up * -s.lo)
+		return s
+	}
+	least, at := math.Inf(1), 0.0
+	for n := 1; n <= most; n++ {
+		up := above(n)
+		// How much a dot stands for, if there are so many above zero.
+		if per := max(s.hi/up, -s.lo/(last-up)); per < least {
+			least, at = per, up
+		}
+	}
+	s.lo, s.hi = -least*(last-at), least*at
+	return s
 }
 
 // Domain returns where the scale starts and ends. It's known once the scale is
@@ -191,7 +264,10 @@ func (s Scale) Domain() (lo, hi float64) { return s.lo, s.hi }
 // At returns how far along the scale v is. It's 0 at the start and 1 at the
 // end, and less or more for a value outside. For a value with no place, such as
 // zero on a log scale, it's NaN.
-func (s Scale) At(v float64) float64 {
+func (s Scale) At(v float64) float64 { return s.at(v) }
+
+// at is At without copying the scale, for marks with a lot of data.
+func (s *Scale) at(v float64) float64 {
 	if s.kind == logScale {
 		if v <= 0 {
 			return math.NaN()
@@ -199,7 +275,8 @@ func (s Scale) At(v float64) float64 {
 		lo := math.Log10(s.lo)
 		return (math.Log10(v) - lo) / (math.Log10(s.hi) - lo)
 	}
-	at := (v - s.lo) / (s.hi - s.lo)
+	lo := s.length(s.lo)
+	at := (s.length(v) - lo) / (s.length(s.hi) - lo)
 	if s.flip {
 		return 1 - at
 	}
@@ -216,7 +293,21 @@ func (s Scale) Value(at float64) float64 {
 	if s.flip {
 		at = 1 - at
 	}
-	return s.lo + at*(s.hi-s.lo)
+	lo := s.length(s.lo)
+	v := lo + at*(s.length(s.hi)-lo)
+	if v < 0 && s.times > 0 {
+		v /= s.times
+	}
+	return v
+}
+
+// length returns how much room there is from zero to v, as a value above zero. That's
+// v itself, unless the values below zero have a scale of their own.
+func (s *Scale) length(v float64) float64 {
+	if v < 0 && s.times > 0 {
+		return v * s.times
+	}
+	return v
 }
 
 // even returns a scale of categories with each of them n cells long, for an
@@ -260,6 +351,8 @@ type Extent struct {
 	// categories is whether its scale has names, so that bars know which way
 	// they go.
 	categories bool
+
+	mirror mirror
 
 	limited  bool // from and to are known
 	from, to float64

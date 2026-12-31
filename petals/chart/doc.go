@@ -4,7 +4,7 @@
 
 // Package chart draws data. Its [Plot] is what charts have in common: scales,
 // axes with ticks, a grid, a legend, and a crosshair that shows the values
-// under the pointer. What it shows are its marks, such as lines, points or bars,
+// under the pointer. What it shows are its marks, such as lines, histories, points or bars,
 // which only say which values they cover and draw themselves.
 //
 //	m.load = chart.NewPlot(
@@ -20,10 +20,31 @@
 // it as steps. A value that isn't a number leaves a gap. Lines with a hundred
 // thousand values are fine.
 //
+// # Histories
+//
+// A [History] fills what's under its values, for how something went lately. Its colors
+// go from faint to the full color of the series, or along a [History.Ramp]:
+//
+//	cpu := chart.NewHistory().Keep(600).Ramp(chart.Heat)
+//	plot := chart.NewPlot(chart.NewSeries("cpu", cpu)).
+//		X(chart.Time().Last(60)).Y(chart.Linear().Range(0, 100)).Axes(chart.NoAxes)
+//
+// With [History.Down] it hangs from zero, so that two of them are mirrored, such as what
+// a network receives and sends:
+//
+//	chart.NewPlot(chart.NewSeries("rx", rx), chart.NewSeries("tx", tx.Down(true))).
+//		Axes(chart.AxisY | chart.ZeroLine).Highlight(true)
+//
+// [ZeroLine] sets the two apart. They share a scale, so their sizes can be compared.
+// With [Scale.Split], each has its own instead, so that a small one can be read beside
+// a large one. [History.Labels] writes the last value and the highest
+// one in the corners of the plot, and [History.Last] and [History.Peak] return them for
+// a title.
+//
 // # Live data
 //
 // [Line.Push] adds a value to the end of a line, and [Line.Keep] limits how many
-// there are. With [Scale.Last], the plot shows only the last of the data, which
+// there are. A [History] and [Points] have both too. With [Scale.Last], the plot shows only the last of the data, which
 // move on to the left as more come in:
 //
 //	m.cpu = chart.NewLine().Keep(10_000)
@@ -161,7 +182,8 @@
 //
 // A click on a name in the legend hides its series, or shows it again. The
 // other series keep their colors, and the scales fit what's left. Pointing at
-// a name brings its series to the front, and fades the others.
+// a name brings its series to the front, and fades the others. With [Plot.Highlight],
+// so does pointing at what the series draws.
 //
 // [Plot.OnHover] and [Plot.OnClick] are for the parts of the plot: an axis, with the
 // value there, a line or a bar, with its nearest datum, or a name in the legend.

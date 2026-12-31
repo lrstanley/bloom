@@ -5,11 +5,12 @@
 package chart
 
 import (
+	"math"
 	"slices"
 	"sort"
 )
 
-// samples are the values of a [Line] or of [Points], and where each of them is.
+// samples are the values of a [Line], a [History] or of [Points], and where each of them is.
 type samples struct {
 	xs, ys []float64 // xs is nil if the values are at 0, 1, 2 and so on
 	keep   int       // the most values, or 0 for no limit
@@ -132,4 +133,60 @@ func (s *samples) extent(x, y *Extent) {
 			y.Add(s.ys[i])
 		}
 	}
+}
+
+// edges adds to y where the line through the values comes into sight, and where it
+// leaves. With step, each value stays the same until the next.
+func (s *samples) edges(x, y *Extent, step bool) {
+	lo, hi := x.Within()
+	if s.loose() || lo > hi {
+		return
+	}
+	from, to := s.between(lo, hi)
+	if from > 0 && from < s.len() {
+		y.Add(s.valueBetween(from-1, lo, step, x.positive, y.positive))
+	}
+	if to > 0 && to < s.len() {
+		y.Add(s.valueBetween(to-1, hi, step, x.positive, y.positive))
+	}
+}
+
+// valueBetween returns the value of the line at x, which is from value i to the next.
+// A line is straight on the screen, so on a log scale it isn't in values.
+func (s *samples) valueBetween(i int, x float64, step, logX, logY bool) float64 {
+	x0, x1, y0, y1 := s.x(i), s.x(i+1), s.ys[i], s.ys[i+1]
+	if step || x1 <= x0 {
+		return y0
+	}
+	if logX {
+		x, x0, x1 = math.Log10(x), math.Log10(x0), math.Log10(x1)
+	}
+	if logY {
+		return math.Pow(10, math.Log10(y0)+(math.Log10(y1)-math.Log10(y0))*(x-x0)/(x1-x0))
+	}
+	return y0 + (y1-y0)*(x-x0)/(x1-x0)
+}
+
+// reach returns the values to draw, from one to the one before to, which are those in
+// sight and the nearest on each side. first and last are the ends of what can be
+// brought into sight, for the keys to go to.
+func (s *samples) reach(a *Area) (first, from, to, last int) {
+	n := s.len()
+	from, to = s.between(a.XScale.Domain())
+	from, to = max(from-1, 0), min(to+1, n)
+	// Past a gap.
+	for from > 0 && !finite(a.YScale.At(s.ys[from])) {
+		from--
+	}
+	for to < n && !finite(a.YScale.At(s.ys[to-1])) {
+		to++
+	}
+	first, last = s.between(a.full.lo, a.full.hi)
+	for first < last && !finite(a.YScale.At(s.ys[first])) {
+		first++
+	}
+	for last > first && !finite(a.YScale.At(s.ys[last-1])) {
+		last--
+	}
+	return first, from, to, last - 1
 }

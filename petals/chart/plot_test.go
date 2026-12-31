@@ -312,9 +312,10 @@ func TestPlotOwnFocus(t *testing.T) {
 func TestPlotLosesFocus(t *testing.T) {
 	t.Parallel()
 	for name, series := range map[string][]Series{
-		"lines":  {NewSeries("a", NewLine(1, 5, 9)), NewSeries("b", NewLine(3, 2, 1))},
-		"bars":   {NewSeries("a", NewBars(1, 5, 9)), NewSeries("b", NewBars(3, 2, 1))},
-		"points": {NewSeries("a", NewPoints(1, 5, 9)), NewSeries("b", NewPoints(3, 2, 1))},
+		"lines":     {NewSeries("a", NewLine(1, 5, 9)), NewSeries("b", NewLine(3, 2, 1))},
+		"bars":      {NewSeries("a", NewBars(1, 5, 9)), NewSeries("b", NewBars(3, 2, 1))},
+		"points":    {NewSeries("a", NewPoints(1, 5, 9)), NewSeries("b", NewPoints(3, 2, 1))},
+		"histories": {NewSeries("a", NewHistory(1, 5, 9)), NewSeries("b", NewHistory(3, 2, 1).Down(true))},
 	} {
 		s := newScreen(quick(series...), 40, 12)
 		before := s.out
@@ -358,6 +359,52 @@ func TestPlotLosesFocus(t *testing.T) {
 	plain(p, 20, 5)
 	if len(p.Pointed()) != 1 {
 		t.Error("the crosshair didn't come back with the focus")
+	}
+}
+
+func TestPlotHighlight(t *testing.T) {
+	t.Parallel()
+	for name, tt := range map[string]struct {
+		p     *Plot
+		cells [3][2]int // on the first series, on the second, and on none
+	}{
+		"lines": {bare(NewSeries("a", NewLine(9, 9)), NewSeries("b", NewLine(0, 0))), [3][2]int{{5, 0}, {5, 8}, {5, 4}}},
+		"bars":  {bare(NewSeries("a", NewBars(9)), NewSeries("b", NewBars(5))), [3][2]int{{6, 7}, {13, 7}, {13, 0}}},
+		"points": {
+			bare(NewSeries("a", NewPoints(9, 9)), NewSeries("b", NewPoints(0, 0))).Reach(ReachNear),
+			[3][2]int{{2, 0}, {2, 8}, {10, 4}},
+		},
+		// A history has all of its side.
+		"histories": {bare(NewSeries("a", NewHistory(1, 1)), NewSeries("b", NewHistory(9, 9).Down(true))), [3][2]int{{5, 0}, {5, 8}, {99, 99}}},
+	} {
+		s := newScreen(tt.p, 20, 9)
+		s.hover(tt.cells[0][0], tt.cells[0][1])
+		if tt.p.raised() != -1 {
+			t.Errorf("%s: series %d is at the front without Highlight", name, tt.p.raised())
+		}
+		tt.p.Highlight(true)
+		for i, want := range []int{0, 1, -1} {
+			s.hover(tt.cells[i][0], tt.cells[i][1])
+			if got := tt.p.raised(); got != want {
+				t.Errorf("%s: at %v, series %d is at the front, want %d:\n%s", name, tt.cells[i], got, want, s.out)
+			}
+			again := s.out
+			s.draw()
+			if s.out != again {
+				t.Errorf("%s: the next frame is another one", name)
+			}
+		}
+	}
+
+	// The keys go on from it, until the pointer moves.
+	s := newScreen(bare(NewSeries("a", NewLine(9, 9)), NewSeries("b", NewLine(0, 0))).Legend(LegendTop).Highlight(true), 20, 9)
+	s.hover(5, 1).press(tea.KeyDown)
+	if s.p.raised() != 1 {
+		t.Errorf("down from the first: %d is at the front", s.p.raised())
+	}
+	s.hover(6, 1)
+	if s.p.raised() != 0 {
+		t.Errorf("after moving: %d is at the front", s.p.raised())
 	}
 }
 

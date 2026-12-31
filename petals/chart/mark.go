@@ -112,8 +112,11 @@ type Area struct {
 	full   section // of the x-axis, with what's out of sight
 	w, h   int     // in dots
 	series int
+	zero   int  // the cell of the line at zero, on the axis of the values, or -1
 	faded  bool // another series is at the front
 	bars   *barGroup
+	styles *PlotStyles
+	scope  style.Scope // that the styles are for
 	hits   []hit
 	labels []label
 }
@@ -125,6 +128,8 @@ type hit struct {
 	at            [2]float64
 	box           [4]float64 // left, top, right and bottom
 	boxed         bool       // or else box is only the place
+	dotted        bool       // it has a point at its value, even if it's boxed
+	down          bool       // y is below zero because it goes down, and isn't really
 	// band is the cells across that belong to the place of a bar, from the first
 	// to the one after the last. Only the hits of bars have one.
 	band [2]int
@@ -143,10 +148,10 @@ type label struct {
 // X returns the column of value v, in dots. It's a fraction, and can be off the
 // canvas, which leaves out what's there. It's NaN if v has no place on the
 // scale.
-func (a *Area) X(v float64) float64 { return a.XScale.At(v) * float64(a.w-1) }
+func (a *Area) X(v float64) float64 { return a.XScale.at(v) * float64(a.w-1) }
 
 // Y returns the row of value v, in dots from the top, as [Area.X] does.
-func (a *Area) Y(v float64) float64 { return (1 - a.YScale.At(v)) * float64(a.h-1) }
+func (a *Area) Y(v float64) float64 { return (1 - a.YScale.at(v)) * float64(a.h-1) }
 
 // Base returns the row that bars and areas stand on. It's that of zero, or the
 // nearest one if zero is out of sight.

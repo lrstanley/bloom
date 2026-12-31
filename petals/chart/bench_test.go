@@ -57,6 +57,23 @@ func BenchmarkLine(b *testing.B) {
 	}
 }
 
+// BenchmarkHistory measures drawing a mirrored history that moves on with each frame.
+func BenchmarkHistory(b *testing.B) {
+	for _, n := range []int{100, 10_000, 100_000} {
+		rx, tx := NewHistory(wave(n, 940, 0).ys...).Keep(n), NewHistory(wave(n, 410, 2).ys...).Keep(n).Down(true)
+		p := NewPlot(NewSeries("rx", rx.Ramp(Heat)), NewSeries("tx", tx.Ramp(Heat)))
+		r := bloom.New()
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			b.ReportAllocs()
+			for i := n; b.Loop(); i++ {
+				rx.Push(float64(i), 500)
+				tx.Push(float64(i), 200)
+				r.Render(120, 30, p)
+			}
+		})
+	}
+}
+
 // BenchmarkPointsColor measures points that each have a color of their own.
 func BenchmarkPointsColor(b *testing.B) {
 	for _, colors := range []int{1, 2, 10_000} {

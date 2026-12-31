@@ -55,59 +55,13 @@ func (l *Line) Extent(x, y *Extent) {
 	if l.area && s.len() > 0 {
 		y.Add(0)
 	}
-	lo, hi := x.Within()
-	if s.loose() || lo > hi {
-		return
-	}
-	// Where the line comes into sight, and where it leaves.
-	from, to := s.between(lo, hi)
-	if from > 0 && from < s.len() {
-		y.Add(l.valueBetween(from-1, lo, x.positive, y.positive))
-	}
-	if to > 0 && to < s.len() {
-		y.Add(l.valueBetween(to-1, hi, x.positive, y.positive))
-	}
-}
-
-// valueBetween returns the value of the line at x, which is from value i to the next.
-// A line is straight on the screen, so on a log scale it isn't in values.
-func (l *Line) valueBetween(i int, x float64, logX, logY bool) float64 {
-	x0, x1, y0, y1 := l.data.x(i), l.data.x(i+1), l.data.ys[i], l.data.ys[i+1]
-	if l.step || x1 <= x0 {
-		return y0
-	}
-	if logX {
-		x, x0, x1 = math.Log10(x), math.Log10(x0), math.Log10(x1)
-	}
-	if logY {
-		return math.Pow(10, math.Log10(y0)+(math.Log10(y1)-math.Log10(y0))*(x-x0)/(x1-x0))
-	}
-	return y0 + (y1-y0)*(x-x0)/(x1-x0)
+	s.edges(x, y, l.step)
 }
 
 // Draw implements [Mark].
 func (l *Line) Draw(a *Area) {
 	s := &l.data
-	n := s.len()
-	// The values just out of sight are joined to those in sight.
-	from, to := s.between(a.XScale.Domain())
-	from, to = max(from-1, 0), min(to+1, n)
-	// The keys go to the nearest ones on each side, past a gap.
-	for from > 0 && !finite(a.YScale.At(s.ys[from])) {
-		from--
-	}
-	for to < n && !finite(a.YScale.At(s.ys[to-1])) {
-		to++
-	}
-	// The first and the last that can be brought into sight, for the keys to go to.
-	first, last := s.between(a.full.lo, a.full.hi)
-	for first < last && !finite(a.YScale.At(s.ys[first])) {
-		first++
-	}
-	for last > first && !finite(a.YScale.At(s.ys[last-1])) {
-		last--
-	}
-	last--
+	first, from, to, last := s.reach(a)
 	if first < from {
 		a.Hit(s.gone+first, s.x(first), s.ys[first])
 	}

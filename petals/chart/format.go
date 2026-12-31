@@ -19,6 +19,9 @@ var suffixes = [...]string{"", "k", "M", "G", "T", "P", "E"}
 // Text returns v as the scale writes it for a reader, such as for the value
 // under the pointer. It's as exact as it needs to be for the scale's range.
 func (s Scale) Text(v float64) string {
+	if s.mirror.down {
+		v = math.Abs(v)
+	}
 	switch {
 	case s.format != nil:
 		return s.format(v)

@@ -23,8 +23,8 @@ const (
 	// is the value there.
 	PartAxisX
 	PartAxisY
-	// PartSeries is what a series draws, such as its line or a bar, but not the
-	// area under it. The part is its nearest datum in sight, or has an Index of -1
+	// PartSeries is what a series draws, such as its line, a bar or a [History], but
+	// not the area under a line. The part is its nearest datum in sight, or has an Index of -1
 	// if there's none, as when it's zoomed in between two values of a line.
 	PartSeries
 	// PartLegend is the name of a series in the legend. The part has only the
