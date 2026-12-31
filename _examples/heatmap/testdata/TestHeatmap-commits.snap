@@ -1,0 +1,24 @@
+ │ Commits  Services  Metrics │                                                                 squares · quantiles 
+                                                                                                                    
+     Oct Nov       Dec     Jan     Feb     Mar       Apr     May       Jun     Jul     Aug       Sep     Oct        
+ Mon   ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■      
+     ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■      
+ Wed ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■[■]     
+     ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■        
+ Fri ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■        
+     ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■        
+     ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■        
+     Less ■ ■ ■ ■ ■ More   Wed, Oct 14 · 10 contributions                                                           
+                                                                                                                    
+   14 Oct     ╷                                                                                                     
+ ▎ 18:39      ●  ana pushed docs(list) say why it's off                                                             
+   18:21      ●  ana pushed docs(list) keep the cursor in sight                                                     
+   17:47      ▲  ana pushed fix(focus) draw only what changed                                                       
+   17:16      ●  ana pushed docs(form) say why it's off                                                             
+   17:05      ◇  ana pushed perf(table) wrap long labels                                                            
+   16:28      ○  ana pushed test(chart) keep the cursor in sight                                                    
+   15:51      ▲  ana pushed fix(form) follow the theme                                                              
+   15:45      ▲  ana pushed fix(tree) draw only what changed                                                        
+   15:36      ◇  ana pushed perf(chart) keep the cursor in sight                                                    
+   15:14      ●  ana pushed docs(toast) draw only what changed                                                      
+ ←→↑↓ move · enter open · v look · c scale · q quit · tab next                                                      

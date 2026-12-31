@@ -65,6 +65,8 @@
 //     shows the parts of a whole, as a donut, a disc or a strip.
 //   - [bloomfx.dev/petals/chart/treemap] shows what takes up the most of
 //     a whole, such as a disk, in tiles to zoom into.
+//   - [bloomfx.dev/petals/chart/heatmap] colors the cells of a grid by their
+//     values, or the days of a year as a calendar, with a cursor to open them.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
 //   - [bloomfx.dev/petals/media/minimap] shows all of a long text in a few
