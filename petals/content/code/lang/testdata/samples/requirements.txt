@@ -1,0 +1,4 @@
+# c
+requests>=2.31,<3
+flask[async]==3.0.0 ; python_version >= "3.8"
+-r base.txt
