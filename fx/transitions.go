@@ -16,8 +16,9 @@ import (
 //
 // Backgrounds blend from the one beneath to the node's own. Until t=0.5, each
 // cell shows the glyph beneath, fading out into that background. After that,
-// it shows the node's own glyph, fading in. A cell that holds a wide glyph,
-// or is over one, keeps the node's glyph throughout.
+// it shows the node's own glyph, fading in. Half of a wide glyph can't show, so
+// where only part of one is beneath, the cells are blank until then. An emoji
+// has its own colors, which don't fade, so it appears at t=0.5.
 //
 // A cell with no background of its own is left without one. It therefore
 // stays on the background beneath, or on the terminal's own, translucent
@@ -31,12 +32,24 @@ func (Fade) Apply(s *canvas.Surface, t float64) {
 	}
 	for at, c := range s.Cells() {
 		under := s.Under(at.X, at.Y)
-		bg := s.Bg(under)
+		if t < 0.5 && c.Width > 1 && (under == nil || under.Width != c.Width) {
+			// Take the glyph apart, for each of its cells to show what's
+			// beneath it. The loop comes to the others next.
+			blank := *c
+			blank.Content, blank.Width = " ", 1
+			s.Set(at.X, at.Y, &blank)
+		}
+		// Only the first cell of a wide glyph has its background.
+		behind := under
+		for x := at.X - 1; behind != nil && behind.Width == 0; x-- {
+			behind = s.Under(x, at.Y)
+		}
+		bg := s.Bg(behind)
 		if c.Style.Bg != nil {
 			bg = s.Mix(bg, c.Style.Bg, t)
 			c.Style.Bg = bg
 		}
-		if t < 0.5 && under != nil && under.Width == 1 && c.Width == 1 {
+		if t < 0.5 && under != nil && under.Width > 0 && under.Width == c.Width {
 			c.Content, c.Link = under.Content, under.Link
 			c.Style.Attrs, c.Style.Underline = under.Style.Attrs, under.Style.Underline
 			c.Style.Fg = s.Mix(s.Fg(under), bg, 2*t)

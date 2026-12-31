@@ -150,6 +150,56 @@ func TestFade(t *testing.T) {
 	}
 }
 
+// An emoji has its own colors, so it can't fade. It doesn't show before the glyphs
+// around it do.
+func TestFadeWide(t *testing.T) {
+	t.Parallel()
+
+	const on, off = "\x1b[48;2;0;0;255m", "\x1b[m"
+	show := func(under, over string, at float64) string {
+		frame := canvas.Parse("\x1b[38;2;0;0;0;48;2;255;255;255m"+under+off, ansi.GraphemeWidth)
+		cells := canvas.Parse(on+over+off, ansi.GraphemeWidth)
+		s := cells.Layer(cells.Bounds(), frame.Bounds(), frame, env, &canvas.Mixer{})
+		Fade{}.Apply(s, at)
+		var b strings.Builder
+		bg := s.Cell(0, 0).Style.Bg
+		for x := range s.Width() {
+			c := s.Cell(x, 0)
+			if c.Width == 0 {
+				continue
+			}
+			if c.Width == 1 && c.Style.Fg != nil && rgba(c.Style.Fg) == rgba(c.Style.Bg) {
+				b.WriteString(" ") // it can't be seen
+			} else {
+				b.WriteString(c.Content)
+			}
+			if rgba(c.Style.Bg) != rgba(bg) {
+				t.Errorf("%q over %q at %v: cell %d is on %v, the first on %v", over, under, at, x, c.Style.Bg, bg)
+			}
+		}
+		return b.String()
+	}
+	for _, tt := range []struct {
+		name, under, over, early string
+	}{
+		{"over letters", "abcde", "😀 😀", "abcde"},
+		{"over another", "😎cd", "😀yx", "😎cd"},
+		{"over half of another", "a😎d", "😀yx", "a  d"},
+		{"letters over one", "😎cd", "wxyz", "  cd"},
+	} {
+		for _, at := range []float64{0, 0.3, 0.45} {
+			if got := show(tt.under, tt.over, at); got != tt.early {
+				t.Errorf("%s at %v: %q, want %q", tt.name, at, got, tt.early)
+			}
+		}
+		for _, at := range []float64{0.6, 0.8, 1} {
+			if got := show(tt.under, tt.over, at); got != tt.over {
+				t.Errorf("%s at %v: %q, want %q", tt.name, at, got, tt.over)
+			}
+		}
+	}
+}
+
 func TestScramble(t *testing.T) {
 	t.Parallel()
 
