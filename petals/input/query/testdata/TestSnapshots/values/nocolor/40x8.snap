@@ -1,0 +1,8 @@
+╭─\x1b[1m Issues \x1b[m───────────────── \x1b[1m42\x1b[22;2;3m of 318\x1b[m ─╮
+│ \x1b[2m⌕ \x1b[22;7m status:\x1b[1mopen \x1b[m timeout \x1b[2mlabel:\x1b[22;1;3mb\x1b[m   \x1b[2;3m ×\x1b[m │
+╰──────────────────────────────────────╯
+          ╭────────────────────────────╮
+          │\x1b[2;3;4m▎\x1b[m \x1b[1;4mb\x1b[22mug\x1b[m                 \x1b[4m  \x1b[2m128\x1b[m │
+          │  \x1b[1mb\x1b[muild               \x1b[2m   34\x1b[m │
+          │  \x1b[1mb\x1b[mreaking            \x1b[2m   11\x1b[m │
+          ╰── \x1b[2mtab\x1b[3m accept · \x1b[23mup\x1b[3m history\x1b[m ─╯

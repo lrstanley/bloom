@@ -1,0 +1,22 @@
+╭─ Issues ─────────────────────────────────────────────────────────── 39 of 318 ─╮╭─ Saved ───────── ctrl+s ─╮
+│ ⌕  status:opne  crash                                                      × ✗ ││    my open bugs     15   │
+╰────────────────────────────────────────────────────────────────────────────────╯│▎   needs triage     32   │
+status: there's no "opne"                                                         │    stale > 30d     101   │
+╭────────────────────────────────────────────────────────────────────────────────╮│    old timeouts      5   │
+│     TITLE                                       LABELS           AUTHOR    AGE ││    + save this query     │
+│────────────────────────────────────────────────────────────────────────────────││                          │
+│▎ ✓  crash when login is cancelled               bug              mei        0d ┃│                          │
+│  ✓  crash when export is cancelled              bug              sam        0d ┃│                          │
+│  ○  crash when search is cancelled              bug build        kofi       2d ┃│                          │
+│  ✓  crash when upload is cancelled              bug speed        kofi       4d ┃│                          │
+│  ✓  crash when billing is cancelled             bug              kofi       6d ││                          │
+│  ✓  crash when export is cancelled              bug              kofi       7d ││                          │
+│  ✓  crash when upload is cancelled              bug              kofi       8d ││                          │
+│  ✓  crash when billing is cancelled             bug              kofi       8d ││                          │
+│  ?  crash when sync is cancelled                bug build        mei       10d ││                          │
+│  ✓  crash when invite is cancelled              bug              kofi      11d ││                          │
+│  ○  crash when sync is cancelled                bug speed        kofi      13d ││                          │
+│  ?  crash when sync is cancelled                bug              ana       14d ││                          │
+│  ✓  crash when webhook is cancelled             bug first issue  ci-bot    20d ││                          │
+╰────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────╯
+enter search · esc clear · ctrl+s save · tab next                                                             

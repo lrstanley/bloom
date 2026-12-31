@@ -54,6 +54,8 @@
 //     editors, or from [bloomfx.dev/petals/input/editor/vim] those of vim.
 //     [bloomfx.dev/petals/input/editor/lsp] connects it to a language server,
 //     in a process of its own or in the program.
+//   - [bloomfx.dev/petals/input/query] is a search field whose filters, such as
+//     status:open, become chips, with suggestions, a history and saved searches.
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
 //     radio buttons, checkboxes, switches, sliders and ratings.
 //   - [bloomfx.dev/petals/control/dropdown] holds fields that open a menu of

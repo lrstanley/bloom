@@ -1,0 +1,8 @@
+╭─\x1b[1m Issues \x1b[m───────────────── \x1b[1m42\x1b[22;2;3m of 318\x1b[m ─╮
+│ \x1b[2m⌕ \x1b[3mSearch issues\x1b[m                      │
+╰──────────────────────────────────────╯
+ ╭───────────────────────────────╮      
+ │\x1b[2;3;4m▎\x1b[m \x1b[4mstatus:\x1b[m  \x1b[2;4mopen\x1b[22m \x1b[2mor\x1b[22m \x1b[2mclosed\x1b[m      ┃      
+ │  label:   \x1b[2mwhat it's about\x1b[m     ┃      
+ │  author:  \x1b[2mwho opened it\x1b[m       │      
+ ╰───── \x1b[2mtab\x1b[3m accept · \x1b[23mup\x1b[3m history\x1b[m ─╯      

@@ -11,7 +11,8 @@
 // They share one editing core, [bloomfx.dev/petals/input/textedit].
 //
 // A field for tags, with a menu that suggests them, is in
-// [bloomfx.dev/petals/control/dropdown].
+// [bloomfx.dev/petals/control/dropdown], and one for searches, which takes filters
+// such as status:open, is in [bloomfx.dev/petals/input/query].
 //
 //	port := input.NewText().Label("Port").Restrict(unicode.IsDigit).Limit(5).Counter(true).
 //		Validate(checkPort).FocusFrom(&m.focus)

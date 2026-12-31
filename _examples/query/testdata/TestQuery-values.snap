@@ -1,0 +1,22 @@
+╭─ Issues ────────────────────────────────────────────────────────── 166 of 318 ─╮╭─ Saved ───────── ctrl+s ─╮
+│ ⌕  status:open  label:b                                                      × ││▎   my open bugs     15   │
+╰────────────────────────────────────────────────────────────────────────────────╯│    needs triage     32   │
+╭───────────────▎ bug                    59 ─────────────────────────────────────╮│    stale > 30d     101   │
+│     TITLE       build                  48   LABELS               AUTHOR    AGE ││    + save this query     │
+│───────────────  tab accept · up history   ─────────────────────────────────────││                          │
+│▎ ○  sync tests fail on arm64                build                kofi       1d ┃│                          │
+│  ○  example for billing is out of date      docs first issue     sam        2d ││                          │
+│  ○  export timeout isn't retried            bug                  sam        0d ││                          │
+│  ○  upload is slow with many files          speed                mei        1d ││                          │
+│  ○  crash when search is cancelled          bug build            kofi       2d ││                          │
+│  ○  let export run in the background        feature              kofi       0d ││                          │
+│  ○  keyboard shortcut for upload            feature first issue  ana        0d ││                          │
+│  ○  invite is slow with many files          speed                ci-bot     2d ││                          │
+│  ○  keyboard shortcut for login             feature speed        ana        0d ││                          │
+│  ○  upload is slow with many files          speed first issue    kofi       2d ││                          │
+│  ○  sync tests fail on arm64                build speed          sam        3d ││                          │
+│  ○  login shows the wrong time zone         bug first issue      kofi       1d ││                          │
+│  ○  invite tests fail on arm64              build                ana        2d ││                          │
+│  ○  export tests fail on arm64              build                kofi       1d ││                          │
+╰────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────╯
+tab accept · enter search · esc close · ctrl+s save                                                           

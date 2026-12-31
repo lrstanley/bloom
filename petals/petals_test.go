@@ -44,6 +44,7 @@ import (
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/input/editor"
+	"bloomfx.dev/petals/input/query"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/fig"
 	"bloomfx.dev/petals/media/minimap"
@@ -141,6 +142,20 @@ func looks() map[string]look {
 			},
 			func(sc style.Scope) bloom.Child {
 				return control.NewRating().SetValue(3).Styles(control.RatingStylesFor(sc, control.RatingDots, style.Success))
+			},
+		},
+		"query": {
+			func() bloom.Child {
+				return query.New(query.Field{Name: "a"}).SetText("a:b c").Look(query.Boxed).Count(1, 2)
+			},
+			func(sc style.Scope) bloom.Child {
+				return query.New(query.Field{Name: "a"}).SetText("a:b c").Count(1, 2).Styles(query.StylesFor(sc, query.Boxed))
+			},
+		},
+		"saved searches": {
+			func() bloom.Child { return query.NewSaved(query.New(), query.Search{Name: "a", Query: "b"}) },
+			func(sc style.Scope) bloom.Child {
+				return query.NewSaved(query.New(), query.Search{Name: "a", Query: "b"}).Styles(query.DefaultSavedStyles(sc))
 			},
 		},
 		"toolbar": {

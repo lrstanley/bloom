@@ -1,0 +1,22 @@
+╭─ Issues ──────────────────────────────────────────────────────────── 5 of 318 ─╮╭─ Saved ───────── ctrl+s ─╮
+│ ⌕  status:open   label:bug   author:!sam   age:>30d  timeout                 × ││▎   my open bugs     15   │
+╰────────────────────────────────────────────────────────────────────────────────╯│    needs triage     32   │
+╭────────────────────────────────────────────────────────────────────────────────╮│    stale > 30d     101   │
+│     TITLE                                             LABELS     AUTHOR    AGE ││    + save this query     │
+│────────────────────────────────────────────────────────────────────────────────││                          │
+│▎ ○  sync timeout isn't retried                        bug        ana       49d ││                          │
+│  ○  sync timeout isn't retried                        bug build  ana      122d ││                          │
+│  ○  login timeout isn't retried                       bug        kofi     129d ││                          │
+│  ○  login timeout isn't retried                       bug        ci-bot   135d ││                          │
+│  ○  webhook timeout isn't retried                     bug        mei      141d ││                          │
+│                                                                                ││                          │
+│                                                                                ││                          │
+│                                                                                ││                          │
+│                                                                                ││                          │
+│                                                                                ││                          │
+│                                                                                ││                          │
+│                                                                                ││                          │
+│                                                                                ││                          │
+│                                                                                ││                          │
+╰────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────╯
+enter search · esc clear · ctrl+s save · tab next                                                             
