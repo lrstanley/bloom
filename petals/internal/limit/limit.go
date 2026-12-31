@@ -2,15 +2,15 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-// Package limit tells how serious it is how full something is, from two
-// thresholds.
+// Package limit tells how serious a value is, such as how full something is, from
+// two thresholds.
 package limit
 
-// Limits are the fractions from which something is in the warning and in the
+// Limits are the values from which something is in the warning and in the
 // danger tone. Zero is for none.
 type Limits struct{ Warn, Danger float64 }
 
-// Level is how serious a fraction is.
+// Level is how serious a value is.
 type Level int
 
 // Levels.
@@ -20,12 +20,12 @@ const (
 	Endangered
 )
 
-// Of returns the level of the fraction f. If Danger is less than Warn, less is
+// Of returns the level of v. If Danger is less than Warn, less is
 // worse.
-func (l Limits) Of(f float64) Level {
-	past := func(limit float64) bool { return limit > 0 && f >= limit }
-	if l.Danger > 0 && l.Danger < l.Warn {
-		past = func(limit float64) bool { return f <= limit }
+func (l Limits) Of(v float64) Level {
+	past := func(limit float64) bool { return limit != 0 && v >= limit }
+	if l.Warn != 0 && l.Danger != 0 && l.Danger < l.Warn {
+		past = func(limit float64) bool { return v <= limit }
 	}
 	switch {
 	case past(l.Danger):

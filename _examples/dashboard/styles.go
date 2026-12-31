@@ -25,7 +25,6 @@ type styles struct {
 	item     lipgloss.Style
 	selected lipgloss.Style
 	label    lipgloss.Style
-	spark    lipgloss.Style
 	logText  lipgloss.Style
 
 	toast lipgloss.Style
@@ -46,7 +45,6 @@ func newStyles(t *style.Theme) styles {
 		item:     t.Fill().Padding(0, 1),
 		selected: t.Tone(style.Primary, style.Solid, style.Idle).Padding(0, 1),
 		label:    t.Muted(),
-		spark:    t.ToneText(style.Success),
 		logText:  t.Text().AlignVertical(lipgloss.Bottom),
 
 		toast: raised.Frame(style.Success, style.Idle).Padding(0, 1),

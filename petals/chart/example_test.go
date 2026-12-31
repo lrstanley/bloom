@@ -252,3 +252,53 @@ func ExampleScale_Ticks() {
 	// 0s 1m 2m 3m
 	// 22:00 23:00 Mar 10 01:00
 }
+
+// The load of a machine, with its last value. Give it a range to compare it with others.
+func ExampleSparkline() {
+	var load []float64
+	for i := range 30 {
+		load = append(load, math.Round(50+40*math.Sin(float64(i)/4)))
+	}
+	percent := func(v float64) string { return fmt.Sprintf("%.0f%%", v) }
+	cpu := chart.NewSparkline(load...).Y(chart.Linear().Range(0, 100).Format(percent)).Labels(chart.SparkLast)
+	fmt.Println(show(bloom.Row(bloom.Text("cpu"), cpu).Gap(1), 50, 1))
+	// Output:
+	// cpu ▅▅▆▆▇▇▇▇▇▇▆▆▅▄▄▃▂▂▂▂▂▂▃▃▄▄▅▆▆▇ 83%
+}
+
+// The looks, with the highest and the lowest value.
+func ExampleSparkline_Look() {
+	latency := []float64{0.042, 0.038, 0.051, 0.094, 0.071, 0.045, 0.029, 0.012, 0.018, 0.033, 0.047, 0.042}
+	for _, look := range chart.SparklineLooks() {
+		s := chart.NewSparkline(latency...).Look(look).Y(chart.Duration()).Width(12).
+			Extremes(true).Labels(chart.SparkHigh | chart.SparkLow)
+		fmt.Println(show(s, 50, 1))
+	}
+	// Output:
+	// ▄▄▅█▆▄▃▂▂▃▅▄ ▲ 94ms ▼ 12ms
+	// ⠤⠤⠒⠉⠒⠤⠤⣀⠤⠤⠢⠤ ▲ 94ms ▼ 12ms
+	// ⣤⣤⣶⣿⣶⣤⣤⣀⣤⣤⣦⣤ ▲ 94ms ▼ 12ms
+}
+
+// Live values come in at the right. There's room for eight from the start.
+func ExampleSparkline_Push() {
+	s := chart.NewSparkline().Keep(8)
+	for i := range 12 {
+		s.Push(float64(i % 5))
+		if i%3 == 2 {
+			fmt.Printf("|%s|\n", ansi.Strip(bloom.Render(8, 1, s)))
+		}
+	}
+	// Output:
+	// |     ▁▅█|
+	// |  ▁▃▅▆█▁|
+	// |▃▅▆█▁▃▅▆|
+	// |█▁▃▅▆█▁▃|
+}
+
+// A sparkline in a sentence.
+func ExampleSpark() {
+	fmt.Println("Errors went " + chart.Spark(1, 2, 2, 4, 9, 7, 3, 0) + " in the last hour.")
+	// Output:
+	// Errors went ▂▃▃▄█▆▃▁ in the last hour.
+}

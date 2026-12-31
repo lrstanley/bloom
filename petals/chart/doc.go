@@ -85,6 +85,23 @@
 // [Bars.At] puts them elsewhere than at 0, 1, 2 and so on, for example at times,
 // and [Bars.Color] gives each a color of its own.
 //
+// # Sparklines
+//
+// A [Sparkline] is a chart of its own, without a plot. It's one row high, for a cell of
+// a table, a status bar, or beside a number. It takes no keys:
+//
+//	▅▆▇█▇▅▃▂▁▂▃▅▆ 63% ▲ 94% ▼ 12%
+//
+//	m.cpu = chart.NewSparkline().Keep(60).Y(chart.Linear().Range(0, 100)).
+//		Thresholds(70, 90).Labels(chart.SparkLast)
+//
+//	m.cpu.Push(msg.load) // in Update
+//
+// [Sparkline.Look] draws it as blocks, a line or an area. [Sparkline.Thresholds] colors
+// each cell by its value, and [Sparkline.Extremes] the highest and the lowest one. In a
+// table, keep one for each row, and return it from the column's Render. [Spark] is one
+// for text, such as a sentence.
+//
 // # Marks
 //
 // A [Mark] has two methods. Extent adds the values it covers, which the scales
@@ -226,6 +243,7 @@
 // # Styles
 //
 // [PlotStyles] says how a plot looks. [PlotStylesFor] makes one from a theme.
+// [SparklineStyles] and [SparklineStylesFor] do the same for a sparkline.
 //
 // [bloom.Root]: https://pkg.go.dev/bloomfx.dev/bloom#Root
 package chart

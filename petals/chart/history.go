@@ -89,14 +89,7 @@ func (h *History) Labels(show bool) *History { h.labels = show; return h }
 
 // Last returns the last value, for example for a title. It reports false if there is
 // none, or if it isn't a number.
-func (h *History) Last() (v float64, ok bool) {
-	n := h.data.len()
-	if n == 0 {
-		return 0, false
-	}
-	v = h.data.ys[n-1]
-	return v, finite(v)
-}
+func (h *History) Last() (v float64, ok bool) { return h.data.last() }
 
 // Peak returns the highest value, also of those that are out of sight. [History.Keep]
 // limits how far back that goes. It reports false if there is none.

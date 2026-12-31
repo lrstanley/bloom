@@ -149,3 +149,31 @@ func TestHistorySnapshots(t *testing.T) {
 		}
 	}
 }
+
+func TestSparklineSnapshots(t *testing.T) {
+	t.Parallel()
+	load := func() *Sparkline { return NewSparkline(wave(48, 96, 0).ys...).Y(percents()).Labels(SparkLast) }
+	sparks := func(look SparklineLook) bloom.Child {
+		return bloom.Column(
+			load().Look(look),
+			load().Look(look).Extremes(true).Labels(SparkLast|SparkHigh|SparkLow),
+			load().Look(look).Thresholds(55, 80).Labels(SparkLast|SparkHigh|SparkLow),
+			bloom.Fixed(1, nil),
+			load().Look(look).Height(3).Tone(style.Info),
+			bloom.Fixed(1, nil),
+			load().Look(look).Height(2).Thresholds(55, 80),
+			bloom.Fixed(1, nil),
+			load().Look(look).Marker(Quadrant).Extremes(true).Height(2),
+		)
+	}
+	for depth, tm := range terminals() {
+		for _, look := range SparklineLooks() {
+			for size, w := range map[string]int{"wide": 64, "narrow": 24, "tiny": 8} {
+				t.Run(depth+"-"+look.String()+"-"+size, func(t *testing.T) {
+					t.Parallel()
+					snapshot.RequireEqual(t, tm.render(w, 13, sparks(look)), snapshot.WithSpinners(true))
+				})
+			}
+		}
+	}
+}

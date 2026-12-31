@@ -6,9 +6,10 @@ package main
 
 import (
 	"math"
-	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/chart"
 )
 
 // metrics shows the cards along the top, each with a live sparkline.
@@ -24,21 +25,19 @@ func (m metrics) Layout(bloom.Context) bloom.Child {
 	for i, name := range names {
 		cards[i] = bloom.Fill(bloom.Box(m.st.panel, bloom.Column(
 			bloom.Text(name).Style(m.st.label),
-			bloom.Text(sparkline(m.frame, i, 40)).Style(m.st.spark),
+			chart.NewSparkline(traffic(m.frame, i, 40)...).Y(chart.Linear().Range(0, 4)).Tone(style.Success),
 		)))
 	}
 	return bloom.Row(cards...).Gap(1)
 }
 
-var bars = []rune("▁▂▃▄▅▆▇█")
-
-// sparkline returns n bars of a made-up series, as it is at the given frame.
-func sparkline(frame, series, n int) string {
-	var b strings.Builder
-	for i := range n {
+// traffic returns n values of a made-up series, from 0 to 4, as it is at the given frame.
+func traffic(frame, series, n int) []float64 {
+	values := make([]float64, n)
+	for i := range values {
 		slow := math.Sin(float64(frame+i)/(4+float64(series)) + float64(series))
 		fast := math.Sin(float64(frame+i*3) / 7)
-		b.WriteRune(bars[int((slow+fast+2)/4*float64(len(bars)-1))])
+		values[i] = slow + fast + 2
 	}
-	return b.String()
+	return values
 }

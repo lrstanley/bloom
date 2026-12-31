@@ -443,6 +443,14 @@ func looks() map[string]look {
 				return chart.NewPlot().Styles(chart.PlotStylesFor(sc, chart.HalfBlock))
 			},
 		},
+		"sparkline": {
+			func() bloom.Child {
+				return chart.NewSparkline(1, 2).Labels(chart.SparkLast).Look(chart.SparkArea).Tone(style.Info)
+			},
+			func(sc style.Scope) bloom.Child {
+				return chart.NewSparkline(1, 2).Labels(chart.SparkLast).Styles(chart.SparklineStylesFor(sc, chart.SparkArea, style.Info))
+			},
+		},
 		"treemap": {
 			func() bloom.Child { return treemap.New(sizes).Look(treemap.Soft) },
 			func(sc style.Scope) bloom.Child {

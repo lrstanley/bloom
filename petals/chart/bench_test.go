@@ -114,3 +114,27 @@ func BenchmarkBars(b *testing.B) {
 		})
 	}
 }
+
+// BenchmarkSparkline measures drawing sparklines that move on with each frame, one in
+// each row of a table.
+func BenchmarkSparkline(b *testing.B) {
+	for _, look := range SparklineLooks() {
+		for _, n := range []int{60, 10_000} {
+			rows, sparks := make([]bloom.Child, 40), make([]*Sparkline, 40)
+			for i := range rows {
+				sparks[i] = NewSparkline(wave(n, 100, float64(i)).ys...).Look(look).Keep(n).Thresholds(55, 70).Labels(SparkLast)
+				rows[i] = bloom.Fixed(1, bloom.Row(bloom.Fixed(24, sparks[i])))
+			}
+			page, r := bloom.Column(rows...), bloom.New()
+			b.Run(look.String()+"/"+strconv.Itoa(n), func(b *testing.B) {
+				b.ReportAllocs()
+				for i := 0; b.Loop(); i++ {
+					for _, s := range sparks {
+						s.Push(float64(i % 100))
+					}
+					r.Render(30, 40, page)
+				}
+			})
+		}
+	}
+}

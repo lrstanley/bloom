@@ -10,7 +10,7 @@ import (
 	"sort"
 )
 
-// samples are the values of a [Line], a [History] or of [Points], and where each of them is.
+// samples are the values of a [Line], a [History], a [Sparkline] or of [Points], and where each of them is.
 type samples struct {
 	xs, ys []float64 // xs is nil if the values are at 0, 1, 2 and so on
 	keep   int       // the most values, or 0 for no limit
@@ -64,6 +64,22 @@ func (s *samples) push(x, y float64) {
 	s.xs, s.ys = append(s.xs[:n], x), append(s.ys[:n], y)
 	s.check(n)
 	s.trim()
+}
+
+// add adds a value after the last one, if they're at 0, 1, 2 and so on.
+func (s *samples) add(y float64) {
+	s.ys = append(s.ys, y)
+	s.trim()
+}
+
+// last returns the last value. It reports false if there is none, or if it isn't a number.
+func (s *samples) last() (v float64, ok bool) {
+	n := s.len()
+	if n == 0 {
+		return 0, false
+	}
+	v = s.ys[n-1]
+	return v, finite(v)
 }
 
 func (s *samples) limit(n int) {
