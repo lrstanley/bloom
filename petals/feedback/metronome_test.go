@@ -153,20 +153,25 @@ func TestMetronomeJoin(t *testing.T) {
 func TestMetronomeStill(t *testing.T) {
 	t.Parallel()
 
+	// Beats are due by the real clock, which synctest holds still.
+	synctest.Test(t, testMetronomeStill)
+}
+
+func testMetronomeStill(t *testing.T) {
 	st := DefaultSpinnerStyles(style.Default().Scope)
 	st.Motion = anim.Off
 	s, _ := clocked("", st)
 	s.ShowElapsed(0).Start()
 	bloom.Render(4, 1, s)
-	if d := s.metronome().dueIn(); d < 900*time.Millisecond || d > time.Second {
+	if d := s.metronome().dueIn(); d != time.Second {
 		t.Errorf("counting its time, the next beat in %s, want a second", d)
 	}
 
 	s, _ = clocked("", st)
 	s.Start()
 	bloom.Render(4, 1, s)
-	if d := s.metronome().dueIn(); d < parkFor-time.Second {
-		t.Errorf("with nothing changing, the next beat in %s", d)
+	if d := s.metronome().dueIn(); d != parkFor {
+		t.Errorf("with nothing changing, the next beat in %s, want %s", d, parkFor)
 	}
 }
 
