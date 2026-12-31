@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/petals/chart/heatmap"
 	"bloomfx.dev/petals/chart/treemap"
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/collection/cards"
 	"bloomfx.dev/petals/collection/files"
 	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/collection/list"
@@ -509,6 +510,14 @@ func looks() map[string]look {
 				return picture.NewThumbnails(picture.New(nil).Alt("one").Caption("two")).Styles(picture.DefaultThumbnailsStyles(sc))
 			},
 		},
+		"cards": {
+			func() bloom.Child {
+				return cards.New(cards.Items{{Title: "api", Meta: "3 pods"}, {Title: "web"}}).Look(cards.Filled)
+			},
+			func(sc style.Scope) bloom.Child {
+				return cards.New(cards.Items{{Title: "api", Meta: "3 pods"}, {Title: "web"}}).Styles(cards.StylesFor(sc, cards.Filled))
+			},
+		},
 		"checklist": {
 			func() bloom.Child {
 				return feedback.NewChecklist(feedback.Step{Key: "a", Label: "a"}).Look(feedback.ChecklistBoxed)
@@ -797,6 +806,7 @@ func TestEmptyViews(t *testing.T) {
 
 	view := func(query string) bloom.Child { return bloom.Text("none for <" + query + ">") }
 	for name, draw := range map[string]func(query string) bloom.Child{
+		"cards":    func(q string) bloom.Child { return cards.New(nil).EmptyView(view).Filter(q) },
 		"list":     func(q string) bloom.Child { return list.New(nil).EmptyView(view).Filter(q) },
 		"tree":     func(q string) bloom.Child { return tree.New(nil).EmptyView(view).Filter(q) },
 		"table":    func(q string) bloom.Child { return table.New[int]().EmptyView(view).Filter(q) },

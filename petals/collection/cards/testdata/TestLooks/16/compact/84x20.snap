@@ -1,0 +1,20 @@
+\x1b[1;2mProduction\x1b[m                                                                          
+\x1b[34m┏━━━━━━━━━━━━━━━━━━━━━━━━━┓\x1b[m ╭─────────────────────────╮ \x1b[90m╭─────────────────────────╮\x1b[m 
+\x1b[34m┃\x1b[m \x1b[34;1mapi-gateway\x1b[m   \x1b[32m? running\x1b[m \x1b[34m┃\x1b[m │ auth-service  \x1b[32m? running\x1b[m │ \x1b[90m│\x1b[m billing-wor… \x1b[33m▲ degraded\x1b[m \x1b[90m│\x1b[m 
+\x1b[34m┗━━━━━━━━━━━━━━━━━━━━━━━━━┛\x1b[m ╰─────────────────────────╯ \x1b[90m╰─────────────────────────╯\x1b[m 
+\x1b[90m╭─────────────────────────╮\x1b[m                                                         
+\x1b[90m│\x1b[m \x1b[90m⊘ api-mock\x1b[m              \x1b[90m│\x1b[m                                                         
+\x1b[90m╰─────────────────────────╯\x1b[m                                                         
+\x1b[1;2mStaging\x1b[m                                                                             
+\x1b[90m╭─────────────────────────╮\x1b[m \x1b[90m╭─────────────────────────╮\x1b[m                             
+\x1b[90m│\x1b[m web-next                \x1b[90m│\x1b[m \x1b[90m│\x1b[m \x1b[31mdrop-tables\x1b[m             \x1b[90m│\x1b[m                             
+\x1b[90m╰─────────────────────────╯\x1b[m \x1b[90m╰─────────────────────────╯\x1b[m                             
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    

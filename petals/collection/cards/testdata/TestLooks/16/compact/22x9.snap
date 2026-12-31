@@ -1,0 +1,9 @@
+\x1b[1;2mProduction\x1b[m           \x1b[90m┃\x1b[m
+\x1b[34m┏━━━━━━━━━━━━━━━━━━━┓\x1b[90m┃\x1b[m
+\x1b[34m┃\x1b[m \x1b[34;1mapi-gateway\x1b[m \x1b[32m? ru…\x1b[m \x1b[34m┃\x1b[90m┃\x1b[m
+\x1b[34m┗━━━━━━━━━━━━━━━━━━━┛\x1b[m 
+╭───────────────────╮ 
+│ auth-service \x1b[32m? r…\x1b[m │ 
+╰───────────────────╯ 
+\x1b[90m╭───────────────────╮\x1b[m 
+\x1b[90m│\x1b[m billing-wor… \x1b[33m▲ d…\x1b[m \x1b[90m│\x1b[m 

@@ -142,6 +142,10 @@ func (s *Model) RowKeyMap(km collection.KeyMap) {
 	s.applyKeys()
 }
 
+// RowKeys returns the rows' keys as the petal was given them, with the user's
+// keymap applied. It is for reading only.
+func (s *Model) RowKeys() *collection.KeyMap { return s.rowKeys.Get() }
+
 // Rebind has the rows and the filter look their keys up in lk by their IDs.
 func (s *Model) Rebind(lk key.Lookup) {
 	s.rowKeys.Use(lk)
@@ -155,6 +159,9 @@ func (s *Model) SetSelection(mode collection.SelectionMode) {
 	s.mode = mode
 	s.Rows.Selection(mode)
 }
+
+// Selection returns how many items can be selected.
+func (s *Model) Selection() collection.SelectionMode { return s.mode }
 
 // SetTypeahead sets whether the rows take letters that no key is bound to,
 // to move the cursor. They do so only while the filter isn't open.

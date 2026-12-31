@@ -1,0 +1,32 @@
+╭─ Services ─────────────────────────────────────────────────────────────────────────╮╭─ Nodes ────────────────────╮
+│Production                                                                          ┃│┏━━━━━━━━━━━━━━━━━━━━━━━━━━┓│
+│                                                                                    ┃│┃ eu-west-1                ┃│
+│┏━━━━━━━━━━━━━━━━━━━━━━━━┓                                                          ┃│┃ 8 cores · 32 GB          ┃│
+│┃ api-gateway            ┃    auth                         billing-worker           ┃│┃ ▃▃▃▃▃▄▅▄▄▅▅▆▆▆▅▅▅▆▆▆▆ 71 ┃│
+│┃ eu-west · 3 pods       ┃    eu-west · 2 pods             us-east · 1 pod          ┃│┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛│
+│┃ ? running              ┃    ? running                    ▲ degraded               ┃│                            │
+│┃ enter open  r restart  ┃                                                          ┃│                            │
+│┗━━━━━━━━━━━━━━━━━━━━━━━━┛                                                          ┃│  eu-west-2                 │
+│                                                                                    ┃│  8 cores · 32 GB           │
+│                                                                                    ┃│  ▂▂▂▂▂▂▂▂▂▃▃▂▂▃▃▃▃▃▃▃▃ 24  │
+│  ledger-sync                 notifier                     search-index             ┃│                            │
+│  us-east · 2 pods            eu-west · 1 pod              ap-south · 4 pods        ┃│                            │
+│  ? running  new              ○ stopped                    ? running                ┃│                            │
+│                                                           open  restart  logs      ┃│  us-east-1                 │
+│                                                                                    ┃│  16 cores · 64 GB          │
+│                                                                                    ┃│  ▄▅▅▆▆▆▆▇▇▇▇▇▇▇?▇▇▇▇?? 96  │
+│                                                                                    ┃│                            │
+│  web                                                                               ┃│                            │
+│  eu-west · 6 pods                                                                  ┃│                            │
+│  ? running                                                                         ┃│  ap-south-1                │
+│                                                                                    ┃│  4 cores · 16 GB           │
+│                                                                                    ┃│  ▃▃▃▃▃▃▃▄▄▄▃▄▄▄▄▃▃▃▄▃▃ 34  │
+│                                                                                    ┃│                            │
+│Staging                                                                             ┃│                            │
+│                                                                                    ││                            │
+│                                                                                    ││                            │
+│  api-mock                    payments-sandbox             web-next                 ││                            │
+│  ⊘ read-only                 us-east · 1 pod              eu-west · 2 pods         ││                            │
+│  ? running                   ? running  new               ◌ restarting             ││                            │
+╰────────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────╯
+ the cards are filled · ↑↓←→ move · enter open · / filter · r restart · o logs · v look · m marking · q quit · …    

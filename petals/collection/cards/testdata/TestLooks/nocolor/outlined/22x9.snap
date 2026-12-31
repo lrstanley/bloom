@@ -1,0 +1,9 @@
+┏━━━━━━━━━━━━━━━━━━━┓ 
+┃ \x1b[1mapi-gateway\x1b[m       ┃┃
+┃ \x1b[2meu-west · 3 pods\x1b[m  ┃ 
+┃ ? running  new    ┃ 
+┃ \x1b[1menter\x1b[m \x1b[2mopen\x1b[m        ┃ 
+┗━━━━━━━━━━━━━━━━━━━┛ 
+╭───────────────────╮ 
+│ auth-service      │ 
+│ \x1b[2meu-west · 2 pods\x1b[m  │ 

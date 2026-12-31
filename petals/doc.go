@@ -9,6 +9,8 @@
 //     list-like petal.
 //   - [bloomfx.dev/petals/collection/list] is a list to move through, filter
 //     and pick from.
+//   - [bloomfx.dev/petals/collection/cards] is a grid of cards to move over in
+//     two dimensions, as many side by side as fit.
 //   - [bloomfx.dev/petals/collection/table] is a data grid.
 //   - [bloomfx.dev/petals/collection/treetable] is a table with a tree in its
 //     first column, whose branches total what's inside them.
