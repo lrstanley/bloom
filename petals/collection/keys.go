@@ -18,6 +18,9 @@ import (
 // the selection mode they are for.
 type KeyMap struct {
 	Up, Down, PageUp, PageDown, Home, End key.Binding
+	// Left and Right move the cursor to the item before or after, in a
+	// [Model.Grid].
+	Left, Right key.Binding
 	// Expand expands the branch under the cursor, or moves into it if it's
 	// already expanded. Collapse collapses the branch, or moves to the
 	// parent.
@@ -29,8 +32,9 @@ type KeyMap struct {
 	Toggle key.Binding
 	// In a multiple selection, ExtendUp, ExtendDown, ExtendHome and
 	// ExtendEnd move the cursor and mark every item from where marking
-	// started.
+	// started. ExtendLeft and ExtendRight do too, in a [Model.Grid].
 	ExtendUp, ExtendDown, ExtendHome, ExtendEnd key.Binding
+	ExtendLeft, ExtendRight                     key.Binding
 	// SelectAll marks every item shown, and ClearSelection clears the
 	// selection.
 	SelectAll, ClearSelection key.Binding
@@ -46,7 +50,8 @@ type KeyMap struct {
 //
 //   - up and down, k and j, and ctrl+p and ctrl+n move the cursor, as do
 //     page up, page down, home and end
-//   - right and left, and l and h, expand and collapse
+//   - right and left, and l and h, expand and collapse in a tree, and move the
+//     cursor in a grid
 //   - enter activates, and space selects
 //   - shift with a move marks a range, ctrl+a marks all, and esc clears the
 //     selection
@@ -64,6 +69,8 @@ func DefaultKeyMap() KeyMap {
 		PageDown:       key.New("collection.page-down", "page down", "pgdown").WithSecondary(),
 		Home:           key.New("collection.home", "first", "home").WithSecondary(),
 		End:            key.New("collection.end", "last", "end").WithSecondary(),
+		Left:           key.New("collection.left", "left", "left", "h").WithHelp("←/h").WithGroup("move").WithOrder(-1),
+		Right:          key.New("collection.right", "right", "right", "l").WithHelp("→/l").WithGroup("move").WithOrder(-1),
 		Expand:         key.New("collection.expand", "expand", "right", "l").WithHelp("→/l"),
 		Collapse:       key.New("collection.collapse", "collapse", "left", "h").WithHelp("←/h"),
 		Activate:       key.New("collection.activate", "open", "enter"),
@@ -72,6 +79,8 @@ func DefaultKeyMap() KeyMap {
 		ExtendDown:     key.New("collection.extend-down", "select down", "shift+down").WithSecondary(),
 		ExtendHome:     key.New("collection.extend-home", "select to first", "shift+home").WithSecondary(),
 		ExtendEnd:      key.New("collection.extend-end", "select to last", "shift+end").WithSecondary(),
+		ExtendLeft:     key.New("collection.extend-left", "select left", "shift+left").WithSecondary(),
+		ExtendRight:    key.New("collection.extend-right", "select right", "shift+right").WithSecondary(),
 		SelectAll:      key.New("collection.select-all", "select all", "ctrl+a").WithSecondary(),
 		ClearSelection: key.New("collection.clear-selection", "select none", "esc").WithSecondary(),
 		MoveUp:         key.New("collection.move-up", "move up", "alt+up").WithSecondary(),
@@ -91,8 +100,8 @@ func (km KeyMap) Typing() KeyMap {
 		*b = untyped(*b)
 	}
 	for _, b := range []*key.Binding{
-		&km.Home, &km.End, &km.Expand, &km.Collapse, &km.Activate, &km.Toggle,
-		&km.ExtendHome, &km.ExtendEnd, &km.SelectAll, &km.ClearSelection,
+		&km.Home, &km.End, &km.Left, &km.Right, &km.Expand, &km.Collapse, &km.Activate, &km.Toggle,
+		&km.ExtendHome, &km.ExtendEnd, &km.ExtendLeft, &km.ExtendRight, &km.SelectAll, &km.ClearSelection,
 		&km.MoveUp, &km.MoveDown, &km.Outdent, &km.Indent,
 	} {
 		*b = b.WithDisabled(true)
@@ -118,8 +127,16 @@ func untyped(b key.Binding) key.Binding {
 	return b.WithKeys(keys...)
 }
 
-// Register the keys, so that a [key.Map] knows the collection's IDs.
-var _ = key.Register(DefaultKeyMap())
+// Register the keys, so that a [key.Map] knows the collection's IDs. A tree and
+// a grid use the same keys for different things. No collection is both, so they
+// are registered apart, for those keys not to be reported as conflicts.
+var _, _ = key.Register(without("collection.left", "collection.right")),
+	key.Register(without("collection.expand", "collection.collapse"))
+
+// without returns the default bindings but for those with the given IDs.
+func without(ids ...string) []key.Binding {
+	return slices.DeleteFunc(key.All(DefaultKeyMap()), func(b key.Binding) bool { return slices.Contains(ids, b.ID) })
+}
 
 // handlers returns the collection's key bindings, for its node. Before a
 // binding runs, it syncs with the frame on screen, which frame returns.
@@ -136,18 +153,26 @@ func (m *Model) handlers(frame func() *bloom.Frame) []key.Handler {
 	}
 	some := func() bool { return m.count() > 0 }
 	hs := []key.Handler{
-		do(km.Up, func() tea.Cmd { return m.Step(-1) }).When(some),
-		do(km.Down, func() tea.Cmd { return m.Step(1) }).When(some),
-		do(km.PageUp, func() tea.Cmd { return m.Step(-m.Page()) }).When(some),
-		do(km.PageDown, func() tea.Cmd { return m.Step(m.Page()) }).When(some),
+		do(km.Up, func() tea.Cmd { return m.StepLines(-1) }).When(some),
+		do(km.Down, func() tea.Cmd { return m.StepLines(1) }).When(some),
+	}
+	// Bind only the keys the collection can use, so that help lists no
+	// others.
+	if m.gridded() {
+		hs = append(hs,
+			do(km.Left, func() tea.Cmd { return m.Step(-1) }).When(some),
+			do(km.Right, func() tea.Cmd { return m.Step(1) }).When(some),
+		)
+	}
+	hs = append(hs,
+		do(km.PageUp, func() tea.Cmd { return m.StepLines(-m.Page()) }).When(some),
+		do(km.PageDown, func() tea.Cmd { return m.StepLines(m.Page()) }).When(some),
 		do(km.Home, m.Home).When(some),
 		do(km.End, m.End).When(some),
 		do(km.Activate, m.Activate).When(func() bool {
 			return m.cur >= 0 && m.cur < m.count() && m.selectable(m.cur)
 		}),
-	}
-	// Bind only the keys the collection can use, so that help lists no
-	// others.
+	)
 	if !m.flat {
 		hs = append(hs, do(km.Expand, m.Expand).When(some), do(km.Collapse, m.Collapse).When(some))
 	}
@@ -158,15 +183,21 @@ func (m *Model) handlers(frame func() *bloom.Frame) []key.Handler {
 	}
 	if m.mode == SelectMultiple {
 		hs = append(hs,
-			do(km.ExtendUp, func() tea.Cmd { return m.extend(func() tea.Cmd { return m.Step(-1) }) }).When(some),
-			do(km.ExtendDown, func() tea.Cmd { return m.extend(func() tea.Cmd { return m.Step(1) }) }).When(some),
+			do(km.ExtendUp, func() tea.Cmd { return m.extend(func() tea.Cmd { return m.StepLines(-1) }) }).When(some),
+			do(km.ExtendDown, func() tea.Cmd { return m.extend(func() tea.Cmd { return m.StepLines(1) }) }).When(some),
 			do(km.ExtendHome, func() tea.Cmd { return m.extend(m.Home) }).When(some),
 			do(km.ExtendEnd, func() tea.Cmd { return m.extend(m.End) }).When(some),
 			do(km.SelectAll, m.SelectAll).When(some),
 			do(km.ClearSelection, m.ClearSelection).When(func() bool { return len(m.selected) > 0 }),
 		)
+		if m.gridded() {
+			hs = append(hs,
+				do(km.ExtendLeft, func() tea.Cmd { return m.extend(func() tea.Cmd { return m.Step(-1) }) }).When(some),
+				do(km.ExtendRight, func() tea.Cmd { return m.extend(func() tea.Cmd { return m.Step(1) }) }).When(some),
+			)
+		}
 	}
-	if m.movable {
+	if m.movable && !m.gridded() {
 		can := func() bool { _, ok := m.movableRow(); return ok }
 		hs = append(hs,
 			do(km.MoveUp, func() tea.Cmd { return m.shift(-1) }).When(can),

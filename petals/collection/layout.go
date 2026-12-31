@@ -48,40 +48,26 @@ func (m *Model) columns(st *Styles) columns {
 
 // Layout implements [bloom.Child]. It lays out the rows in sight, scrolled
 // to keep the cursor in sight, with the scrollbar beside them. It doesn't
-// change the collection, but for noting what a glide needs. The handlers it
-// makes do, when they run.
+// change the collection, but for noting that it ran and what a glide needs. The
+// handlers it makes do, when they run.
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.In(ctx)
+	m.frame, m.drawn = ctx.Frame, true
 	m.laid = laid{ctx: ctx, glide: st.Glide, mixes: st.mixes()}
 	var body bloom.Child
-	if n := m.count(); n == 0 {
+	if m.count() == 0 {
 		body = bloom.Text(strings.Repeat(" ", st.Pad+lipgloss.Width(st.Lead)) + m.empty).Style(st.Note).Truncate()
 	} else {
-		cols := m.columns(&st)
-		step := cmp.Or(m.wheelStep, ctx.WheelStep())
-		focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
-		hl := m.highlightAt(ctx.Frame())
-		list := bloom.List(n, func(j int) bloom.Child { return m.rowNode(ctx, &st, cols, j, focused, false, hl.on(j)) }).
-			ID(m.listID).Offset(m.offsetIn(ctx.Frame())).Gap(m.listGap(&st)).
-			On(on.Scroll(func(_, dy int) tea.Cmd {
-				m.sync(ctx.Frame())
-				return m.wheel(dy, step)
-			}))
-		if m.drag || m.movable {
-			list = list.On(on.Drag(func(e on.Event) tea.Cmd {
-				m.sync(ctx.Frame())
-				return m.dragged(ctx, e, cols, &st)
-			}))
+		if m.gridded() {
+			// How many columns there are depends on the width the list gets.
+			body = bloom.LayoutFunc(func(in bloom.Context) bloom.Child {
+				return m.list(ctx, &st, m.grid.columns(in.Width()))
+			})
+		} else {
+			body = m.list(ctx, &st, 1)
 		}
-		if !m.loose && m.cur >= 0 {
-			list = list.Keep(m.cur)
-		}
-		if m.sticky {
-			list = list.Sticky(m.above, func(j int) bloom.Child { return m.rowNode(ctx, &st, cols, j, focused, true, hl.on(j)) })
-		}
-		body = list
 		if !m.noScrollbar {
-			body = bloom.Row(bloom.Fill(list), bloom.Fixed(1, m.scrollbar(ctx, &st)))
+			body = bloom.Row(bloom.Fill(body), bloom.Fixed(1, m.scrollbar(ctx, &st)))
 		}
 	}
 	node := bloom.Box(lipgloss.NewStyle(), body).ID(m.id)
@@ -95,6 +81,51 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 		node = node.Keys(m.handlers(ctx.Frame)...)
 	}
 	return node
+}
+
+// list lays out the lines in sight, each with up to across rows.
+func (m *Model) list(ctx bloom.Context, st *Styles, across int) bloom.ListNode {
+	cols := m.columns(st)
+	step := cmp.Or(m.wheelStep, ctx.WheelStep())
+	if m.gridded() {
+		step = max(m.wheelStep, 1)
+	}
+	focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
+	hl := m.highlightAt(ctx.Frame())
+	row := func(stuck bool) func(j int) bloom.Child {
+		return func(j int) bloom.Child { return m.rowNode(ctx, st, cols, j, focused, stuck, hl.on(j)) }
+	}
+	line, above := row(false), m.above
+	stuck := row(true)
+	if m.gridded() {
+		inLines := func(row func(j int) bloom.Child) func(i int) bloom.Child {
+			return func(i int) bloom.Child { return m.lineNode(i, across, row) }
+		}
+		line, stuck = inLines(line), inLines(stuck)
+		// Only headings are above others in a grid, and each has its own line.
+		above = func(i int) int {
+			return m.lineOf(m.above(m.firstOf(i, across)), across)
+		}
+	}
+	list := bloom.List(m.lineCount(across), line).
+		ID(m.listID).Offset(m.offsetIn(ctx.Frame(), across)).Gap(m.listGap(st)).
+		On(on.Scroll(func(_, dy int) tea.Cmd {
+			m.sync(ctx.Frame())
+			return m.wheel(dy, step)
+		}))
+	if m.drag || m.movable {
+		list = list.On(on.Drag(func(e on.Event) tea.Cmd {
+			m.sync(ctx.Frame())
+			return m.dragged(ctx, e, cols, st)
+		}))
+	}
+	if !m.loose && m.cur >= 0 {
+		list = list.Keep(m.lineOf(m.cur, across))
+	}
+	if m.sticky {
+		list = list.Sticky(above, stuck)
+	}
+	return list
 }
 
 // Scrollbar returns the collection's scrollbar, for placing somewhere other
@@ -117,18 +148,17 @@ func (m *Model) scrollbar(ctx bloom.Context, st *Styles) bloom.ScrollbarNode {
 		})
 }
 
-// offsetIn returns the first row to scroll from, where f is the frame on
-// screen.
-func (m *Model) offsetIn(f *bloom.Frame) int {
+// offsetIn returns the first line to scroll from, with cols columns, where f is
+// the frame on screen.
+func (m *Model) offsetIn(f *bloom.Frame, cols int) int {
 	if m.loose || m.pinned {
-		return m.off
+		return m.lineOf(m.off, cols)
 	}
-	if f != nil {
-		if v, ok := f.List(m.listID); ok {
-			return v.First
-		}
+	first, was := m.seen.First, m.columnsNow()
+	if v, ok := f.List(m.listID); ok {
+		first, was = v.First, m.columnsIn(f)
 	}
-	return m.offset()
+	return m.lineOf(m.firstOf(first, was), cols)
 }
 
 // rowNode lays out row j, drawn focused when focused is set. stuck is set to
@@ -606,8 +636,8 @@ func (m *Model) click(ctx bloom.Context, j int, k string, e on.Event) tea.Cmd {
 func (m *Model) rightPress(ctx bloom.Context, j int, k string, e on.Event) tea.Cmd {
 	if _, down := e.Msg.(tea.MouseClickMsg); down && e.Msg.Mouse().Button == tea.MouseRight {
 		cmd, _ := m.target(ctx, j, k, nil)
-		if m.covers(j) || j >= m.seen.First+m.seen.Visible {
-			m.off, m.loose = m.seen.First, true
+		if m.covers(j) || m.lineOf(j, m.columnsNow()) >= m.seen.First+m.seen.Visible {
+			m.off, m.loose = m.firstOf(m.seen.First, m.columnsNow()), true
 		}
 		if cmd != nil {
 			return cmd

@@ -168,10 +168,11 @@ type view struct {
 	headings bool
 	flat     bool // no item is a branch
 	src      Source
-	inert    []int  // the inert rows, in order, while direct is set
-	later    []bool // scratch space for the lines method
-	aboves   []int  // which row each row is under; empty until the above method needs it
-	last     []int  // scratch space for the group method
+	inert    []int   // the inert rows, in order, while flat is set
+	later    []bool  // scratch space for the lines method
+	aboves   []int   // which row each row is under; empty until the above method needs it
+	last     []int   // scratch space for the group method
+	runs     [2]runs // what the runsOf method last returned, the latest first
 }
 
 // count returns how many rows there are.
@@ -216,7 +217,7 @@ func flagsOf(it *Item) rowFlags {
 // matches are ranked within each heading's group.
 func (v *view) build(src Source, match MatchFunc, expanded map[string]bool, rank bool) {
 	v.rows, v.pos, v.src, v.direct, v.n, v.matched = v.rows[:0], v.pos[:0], src, false, 0, 0
-	v.inert, v.aboves = v.inert[:0], v.aboves[:0]
+	v.inert, v.aboves, v.runs[0].cols, v.runs[1].cols = v.inert[:0], v.aboves[:0], 0, 0
 	v.flat = true
 	if src == nil {
 		v.direct, v.src = true, Items(nil)
@@ -240,6 +241,12 @@ func (v *view) build(src Source, match MatchFunc, expanded map[string]bool, rank
 		}
 		if !v.flat {
 			v.lines()
+			return
+		}
+		for j := range v.rows {
+			if v.rows[j].has(rowInert) {
+				v.inert = append(v.inert, j)
+			}
 		}
 		return
 	}

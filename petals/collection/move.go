@@ -53,7 +53,7 @@ type dropTarget struct {
 
 // Movable sets whether items can be moved, by a drag or with the keys. Each
 // move sends a [DropMsg], and the program moves the items in its source.
-// Items can't be moved while there is a filter.
+// Items can't be moved while there is a filter, or in a [Model.Grid].
 //
 // Where a drag is dropped decides where the items go, and a line shows the
 // place during the drag:
@@ -86,7 +86,7 @@ func (m *Model) Movable(movable bool) *Model {
 func (m *Model) OnDrop(fn func(msg DropMsg) tea.Cmd) *Model { m.onDrop = fn; return m }
 
 // canMove reports whether items can be moved now.
-func (m *Model) canMove() bool { return m.movable && m.query == "" }
+func (m *Model) canMove() bool { return m.movable && m.query == "" && !m.gridded() }
 
 // dropped runs OnDrop with msg, or sends msg without it.
 func (m *Model) dropped(msg DropMsg) tea.Cmd {

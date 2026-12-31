@@ -53,7 +53,7 @@ type moveState struct {
 
 // dragged handles the events of a drag of the rows, which takes the cursor
 // along. While the pointer is over the rows, their hover handlers move the
-// cursor. Past the top or the bottom, dragged moves it a row at a time,
+// cursor. Past the top or the bottom, dragged moves it a line at a time,
 // which scrolls the rows. A heading kept at the top counts as past the top.
 func (m *Model) dragged(ctx bloom.Context, e on.Event, cols columns, st *Styles) tea.Cmd {
 	switch {
@@ -89,7 +89,7 @@ func (m *Model) dragged(ctx bloom.Context, e on.Event, cols columns, st *Styles)
 		return nil
 	}
 	m.sync(ctx.Frame())
-	return m.dragMove(func() tea.Cmd { return m.Step(dir) })
+	return m.dragMove(func() tea.Cmd { return m.StepLines(dir) })
 }
 
 // moveDrag handles the events of a drag that moves items. The drag starts
@@ -151,7 +151,9 @@ func (m *Model) overStuck(f *bloom.Frame, e on.Event) bool {
 
 // covers reports whether the frame on screen shows row j only at the top, over
 // the rows scrolled beneath it (see [Model.Sticky]), as of the last sync.
-func (m *Model) covers(j int) bool { return j < m.seen.First+m.seen.Covered }
+func (m *Model) covers(j int) bool {
+	return m.lineOf(j, m.columnsNow()) < m.seen.First+m.seen.Covered
+}
 
 // dragMove moves the cursor of a drag by calling move. In a multiple
 // selection, it also marks the rows from where the drag started to the

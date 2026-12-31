@@ -45,10 +45,12 @@ func (g *glide) stop() { *g = glide{until: g.until} }
 
 // jump puts the highlight on the cursor's row, and has moves before the next
 // layout be at once, because the rows may hold other items than those on
-// screen.
+// screen. In a grid, the cursor may be in another column now, which up and down
+// then keep to.
 func (m *Model) jump() {
 	m.glide.stop()
 	m.laid = laid{}
+	m.goal = -1
 }
 
 // at returns where the highlight is at now, and whether it's still moving.
@@ -63,7 +65,7 @@ func (g *glide) at(now time.Time) (float64, bool) {
 // highlight goes there at once.
 func (m *Model) startGlide(from int) tea.Cmd {
 	tr := m.laid.glide
-	if !tr.Enabled() || !tr.Move || anim.Motion() != anim.Full {
+	if !tr.Enabled() || !tr.Move || anim.Motion() != anim.Full || m.gridded() {
 		m.glide.stop()
 		return nil
 	}
@@ -129,7 +131,7 @@ func (m *Model) highlightAt(f *bloom.Frame) highlight {
 	// rows weren't on screen or have scrolled since, there's no way between
 	// the two rows to follow. Stop here, so that a later frame doesn't pick up
 	// a glide that this one didn't show.
-	if v, shown := f.List(m.listID); g.to != m.cur || !shown || v.First != g.first || m.offsetIn(f) != g.first {
+	if v, shown := f.List(m.listID); g.to != m.cur || !shown || v.First != g.first || m.offsetIn(f, 1) != g.first {
 		g.stop()
 		return rest
 	}

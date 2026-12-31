@@ -41,6 +41,13 @@
 // [Model.Sticky] keeps the heading of the group at the top in sight while its
 // rows scroll. In a tree, it keeps the branches that the top row is in.
 //
+// # Grids
+//
+// [Model.Grid] puts the items in as many columns as fit the width, such as cards
+// or thumbnails. The arrows then move across and down. Everything else works as
+// it does in a list, one line of items at a time.
+// [bloomfx.dev/petals/collection/cards] is built on it.
+//
 // # Selection
 //
 // [SelectNone] only activates items. [SelectSingle] selects the item
@@ -80,6 +87,8 @@
 //	collection.page-down        pgdown
 //	collection.home             home
 //	collection.end              end
+//	collection.left             left, h (grids)
+//	collection.right            right, l (grids)
 //	collection.expand           right, l (trees)
 //	collection.collapse         left, h (trees)
 //	collection.activate         enter
@@ -88,6 +97,8 @@
 //	collection.extend-down      shift+down (multiple selection)
 //	collection.extend-home      shift+home (multiple selection)
 //	collection.extend-end       shift+end (multiple selection)
+//	collection.extend-left      shift+left (multiple selection in a grid)
+//	collection.extend-right     shift+right (multiple selection in a grid)
 //	collection.select-all       ctrl+a (multiple selection)
 //	collection.clear-selection  esc (multiple selection, with marks)
 //	collection.move-up          alt+up (movable)

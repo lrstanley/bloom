@@ -82,18 +82,33 @@ type Model struct {
 	now    func() time.Time
 	laid   laid
 
+	// grid is how the items are in columns, and cols is how many columns the
+	// frame on screen has, as of the last sync. goal is the column that up and
+	// down keep to, though a line on the way is shorter, or -1 for the cursor's
+	// own.
+	grid Grid
+	cols int
+	goal int
+	// frame returns the frame on screen. It is nil before the first layout.
+	frame func() *bloom.Frame
+
 	// seen is where the frame on screen showed the rows, as of the last
-	// sync.
+	// sync. It counts lines, which are rows but in a [Grid].
 	//
-	// off is the first row to scroll from while loose or pinned is set.
+	// off is the first row to scroll from while loose or pinned is set. It is a
+	// row in a grid too, for the same items to stay in sight as the number of
+	// columns changes.
 	// loose is set while the rows are scrolled independently of the cursor:
 	// by the wheel or scrollbar of a free collection, by a drag moving items,
 	// or by a right press on a row that's cut off or kept at the top. pinned is
-	// set once a filter or the scrollbar has placed the rows, until the cursor
-	// next moves. The cursor is kept in sight while pinned.
+	// set once a filter, the scrollbar or a change of [Grid] has placed the
+	// rows, until the cursor next moves. The cursor is kept in sight while
+	// pinned, which can scroll the rows from off once they're laid out. drawn is
+	// set from then on, and unset as they're placed or the [Grid] changes.
 	seen             bloom.ListView
 	off              int
 	loose, pinned    bool
+	drawn            bool
 	held             dragState // a drag of the rows
 	selected         map[string]struct{}
 	marksIn          map[string]int      // how many items are marked inside each branch that has any
@@ -116,7 +131,7 @@ func New(src Source) *Model {
 	m := &Model{
 		id: id, listID: id.Sub("rows"), matcher: Fuzzy, empty: "nothing here", focused: true,
 		headings: true, drag: true, cascade: true, now: time.Now,
-		keys: key.NewKeys(DefaultKeyMap()), cur: -1, hover: -1,
+		keys: key.NewKeys(DefaultKeyMap()), cur: -1, hover: -1, goal: -1,
 		selected: map[string]struct{}{}, marksIn: map[string]int{}, expanded: map[string]bool{},
 	}
 	m.styles = styled.New(DefaultStyles)
@@ -293,7 +308,8 @@ func (m *Model) Drag(on bool) *Model {
 // WheelStep sets how many rows a step of the mouse wheel goes. The cursor
 // moves that many rows, or in a [Model.Free] collection, the rows scroll by
 // that many. Zero or less, the default, uses the Root's
-// [bloom.WithWheelStep], which is 3 unless set.
+// [bloom.WithWheelStep], which is 3 unless set. In a [Model.Grid], it counts
+// lines, and the default is 1.
 func (m *Model) WheelStep(rows int) *Model { m.wheelStep = max(rows, 0); return m }
 
 // HideScrollbar sets whether the scrollbar is left out of the collection's
@@ -419,7 +435,7 @@ func (m *Model) SetCursor(k string) bool {
 	if j < 0 {
 		return false
 	}
-	m.cur, m.curKey, m.loose, m.pinned = j, k, false, false
+	m.cur, m.curKey, m.loose, m.pinned, m.goal = j, k, false, false, -1
 	return true
 }
 
@@ -501,7 +517,7 @@ func (m *Model) filter(query string) {
 		m.home()
 	}
 	m.keepCurKey()
-	m.seen.First, m.off, m.loose, m.pinned = 0, 0, false, true
+	m.seen.First, m.off, m.loose, m.pinned, m.drawn = 0, 0, false, true, false
 }
 
 // Query returns the filter's query.
@@ -759,7 +775,7 @@ func (m *Model) place(j, dir int) bool {
 	if to == m.cur {
 		return false
 	}
-	m.cur = to
+	m.cur, m.goal = to, -1
 	m.keepCurKey()
 	return true
 }
@@ -788,6 +804,7 @@ func (m *Model) Step(n int) tea.Cmd {
 	if c == 0 || n == 0 {
 		return nil
 	}
+	m.goal = -1 // up and down keep to the column it goes to
 	dir := 1
 	if n < 0 {
 		dir = -1
@@ -840,7 +857,8 @@ func (m *Model) home() { m.place(0, 1) }
 
 // Page returns how many rows a page key moves. It is one less than the rows
 // in sight, so that the last row stays in sight. Rows beneath the headings of
-// [Model.Sticky] don't count. Before the rows are first drawn, it is 10.
+// [Model.Sticky] don't count. Before the rows are first drawn, it is 10. In a
+// [Model.Grid], it counts lines.
 func (m *Model) Page() int {
 	if v, _ := m.listView(); v.Visible > 0 {
 		return max(v.Visible-v.Covered-1, 1)
@@ -855,7 +873,8 @@ func (m *Model) Reveal() { m.loose = false }
 // Scrolled reports where the rows are scrolled to, as f, the frame on
 // screen, shows them: the first row shown, how many are shown, and how many
 // there are. Use it for a scrollbar of the program's own, or a count such as
-// "12-20 of 300". It returns false before the rows are first drawn.
+// "12-20 of 300". It returns false before the rows are first drawn. In a
+// [Model.Grid], it counts lines.
 func (m *Model) Scrolled(f *bloom.Frame) (bloom.ListView, bool) {
 	m.sync(f)
 	return m.listView()
@@ -863,7 +882,8 @@ func (m *Model) Scrolled(f *bloom.Frame) (bloom.ListView, bool) {
 
 // ScrollTo scrolls the rows so that row first is at the top, as dragging the
 // scrollbar does. f is the frame on screen. The cursor comes along to stay
-// in sight, unless the collection is [Model.Free].
+// in sight, unless the collection is [Model.Free]. In a [Model.Grid], first is a
+// line.
 func (m *Model) ScrollTo(first int, f *bloom.Frame) tea.Cmd {
 	m.sync(f)
 	return m.scrollTo(first)
@@ -882,25 +902,30 @@ func (m *Model) sync(f *bloom.Frame) {
 	}
 	if v, ok := f.List(m.listID); ok {
 		m.seen = v
+		if cols := m.columnsIn(f); cols != m.cols {
+			m.cols, m.goal = cols, -1 // the cursor is in another column now
+		}
 		// The rows can be scrolled further than they can go now, for example
 		// because the collection grew taller. Limit off to the furthest they
-		// can go.
-		m.off = min(m.off, max(v.Count-v.Visible, 0))
+		// can go, once f shows them as they are.
+		if m.drawn {
+			m.off = min(m.off, m.firstOf(max(v.Count-v.Visible, 0), m.cols))
+		}
 	}
 }
 
-// offset returns the first row to scroll from. This is where the rows were
+// offset returns the first line to scroll from. This is where the rows were
 // scrolled to, or where the frame on screen shows them, so that a cursor
 // move scrolls as little as it can.
 func (m *Model) offset() int {
-	if m.loose || m.pinned {
-		return m.off
+	if m.loose || m.pinned && !m.drawn {
+		return m.lineOf(m.off, m.columnsNow())
 	}
 	v, _ := m.listView()
 	return v.First
 }
 
-// wheel handles the mouse wheel, with step rows for each step of it. It
+// wheel handles the mouse wheel, with step lines for each step of it. It
 // scrolls the rows of a free collection, and otherwise moves the cursor.
 // When it can go no further, it passes the event on to what the collection
 // is in.
@@ -912,22 +937,23 @@ func (m *Model) wheel(dy, step int) tea.Cmd {
 		return passCmd
 	}
 	was := m.cur
-	if cmd := m.Step(dy * step); cmd != nil || m.cur != was {
+	if cmd := m.StepLines(dy * step); cmd != nil || m.cur != was {
 		return cmd
 	}
 	return passCmd // at an end, so what the collection is in scrolls instead
 }
 
-// scroll scrolls the rows so that row top is first, without moving the
+// scroll scrolls the rows so that line top is first, without moving the
 // cursor. It reports whether they moved.
 func (m *Model) scroll(top int) bool {
 	was := m.offset()
 	v, _ := m.listView()
-	m.off, m.loose = min(max(top, 0), max(v.Count-v.Visible, 0)), true
-	return m.off != was
+	top = min(max(top, 0), max(v.Count-v.Visible, 0))
+	m.off, m.loose = m.firstOf(top, m.columnsNow()), true
+	return top != was
 }
 
-// scrollTo scrolls to row top for the scrollbar. It takes the cursor along
+// scrollTo scrolls to line top for the scrollbar. It takes the cursor along
 // to the edge it scrolls toward, except in a free collection, where the
 // cursor stays.
 func (m *Model) scrollTo(top int) tea.Cmd {
@@ -936,7 +962,8 @@ func (m *Model) scrollTo(top int) tea.Cmd {
 		return nil
 	}
 	v, ok := m.listView()
-	n := m.count()
+	cols := m.columnsNow()
+	n := m.lineCount(cols)
 	if !ok || n == 0 {
 		return nil
 	}
@@ -955,33 +982,39 @@ func (m *Model) scrollTo(top int) tea.Cmd {
 	// Only top is sure to be in sight, so the cursor goes there. If top is
 	// beneath headings, the rows scroll a little further, to show it below
 	// them.
-	j := max(m.cur, m.clearOf(top))
+	line := max(m.lineOf(m.cur, cols), m.clearOf(top))
 	if top < v.First {
-		j = top
+		line = top
 	}
-	cmd := m.MoveTo(j, 1)
-	m.off, m.pinned = top, true
+	var cmd tea.Cmd
+	if line != m.lineOf(m.cur, cols) {
+		cmd = m.toLine(line, cols, m.column(cols), 1)
+	}
+	m.off, m.pinned, m.drawn, m.loose = m.firstOf(top, cols), true, false, false
 	return cmd
 }
 
-// clearOf returns the first row below the headings that stay at the top when
-// the rows are scrolled to row top. It takes each row to be one line tall,
+// clearOf returns the first line below the headings that stay at the top when
+// the rows are scrolled to line top. It takes each to be as tall as a heading,
 // because the others aren't known until they're drawn.
 func (m *Model) clearOf(top int) int {
 	if !m.sticky {
 		return top
 	}
+	cols := m.columnsNow()
+	lines := m.lineCount(cols)
 	most := (m.seen.Visible + 1) / 2 // no more than half of the rows are covered
-	for n := 0; n < most && top+n < m.count(); n++ {
+	for n := 0; n < most && top+n < lines; n++ {
 		depth := 0
-		for p := m.above(top + n); p >= 0; p = m.above(p) {
+		from, _ := m.rowsOf(top+n, cols)
+		for p := m.above(from); p >= 0; p = m.above(p) {
 			depth++
 		}
 		if depth <= n {
 			return top + n
 		}
 	}
-	return min(top+most, m.count()-1)
+	return min(top+most, lines-1)
 }
 
 // Activate activates the item under the cursor, unless it's disabled or
