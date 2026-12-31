@@ -174,6 +174,23 @@ func TestNice(t *testing.T) {
 	}
 }
 
+// Zero is a tick between the ends, so two of them are never enough.
+func TestNiceAcrossZero(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct{ lo, hi, lo2, hi2 float64 }{
+		{-5, 5, -5, 5},
+		{-3, 4, -5, 5},
+		{-1, 30, -50, 50},
+		{-5, 0, -5, 0},
+	} {
+		for _, n := range []int{2, 3} {
+			if lo, hi := Linear().Range(tt.lo, tt.hi).Nice(n).Domain(); lo != tt.lo2 || hi != tt.hi2 {
+				t.Errorf("%g to %g with %d: got %g to %g", tt.lo, tt.hi, n, lo, hi)
+			}
+		}
+	}
+}
+
 func TestScales(t *testing.T) {
 	t.Parallel()
 	for name, s := range map[string]Scale{

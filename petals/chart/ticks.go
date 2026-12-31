@@ -86,8 +86,12 @@ func durationStep(lo, hi float64, n int) (s step, unit float64) {
 }
 
 // Nice returns the scale with its ends moved out to where there are ticks,
-// if it can have n of them. A scale of [Time] stays as it is.
+// if it can have n of them, or three if zero is between its ends. A scale of [Time]
+// stays as it is.
 func (s Scale) Nice(n int) Scale {
+	if s.lo < 0 && s.hi > 0 && n == 2 {
+		n = 3 // zero is always one, so with only two the ends would move out forever
+	}
 	n = min(n, maxTicks)
 	if n < 2 || s.empty || !(s.lo < s.hi) { //nolint:staticcheck // false for NaN too
 		return s
