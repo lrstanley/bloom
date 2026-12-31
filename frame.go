@@ -201,9 +201,22 @@ func (f *Frame) mouseMode(clickFocus bool) tea.MouseMode {
 // this frame. A node moving with effects, for example with
 // [SlotNode.MoveWith], is the exception: it is laid out at its new place
 // from the start.
+//
+// For the part of the node that is on screen, use [Frame.Visible].
 func (f *Frame) Rect(id ID) (image.Rectangle, bool) {
 	if i := f.index(id); i >= 0 {
 		return f.entries[i].rect, true
+	}
+	return image.Rectangle{}, false
+}
+
+// Visible returns the part of the node with ID id that is on screen, in the
+// same coordinates as [Frame.Rect], and whether any of it is. What the nodes
+// around it cut off is left out, such as the rows of it that a [Scroll] has
+// moved out of sight. A layer drawn over the node makes no difference.
+func (f *Frame) Visible(id ID) (image.Rectangle, bool) {
+	if i := f.index(id); i >= 0 && !f.entries[i].vis.Empty() {
+		return f.entries[i].vis, true
 	}
 	return image.Rectangle{}, false
 }

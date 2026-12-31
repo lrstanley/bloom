@@ -1062,3 +1062,61 @@ func TestContextFocus(t *testing.T) {
 		t.Fatalf("without a focus: %v", got)
 	}
 }
+
+func TestFrameVisible(t *testing.T) {
+	// The scroll is on rows 1 to 3. The node in it is 4 rows high, after one
+	// other row.
+	scrolled := func(y int) Child {
+		return Column(
+			Text("top").ID("top"),
+			Fixed(3, Scroll(Column(
+				Text("-"),
+				Text("a\nb\nc\nd").ID("node").Focusable(),
+				Text("-\n-\n-\n-"),
+			), y).ID("scroll")),
+		)
+	}
+	covered := Overlay(Text("abc\ndef").ID("node"), Layer(Text("over")).Anchor(Start, Start))
+	slid := func(at float64) Child {
+		return Fixed(4, Transition(at, Text("abcd").ID("node"), fx.Slide{From: fx.Left}))
+	}
+	tests := []struct {
+		name string
+		tree Child
+		id   ID
+		want image.Rectangle // empty for a node that isn't on screen
+	}{
+		{"whole", scrolled(1), "top", image.Rect(0, 0, 10, 1)},
+		{"cut at the bottom", scrolled(0), "node", image.Rect(0, 2, 10, 4)},
+		{"cut at both ends", scrolled(2), "node", image.Rect(0, 1, 10, 4)},
+		{"cut at the top", scrolled(4), "node", image.Rect(0, 1, 10, 2)},
+		{"scrolled away", scrolled(5), "node", image.Rectangle{}},
+		{"off the screen", Fixed(9, Column(Fixed(6, nil), Text("x").ID("node"))), "node", image.Rectangle{}},
+		{"under a layer", covered, "node", image.Rect(0, 0, 10, 5)},
+		{"unknown", scrolled(0), "nope", image.Rectangle{}},
+		{"no ID", scrolled(0), "", image.Rectangle{}},
+		{"slid halfway in", Row(slid(0.5)), "node", image.Rect(0, 0, 2, 5)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := New() // effects move nodes only when they're drawn
+			r.Render(10, 5, tt.tree)
+			f := r.Frame()
+			got, ok := f.Visible(tt.id)
+			if got != tt.want || ok == tt.want.Empty() {
+				t.Errorf("Visible(%q) = %v, %v; want %v", tt.id, got, ok, tt.want)
+			}
+			if r, _ := f.Rect(tt.id); !got.In(r) {
+				t.Errorf("%v is not inside the node, at %v", got, r)
+			}
+		})
+	}
+	// The node still has a place while it's out of sight, because it can be
+	// focused.
+	if _, ok := Solve(10, 5, scrolled(5)).Rect("node"); !ok {
+		t.Error("the node scrolled away is not in the frame")
+	}
+	if _, ok := (*Frame)(nil).Visible("node"); ok {
+		t.Error("a nil frame has a node on screen")
+	}
+}
