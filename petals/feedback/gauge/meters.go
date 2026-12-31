@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/limit"
+	"bloomfx.dev/petals/internal/parts"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
 )
@@ -85,27 +86,13 @@ func (m *Meters) To(meters ...Meter) tea.Cmd {
 	from := make([]anim.Value, len(meters))
 	for i := range meters {
 		from[i] = anim.NewValue(meters[i].fraction())
-		if was := match(m.meters, i, func(o *Meter) bool { return o.Label == meters[i].Label }); was >= 0 {
+		if was := parts.Match(m.meters, i, func(o *Meter) bool { return o.Label == meters[i].Label }); was >= 0 {
 			from[i] = m.glide.springs[was]
 		}
 	}
 	m.meters = slices.Clone(meters)
 	st := m.styles.Get()
 	return m.glide.move(from, m.fractions(), [2]float64{st.Bar.Frequency, st.Bar.Damping}, st.Bar.Motion)
-}
-
-// match returns the index of the item that is, or -1 if there's none. The one
-// at i comes first, because labels can be the same.
-func match[T any](items []T, i int, is func(*T) bool) int {
-	if i < len(items) && is(&items[i]) {
-		return i
-	}
-	for j := range items {
-		if is(&items[j]) {
-			return j
-		}
-	}
-	return -1
 }
 
 func (m *Meters) fractions() []float64 {

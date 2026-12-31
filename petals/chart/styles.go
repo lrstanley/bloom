@@ -104,15 +104,20 @@ func PlotStylesFor(sc style.Scope, marker Marker) PlotStyles {
 
 // pen returns the pen of series i.
 func (st *PlotStyles) pen(i int, s *Series) Pen {
+	return penOf(st.Series, st.Tones, i, s.tone, s.toned)
+}
+
+// penOf returns pen i of inTurn, or if toned is set, the one of tone in tones.
+func penOf(inTurn, tones []Pen, i int, tone style.Tone, toned bool) Pen {
 	var pen Pen
-	if len(st.Series) > 0 {
-		pen = st.Series[i%len(st.Series)]
+	if len(inTurn) > 0 {
+		pen = inTurn[i%len(inTurn)]
 	}
-	if s.toned && int(s.tone) < len(st.Tones) {
-		// Two series can have the same tone, and without colors, all of them look
-		// the same. The shape of its place tells it apart, and there the dash too.
+	if toned && int(tone) < len(tones) {
+		// Two can have the same tone, and without colors, all of them look the same.
+		// The shape of its place tells it apart, and there the dash too.
 		shape, dash := pen.Shape, pen.Dash
-		if pen = st.Tones[s.tone]; pen.Color == nil {
+		if pen = tones[tone]; pen.Color == nil {
 			pen.Dash = dash
 		}
 		pen.Shape = shape

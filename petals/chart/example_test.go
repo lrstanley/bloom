@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/chart"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -301,4 +302,40 @@ func ExampleSpark() {
 	fmt.Println("Errors went " + chart.Spark(1, 2, 2, 4, 9, 7, 3, 0) + " in the last hour.")
 	// Output:
 	// Errors went ▂▃▃▄█▆▃▁ in the last hour.
+}
+
+// What a bill is made up of, with the total in the middle.
+func ExampleNewPie() {
+	p := chart.NewPie(
+		chart.Slice{Label: "compute", Value: 6720},
+		chart.Slice{Label: "storage", Value: 4320},
+		chart.Slice{Label: "network", Value: 2880},
+		chart.Slice{Label: "other", Value: 2080},
+	).Format(func(v float64) string { return fmt.Sprintf("$%.0f", v) })
+	fmt.Println(show(p, 52, 11))
+	// Output:
+	//        ⣀⣀⣤⣤⣤⣤⣀⣀
+	//     ⣠⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⣄
+	//   ⢀⣾⣿⣿⣿⣿⠿⠟⠛⠛⠻⠿⣿⣿⣿⣿⣷⡀
+	//  ⢠⣿⣿⣿⣿⠟⠁      ⠈⠻⣿⣿⣿⣿⡄    ● compute  $6720  42%
+	//  ⣼⣿⣿⣿⠇  total   ⠸⣿⣿⣿⣧    ● storage  $4320  27%
+	//  ⣿⣿⣿⣿   $16000   ⣿⣿⣿⣿    ● network  $2880  18%
+	//  ⢻⣿⣿⣿⡆          ⢰⣿⣿⣿⡟    ● other    $2080  13%
+	//  ⠘⣿⣿⣿⣿⣦⡀      ⢀⣴⣿⣿⣿⣿⠃
+	//   ⠈⢿⣿⣿⣿⣿⣶⣦⣤⣤⣴⣶⣿⣿⣿⣿⡿⠁
+	//     ⠙⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠋
+	//        ⠉⠉⠛⠛⠛⠛⠉⠉
+}
+
+// A strip has room in the header of a pane.
+func ExamplePie_Look() {
+	p := chart.NewPie(
+		chart.Slice{Label: "passed", Value: 182, Tone: style.Success},
+		chart.Slice{Label: "skipped", Value: 14, Tone: style.Warning},
+		chart.Slice{Label: "failed", Value: 9, Tone: style.Danger},
+	).Look(chart.Strip)
+	fmt.Println(show(p, 60, 2))
+	// Output:
+	// █████████████████████████████████████████████████████▎███▍██
+	// ■ passed 182 89%  ■ skipped 14 7%  ■ failed 9 4%
 }

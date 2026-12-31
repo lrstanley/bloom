@@ -138,3 +138,27 @@ func BenchmarkSparkline(b *testing.B) {
 		}
 	}
 }
+
+// BenchmarkPie measures drawing a donut again, and one whose slices change their size.
+func BenchmarkPie(b *testing.B) {
+	of := []Slice{{Label: "compute", Value: 6720}, {Label: "storage", Value: 4320}, {Label: "network", Value: 2880}, {Label: "other", Value: 2080}}
+	for _, look := range PieLooks() {
+		p, r := NewPie(of...).Look(look), bloom.New()
+		b.Run(look.String(), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(120, 30, p)
+			}
+		})
+	}
+	p, r := NewPie(of...), bloom.New()
+	b.Run("moving", func(b *testing.B) {
+		b.ReportAllocs()
+		i := 0
+		for b.Loop() {
+			of[0].Value = float64(1000 + i%1000)
+			r.Render(120, 30, p.Set(of...))
+			i++
+		}
+	})
+}

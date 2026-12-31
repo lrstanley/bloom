@@ -79,6 +79,7 @@ func newMap() *minimap.Map {
 
 func looks() map[string]look {
 	services := []string{"api", "web"}
+	share := chart.Slice{Label: "a", Value: 3}
 	sizes := treemap.Item{Text: "all", Children: []treemap.Item{{Text: "a", Value: 3}, {Text: "b", Value: 1}}}
 	column := func() table.Column[string] {
 		return table.NewColumn("NAME", func(s string) string { return s })
@@ -449,6 +450,12 @@ func looks() map[string]look {
 			},
 			func(sc style.Scope) bloom.Child {
 				return chart.NewSparkline(1, 2).Labels(chart.SparkLast).Styles(chart.SparklineStylesFor(sc, chart.SparkArea, style.Info))
+			},
+		},
+		"pie": {
+			func() bloom.Child { return chart.NewPie(share).Look(chart.Disc).Marker(chart.HalfBlock) },
+			func(sc style.Scope) bloom.Child {
+				return chart.NewPie(share).Styles(chart.PieStylesFor(sc, chart.Disc, chart.HalfBlock))
 			},
 		},
 		"treemap": {

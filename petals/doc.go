@@ -61,7 +61,8 @@
 //   - [bloomfx.dev/petals/nav/palette] is a command palette, which searches
 //     every action from one box.
 //   - [bloomfx.dev/petals/chart] draws lines, points, bars and filled histories,
-//     also live, on axes with a legend and a crosshair, and zooms into them.
+//     also live, on axes with a legend and a crosshair, and zooms into them. It also
+//     shows the parts of a whole, as a donut, a disc or a strip.
 //   - [bloomfx.dev/petals/chart/treemap] shows what takes up the most of
 //     a whole, such as a disk, in tiles to zoom into.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in

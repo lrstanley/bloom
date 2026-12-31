@@ -10,6 +10,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/parts"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -116,7 +117,7 @@ func (s *Split) bar(st *SplitStyles, entries []entry, w int) bloom.Child {
 	for i := range shown {
 		shown[i] = s.glide.at(i)
 	}
-	ends := divide(shown, w)
+	ends := parts.Ends(shown, w*8, 8) // in eighths of a cell
 	if len(entries) > len(ends) {
 		ends = append(ends, w*8) // the rest
 	}
@@ -159,48 +160,4 @@ func (s *Split) bar(st *SplitStyles, entries []entry, w int) bloom.Child {
 		nodes = append(nodes, bloom.Fixed(left, bloom.Text(st.Rest.Style.Render(strings.Repeat(st.Rest.Glyph, left))).NoWrap()))
 	}
 	return bloom.Row(nodes...)
-}
-
-// divide returns where each of the fractions ends on a bar of w cells, in
-// eighths of a cell. As long as there's room, a part that isn't zero has at
-// least a cell, which the largest ones make room for.
-func divide(fractions []float64, w int) []int {
-	total := w * 8
-	sizes := make([]int, len(fractions))
-	ends := make([]int, len(fractions))
-	some, sum, upTo := 0, 0, 0.0
-	for i, f := range fractions {
-		// Rounding where each ends, rather than its size, adds up to the total.
-		upTo += f
-		end := min(int(math.Round(upTo*float64(total))), total)
-		sizes[i] = max(end-sum, 0)
-		sum = max(end, sum)
-		if f > 0 {
-			some++
-		}
-	}
-	if some <= w {
-		sum = 0
-		for i, f := range fractions {
-			if f > 0 {
-				sizes[i] = max(sizes[i], 8)
-			}
-			sum += sizes[i]
-		}
-		for ; sum > total; sum-- {
-			largest := 0
-			for i := range sizes {
-				if sizes[i] > sizes[largest] {
-					largest = i
-				}
-			}
-			sizes[largest]--
-		}
-	}
-	at := 0
-	for i, n := range sizes {
-		at += n
-		ends[i] = at
-	}
-	return ends
 }

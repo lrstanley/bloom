@@ -6,7 +6,6 @@ package gauge
 
 import (
 	"math"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -145,28 +144,6 @@ func TestTooltips(t *testing.T) {
 		got, _, _ := strings.Cut(plainText(ui.Render(24, 1+rows, tree)), "\n")
 		if got != tc.want {
 			t.Errorf("%s: the tooltip says %q, want %q", name, got, tc.want)
-		}
-	}
-}
-
-// Every part that isn't zero has at least a cell, which the largest one gives up,
-// and the parts never take more than the bar.
-func TestDivide(t *testing.T) {
-	t.Parallel()
-	for _, tc := range []struct {
-		fractions []float64
-		w         int
-		want      []int
-	}{
-		{[]float64{0.5, 0.25}, 8, []int{32, 48}},
-		{[]float64{0.99, 0.01}, 8, []int{56, 64}},
-		{[]float64{0.001, 0.998, 0.001}, 4, []int{8, 24, 32}},
-		{[]float64{0, 1}, 4, []int{0, 32}},
-		{[]float64{0.4, 0.3, 0.3}, 2, []int{6, 11, 16}}, // no room for all
-		{nil, 4, []int{}},
-	} {
-		if got := divide(tc.fractions, tc.w); !slices.Equal(got, tc.want) {
-			t.Errorf("divide(%v, %d) = %v, want %v", tc.fractions, tc.w, got, tc.want)
 		}
 	}
 }

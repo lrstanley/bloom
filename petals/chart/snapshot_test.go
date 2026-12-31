@@ -9,6 +9,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
+	tea "charm.land/bubbletea/v2"
 	"getsteep.dev/steep/snapshot"
 )
 
@@ -174,6 +175,51 @@ func TestSparklineSnapshots(t *testing.T) {
 					snapshot.RequireEqual(t, tm.render(w, 13, sparks(look)), snapshot.WithSpinners(true))
 				})
 			}
+		}
+	}
+}
+
+func TestPieSnapshots(t *testing.T) {
+	t.Parallel()
+	costs := func() []Slice {
+		return []Slice{
+			{Label: "compute", Value: 6720},
+			{Label: "storage", Value: 4320},
+			{Label: "network", Value: 2880},
+			{Label: "databases", Value: 1640},
+			{Label: "other", Value: 440},
+		}
+	}
+	still := func(p *Pie, lit, selected int) *Pie {
+		p.focused, p.cur, p.onSelect = true, lit, func(Share) tea.Cmd { return nil }
+		return p.Select(selected)
+	}
+	for depth, tm := range terminals() {
+		for _, look := range PieLooks() {
+			for size, box := range map[string]bloom.Size{"wide": {W: 60, H: 14}, "narrow": {W: 26, H: 14}, "tiny": {W: 12, H: 3}} {
+				t.Run(depth+"-"+look.String()+"-"+size, func(t *testing.T) {
+					t.Parallel()
+					snapshot.RequireEqual(t, tm.render(box.W, box.H, still(NewPie(costs()...).Look(look), 1, -1)), snapshot.WithSpinners(true))
+				})
+			}
+			t.Run(depth+"-"+look.String()+"-selected", func(t *testing.T) {
+				t.Parallel()
+				snapshot.RequireEqual(t, tm.render(60, 14, still(NewPie(costs()...).Look(look), 3, 1)), snapshot.WithSpinners(true))
+			})
+		}
+		for _, marker := range Markers() {
+			t.Run(depth+"-"+marker.String(), func(t *testing.T) {
+				t.Parallel()
+				health := []Slice{
+					{Label: "ok", Value: 60, Tone: style.Success},
+					{Label: "slow", Value: 25, Tone: style.Warning},
+					{Label: "failed", Value: 15, Tone: style.Danger},
+				}
+				left := NewPie(costs()...).Marker(marker).Legend(LegendBottom)
+				right := still(NewPie(health...).Look(Disc).Marker(marker).Legend(NoLegend), 2, -1)
+				snapshot.RequireEqual(t, tm.render(70, 14, bloom.Row(bloom.Fill(left), bloom.Fill(right)).Gap(2)),
+					snapshot.WithSpinners(true))
+			})
 		}
 	}
 }

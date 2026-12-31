@@ -10,6 +10,7 @@ import (
 
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/parts"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
 )
@@ -59,7 +60,8 @@ func (l Legend) String() string {
 // A tooltip on each part has its name, its value, and its percent.
 //
 // It takes no keys or focus. Keep it in the model, and pass it every message,
-// for the frames of [Split.To].
+// for the frames of [Split.To]. For parts to point at or select, or a circle of them, see
+// the Pie of [bloomfx.dev/petals/chart].
 type Split struct {
 	styles styled.Styles[SplitStyles]
 
@@ -74,15 +76,15 @@ type Split struct {
 
 // NewSplit returns a bar of parts, which together are all of it until
 // [Split.Total] says otherwise.
-func NewSplit(parts ...Part) *Split {
+func NewSplit(of ...Part) *Split {
 	s := &Split{format: Percent, glide: newGlide()}
 	s.styles = styled.New(SplitStylesFor)
-	return s.Set(parts...)
+	return s.Set(of...)
 }
 
 // Set sets all of the parts, and the bar jumps to their values.
-func (s *Split) Set(parts ...Part) *Split {
-	s.parts = slices.Clone(parts)
+func (s *Split) Set(of ...Part) *Split {
+	s.parts = slices.Clone(of)
 	s.glide.set(s.fractions())
 	return s
 }
@@ -90,14 +92,14 @@ func (s *Split) Set(parts ...Part) *Split {
 // To sets all of the parts, and the bar springs to their values. Return the
 // command, which moves it. Each part springs from the size that the one with
 // its label had, and a new part grows from nothing.
-func (s *Split) To(parts ...Part) tea.Cmd {
-	from := make([]anim.Value, len(parts))
-	for i := range parts {
-		if was := match(s.parts, i, func(o *Part) bool { return o.Label == parts[i].Label }); was >= 0 {
+func (s *Split) To(of ...Part) tea.Cmd {
+	from := make([]anim.Value, len(of))
+	for i := range of {
+		if was := parts.Match(s.parts, i, func(o *Part) bool { return o.Label == of[i].Label }); was >= 0 {
 			from[i] = s.glide.springs[was]
 		}
 	}
-	s.parts = slices.Clone(parts)
+	s.parts = slices.Clone(of)
 	st := s.styles.Get()
 	return s.glide.move(from, s.fractions(), [2]float64{st.Frequency, st.Damping}, st.Motion)
 }

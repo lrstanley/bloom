@@ -5,7 +5,8 @@
 // Package chart draws data. Its [Plot] is what charts have in common: scales,
 // axes with ticks, a grid, a legend, and a crosshair that shows the values
 // under the pointer. What it shows are its marks, such as lines, histories, points or bars,
-// which only say which values they cover and draw themselves.
+// which only say which values they cover and draw themselves. A [Pie] shows the parts of
+// a whole.
 //
 //	m.load = chart.NewPlot(
 //		chart.NewSeries("api", chart.NewLine(api...).At(times...)),
@@ -167,6 +168,32 @@
 //
 //	func (p *points) Key(pen chart.Pen) string { return pen.Shape.Glyph() }
 //
+// # Pies
+//
+// A [Pie] shows what something is made of, with a legend that has the value and the
+// percent of each part:
+//
+//	m.costs = chart.NewPie(
+//		chart.Slice{Label: "compute", Value: 6720},
+//		chart.Slice{Label: "storage", Value: 4320},
+//	).Format(dollars).FocusFrom(&m.focus)
+//
+// It's a [Donut] with the total in the middle, a [Disc], or a [Strip] of one row (see
+// [Pie.Look]). One with too little room for a circle is a strip. Every slice that isn't
+// zero shows, however small it is.
+//
+// The slice under the pointer, or whose name is, sticks out, and shows in the middle.
+// [Pie.OnSelect] lets the user select one, for example to filter by it:
+//
+//	m.costs.OnSelect(func(s chart.Share) tea.Cmd {
+//		m.filter(s.Label, s.Index >= 0) // the index is -1 once nothing is selected
+//		return nil
+//	})
+//
+// [Pie.Set] replaces the slices, and with [Pie.To], they glide to their new sizes.
+// [Slice.Tone] gives one a color that means something. Many slices are hard to compare,
+// so put the small ones together. To compare sizes rather than shares, use [Bars].
+//
 // # Scales
 //
 // [Plot.X] and [Plot.Y] set the scales: [Linear], [Log], [Time] for values from
@@ -240,10 +267,20 @@
 // Keys that have nothing to do are left to the program, such as up and down
 // without a legend.
 //
+// A pie with [Pie.FocusFrom] has these (see [PieKeyMap]):
+//
+//	pie.prev    left   go to the slice before (also up, h and k)
+//	pie.next    right  go to the next slice (also down, l and j)
+//	pie.first   home   go to the first slice
+//	pie.last    end    go to the last slice
+//	pie.select  enter  select the slice, or let go of it (also space)
+//	pie.clear   esc    go back to the total, with nothing selected
+//
 // # Styles
 //
 // [PlotStyles] says how a plot looks. [PlotStylesFor] makes one from a theme.
-// [SparklineStyles] and [SparklineStylesFor] do the same for a sparkline.
+// [SparklineStyles] and [SparklineStylesFor] do the same for a sparkline, and [PieStyles]
+// and [PieStylesFor] for a pie.
 //
 // [bloom.Root]: https://pkg.go.dev/bloomfx.dev/bloom#Root
 package chart
