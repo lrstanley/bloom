@@ -48,8 +48,8 @@ func (m *Model) columns(st *Styles) columns {
 
 // Layout implements [bloom.Child]. It lays out the rows in sight, scrolled
 // to keep the cursor in sight, with the scrollbar beside them. It doesn't
-// change the collection, but for noting that it ran and what a glide needs. The
-// handlers it makes do, when they run.
+// change the collection, but for noting that it ran, what a glide needs, and what
+// [Model.RenderLine] has under the pointer. The handlers it makes do, when they run.
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.In(ctx)
 	m.frame, m.drawn = ctx.Frame, true
@@ -61,10 +61,10 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 		if m.gridded() {
 			// How many columns there are depends on the width the list gets.
 			body = bloom.LayoutFunc(func(in bloom.Context) bloom.Child {
-				return m.list(ctx, &st, m.grid.columns(in.Width()))
+				return m.list(ctx, &st, m.grid.columns(in.Width()), in.Width())
 			})
 		} else {
-			body = m.list(ctx, &st, 1)
+			body = m.list(ctx, &st, 1, 0)
 		}
 		if !m.noScrollbar {
 			body = bloom.Row(bloom.Fill(body), bloom.Fixed(1, m.scrollbar(ctx, &st)))
@@ -83,8 +83,9 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	return node
 }
 
-// list lays out the lines in sight, each with up to across rows.
-func (m *Model) list(ctx bloom.Context, st *Styles, across int) bloom.ListNode {
+// list lays out the lines in sight, each with up to across rows. A grid's are width
+// cells wide.
+func (m *Model) list(ctx bloom.Context, st *Styles, across, width int) bloom.ListNode {
 	cols := m.columns(st)
 	step := cmp.Or(m.wheelStep, ctx.WheelStep())
 	if m.gridded() {
@@ -102,6 +103,10 @@ func (m *Model) list(ctx bloom.Context, st *Styles, across int) bloom.ListNode {
 			return func(i int) bloom.Child { return m.lineNode(i, across, row) }
 		}
 		line, stuck = inLines(line), inLines(stuck)
+		if m.lineFn != nil {
+			m.follow(ctx.Frame(), across)
+			line = func(i int) bloom.Child { return m.wholeLine(ctx, i, across, width, focused, row(false)) }
+		}
 		// Only headings are above others in a grid, and each has its own line.
 		above = func(i int) int {
 			return m.lineOf(m.above(m.firstOf(i, across)), across)
@@ -205,23 +210,7 @@ func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focu
 		// The hover is kept by row rather than by item, because bloom
 		// follows a list's rows. When another item comes to the row under
 		// the pointer, that item is the one hovered.
-		on.Hover(func(over bool) tea.Cmd {
-			switch {
-			case over:
-				m.hover = at
-				switch {
-				case m.held.phase == dragIdle, m.canMove(), !m.drag:
-					// Nothing to do. Either there is no drag, or the drag
-					// moves items and aims from its own events, or it
-					// doesn't take the cursor.
-				default:
-					return m.dragOnto(ctx, j, k)
-				}
-			case m.hover == at:
-				m.hover = -1
-			}
-			return nil
-		}),
+		on.Hover(func(over bool) tea.Cmd { return m.hovers(ctx, at, k, over) }),
 		on.Mouse(func(e on.Event) tea.Cmd { return m.rightPress(ctx, j, k, e) }),
 	}
 	if m.drag || m.movable {
@@ -233,14 +222,7 @@ func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focu
 		}))
 	}
 	if m.doubleClick || m.mode == SelectMultiple {
-		handlers = append(handlers, on.DoubleClick(func() tea.Cmd {
-			to := m.resolve(j, k)
-			if to < 0 {
-				return nil
-			}
-			m.place(to, 1)
-			return m.Activate()
-		}))
+		handlers = append(handlers, on.DoubleClick(func() tea.Cmd { return m.doubleClicked(j, k) }))
 	}
 	box = box.ID(m.rowID(j))
 	var node bloom.Child = box.On(handlers...)
@@ -261,6 +243,36 @@ func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focu
 		node = bloom.Column(bloom.Auto(node), bloom.Fixed(st.Gap, bloom.Row(m.beside(st, cols, &row, j)...)))
 	}
 	return node
+}
+
+// doubleClicked activates the item with key k, which was in row j.
+func (m *Model) doubleClicked(j int, k string) tea.Cmd {
+	to := m.resolve(j, k)
+	if to < 0 {
+		return nil
+	}
+	m.place(to, 1)
+	return m.Activate()
+}
+
+// hovers notes that the pointer came over row j, which held the item with key k, or
+// that it left.
+func (m *Model) hovers(ctx bloom.Context, j int, k string, over bool) tea.Cmd {
+	switch {
+	case over:
+		m.hover = j
+		switch {
+		case m.held.phase == dragIdle, m.canMove(), !m.drag:
+			// Nothing to do. Either there is no drag, or the drag
+			// moves items and aims from its own events, or it
+			// doesn't take the cursor.
+		default:
+			return m.dragOnto(ctx, j, k)
+		}
+	case m.hover == j:
+		m.hover = -1
+	}
+	return nil
 }
 
 // withCursor returns r as it's drawn with the highlight of the cursor's row, or

@@ -58,6 +58,9 @@ type Model struct {
 	arrowFn   func(r Row) bloom.Child
 	underFn   func(r Row) bloom.Child
 	inertFn   func(r Row) bloom.Child
+	lineFn    func(rows []Row, width int) bloom.Child
+	lineRows  []Row // scratch for lineFn
+	pointer   spot  // where the pointer is over the lines of lineFn
 	styles    styled.Styles[Styles]
 	keys      key.Keys[KeyMap]
 	matcher   Matcher
@@ -101,8 +104,8 @@ type Model struct {
 	// loose is set while the rows are scrolled independently of the cursor:
 	// by the wheel or scrollbar of a free collection, by a drag moving items,
 	// or by a right press on a row that's cut off or kept at the top. pinned is
-	// set once a filter, the scrollbar or a change of [Grid] has placed the
-	// rows, until the cursor next moves. The cursor is kept in sight while
+	// set once a filter, the scrollbar, RevealFrom or a change of [Grid] has placed
+	// the rows, until the cursor next moves. The cursor is kept in sight while
 	// pinned, which can scroll the rows from off once they're laid out. drawn is
 	// set from then on, and unset as they're placed or the [Grid] changes.
 	seen             bloom.ListView
@@ -414,6 +417,17 @@ func (m *Model) Cursor() (Row, bool) {
 	return m.Row(m.cur), true
 }
 
+// Hovered returns the row that the pointer is over, and whether there is one.
+func (m *Model) Hovered() (Row, bool) {
+	if f := m.onScreen(); f != nil && m.pointer.on {
+		m.follow(f, m.columnsIn(f))
+	}
+	if m.hover < 0 || m.hover >= m.count() {
+		return Row{}, false
+	}
+	return m.Row(m.hover), true
+}
+
 // CursorRect returns where the cursor's row is on screen, as f, the frame on
 // screen, shows it. Use it to place something beside the row, such as a menu:
 //
@@ -425,7 +439,7 @@ func (m *Model) CursorRect(f *bloom.Frame) (image.Rectangle, bool) {
 	if f == nil || m.cur < 0 {
 		return image.Rectangle{}, false
 	}
-	return f.Rect(m.rowID(m.cur))
+	return m.rowRect(f, m.cur)
 }
 
 // SetCursor moves the cursor to the item with key k, and reports whether
@@ -870,6 +884,21 @@ func (m *Model) Page() int {
 // scrollbar of a [Model.Free] collection has scrolled away from the cursor.
 func (m *Model) Reveal() { m.loose = false }
 
+// RevealFrom scrolls the rows back to the cursor, as [Model.Reveal] does, with row j at
+// the top, such as the heading that the cursor's row is under. If the cursor isn't in
+// sight then, the rows scroll on until it is.
+func (m *Model) RevealFrom(j int) {
+	m.off, m.pinned, m.drawn, m.loose = max(j, 0), true, false, false
+}
+
+// LineOf returns the line that row j is on, with as many columns as f, the frame on
+// screen, has (see [Model.Grid]). Without a grid, that's j. Compare it with what
+// [Model.Scrolled] returns.
+func (m *Model) LineOf(j int, f *bloom.Frame) int {
+	m.sync(f)
+	return m.lineOf(j, m.columnsNow())
+}
+
 // Scrolled reports where the rows are scrolled to, as f, the frame on
 // screen, shows them: the first row shown, how many are shown, and how many
 // there are. Use it for a scrollbar of the program's own, or a count such as
@@ -990,7 +1019,7 @@ func (m *Model) scrollTo(top int) tea.Cmd {
 	if line != m.lineOf(m.cur, cols) {
 		cmd = m.toLine(line, cols, m.column(cols), 1)
 	}
-	m.off, m.pinned, m.drawn, m.loose = m.firstOf(top, cols), true, false, false
+	m.RevealFrom(m.firstOf(top, cols))
 	return cmd
 }
 

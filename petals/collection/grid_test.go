@@ -473,3 +473,192 @@ func TestGridRunsOfTwoWidths(t *testing.T) {
 		t.Errorf("with other items, there are %v lines", got)
 	}
 }
+
+// inLines draws the items of a line as text, with [] around the one under the cursor
+// and <> around the one under the pointer.
+func inLines(rows []Row, width int) bloom.Child {
+	var b strings.Builder
+	for i := range rows {
+		r := &rows[i]
+		s := r.Item.Text
+		switch {
+		case r.Cursor:
+			s = "[" + s + "]"
+		case r.Hovered:
+			s = "<" + s + ">"
+		}
+		if r.Selected {
+			s += "*"
+		}
+		if i > 0 {
+			b.WriteString("|")
+		}
+		b.WriteString(s + strings.Repeat(" ", width-len(s)))
+	}
+	return bloom.Text(b.String()).NoWrap()
+}
+
+func TestGridRenderLine(t *testing.T) {
+	t.Parallel()
+	src := append(Items{{Key: "h", Text: "Head", Inert: true}}, numbers(60)...)
+	s := newGrid(t, New(src).Grid(Grid{MinWidth: 6, MaxWidth: 8, Gap: 1}).RenderLine(inLines).Free(true), 36, 6)
+	// Five columns of six cells fit, and share the width.
+	want := "  Head\n[n0]  |n1    |n2    |n3    |n4\nn5    |n6    |n7    |n8    |n9"
+	if got := s.draw(); !strings.HasPrefix(got, want) {
+		t.Fatalf("it shows\n%s", got)
+	}
+	over := func(want string) {
+		t.Helper()
+		r, ok := s.m.Hovered()
+		if ok != (want != "") || r.Key != want {
+			t.Fatalf("the pointer is over %q, want %q\n%s", r.Key, want, s.draw())
+		}
+	}
+	s.send(tea.MouseMotionMsg{X: 7, Y: 2})
+	over("n6")
+	s.send(tea.MouseMotionMsg{X: 6, Y: 2}) // the gap
+	over("")
+	s.send(tea.MouseMotionMsg{X: 14, Y: 2})
+	over("n7")
+	if got := s.draw(); !strings.Contains(got, "<n7>") {
+		t.Fatalf("it shows\n%s", got)
+	}
+	// The wheel brings another item under the pointer.
+	s.send(tea.MouseWheelMsg{X: 14, Y: 2, Button: tea.MouseWheelDown}, tea.MouseMotionMsg{X: 14, Y: 2})
+	over("n12")
+	s.send(tea.MouseMotionMsg{X: 14, Y: 40})
+	over("")
+
+	s.ui.ClickAt(21, 1)
+	s.draw()
+	if r, _ := s.m.Cursor(); r.Key != "n8" {
+		t.Fatalf("a click went to %q\n%s", r.Key, s.draw())
+	}
+	if r, ok := s.m.CursorRect(s.ui.Frame()); !ok || r.Min.X != 21 || r.Min.Y != 1 || r.Dx() != 6 || r.Dy() != 1 {
+		t.Fatalf("the cursor is at %v\n%s", r, s.draw())
+	}
+}
+
+// The frame that scrolls already shows the hover on the item that comes under the
+// pointer, also from a heading, and not on the one that was there.
+func TestGridRenderLineScroll(t *testing.T) {
+	t.Parallel()
+	src := append(numbers(10), Item{Key: "h", Text: "Head", Inert: true})
+	for i := range 60 {
+		k := "m" + strconv.Itoa(i)
+		src = append(src, Item{Key: k, Text: k})
+	}
+	s := newGrid(t, New(src).Grid(Grid{MinWidth: 6, MaxWidth: 8, Gap: 1}).RenderLine(inLines).Free(true).WheelStep(1), 36, 5)
+	s.send(tea.MouseMotionMsg{X: 8, Y: 1})
+	for i, want := range []string{"n6", "", "m1", "m6", "m11", "m16"} {
+		if i > 0 {
+			// Straight to the root, so that nothing that a frame asks for runs before
+			// it's looked at.
+			s.ui.Update(tea.MouseWheelMsg{X: 8, Y: 1, Button: tea.MouseWheelDown})
+			if r, _ := s.m.Hovered(); r.Key != want {
+				t.Errorf("after %d steps, before the frame, the pointer is over %q, want %q", i, r.Key, want)
+			}
+		}
+		got := s.draw()
+		if r, _ := s.m.Hovered(); r.Key != want || strings.Contains(got, "<") != (want != "") || !strings.Contains(got, want) {
+			t.Fatalf("after %d steps the pointer is over %q, want %q\n%s", i, r.Key, want, got)
+		}
+		if again := s.draw(); again != got {
+			t.Fatalf("after %d steps the next frame differs:\n%s\n\n%s", i, got, again)
+		}
+	}
+	// The cursor takes the lines along, and so do fewer of them.
+	for i, change := range []func(){
+		func() { s.m.SetCursor("m55") },
+		func() { s.m.SetCursor("n2") },
+		func() { s.m.SetCursor("m59") },
+		func() { s.m.SetSource(numbers(40)) },
+		func() { s.m.SetSource(numbers(12)) },
+	} {
+		change()
+		got := s.draw()
+		if again := s.draw(); again != got || !strings.Contains(got, "<") {
+			t.Fatalf("after change %d the next frame differs:\n%s\n\n%s", i, got, again)
+		}
+	}
+	// It leaves.
+	s.send(tea.MouseMotionMsg{X: 8, Y: 30})
+	if r, ok := s.m.Hovered(); ok || strings.Contains(s.draw(), "<") {
+		t.Errorf("the pointer left, but it's over %q", r.Key)
+	}
+}
+
+// Without the grid, the rows are drawn one by one, and their own hover counts.
+func TestGridRenderLineOff(t *testing.T) {
+	t.Parallel()
+	s := newGrid(t, New(numbers(20)).Grid(Grid{MinWidth: 6, Gap: 1}).RenderLine(inLines).Free(true), 36, 8)
+	s.send(tea.MouseMotionMsg{X: 1, Y: 0})
+	s.m.Grid(Grid{})
+	s.draw()
+	s.send(tea.MouseMotionMsg{X: 1, Y: 3})
+	if r, _ := s.m.Hovered(); r.Key != "n3" {
+		t.Errorf("the pointer is over %q, want n3\n%s", r.Key, s.draw())
+	}
+}
+
+// RevealFrom puts a row at the top, as far as the cursor stays in sight.
+func TestGridRevealFrom(t *testing.T) {
+	t.Parallel()
+	src := append(numbers(30), Item{Key: "h", Text: "Head", Inert: true})
+	for i := range 60 {
+		k := "m" + strconv.Itoa(i)
+		src = append(src, Item{Key: k, Text: k})
+	}
+	s := newGrid(t, New(src).Grid(Grid{MinWidth: 6, MaxWidth: 8, Gap: 1}).Free(true), 36, 5) // five columns
+	for _, tt := range []struct {
+		cursor string
+		first  int // the line that's at the top
+	}{
+		{"m7", 6}, {"m15", 6}, {"m20", 7}, {"n3", 0}, {"m59", 14},
+	} {
+		s.m.SetCursor(tt.cursor)
+		s.m.RevealFrom(30)
+		s.draw()
+		f := s.ui.Frame()
+		if v, _ := s.m.Scrolled(f); v.First != tt.first {
+			t.Errorf("with the cursor on %s, line %d is at the top, want %d\n%s", tt.cursor, v.First, tt.first, s.draw())
+		}
+		if _, ok := s.m.CursorRect(f); !ok {
+			t.Errorf("%s isn't in sight\n%s", tt.cursor, s.draw())
+		}
+	}
+	if n := s.m.LineOf(30, s.ui.Frame()); n != 6 {
+		t.Errorf("the heading is on line %d, want 6", n)
+	}
+}
+
+// Without a limit to the width, such as while it's measured, an item is as wide as the
+// least it can be, and not as wide as there's room for.
+func TestGridRenderLineUnlimited(t *testing.T) {
+	t.Parallel()
+	widths := map[int]bool{}
+	m := New(numbers(9)).Grid(Grid{MinWidth: 6, Gap: 1}).RenderLine(func(rows []Row, width int) bloom.Child {
+		widths[width] = true
+		return inLines(rows, width)
+	})
+	bloom.Render(0, 4, m)
+	if len(widths) != 1 || !widths[6] {
+		t.Errorf("the items were %v cells wide, want 6", widths)
+	}
+}
+
+func TestGridRenderLineMouse(t *testing.T) {
+	t.Parallel()
+	g := Grid{MinWidth: 6, Gap: 1}
+	h := drive(t, New(numbers(40)).Grid(g).RenderLine(inLines).Selection(SelectMultiple), 36, 6)
+	h.Locate(reel.Contains("n7")).LeftClick()
+	h.Wait("on n7 |").Wait("[n7]*")
+	h.Locate(reel.Contains("n8")).LeftDrag(h.Locate(reel.Contains("n16")))
+	h.Wait("on n16 |").Wait("n8*").Wait("n9*").Wait("n15*").Wait("[n16]*").WaitNot("n6*").WaitNot("n17*")
+
+	h = drive(t, New(numbers(40)).Grid(g).RenderLine(inLines).ActivateOnDoubleClick(true), 36, 6)
+	h.Locate(reel.Contains("n7")).LeftClick()
+	h.Wait("on n7 | -")
+	h.Locate(reel.Contains("n7")).LeftClick()
+	h.Wait("on n7 | activated n7")
+}

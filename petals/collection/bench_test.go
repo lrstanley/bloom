@@ -51,6 +51,23 @@ func BenchmarkLayoutSticky(b *testing.B) {
 	}
 }
 
+// BenchmarkLayoutGrid fills a large screen with small items, each in a node of its own
+// and a line at a time.
+func BenchmarkLayoutGrid(b *testing.B) {
+	for name, m := range map[string]*Model{
+		"items": New(numbers(100_000)).Grid(Grid{MinWidth: 6}),
+		"lines": New(numbers(100_000)).Grid(Grid{MinWidth: 6}).RenderLine(inLines),
+	} {
+		b.Run(name, func(b *testing.B) {
+			r := bloom.New()
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(200, 50, m)
+			}
+		})
+	}
+}
+
 func BenchmarkSetSource(b *testing.B) {
 	src := big(1_000_000)
 	m := New(src)

@@ -46,7 +46,8 @@
 // [Model.Grid] puts the items in as many columns as fit the width, such as cards
 // or thumbnails. The arrows then move across and down. Everything else works as
 // it does in a list, one line of items at a time.
-// [bloomfx.dev/petals/collection/cards] is built on it.
+// [bloomfx.dev/petals/collection/cards] is built on it. For hundreds of small items on
+// screen, [Model.RenderLine] draws a line of them at a time, which is many times faster.
 //
 // # Selection
 //

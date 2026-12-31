@@ -5,9 +5,11 @@
 package collection
 
 import (
+	"image"
 	"slices"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/on"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -309,4 +311,196 @@ func (m *Model) lineNode(line, cols int, row func(j int) bloom.Child) bloom.Chil
 		cells[i] = cell
 	}
 	return bloom.Row(cells...).Gap(max(m.grid.Gap, 0))
+}
+
+// RenderLine sets fn to draw all the items on a line of a [Model.Grid] at once, in
+// place of [Model.Render]. Each item is width cells wide, with the grid's Gap between
+// them. It's for a grid of hundreds of small items, such as characters or colors,
+// where a node for each takes long to lay out. Return one node for the line, such as a
+// [bloom.Text] with the styles in it.
+//
+// The keys and the mouse work as they do without it. The collection draws nothing of
+// its own on the line, so fn also draws the fill, the cursor, and what's selected.
+// The rows' Ink and Fill aren't set. Headings and separators are drawn as usual. fn must
+// not keep rows.
+func (m *Model) RenderLine(fn func(rows []Row, width int) bloom.Child) *Model {
+	m.lineFn = fn
+	return m
+}
+
+// cellWidth returns the width of an item that [Model.RenderLine] draws, in a line of
+// cols columns that is width cells wide.
+func (g Grid) cellWidth(cols, width int) int {
+	if width >= widest {
+		return g.MinWidth // it's being measured, without a limit
+	}
+	gap := max(g.Gap, 0)
+	w := (width+gap)/max(cols, 1) - gap
+	if g.MaxWidth > 0 {
+		w = min(w, max(g.MaxWidth, g.MinWidth))
+	}
+	return max(w, 1)
+}
+
+// spot is where the pointer is among the lines in sight: on a line, counted from the
+// first one in sight, at x cells, which is in column col, or -1 between two items. on is
+// whether it's over a line at all. x stays when it isn't.
+type spot struct {
+	line, x, col int
+	on           bool
+}
+
+// follow sets the hover to the item that will be under the pointer in the next frame,
+// with cols columns, where f is the one on screen. Without it, a frame that scrolls
+// would show the hover on the item that was there, and bloom would only tell of the
+// other one after.
+func (m *Model) follow(f *bloom.Frame, cols int) {
+	if !m.pointer.on || m.lineFn == nil || !m.gridded() {
+		return
+	}
+	m.hover = -1
+	top := m.topIn(f, cols)
+	line := top + m.pointer.line
+	if line < 0 || line >= m.lineCount(cols) || m.pointer.col < 0 {
+		return
+	}
+	from, to := m.rowsOf(line, cols)
+	if j := from + m.pointer.col; j < to && !m.rowAt(j).has(rowInert) {
+		m.hover = j
+	}
+}
+
+// topIn returns the line that will be the first in sight in the next frame, as the list
+// works it out from the offset and the cursor, if each line is one cell tall. With
+// taller ones it's right while nothing scrolls, and otherwise bloom's hover corrects it.
+func (m *Model) topIn(f *bloom.Frame, cols int) int {
+	top := m.offsetIn(f, cols)
+	v, ok := f.List(m.listID)
+	if !ok {
+		return top
+	}
+	if r, shown := f.Rect(m.listID); shown && !m.loose && m.cur >= 0 {
+		at := m.lineOf(m.cur, cols)
+		top = min(max(top, at-r.Dy()+1), at)
+	}
+	return max(min(top, m.lineCount(cols)-v.Visible), 0)
+}
+
+// wholeLine lays out a line of the grid as one node, for [Model.RenderLine]. row lays
+// out an inert row, which has a line of its own.
+func (m *Model) wholeLine(ctx bloom.Context, line, cols, width int, focused bool, row func(j int) bloom.Child) bloom.Child {
+	from, to := m.rowsOf(line, cols)
+	if from >= to {
+		return nil
+	}
+	cell := m.grid.cellWidth(cols, width)
+	rows, keys := m.lineRows[:0], make([]string, 0, to-from)
+	var node bloom.Child
+	if m.rowAt(from).has(rowInert) {
+		// Nothing is under the pointer here, but there is once the lines scroll.
+		node = row(from)
+	} else {
+		for j := from; j < to; j++ {
+			r := m.rowAt(j)
+			it := m.describe(j, &r, r.src.Item(r.i))
+			it.Focused = focused
+			rows, keys = append(rows, it), append(keys, it.Key)
+		}
+		m.lineRows = rows
+		node = m.lineFn(rows, cell)
+	}
+
+	// column returns the column at x, or -1 between two.
+	pitch := cell + max(m.grid.Gap, 0)
+	column := func(x int) int {
+		if x < 0 || x%pitch >= cell {
+			return -1
+		}
+		return x / pitch
+	}
+	// under returns the row at x, or -1.
+	under := func(x int) int {
+		if i := column(x); i >= 0 && i < len(keys) {
+			return from + i
+		}
+		return -1
+	}
+	point := func(x int) tea.Cmd {
+		m.pointer.x, m.pointer.col = x, column(x)
+		if v, ok := ctx.Frame().List(m.listID); ok {
+			m.pointer.line, m.pointer.on = line-v.First, true
+		}
+		j := under(x)
+		if j < 0 {
+			m.hover = -1
+			return nil
+		}
+		if j == m.hover {
+			return nil
+		}
+		return m.hovers(ctx, j, keys[j-from], true)
+	}
+	handlers := []on.Handler{
+		on.ClickAt(func(e on.Event) tea.Cmd {
+			if j := under(e.X); j >= 0 {
+				return m.click(ctx, j, keys[j-from], e)
+			}
+			return on.Pass
+		}),
+		on.Hover(func(over bool) tea.Cmd {
+			if over {
+				// It can have come here because the lines scrolled, which no
+				// event at the node says.
+				return point(m.pointer.x)
+			}
+			// If it's on another line now, that one says so next.
+			m.pointer.on, m.hover = false, -1
+			return nil
+		}),
+		on.Mouse(func(e on.Event) tea.Cmd {
+			j := under(e.X)
+			if _, down := e.Msg.(tea.MouseClickMsg); down {
+				// The pointer can be here without having moved here. That isn't
+				// a drag onto the item, which starts from it.
+				if m.hover = j; j >= 0 {
+					m.held.key, m.held.at = keys[j-from], j
+				}
+			}
+			cmd := point(e.X)
+			if cmd != nil || j < 0 {
+				return tea.Batch(cmd, on.Pass)
+			}
+			return m.rightPress(ctx, j, keys[j-from], e)
+		}),
+	}
+	if m.doubleClick || m.mode == SelectMultiple {
+		handlers = append(handlers, on.DoubleClick(func() tea.Cmd {
+			if j := under(m.pointer.x); j >= 0 {
+				return m.doubleClicked(j, keys[j-from])
+			}
+			return on.Pass
+		}))
+	}
+	return bloom.Auto(node).ID(m.rowID(from)).On(handlers...)
+}
+
+// rowRect returns where row j is on screen in f, for [Model.CursorRect].
+func (m *Model) rowRect(f *bloom.Frame, j int) (image.Rectangle, bool) {
+	if m.lineFn == nil || !m.gridded() || m.rowAt(j).has(rowInert) {
+		return f.Rect(m.rowID(j))
+	}
+	list, ok := f.Rect(m.listID)
+	if !ok {
+		return image.Rectangle{}, false
+	}
+	cols := m.grid.columns(list.Dx())
+	from, _ := m.rowsOf(m.lineOf(j, cols), cols)
+	line, ok := f.Rect(m.rowID(from))
+	if !ok {
+		return image.Rectangle{}, false
+	}
+	cell := m.grid.cellWidth(cols, list.Dx())
+	line.Min.X += (j - from) * (cell + max(m.grid.Gap, 0))
+	line.Max.X = line.Min.X + cell
+	return line, true
 }
