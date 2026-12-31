@@ -76,7 +76,7 @@ func TestTooltips(t *testing.T) {
 	h.Key("tab").Wait("Refresh").Sleep(demo.Hold(700 * time.Millisecond))
 	h.Key("tab").WaitNot("Refresh").Sleep(demo.Hold(700 * time.Millisecond))
 	h.Key("tab").Wait("Roll back")
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 	h.Sleep(demo.Hold(1200 * time.Millisecond))
 
 	// Esc clears the selection and the focus, which closes both the pinned

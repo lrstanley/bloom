@@ -24,7 +24,7 @@ func TestQR(t *testing.T) {
 	click := func(label string) { h.Locate(reel.Contains(label)).LeftClick() }
 	h.Wait("version 2, 25×25 modules")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSpinners(true))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSpinners(true))
 
 	// The code follows the text.
 	h.Type("/petals?from=qr", reel.Delay(demo.Hold(90*time.Millisecond))).Wait("version 3, 29×29")

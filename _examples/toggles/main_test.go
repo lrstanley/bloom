@@ -22,7 +22,7 @@ func TestToggles(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("Notify me about").Wait("Minimap")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 
 	// Only some items are checked, so the select-all is mixed. Flipping it
 	// checks every item that can be changed. Flipping it again unchecks
@@ -45,7 +45,7 @@ func TestToggles(t *testing.T) {
 	beat(600)
 	h.Locate(reel.Contains("Billing")).LeftClick().Wait("Only admins can change billing")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSuffix("why"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("why"))
 
 	// Checking the last unchecked item checks the select-all too.
 	h.Locate(reel.Contains("Incidents")).LeftClick().Wait("all: checked")
@@ -76,7 +76,7 @@ func TestToggles(t *testing.T) {
 	beat(1000)
 	// Let the last knob come to rest.
 	h.Sleep(300 * time.Millisecond)
-	h.AssertSnapshot(snapshot.WithSuffix("end"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("end"))
 
 	h.Key("ctrl+c")
 	h.WaitFinished()

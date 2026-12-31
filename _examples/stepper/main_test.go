@@ -21,14 +21,14 @@ func TestStepper(t *testing.T) {
 	h := steep.NewHarness(t, newModel(demo.Hold(1200*time.Millisecond)), demo.Options("stepper", 76, 16, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("Pick what to deploy").Wait("q quit")
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 	beat(800)
 
 	// The line fills up to the next step. The build fails, which marks its step.
 	h.Key("enter").Wait("Compiles").Wait("━ 2 ─")
 	beat(700)
 	h.Key("enter").Wait("undefined: serve").Wait("━ ✗ ─")
-	h.AssertSnapshot(snapshot.WithSuffix("failed"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("failed"))
 	beat(1000)
 	h.Key("enter").Wait("Copy the secrets").Wait("━ 3 ─")
 	beat(700)
@@ -51,13 +51,13 @@ func TestStepper(t *testing.T) {
 	beat(700)
 
 	h.Key("v").Wait("step 4 of 4").Wait("●━")
-	h.AssertSnapshot(snapshot.WithSuffix("dots"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("dots"))
 	beat(900)
 	h.Key("v").Wait("◉ Review")
-	h.AssertSnapshot(snapshot.WithSuffix("inline"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("inline"))
 	beat(900)
 	h.Key("v").Wait("built in 4.1s")
-	h.AssertSnapshot(snapshot.WithSuffix("vertical"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("vertical"))
 	beat(900)
 
 	h.Locate(reel.Contains("Deploy  enter")).LeftClick()

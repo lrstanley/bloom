@@ -41,7 +41,7 @@ func TestMouse(t *testing.T) {
 	h.Sleep(400 * time.Millisecond)
 	h.MouseDrag(vt.MouseLeft, 36, 6, 16, 6, reel.Delay(40*time.Millisecond)).Wait("the sidebar is 16 cells")
 	h.Sleep(800 * time.Millisecond)
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 
 	h.Key("q")
 	h.WaitFinished()

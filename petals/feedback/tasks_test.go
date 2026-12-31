@@ -198,7 +198,7 @@ func TestTasksNarrow(t *testing.T) {
 			}
 		}
 	}
-	for w := range 18 {
+	for w := 1; w < 18; w++ { // at 0 it'd be as wide as it can be, a million cells
 		plain(ts, w, 12) // nothing panics, however narrow
 		plain(ts.Boxed(w%2 == 0), 40, w)
 	}

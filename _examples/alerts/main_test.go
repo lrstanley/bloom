@@ -21,7 +21,7 @@ func TestAlerts(t *testing.T) {
 	h := steep.NewHarness(t, newModel(demo.Hold(time.Second)), demo.Options("alerts", 76, 28, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("Deploy failed").Wait("q quit")
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 	beat(1000)
 
 	// The × folds the banner, and the page moves up.
@@ -39,17 +39,17 @@ func TestAlerts(t *testing.T) {
 	h.Key("v").WaitNot("▌")
 	beat(900)
 	h.Key("d").Wait("    ! Token expires") // further in
-	h.AssertSnapshot(snapshot.WithSuffix("comfortable"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("comfortable"))
 	beat(900)
 	h.Key("d").WaitNot("    ! Token expires")
-	h.AssertSnapshot(snapshot.WithSuffix("filled"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("filled"))
 	beat(900)
 	h.Key("v").Wait("▌")
 	beat(900)
 	h.Key("v").Wait("╭──")
 	beat(900)
 	h.Key("v").Wait("╭─ ✓ Deployed web-api")
-	h.AssertSnapshot(snapshot.WithSuffix("titled"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("titled"))
 	beat(900)
 
 	h.Locate(reel.Contains("Remind me later")).LeftClick()

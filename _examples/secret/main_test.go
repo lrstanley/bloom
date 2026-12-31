@@ -44,7 +44,7 @@ func TestSecret(t *testing.T) {
 	beat(700)
 	h.Paste(" tok_8f2c61d09b7e\n").Wait("✓ pasted").Wait("token changed")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("pasted"), snapshot.WithSpinners(true))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("pasted"), snapshot.WithSpinners(true))
 	h.Key("alt+c").Wait("✓ copied").WaitNot("tok_8f2c")
 	beat(700)
 
@@ -58,14 +58,14 @@ func TestSecret(t *testing.T) {
 		WaitNot("(hidden)").Wait("Passphrase  ●●●●●●● ")
 	beat(500)
 	h.WaitNot("✓ copied") // it goes away after a moment
-	h.AssertSnapshot(snapshot.WithSuffix("typing"), snapshot.WithSpinners(true))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("typing"), snapshot.WithSpinners(true))
 	h.Key("shift+tab").Wait("(hidden)")
 	beat(700)
 
 	// The bar at the bottom shows only some of the keys. F1 lists all of them.
 	h.Key("f1").Wait("select all")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("help"), snapshot.WithSpinners(true))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("help"), snapshot.WithSpinners(true))
 	// A paste goes to its filter, and not to the token behind it.
 	h.Paste("quit").WaitNot("select all")
 	beat(600)

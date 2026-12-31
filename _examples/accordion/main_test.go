@@ -21,7 +21,7 @@ func TestAccordion(t *testing.T) {
 	h := steep.NewHarness(t, newModel(), demo.Options("accordion", 72, 25, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("Danger zone").Wait("GET /ready")
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 	beat(1000)
 
 	// A click opens a section, and folds it again.

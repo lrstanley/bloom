@@ -40,7 +40,7 @@ func TestFonts(t *testing.T) {
 	// On the standard font again, show the paint that fills letters in.
 	h.Wait("› standard").Sleep(demo.Hold(500 * time.Millisecond))
 	h.Key("right").Key("right").Key("right").Key("right").Wait("filled paint").Sleep(700 * time.Millisecond)
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 
 	h.Key("up").Wait("› smslant").Sleep(demo.Hold(600 * time.Millisecond))
 	h.Key("q")

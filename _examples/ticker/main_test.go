@@ -34,7 +34,7 @@ func TestTicker(t *testing.T) {
 
 	// While paused, nothing moves, so the screen is the same every time.
 	h.Key("space").Wait("NEWS  Central bank holds").Wait("Umbrella Pharmaceuticals and Bi…").Sleep(300 * time.Millisecond)
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 
 	// A click on a row selects it, even while paused.
 	h.LeftClick(10, 5).Sleep(demo.Hold(200 * time.Millisecond))

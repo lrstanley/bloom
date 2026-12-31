@@ -22,7 +22,7 @@ func TestChoices(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("cards").Wait("no limit")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 
 	// The schedule requires an answer, and saving without one shows
 	// an error.
@@ -53,7 +53,7 @@ func TestChoices(t *testing.T) {
 	// An option that can't be chosen says why when it's clicked.
 	h.Locate(reel.Contains("Hourly")).LeftClick().Wait("Hourly runs need the team plan")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSuffix("why"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("why"))
 	h.Locate(reel.Contains("Weekly")).LeftClick().Wait("schedule: weekly").WaitNot("✗ required")
 	beat(600)
 
@@ -79,7 +79,7 @@ func TestChoices(t *testing.T) {
 	beat(600)
 	h.Key("ctrl+s").Wait("saved")
 	beat(1000)
-	h.AssertSnapshot(snapshot.WithSuffix("end"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("end"))
 
 	h.Key("ctrl+c")
 	h.WaitFinished()

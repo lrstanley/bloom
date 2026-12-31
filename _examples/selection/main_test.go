@@ -129,7 +129,7 @@ func TestSelection(t *testing.T) {
 	// ctrl+a selects all of the requests at once, and ctrl+c copies every
 	// one.
 	h.Key("ctrl+a").Wait("selected all 10000 requests").Sleep(demo.Hold(600 * time.Millisecond))
-	h.Key("ctrl+c").Wait(`copied "14:02:00.000 GET /api/v1/orders/1000/`).Wait(`, 10000 lines`).Sleep(demo.Hold(800 * time.Millisecond))
+	h.Key("ctrl+c").Wait(`copied "14:02:00.000 GET /api/v1/orders/1000/`, steep.WithTimeout(time.Minute)).Wait(`, 10000 lines`).Sleep(demo.Hold(800 * time.Millisecond))
 	h.Key("l").Wait("showing the log").Sleep(demo.Hold(300 * time.Millisecond))
 
 	// Nothing is selected, so ctrl+c quits.

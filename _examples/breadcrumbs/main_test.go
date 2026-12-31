@@ -27,7 +27,7 @@ func TestBreadcrumbs(t *testing.T) {
 		}
 	}
 	h.Wait("pod-7c9f4").Wait("q quit")
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 	beat(700)
 
 	// The ▾ after a crumb lists its siblings, and picking one switches to it.
@@ -77,7 +77,7 @@ func TestBreadcrumbs(t *testing.T) {
 	beat(700)
 	h.Locate(reel.Contains("…")).LeftClick()
 	h.Wait("payments")
-	h.AssertSnapshot(snapshot.WithSuffix("folded"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("folded"))
 	beat(700)
 	h.Locate(reel.Contains("payments")).LeftClick()
 	h.Wait("acme › payments ▾")

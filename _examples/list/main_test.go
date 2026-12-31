@@ -23,7 +23,7 @@ func TestList(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("Services").Wait("No open incidents")
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 
 	// Space marks, and the border shows how many are marked.
 	h.Key("space").Wait("services: 1 marked")
@@ -71,5 +71,5 @@ func TestList(t *testing.T) {
 	beat(500)
 	h.Key("n").Wait("notifier is degraded")
 	beat(1000)
-	h.AssertSnapshot(snapshot.WithSuffix("end"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("end"))
 }

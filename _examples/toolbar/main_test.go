@@ -23,7 +23,7 @@ func TestToolbar(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("commits by week").Wait("Watch")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 
 	// The arrows move within a toolbar, and enter presses an item.
 	h.Key("right")
@@ -56,7 +56,7 @@ func TestToolbar(t *testing.T) {
 	beat(500)
 	h.Locate(reel.Contains(" • ")).Offset(1, 0).LeftClick().Wait("• Petals").Wait("list ·")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("text"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("text"))
 
 	// One that can't run says why.
 	h.Locate(reel.Contains("⊘ Publish")).Hover()
@@ -75,7 +75,7 @@ func TestToolbar(t *testing.T) {
 	beat(700)
 	h.Resize(24, 21).Wait("U  │  »").Wait("Strikethrough")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("folded"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("folded"))
 	h.Key("esc").WaitNot("Insert")
 	for _, w := range []int{30, 38, 46, 54, 64} {
 		h.Resize(w, 21)

@@ -23,7 +23,7 @@ func TestButtons(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("hold to confirm").Wait("Hold to delete")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 
 	// Tab moves the focus along the buttons, and enter presses.
 	for range 3 {
@@ -53,7 +53,7 @@ func TestButtons(t *testing.T) {
 	// Promote can't run, and a click on it says why.
 	h.Locate(reel.Contains("Promote")).LeftClick().Wait("Needs a green build on main")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSuffix("blocked"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("blocked"))
 
 	// Delete is held to confirm. Letting go too soon presses nothing.
 	at := h.Locate(reel.Contains("Hold to delete")).Offset(2, 0)

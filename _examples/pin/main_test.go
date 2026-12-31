@@ -28,11 +28,11 @@ func TestPIN(t *testing.T) {
 	// the error stays until the next one is started.
 	h.Type("482", typed).Wait("│4│ │8│ │2│ │ │")
 	beat(300)
-	h.AssertSnapshot(snapshot.WithSuffix("typing"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("typing"))
 	h.Type("911", typed).Wait("checking the passcode").Wait("that code is wrong or has expired")
 	h.Wait("│ │ │ │ │ │ │ │ │ │ │ │")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("rejected"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("rejected"))
 
 	// A pasted passcode fills every cell, without the text around it.
 	h.Paste("Your code is 482-917.").Wait("│4│ │8│ │2│ │9│ │1│ │7│").
@@ -54,7 +54,7 @@ func TestPIN(t *testing.T) {
 	beat(600)
 	h.Type("4829", typed).Wait("•   •   •  –  •   ·   ·").WaitNot("too easy")
 	beat(400)
-	h.AssertSnapshot(snapshot.WithSuffix("masked"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("masked"))
 	h.Type("17", typed).Wait("PIN accepted")
 	beat(800)
 

@@ -30,7 +30,7 @@ func TestDetails(t *testing.T) {
 		}
 	}
 	h.Wait("click a value to copy it").Wait("q quit")
-	h.AssertSnapshot(snapshot.WithSuffix("start"), snapshot.WithSpinners(true))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"), snapshot.WithSpinners(true))
 	beat(700)
 
 	// A click on a value copies it. One that's cut unfolds under the pointer.

@@ -28,7 +28,7 @@ func TestEditable(t *testing.T) {
 	h.Key("enter").Wait("esc cancel")
 	h.Type(".dev", typed).Wait("liam.stanley.dev")
 	beat(500)
-	h.AssertSnapshot(snapshot.WithSuffix("editing"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("editing"))
 	h.Key("esc").Wait("liam.stanley ✎")
 	beat(500)
 
@@ -38,7 +38,7 @@ func TestEditable(t *testing.T) {
 	h.Wait("esc cancel")
 	h.Type("0", typed).Key("enter").Wait("✗ 1–65535")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("invalid"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("invalid"))
 	h.Key("backspace").Key("backspace").WaitNot("✗ 1–65535")
 	h.Key("enter").Wait("port: 808 ")
 	beat(500)
@@ -48,7 +48,7 @@ func TestEditable(t *testing.T) {
 	h.Key("ctrl+u").Type("root", typed).Key("enter").Wait("saving…")
 	h.Wait("✗ no such team")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("failed"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("failed"))
 	h.Key("ctrl+u").Type("core", typed).Key("enter").Wait("✓ saved").Wait("team: core")
 	beat(900)
 
@@ -56,7 +56,7 @@ func TestEditable(t *testing.T) {
 	h.Key("r").Wait("esc cancel")
 	h.Type("-v2", typed).Key("enter").Wait("name: api-gateway-v2").Wait("core ✎")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("renamed"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("renamed"))
 
 	h.Key("ctrl+c")
 	h.WaitFinished()

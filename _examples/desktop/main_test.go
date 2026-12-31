@@ -75,7 +75,7 @@ func TestDesktop(t *testing.T) {
 	h.LeftClick(30, 5).Wait("changed the theme to Amber CRT Retro").Sleep(demo.Hold(900 * time.Millisecond))
 	h.LeftClick(30, 6).Wait("changed the theme to Green Phosphor CRT").Sleep(demo.Hold(900 * time.Millisecond))
 	h.LeftClick(30, 10).Wait("changed the theme to Outrun Electric").Sleep(demo.Hold(900 * time.Millisecond))
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 
 	// Logging out shuts the desktop down, and the program quits.
 	h.LeftClick(3, 29).Wait("Log out").Sleep(300 * time.Millisecond).Sleep(demo.Hold(200 * time.Millisecond))

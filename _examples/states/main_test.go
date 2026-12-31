@@ -21,7 +21,7 @@ func TestStates(t *testing.T) {
 	h := steep.NewHarness(t, newModel(demo.Hold(time.Second)), demo.Options("states", 108, 31, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("No pipelines yet").Wait("q quit")
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 	beat(1500)
 
 	// The details take the place of the art.

@@ -47,7 +47,7 @@ func TestData(t *testing.T) {
 		}
 	}
 	h.Wait(`▸ {"name": "ledger", …}`).Wait("q quit")
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 	beat(800)
 
 	// Objects fold with a click, or the keys. The path follows the cursor.
@@ -66,7 +66,7 @@ func TestData(t *testing.T) {
 	h.Wait("not finished")
 	typed(" > 1)")
 	h.Wait("2 matches").WaitNot(`"ledger"`).WaitNot("✓ copied path")
-	h.AssertSnapshot(snapshot.WithSuffix("filtered"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("filtered"))
 	beat(900)
 	keys(300, "enter", "space")
 	h.Wait(`"image": "ghcr.io/acme/gateway:2.14.0"`)
@@ -89,7 +89,7 @@ func TestData(t *testing.T) {
 	beat(500)
 	keys(250, "enter", "L")
 	h.Wait("cpu: 500m").Wait("───────────────━━━━━━━━━━━━━────") // once the tabs' line has moved
-	h.AssertSnapshot(snapshot.WithSuffix("yaml"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("yaml"))
 	beat(900)
 
 	// A click on a part of the path goes there.

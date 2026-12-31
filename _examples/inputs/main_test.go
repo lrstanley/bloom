@@ -40,7 +40,7 @@ func TestInputs(t *testing.T) {
 	cursorIn(paneLeft)
 	h.Type("!").Wait("left> hello!").WaitNot("world!")
 
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 	h.Key("esc")
 	h.WaitFinished()
 }

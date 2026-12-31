@@ -35,7 +35,7 @@ func TestCode(t *testing.T) {
 	beat(400)
 	h.Key("end").Key("enter").Type("func setup() {", slowly).Key("enter").Type("s.reg := newServ", slowly)
 	beat(400)
-	h.Key("esc").Key("enter").Type("s.creat", slowly).Wait("createOrder")
+	h.Key("esc").Key("enter").Type("s.creat", slowly).Wait("  createExport  ") // in the menu, as the text has it too
 	beat(900)
 	shot("completions")
 	h.Key("tab")

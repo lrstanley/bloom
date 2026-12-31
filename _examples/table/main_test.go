@@ -24,7 +24,7 @@ func TestTable(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("Services").Wait("CPU ▼").Wait("avg 41%")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 
 	// A click on a title sorts by it, and another click reverses the order.
 	h.Locate(reel.Contains("MEM")).LeftClick()
@@ -124,5 +124,5 @@ func TestTable(t *testing.T) {
 	beat(500)
 	h.Wait("reloaded")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("end"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("end"))
 }

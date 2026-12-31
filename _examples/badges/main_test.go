@@ -43,7 +43,7 @@ func TestBadges(t *testing.T) {
 	// Taken off the air, the dots stand still.
 	h.Key("l")
 	h.Sleep(200 * time.Millisecond) // until the last beat has passed
-	h.AssertSnapshot(snapshot.WithSuffix("all"), snapshot.WithSpinners(true))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("all"), snapshot.WithSpinners(true))
 	beat(600)
 	h.Key("l")
 

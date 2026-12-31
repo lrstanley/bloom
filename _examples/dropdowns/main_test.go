@@ -49,7 +49,7 @@ func TestDropdowns(t *testing.T) {
 	h.Locate(reel.Contains("Frankfurt")).LeftClick()
 	h.Wait("Asia Pacific").Wait("no quota").Sleep(demo.Hold(500 * time.Millisecond))
 	h.Key("up").Wait("Closest to most").Sleep(demo.Hold(600 * time.Millisecond))
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 	h.Key("enter").Wait("Region: Dublin").Sleep(demo.Hold(600 * time.Millisecond))
 
 	// Backups can't be changed on this plan, and the field says why.

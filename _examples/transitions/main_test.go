@@ -26,15 +26,15 @@ func TestTransitions(t *testing.T) {
 	// When paused, the gallery settles fully shown, so it is the same
 	// every time.
 	h.Key("space").Wait("t = 1.00").Sleep(500 * time.Millisecond)
-	h.AssertSnapshot(snapshot.WithSuffix("gallery"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("gallery"))
 
 	// The iris opens from its button, then closes again.
 	h.Key("d").Wait("Opened by an iris").Sleep(900 * time.Millisecond)
-	h.AssertSnapshot(snapshot.WithSuffix("iris"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("iris"))
 	h.Key("esc").WaitNot("Opened by an iris").Sleep(700 * time.Millisecond)
 
 	h.Key("u").Wait("Opened by unfolding").Sleep(900 * time.Millisecond)
-	h.AssertSnapshot(snapshot.WithSuffix("unfold"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("unfold"))
 	h.Key("esc").WaitNot("Opened by unfolding").Sleep(demo.Hold(700 * time.Millisecond))
 
 	h.Key("q")

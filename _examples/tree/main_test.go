@@ -22,7 +22,7 @@ func TestTree(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("Guides · read later").Wait("3 matches")
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 
 	// A directory is read once it's opened. Its arrow is a spinner
 	// meanwhile.

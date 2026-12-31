@@ -36,7 +36,7 @@ func TestNumbers(t *testing.T) {
 	beat(400)
 	h.Type("45000", typed).Wait("45000").Wait("timeout: 30000")
 	beat(400)
-	h.AssertSnapshot(snapshot.WithSuffix("typing"), spinners)
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("typing"), spinners)
 	h.Key("enter").Wait("30,000")
 	beat(500)
 
@@ -67,18 +67,18 @@ func TestNumbers(t *testing.T) {
 	beat(300)
 	h.Key("down").Key("left").Wait("margin: 79")
 	beat(300)
-	h.AssertSnapshot(snapshot.WithSuffix("settings"), spinners)
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("settings"), spinners)
 
 	h.Key("tab").Key("shift+right").Wait("opacity: 0.95")
 	beat(300)
 	h.Key("right").Wait("opacity: 1 ")
 	beat(500)
-	h.AssertSnapshot(snapshot.WithSuffix("track"), spinners)
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("track"), spinners)
 
 	// F1 lists every key.
 	h.Key("f1").Wait("previous setting")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("help"), spinners)
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("help"), spinners)
 	h.Key("esc").WaitNot("previous setting")
 	beat(400)
 

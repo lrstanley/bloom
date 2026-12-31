@@ -22,7 +22,7 @@ func TestCollection(t *testing.T) {
 	h := steep.NewHarness(t, newModel(), demo.Options("collection", 90, 26, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("selection multiple").Wait("archive").Sleep(demo.Hold(900 * time.Millisecond))
-	h.AssertSnapshot(snapshot.WithSuffix("tree"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("tree"))
 
 	// The cursor moves with keys, into a branch and out.
 	for _, k := range []string{"j", "j", "j", "j", "l", "j", "j"} {
@@ -51,7 +51,7 @@ func TestCollection(t *testing.T) {
 	// waits are for the query.
 	h.Key("/").Type("htst", reel.Delay(demo.Hold(140*time.Millisecond))).Wait("/ htst")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("filter"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("filter"))
 	h.Key("ctrl+u").Type("cry", reel.Delay(demo.Hold(140*time.Millisecond))).Wait("/ cry")
 	beat(700)
 
@@ -65,7 +65,7 @@ func TestCollection(t *testing.T) {
 	// Go through the looks, and a density with room between the rows.
 	h.Key("v").Wait("look inverted")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("inverted"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("inverted"))
 	h.Key("v").Wait("look arrow")
 	beat(900)
 	h.Key("z").Wait("density comfortable")

@@ -27,7 +27,7 @@ func TestCombobox(t *testing.T) {
 	// letters highlighted.
 	h.Type("kbn", reel.Delay(120*time.Millisecond)).Wait("kube-bench").Wait(`Create "kbn"`)
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("matches"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("matches"))
 	h.Key("down").Sleep(demo.Hold(500 * time.Millisecond))
 	h.Key("enter").Wait("service: picked kube-bench")
 	beat(700)
@@ -63,7 +63,7 @@ func TestCombobox(t *testing.T) {
 	beat(700)
 	h.Key("down").Wait("feat/combo")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("ghost"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("ghost"))
 	h.Key("tab").Wait("branch: picked feat/combo")
 	beat(1200)
 

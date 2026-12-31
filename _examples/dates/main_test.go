@@ -35,10 +35,10 @@ func TestDates(t *testing.T) {
 	beat(400)
 	h.Key("down").Wait("5 Dec: closed for a wedding")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("closed"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("closed"))
 	h.Key("up").Key("right").Wait("8 nights")
 	beat(300)
-	h.AssertSnapshot(snapshot.WithSuffix("range"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("range"))
 	h.Key("enter").Wait("stay: 2026-11-25 to 2026-12-03").WaitNot("8 nights")
 	beat(700)
 
@@ -72,7 +72,7 @@ func TestDates(t *testing.T) {
 	beat(800)
 	h.Key("enter").Wait("agenda: 2026-11-25")
 	beat(500)
-	h.AssertSnapshot(snapshot.WithSuffix("agenda"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("agenda"))
 
 	h.Key("q")
 	h.WaitFinished()

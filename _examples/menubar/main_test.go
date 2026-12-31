@@ -30,7 +30,7 @@ func TestMenubar(t *testing.T) {
 	beat(500)
 	h.Key("alt+e").Wait("nothing undone")
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("edit"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("edit"))
 	h.Key("u").WaitNot("hose...").WaitNot("notes.md •")
 	beat(700)
 
@@ -45,7 +45,7 @@ func TestMenubar(t *testing.T) {
 	beat(500)
 	h.Key("m").Wait("Reverse video")
 	beat(600)
-	h.AssertSnapshot(snapshot.WithSuffix("submenu"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("submenu"))
 	h.Key("r").WaitNot("Line numbers")
 	beat(700)
 
@@ -75,7 +75,7 @@ func TestMenubar(t *testing.T) {
 	h.Resize(18, 18).Wait("»")
 	h.Locate(reel.Contains("»")).LeftClick().Wait("Help")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("folded"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("folded"))
 	h.Key("esc").WaitNot("Help")
 	h.Resize(64, 18).Wait("Help")
 	beat(900)

@@ -29,7 +29,7 @@ func TestTableViews(t *testing.T) {
 	h.Locate(reel.Contains("notifier")).LeftClick()
 	h.Wait("▾ notifier").Wait("stopped by joel")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("rows"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("rows"))
 	h.Locate(reel.Contains("▾ api-gateway")).LeftClick()
 	h.Wait("▸ api-gateway").WaitNot("12 of 12")
 	beat(600)
@@ -51,5 +51,5 @@ func TestTableViews(t *testing.T) {
 	h.Key("/").Type("eu-w").Wait("/ eu-w").Wait("3 of 7").WaitNot("notifier")
 	beat(900)
 	h.Key("enter").WaitNot("apply filter")
-	h.AssertSnapshot(snapshot.WithSuffix("cards"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("cards"))
 }

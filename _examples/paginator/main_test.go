@@ -21,7 +21,7 @@ func TestPaginator(t *testing.T) {
 	h := steep.NewHarness(t, newModel(), demo.Options("paginator", 84, 24, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("1–10 of 288").Wait("q quit")
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 	beat(800)
 
 	// The keys turn the page while the table has focus. The button stays under the
@@ -38,7 +38,7 @@ func TestPaginator(t *testing.T) {
 	// To a page by its number.
 	h.Locate(reel.Contains("…  29")).LeftClick()
 	h.Wait("Go to").Wait("of 29")
-	h.AssertSnapshot(snapshot.WithSuffix("jump"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("jump"))
 	beat(600)
 	h.Type("14").Wait("14   of 29")
 	beat(500)
@@ -55,7 +55,7 @@ func TestPaginator(t *testing.T) {
 	beat(900)
 
 	h.Key("v").Wait("6 / 12")
-	h.AssertSnapshot(snapshot.WithSuffix("compact"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("compact"))
 	beat(900)
 
 	// The dots go through the notes, with the arrows once they have focus.

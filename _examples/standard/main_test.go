@@ -17,7 +17,7 @@ func TestStandard(t *testing.T) {
 	h := steep.NewHarness(t, newModel(), steep.WithWindowSize(70, 12), steep.WithTimeout(5*time.Second))
 	h.Wait("# Home")
 	h.LeftClick(3, 2).Wait("# Settings").Wait("opened Settings")
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 	h.Key("q")
 	h.WaitFinished()
 }

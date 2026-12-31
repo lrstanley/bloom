@@ -24,6 +24,6 @@ func TestReflow(t *testing.T) {
 	h.Key("down").Wait("selected: Birch").Sleep(demo.Hold(2 * time.Second))
 	h.Key("b").Wait("sidebar: true").Sleep(2 * time.Second)
 	h.Key("d").Wait("details: true").Wait("Selected: Birch").Sleep(time.Second)
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 	h.Key("q").WaitFinished()
 }

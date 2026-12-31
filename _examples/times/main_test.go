@@ -44,7 +44,7 @@ func TestTimes(t *testing.T) {
 	h.Key("z").Wait("America/New_York UTC−5")
 	h.Wait("start: Fri 27 Nov 22:45 EST")
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 	h.Key("Z").Wait("Europe/Berlin")
 	beat(500)
 
@@ -58,7 +58,7 @@ func TestTimes(t *testing.T) {
 	keys(150, "x", "enter")
 	h.Wait("try 1h30m, 90m or 2d")
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("wrong"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("wrong"))
 	keys(150, "backspace", "m", "up", "up")
 	h.Wait("2h 32m until Sat 01:17")
 	beat(600)
@@ -77,7 +77,7 @@ func TestTimes(t *testing.T) {
 	h.Locate(reel.Contains("tomorrow 09:00")).LeftClick()
 	h.Wait("start: tomorrow 09:00, Sat 28 Nov 09:00 CET").Wait("until Sat 11:32")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("preset"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("preset"))
 
 	h.Key("ctrl+c")
 	h.WaitFinished()

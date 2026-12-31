@@ -50,7 +50,7 @@ func TestContextMenu(t *testing.T) {
 	hover("Sort by")
 	h.Wait("Type")
 	hover("Name")
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 	click("Name")
 	h.Wait("sorted by name").WaitNot("New file")
 	hold(500 * time.Millisecond)
@@ -63,7 +63,7 @@ func TestContextMenu(t *testing.T) {
 	for _, item := range []string{"Open", "Duplicate", "Copy path", "◇ Rename", "Delete"} {
 		hover(item)
 	}
-	h.AssertSnapshot()
+	h.WaitSettle().AssertSnapshot()
 	click("Delete")
 	h.Wait("deleted go.mod").WaitNot("Copy path")
 	hold(500 * time.Millisecond)

@@ -39,7 +39,7 @@ func TestWizard(t *testing.T) {
 	beat(500)
 	h.Key("ctrl+s").Wait("required").Wait("Basics ━━━━ ◉") // the end of the line's fill
 	beat(500)
-	h.AssertSnapshot(snapshot.WithSuffix("invalid"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("invalid"))
 	h.Type("api.example.com").WaitNot("required").Key("ctrl+s").Wait("step 3 of 3").Wait("Replicas").WaitNot("Domain*")
 	beat(500)
 
@@ -49,12 +49,12 @@ func TestWizard(t *testing.T) {
 	beat(400)
 	h.Key("ctrl+s").Wait("already taken").Wait("step 1 of 3").Wait("│  Description  ").Wait("Basics ──── ✓")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("taken"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("taken"))
 
 	// Leaving asks first.
 	h.Key("esc").Wait("Discard the changes?")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("asking"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("asking"))
 	h.Key("esc").WaitNot("Discard the changes?")
 	beat(300)
 
@@ -73,14 +73,14 @@ func TestWizard(t *testing.T) {
 	// The looks of the inputs, and the labels above them.
 	h.Key("f3").Wait("│       Domain*  │ api.example.com ") // the end of the page's slide too
 	beat(1100)
-	h.AssertSnapshot(snapshot.WithSuffix("boxed"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("boxed"))
 	h.Key("f3").Wait("  api.example.com ").Wait("     ──────────")
 	beat(1100)
 	h.Key("f3").WaitNot("     ──────────")
 	beat(1100)
 	h.Key("f3").Key("f4").Wait("│    Domain*  ")
 	beat(1300)
-	h.AssertSnapshot(snapshot.WithSuffix("above"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("above"))
 	h.Key("f4")
 	beat(600)
 

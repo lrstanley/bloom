@@ -28,7 +28,7 @@ func TestHelp(t *testing.T) {
 	h.Locate(reel.Contains("⊘ d delete")).Hover()
 	h.Wait("README.md is protected")
 	beat(1400)
-	h.AssertSnapshot(snapshot.WithSuffix("bar"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("bar"))
 
 	// go.mod can be deleted. The footer follows the cursor.
 	h.Key("j").WaitNot("⊘ d delete")
@@ -38,7 +38,7 @@ func TestHelp(t *testing.T) {
 	// wide as they are.
 	h.Key("d").Wait("Delete go.mod?").Wait("n cancel")
 	beat(1400)
-	h.AssertSnapshot(snapshot.WithSuffix("dialog"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("dialog"))
 	h.Key("n").WaitNot("Delete go.mod?").Wait("kept go.mod")
 	beat(600)
 
@@ -63,7 +63,7 @@ func TestHelp(t *testing.T) {
 	// ? opens the list of every key, by scope, and closes it again.
 	h.Key("?").Wait("Keys").Wait("Files").Wait("App")
 	beat(1400)
-	h.AssertSnapshot(snapshot.WithSuffix("overlay"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("overlay"))
 	h.Key("?").WaitNot("type to filter")
 	beat(700)
 
@@ -98,7 +98,7 @@ func TestHelp(t *testing.T) {
 	beat(800)
 	h.Key("space").Wait("+file").Wait("+toggle")
 	beat(2500)
-	h.AssertSnapshot(snapshot.WithSuffix("which-key"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("which-key"))
 	h.Key("f").Wait("space › f").Wait("copy path")
 	beat(2500)
 	h.Key("backspace").WaitNot("space › f").Wait("+toggle")

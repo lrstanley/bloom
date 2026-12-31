@@ -29,7 +29,7 @@ func TestTextInput(t *testing.T) {
 	h.Type("kubectl ro", typed).Wait("kubectl rollout status deploy/api").Wait("[tab]").
 		Wait(`command changed to "kubectl ro"`)
 	beat(600)
-	h.AssertSnapshot(snapshot.WithSuffix("ghost"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("ghost"))
 	h.Key("tab").WaitNot("[tab]").Wait(`command changed to "kubectl rollout status deploy/api"`)
 	beat(500)
 	h.Key("enter").Wait(`command submitted "kubectl rollout status deploy/api"`)
@@ -43,7 +43,7 @@ func TestTextInput(t *testing.T) {
 	beat(500)
 	h.Key("up").Wait(`command changed to "kubectl get deployments"`)
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("history"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("history"))
 	h.Key("down").Wait(`command changed to "kubectl rollout status deploy/api"`)
 	beat(400)
 	h.Key("down").Wait(`command changed to "kubectl top"`)
@@ -55,7 +55,7 @@ func TestTextInput(t *testing.T) {
 	beat(400)
 	h.Key("tab").Wait("must be between 1 and 65535")
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("invalid"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("invalid"))
 
 	// Go back to the port. The error goes away once the value is fixed.
 	h.Key("shift+tab").Key("backspace").Key("backspace").WaitNot("must be between").Wait("3/5")
@@ -78,7 +78,7 @@ func TestTextInput(t *testing.T) {
 	h.Key("ctrl+w").WaitNot("piateway")
 	h.Type("api-gateway", typed).Wait(`name changed to "api-gateway"`)
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("done"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("done"))
 
 	h.Key("ctrl+c")
 	h.WaitFinished()

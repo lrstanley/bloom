@@ -31,7 +31,7 @@ func TestFiles(t *testing.T) {
 	beat(600)
 	h.Key("down").Wait("120 × 72 png")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSuffix("image"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("image"))
 	h.Key("space").Wait("1 selected")
 	beat(500)
 
@@ -70,7 +70,7 @@ func TestFiles(t *testing.T) {
 	h.Key("down").Key("down").Key("right").Wait("└──")
 	h.Key("down").Wait("type Layer struct")
 	beat(1000)
-	h.AssertSnapshot(snapshot.WithSuffix("tree"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("tree"))
 	h.Key("t").Wait("steep/")
 
 	// A picker in a dialog.
@@ -78,7 +78,7 @@ func TestFiles(t *testing.T) {
 	beat(900)
 	h.Key("right").Wait("icon.png · 369 B")
 	h.Sleep(500 * time.Millisecond) // until it has stopped moving
-	h.AssertSnapshot(snapshot.WithSuffix("dialog"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("dialog"))
 	h.Key("enter").WaitNot("Attach an image").Wait("attached icon.png")
 	beat(700)
 

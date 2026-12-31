@@ -22,7 +22,7 @@ func TestFeedback(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("One mark, wherever it shows").Wait("⊘ delete")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSuffix("marks"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("marks"))
 
 	// Move down the menu to delete, where enter says why it can't run.
 	for range 3 {

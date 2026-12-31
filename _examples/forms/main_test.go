@@ -42,7 +42,7 @@ func TestForms(t *testing.T) {
 	// The second save asks again, in a dialog on top.
 	h.Key("enter").Wait("Save profile?").Sleep(demo.Hold(800 * time.Millisecond))
 	h.Key("enter").Wait("Overwrite the saved profile?").Wait("dialogs open: 2").Sleep(1 * time.Second)
-	h.AssertSnapshot(snapshot.WithSuffix("stacked"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("stacked"))
 
 	// Esc closes the top dialog, and a click outside closes the next one.
 	h.Key("esc").WaitNot("Overwrite the saved profile?").Wait("focus: confirm/action").Sleep(demo.Hold(1 * time.Second))

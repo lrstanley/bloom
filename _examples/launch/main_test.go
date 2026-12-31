@@ -67,7 +67,7 @@ func TestLaunch(t *testing.T) {
 	if loaded := row(h.View(), "╰"); loaded != loading {
 		t.Fatalf("the cards' bottom moved from line %d to %d as the data arrived", loading, loaded)
 	}
-	h.AssertSnapshot(snapshot.WithSuffix("loaded"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("loaded"))
 
 	// An update rolls the numbers to their new values. While paused, the next
 	// update is ignored.
@@ -81,7 +81,7 @@ func TestLaunch(t *testing.T) {
 	// The tour spotlights each card in turn and decodes what it says.
 	h.Key("ctrl+t").Wait("Traffic").Wait("tour: 1").Sleep(demo.Hold(1200 * time.Millisecond))
 	h.Key("ctrl+t").Wait("Latency").Wait("tour: 2").Sleep(1200 * time.Millisecond)
-	h.AssertSnapshot(snapshot.WithSuffix("tour"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("tour"))
 	h.Key("ctrl+t").Wait("Failed requests").Sleep(demo.Hold(1200 * time.Millisecond))
 	h.Key("ctrl+t").WaitNot("Failed requests").Wait("tour: 0").Sleep(demo.Hold(300 * time.Millisecond))
 
@@ -108,7 +108,7 @@ func TestLaunch(t *testing.T) {
 		t.Fatal("no confetti was drawn")
 	}
 	h.Wait("payments is live").Wait("LIVE").WaitNot("✦").WaitNot("•").Sleep(1200 * time.Millisecond)
-	h.AssertSnapshot(snapshot.WithSuffix("live"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("live"))
 
 	h.Key("ctrl+c")
 	h.WaitFinished()

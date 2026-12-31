@@ -24,7 +24,7 @@ func TestStyles(t *testing.T) {
 
 	// A tint, first dark and then light, restyles every part at once.
 	h.Key("p").Wait("Tokyo Night").Sleep(demo.Hold(1200 * time.Millisecond))
-	h.AssertSnapshot(snapshot.WithSuffix("tokyo-night"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("tokyo-night"))
 
 	// The pointer shows each part's hover state.
 	for _, x := range []int{20, 32, 44, 56, 68} {
@@ -41,12 +41,12 @@ func TestStyles(t *testing.T) {
 	// text attributes.
 	h.Key("d").Wait("256").Sleep(demo.Hold(900 * time.Millisecond))
 	h.Key("d").Wait("depth 16").Sleep(demo.Hold(1200 * time.Millisecond))
-	h.AssertSnapshot(snapshot.WithSuffix("16"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("16"))
 	h.Key("d").Wait("none").Sleep(demo.Hold(1200 * time.Millisecond))
 	h.Key("d").Wait("truecolor").Sleep(demo.Hold(500 * time.Millisecond))
 
 	h.Key("p").Wait("Catppuccin Latte").Sleep(demo.Hold(1200 * time.Millisecond))
-	h.AssertSnapshot(snapshot.WithSuffix("latte"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("latte"))
 	h.Key("t").Wait("States of secondary").Sleep(demo.Hold(500 * time.Millisecond))
 	h.Key("t").Wait("States of info").Sleep(demo.Hold(500 * time.Millisecond))
 	h.Key("t").Wait("States of success").Sleep(demo.Hold(500 * time.Millisecond))

@@ -22,7 +22,7 @@ func TestCards(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("api-gateway").Wait("eu-west-1")
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("start"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("start"))
 
 	// The arrows move on the grid. Down goes past a line that's too short, and
 	// comes back to its column.
@@ -55,14 +55,14 @@ func TestCards(t *testing.T) {
 	beat(300)
 	h.Type("api").Wait("/ api").Wait("2 of 10")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("filter"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("filter"))
 	h.Key("esc").WaitNot("of 10")
 	beat(500)
 
 	// v changes the look, and m turns marking on.
 	h.Key("v").Wait("the cards are filled")
 	beat(1000)
-	h.AssertSnapshot(snapshot.WithSuffix("filled"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("filled"))
 	h.Key("v").Wait("the cards are compact")
 	beat(700)
 	h.Key("m").Wait("marking is on")
@@ -70,10 +70,10 @@ func TestCards(t *testing.T) {
 	beat(300)
 	h.Key("right").Key("space").Wait("2 marked")
 	beat(1000)
-	h.AssertSnapshot(snapshot.WithSuffix("marked"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("marked"))
 
 	// The nodes are one to a line, with charts in them.
 	h.Key("tab").Key("down").Key("down").Key("enter").Wait("opened us-east-1")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSuffix("end"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("end"))
 }

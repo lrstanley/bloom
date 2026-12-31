@@ -34,7 +34,7 @@ func TestRatings(t *testing.T) {
 	}
 	stars.Offset(3, 0).Hover()
 	h.Wait("good")
-	h.AssertSnapshot(snapshot.WithSuffix("preview"), spinners)
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("preview"), spinners)
 	beat(400)
 	stars.Offset(3, 0).LeftClick()
 	h.Wait("(1,284)")
@@ -68,7 +68,7 @@ func TestRatings(t *testing.T) {
 	beat(700)
 
 	h.Key("enter").Wait("you, submitted")
-	h.AssertSnapshot(snapshot.WithSuffix("submitted"), spinners)
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("submitted"), spinners)
 	beat(1200)
 
 	h.Key("q")

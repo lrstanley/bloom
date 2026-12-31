@@ -26,7 +26,7 @@ func TestStatusBar(t *testing.T) {
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("powerline").Wait("in 80 columns").Wait("ttl 4m")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("looks"), snapshot.WithTransform(func(b []byte) []byte {
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("looks"), snapshot.WithTransform(func(b []byte) []byte {
 		return clockRe.ReplaceAll(b, []byte("15:04$1"))
 	}))
 

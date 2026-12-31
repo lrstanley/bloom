@@ -34,7 +34,7 @@ func TestTextArea(t *testing.T) {
 	h.Key("enter").Type("Fixes the flaky router test.", typed).Wait("197/500")
 	h.Key("enter").Type("Refs: #4211", typed).Wait("209/500").WaitNot("fix(router)")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("scrolled"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("scrolled"))
 
 	// Up moves by the rows the lines wrap to, and scrolls back to the top.
 	for range 6 {
@@ -51,7 +51,7 @@ func TestTextArea(t *testing.T) {
 	// in the area.
 	h.Key("up").Wait("match a trailing wildcard")
 	beat(900)
-	h.AssertSnapshot(snapshot.WithSuffix("history"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("history"))
 	for range 4 { // up its 4 rows, and then to the message before
 		h.Key("up")
 		beat(150)
@@ -85,7 +85,7 @@ func TestTextArea(t *testing.T) {
 	// A file attached is a chip too. The program finds it again on submit.
 	h.Type(" See ", typed).Key("ctrl+t").Wait("trace.json")
 	beat(700)
-	h.AssertSnapshot(snapshot.WithSuffix("chips"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("chips"))
 	h.Key("alt+enter").Wait("notes: 48 KB attached")
 	beat(900)
 	h.Key("backspace").WaitNot("trace.json")
@@ -97,13 +97,13 @@ func TestTextArea(t *testing.T) {
 	h.Locate(reel.Contains("db.internal.example.com")).LeftClick()
 	h.Key("end").Type(" postgres.internal.example.com", typed).Wait("db postgres.internal.example.com")
 	beat(800)
-	h.AssertSnapshot(snapshot.WithSuffix("done"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("done"))
 
 	// The area types "?", so the bar offers f1. It opens the list of every
 	// key, including the area's.
 	h.Key("f1").Wait("undo")
 	beat(1500)
-	h.AssertSnapshot(snapshot.WithSuffix("help"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("help"))
 	h.Key("esc").WaitNot("undo")
 	beat(500)
 
@@ -114,7 +114,7 @@ func TestTextArea(t *testing.T) {
 	beat(700)
 	h.Resize(48, 16).WaitNot("line numbers")
 	beat(1200)
-	h.AssertSnapshot(snapshot.WithSuffix("small"))
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("small"))
 	h.Resize(76, 30).Wait("line numbers")
 	beat(700)
 
