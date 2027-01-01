@@ -66,6 +66,32 @@ func Progress(tr style.Transition, start, now time.Time) float64 {
 	return t
 }
 
+// Glide is a number on its way to another, such as where an edge is as it moves. The zero
+// value is at rest.
+type Glide struct {
+	from         float64
+	began, until time.Time
+}
+
+// Start begins to move from a number, and returns the command that draws the frames of
+// that.
+func (g *Glide) Start(from float64, tr style.Transition, now time.Time) tea.Cmd {
+	frames := Frames(g.until.Sub(now), tr.Duration) // some are on their way already
+	g.from, g.began, g.until = from, now, now.Add(tr.Duration)
+	return frames
+}
+
+// Stop is there at once.
+func (g *Glide) Stop() { g.began = time.Time{} }
+
+// Moving reports whether it's still on its way.
+func (g *Glide) Moving(now time.Time) bool { return !g.began.IsZero() && now.Before(g.until) }
+
+// At returns where it is on its way to a number.
+func (g *Glide) At(to float64, tr style.Transition, now time.Time) float64 {
+	return g.from + (to-g.from)*Progress(tr, g.began, now)
+}
+
 // Between returns the rectangle that's t of the way from a to b, for what moves
 // with [Progress].
 func Between(a, b image.Rectangle, t float64) image.Rectangle {

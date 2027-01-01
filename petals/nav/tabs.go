@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/jump"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
 )
@@ -392,41 +393,16 @@ func (t *Tabs[T]) HandleKey(k tea.KeyPressMsg) (tea.Cmd, bool) {
 // anywhereKeys returns the tabs' bindings that work wherever the focus is.
 func (t *Tabs[T]) anywhereKeys() []key.Handler {
 	km := t.km()
-	hs := make([]key.Handler, 0, 3+len(km.Jump))
-	hs = append(hs,
+	return append([]key.Handler{
 		key.Do(km.Prev, func() tea.Cmd { return t.switchOrPass(t.around(-1)) }),
 		key.Do(km.Next, func() tea.Cmd { return t.switchOrPass(t.around(1)) }),
 		key.Do(km.Close, func() tea.Cmd { return t.Close(t.active) }).When(func() bool { return t.closable(t.active) }),
-	)
-	// Help lists the jumps as one entry, in place of the first, as "1…9".
-	first, last := -1, -1
-	for i := range km.Jump {
-		if km.Jump[i].Enabled() {
-			if first < 0 {
-				first = i
-			}
-			last = i
+	}, jump.Handlers(km.Jump[:], len(t.tabs), "go to tab", func(i int) tea.Cmd {
+		if i == t.active {
+			return nil
 		}
-	}
-	// That entry goes only as far as there are tabs, such as "1…3".
-	last = min(last, len(t.tabs)-1)
-	for i := range km.Jump {
-		b := km.Jump[i]
-		switch {
-		case i != first:
-			b.Hidden = true
-		case last > first && len(b.Keys) == 1 && len(km.Jump[last].Keys) == 1:
-			b = b.WithHelp(key.Format(b.Keys[0]) + "…" + key.Format(km.Jump[last].Keys[0]))
-			b.Label = "go to tab"
-		}
-		hs = append(hs, key.Do(b, func() tea.Cmd {
-			if i == t.active {
-				return nil
-			}
-			return t.switchOrPass(i)
-		}).When(func() bool { return i < len(t.tabs) }))
-	}
-	return hs
+		return t.switchOrPass(i)
+	})...)
 }
 
 // focusedKeys returns the tabs' bindings that work while the tabs have

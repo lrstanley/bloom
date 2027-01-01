@@ -7,9 +7,13 @@
 package handle
 
 import (
+	"strings"
+
+	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // BigStep is how many cells the keys for a big step move an edge.
@@ -128,4 +132,29 @@ func (e Edge) Keys(k Keys) []key.Handler {
 		step(k.Min, -All), step(k.Max, All),
 		key.Do(k.Reset, e.Reset),
 	}
+}
+
+// Line is an edge as it's drawn: a line one cell thick, with a grip in its middle.
+type Line struct {
+	// Down is set for an edge that moves up and down, so the line goes across.
+	Down bool
+	// Line is a cell of the line, and Grip one of the grip.
+	Line, Grip string
+	// GripLen is how many cells long the grip is, or 0 for none. Without a cell of
+	// line on either side of it, there's no grip.
+	GripLen int
+
+	LineStyle, GripStyle lipgloss.Style
+}
+
+// Layout implements [bloom.Child].
+func (l Line) Layout(ctx bloom.Context) bloom.Child {
+	rule, length := bloom.Rule(lipgloss.Border{Top: l.Line, Left: l.Line}).Style(l.LineStyle), ctx.Width
+	if !l.Down {
+		rule, length = rule.Vertical(), ctx.Height
+	}
+	if l.GripLen <= 0 || length() < l.GripLen+2 {
+		return rule
+	}
+	return rule.Place(bloom.Center, bloom.Text(strings.Repeat(l.Grip, l.GripLen)).Style(l.GripStyle).NoWrap())
 }

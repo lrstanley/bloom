@@ -88,9 +88,8 @@ type Split struct {
 	dragged splitDrag
 	frame   func() *bloom.Frame // the frame on screen, as of the last layout
 
-	from         float64 // how many cells the first pane had before it began to glide
-	moved, until time.Time
-	now          func() time.Time
+	glide redraw.Glide // of how many cells the first pane has
+	now   func() time.Time
 
 	onChange func(SplitMsg) tea.Cmd
 }
@@ -257,7 +256,7 @@ func (s *Split) set(at splitAt) *Split {
 	// A program can set what it was just sent, which mustn't stop the divider on its way
 	// there.
 	if at != s.at {
-		s.moved = time.Time{}
+		s.glide.Stop()
 	}
 	s.at = at
 	return s
@@ -302,12 +301,10 @@ func (s *Split) glideTo(at splitAt) tea.Cmd {
 	s.change(at)
 	tr, now := s.styles.Get().Glide, s.now()
 	if !ok || !tr.Move {
-		s.moved = time.Time{}
+		s.glide.Stop()
 		return s.send(true)
 	}
-	frames := redraw.Frames(s.until.Sub(now), tr.Duration) // some are on their way already
-	s.from, s.moved, s.until = from, now, now.Add(tr.Duration)
-	return tea.Batch(frames, s.send(true))
+	return tea.Batch(s.glide.Start(from, tr, now), s.send(true))
 }
 
 // change goes to at. Collapsing a pane doesn't choose a ratio.
@@ -368,10 +365,10 @@ func (s *Split) fit(n, room int) int { return max(min(n, room-s.least[1]), s.lea
 // reached returns how many of room cells the first pane has now, as it glides.
 func (s *Split) reached(room int) float64 {
 	to, now := float64(s.size(room)), s.now()
-	if !now.Before(s.until) {
+	if !s.glide.Moving(now) {
 		return to // without a copy of the styles, in each frame at rest
 	}
-	return s.from + (to-s.from)*redraw.Progress(s.styles.Get().Glide, s.moved, now)
+	return s.glide.At(to, s.styles.Get().Glide, now)
 }
 
 // drawn returns how many of room cells the first pane is drawn with.
@@ -430,7 +427,7 @@ func (s *Split) drag(n int, done bool) tea.Cmd {
 	d := &s.dragged
 	if !d.on {
 		*d = splitDrag{on: true, was: s.at, tugged: s.at.collapsed}
-		s.moved = time.Time{}
+		s.glide.Stop()
 	}
 	if room, ok := s.room(); ok {
 		at := s.dragTo(n, room)

@@ -5,12 +5,10 @@
 package nav
 
 import (
-	"strings"
-
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/petals/internal/drawfocus"
-	"charm.land/lipgloss/v2"
+	"bloomfx.dev/petals/internal/handle"
 )
 
 // Layout implements [bloom.Child]. The panes and the divider fill the space they're given.
@@ -101,20 +99,10 @@ func (s *Split) divider(ctx bloom.Context, st *SplitStyles) bloom.Child {
 	case SplitNone:
 	}
 
-	rule := bloom.Rule(lipgloss.Border{Top: line, Left: line}).Style(look.Line)
-	if !s.stacked {
-		rule = rule.Vertical()
-	}
-	node := bloom.Fixed(1, bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		length := ctx.Height
-		if s.stacked {
-			length = ctx.Width
-		}
-		if gripLen <= 0 || length() < gripLen+2 {
-			return rule
-		}
-		return rule.Place(bloom.Center, bloom.Text(strings.Repeat(grip, gripLen)).Style(look.Grip).NoWrap())
-	})).ID(s.id).On(s.handle.Mouse(s.edge())...)
+	node := bloom.Fixed(1, handle.Line{
+		Down: s.stacked, Line: line, Grip: grip, GripLen: gripLen,
+		LineStyle: look.Line, GripStyle: look.Grip,
+	}).ID(s.id).On(s.handle.Mouse(s.edge())...)
 	if s.at.collapsed != SplitNone {
 		node = node.On(on.Click(s.Expand))
 	}
