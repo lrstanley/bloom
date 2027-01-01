@@ -101,7 +101,7 @@ var builders = []builder{
 	},
 	{
 		Name: "Selectable",
-		Body: "n.selectable = true",
+		Body: "n.selectable, n.unselectable = true, false",
 		// A drawable and a scrollbar have no text to select. A sink's text
 		// is not known until the frame is drawn.
 		Except: []string{"DrawableNode", "ScrollbarNode", "TooltipSinkNode"},
@@ -148,6 +148,16 @@ var builders = []builder{
 				"for example to remove the first lines of a capped log. Setting the buffer's content again, for example " +
 				"with [Buffer.SetContent], clears it.",
 		},
+	},
+	{
+		Name:   "Unselectable",
+		Body:   "n.selectable, n.unselectable = false, true",
+		Except: []string{"DrawableNode", "ScrollbarNode", "TooltipSinkNode"},
+		Doc: "Unselectable leaves the {{.Noun}} out of a selection around it. What is in it is neither highlighted nor " +
+			"copied, for example a line number, a button, or a time beside the text. It takes the mouse and the focus as " +
+			"before. A drag that starts on it selects the text around it, as one that starts on an empty cell does.\n\n" +
+			"A node inside it that is selectable itself can still be selected in, on its own. Unselectable undoes an " +
+			"earlier Selectable, and the other way around.",
 	},
 	{
 		Name:   "Tooltip",

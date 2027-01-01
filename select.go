@@ -456,12 +456,13 @@ func (r *renderer) noteLeaves(i int, clip image.Rectangle, path uint64) {
 // selection takes them too.
 //
 // What a [BoxNode] draws on its edges is decoration and is left out, and so
-// is the line of a [RuleNode], but not what is placed on it. The
+// is the line of a [RuleNode], but not what is placed on it. So is a node
+// made unselectable, with all that is in it. The
 // layout of a TextSource draws cells that are not text of their own, which
 // inner marks. A [List] has only the items it built, so it is recorded with
 // marks around them that stand for the items it did not build.
 func (r *renderer) collectLeaves(i int, clip image.Rectangle, path uint64, inner bool) {
-	if i < 0 || r.boxes[i].hidden {
+	if i < 0 || r.boxes[i].hidden || r.boxes[i].meta.unselectable {
 		return
 	}
 	b := &r.boxes[i]

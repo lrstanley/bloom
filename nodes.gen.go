@@ -173,7 +173,20 @@ func (n TextNode) Focusable() TextNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n TextNode) Selectable() TextNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the node out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n TextNode) Unselectable() TextNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -280,7 +293,20 @@ func (n SlotNode) Focusable() SlotNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n SlotNode) Selectable() SlotNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the slot out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n SlotNode) Unselectable() SlotNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -375,7 +401,20 @@ func (n FlexNode) Focusable() FlexNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n FlexNode) Selectable() FlexNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the row or column out of a selection around it. What is
+// in it is neither highlighted nor copied, for example a line number, a
+// button, or a time beside the text. It takes the mouse and the focus as
+// before. A drag that starts on it selects the text around it, as one that
+// starts on an empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n FlexNode) Unselectable() FlexNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -461,7 +500,20 @@ func (n GridNode) Focusable() GridNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n GridNode) Selectable() GridNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the grid out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n GridNode) Unselectable() GridNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -546,7 +598,20 @@ func (n WrapNode) Focusable() WrapNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n WrapNode) Selectable() WrapNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the flow out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n WrapNode) Unselectable() WrapNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -634,7 +699,20 @@ func (n BoxNode) Focusable() BoxNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n BoxNode) Selectable() BoxNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the box out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n BoxNode) Unselectable() BoxNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -724,7 +802,20 @@ func (n RuleNode) Focusable() RuleNode {
 // over it with the left button. The line itself is never selected. See
 // [Root.Selection] for the text selected.
 func (n RuleNode) Selectable() RuleNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the rule out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n RuleNode) Unselectable() RuleNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -817,7 +908,20 @@ func (n CenterNode) Focusable() CenterNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n CenterNode) Selectable() CenterNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the node out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n CenterNode) Unselectable() CenterNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -902,7 +1006,20 @@ func (n ScrollNode) Focusable() ScrollNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n ScrollNode) Selectable() ScrollNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the scroll out of a selection around it. What is in it
+// is neither highlighted nor copied, for example a line number, a button, or
+// a time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n ScrollNode) Unselectable() ScrollNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -988,7 +1105,20 @@ func (n TransitionNode) Focusable() TransitionNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n TransitionNode) Selectable() TransitionNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the transition out of a selection around it. What is in
+// it is neither highlighted nor copied, for example a line number, a button,
+// or a time beside the text. It takes the mouse and the focus as before. A
+// drag that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n TransitionNode) Unselectable() TransitionNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -1159,7 +1289,20 @@ func (n OverlayNode) Focusable() OverlayNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n OverlayNode) Selectable() OverlayNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the overlay out of a selection around it. What is in it
+// is neither highlighted nor copied, for example a line number, a button, or
+// a time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n OverlayNode) Unselectable() OverlayNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -1246,7 +1389,20 @@ func (n LayerNode) Focusable() LayerNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n LayerNode) Selectable() LayerNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the layer out of a selection around it. What is in it
+// is neither highlighted nor copied, for example a line number, a button, or
+// a time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n LayerNode) Unselectable() LayerNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -1347,7 +1503,20 @@ func (n ListNode) Focusable() ListNode {
 // A rectangle selected with alt held covers only cells in sight. Nothing is
 // selected while a corner of it is scrolled away.
 func (n ListNode) Selectable() ListNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the list out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n ListNode) Unselectable() ListNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -1442,7 +1611,20 @@ func (n ViewportNode) Focusable() ViewportNode {
 // example to remove the first lines of a capped log. Setting the buffer's
 // content again, for example with [Buffer.SetContent], clears it.
 func (n ViewportNode) Selectable() ViewportNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the viewport out of a selection around it. What is in
+// it is neither highlighted nor copied, for example a line number, a button,
+// or a time beside the text. It takes the mouse and the focus as before. A
+// drag that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n ViewportNode) Unselectable() ViewportNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -1528,7 +1710,20 @@ func (n MarqueeNode) Focusable() MarqueeNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n MarqueeNode) Selectable() MarqueeNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the marquee out of a selection around it. What is in it
+// is neither highlighted nor copied, for example a line number, a button, or
+// a time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n MarqueeNode) Unselectable() MarqueeNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -1615,7 +1810,20 @@ func (n SkeletonNode) Focusable() SkeletonNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n SkeletonNode) Selectable() SkeletonNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the skeleton out of a selection around it. What is in
+// it is neither highlighted nor copied, for example a line number, a button,
+// or a time beside the text. It takes the mouse and the focus as before. A
+// drag that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n SkeletonNode) Unselectable() SkeletonNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 
@@ -1701,7 +1909,20 @@ func (n MinSizeNode) Focusable() MinSizeNode {
 // The innermost selectable node under the pointer takes the drag, unless a
 // node inside it has an [on.Drag] handler.
 func (n MinSizeNode) Selectable() MinSizeNode {
-	n.selectable = true
+	n.selectable, n.unselectable = true, false
+	return n
+}
+
+// Unselectable leaves the node out of a selection around it. What is in it is
+// neither highlighted nor copied, for example a line number, a button, or a
+// time beside the text. It takes the mouse and the focus as before. A drag
+// that starts on it selects the text around it, as one that starts on an
+// empty cell does.
+//
+// A node inside it that is selectable itself can still be selected in, on its
+// own. Unselectable undoes an earlier Selectable, and the other way around.
+func (n MinSizeNode) Unselectable() MinSizeNode {
+	n.selectable, n.unselectable = false, true
 	return n
 }
 

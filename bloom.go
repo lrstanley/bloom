@@ -336,15 +336,17 @@ type meta struct {
 	scope      bool
 	muted      bool // keys go into the node only while the focus is in it; see BoxNode.MuteKeys
 	selectable bool
-	noTip      bool // text cut to fit in the node shows no tooltip; inherited by every box inside it
-	tipOpen    bool // the node's tooltip is pinned open
-	cursor     *tea.Cursor
-	handlers   []on.Handler
-	keys       []key.Handler
-	hover      *lipgloss.Style
-	tip        *tooltip
-	theme      style.Scope     // the styles a box's content is drawn with; see BoxNode.Theme
-	override   *style.Override // changes to theme, or to the one it inherits; see BoxNode.Override
+	// unselectable leaves the node out of a selection around it.
+	unselectable bool
+	noTip        bool // text cut to fit in the node shows no tooltip; inherited by every box inside it
+	tipOpen      bool // the node's tooltip is pinned open
+	cursor       *tea.Cursor
+	handlers     []on.Handler
+	keys         []key.Handler
+	hover        *lipgloss.Style
+	tip          *tooltip
+	theme        style.Scope     // the styles a box's content is drawn with; see BoxNode.Theme
+	override     *style.Override // changes to theme, or to the one it inherits; see BoxNode.Override
 }
 
 // with returns handlers with more added. It never writes to the backing

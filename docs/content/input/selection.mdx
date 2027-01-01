@@ -34,6 +34,27 @@ any node is selectable.
 Pass every message to `m.ui.Update` and return its command, as you do for the rest of bloom: the root keeps the
 selection, and sends itself ticks while selecting.
 
+## Leave something out
+
+A line number, a button, or a time beside the text isn't part of what someone wants to copy. `Unselectable()` leaves
+a node out of the selection around it, with all that's in it:
+
+```go
+bloom.Row(
+	bloom.Fixed(4, bloom.Text(number)).Unselectable(),
+	bloom.Fill(bloom.Text(line)),
+	bloom.Auto(m.copyButton).Unselectable(),
+)
+```
+
+It's neither highlighted nor copied, in a list's items out of view as well. It still takes the mouse and the focus,
+so a button works as before, and a drag that starts on it selects the text around it, as one that starts on an empty
+cell does. A selectable node inside it can be selected in on its own.
+
+Every node that has `Selectable()` has it. To leave out a component of your own, put it in a slot, as the button is
+here. Some things are left out without it: the edges of a box, the line of a [rule](/content/borders), a viewport's
+gutter, and a `Drawable`.
+
 ## How the mouse selects
 
 | Gesture | Selects |
@@ -89,7 +110,8 @@ A selection reads the text of the nodes it covers, rather than the cells drawn:
 - Every item of a [list](/content/lists) the selection covers, including those scrolled out of view: see
   [Selections in a list](#selections-in-a-list).
 
-What's drawn around the text, such as a box's border, padding, and the edges on it, isn't selected.
+What's drawn around the text, such as a box's border, padding, and the edges on it, isn't selected, and neither is
+what you [leave out](#leave-something-out).
 
 ## Copy it
 

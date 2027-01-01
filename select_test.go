@@ -9,6 +9,7 @@ import (
 	"image"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -484,6 +485,113 @@ func TestSelectScrollsOutward(t *testing.T) {
 	if got, _ := r.Selection(); got != "line 7\nline 8\nline 9" {
 		t.Fatalf("selected %q, want the lines the page scrolled into sight", got)
 	}
+}
+
+// numbered is a selectable column of lines, each with a number, a time, and a
+// button beside it that a selection leaves out.
+func numbered(clicked *int, lines ...string) Child {
+	rows := make([]Child, len(lines))
+	for i, s := range lines {
+		rows[i] = Row(
+			Fixed(2, Text(strconv.Itoa(i+1))).Unselectable(),
+			Fixed(5, Text(s)),
+			Text("3s").Unselectable(),
+			Box(lipgloss.NewStyle(), Text("x")).Unselectable().On(on.Click(func() tea.Cmd { *clicked++; return nil })),
+		)
+	}
+	return Column(rows...).ID("lines").Selectable()
+}
+
+func TestUnselectable(t *testing.T) {
+	t.Parallel()
+
+	clicks := 0
+	tree := func() Child { return numbered(&clicks, "alpha", "beta", "gamma") }
+	r := New()
+	selectDrag(r, 10, 3, tree, 0, [2]int{2, 0}, [2]int{9, 1})
+	wantSelection(t, r, "alpha\nbeta")
+	// What's left out isn't drawn as selected.
+	rows := strings.Split(r.Render(10, 3, tree()), "\n")
+	if !strings.HasPrefix(rows[1], "2 ") || !strings.Contains(rows[1], "mbeta") || !strings.HasSuffix(rows[1], "m3sx") {
+		t.Errorf("drew %q, want only beta selected", rows[1])
+	}
+
+	// A drag can start on it, and then takes the text around it.
+	selectDrag(r, 10, 3, tree, 0, [2]int{0, 1}, [2]int{5, 2})
+	if got, _ := r.Selection(); !strings.HasSuffix(got, "beta\ngamm") {
+		t.Errorf("selected %q from the number of the second line", got)
+	}
+	if !r.SelectAll("lines") {
+		t.Fatal("SelectAll found no lines")
+	}
+	wantSelection(t, r, "alpha\nbeta\ngamma")
+	// With alt held, the rectangle skips it as well.
+	selectDrag(r, 10, 3, tree, tea.ModAlt, [2]int{0, 0}, [2]int{9, 2})
+	if got, _ := r.Selection(); strings.ContainsAny(got, "123x") {
+		t.Errorf("selected %q in a rectangle, want only the lines", got)
+	}
+
+	// It still takes the mouse.
+	r = New(WithClickDelay(false))
+	r.Render(10, 3, tree())
+	r.Update(down(9, 0))
+	r.Render(10, 3, tree())
+	r.Update(release(9, 0))
+	if clicks != 1 {
+		t.Errorf("the button heard %d clicks, want 1", clicks)
+	}
+}
+
+// TestUnselectableNested checks a selectable node inside one that isn't, and
+// which of the two a node is that was told both.
+func TestUnselectableNested(t *testing.T) {
+	t.Parallel()
+
+	tree := func() Child {
+		return Column(
+			Text("text"),
+			Fixed(1, Text("note").ID("note").Selectable()).Unselectable(),
+			Text("last").Unselectable().Selectable(),
+			Text("gone").Selectable().Unselectable(),
+		).ID("all").Selectable()
+	}
+	r := New()
+	r.Render(6, 4, tree())
+	r.SelectAll("all")
+	wantSelection(t, r, "text\nlast")
+	selectDrag(r, 6, 4, tree, 0, [2]int{0, 1}, [2]int{2, 1})
+	wantSelection(t, r, "not")
+	r = New()
+	selectDrag(r, 6, 4, tree, 0, [2]int{1, 2}, [2]int{2, 2})
+	wantSelection(t, r, "as")
+
+	// Nothing is left to select in a node where everything is left out.
+	none := func() Child {
+		return Column(Text("1").Unselectable(), Text("2").Unselectable()).ID("none").Selectable()
+	}
+	r = New()
+	r.Render(6, 2, none())
+	if r.SelectAll("none") {
+		t.Error("selected all of a node with nothing to select")
+	}
+}
+
+// TestUnselectableInAList checks that the text of items the list did not
+// build leaves the same things out as the text of those it did.
+func TestUnselectableInAList(t *testing.T) {
+	t.Parallel()
+
+	item := func(i int) Child {
+		if i == 2 {
+			return Text("-- 2 --").Unselectable()
+		}
+		return Row(Fixed(3, Text(strconv.Itoa(i))).Unselectable(), Text("item "+string(rune('a'+i))))
+	}
+	tree := func() Child { return List(6, item).ID("list").Selectable() }
+	r := New()
+	r.Render(10, 2, tree())
+	r.SelectAll("list")
+	wantSelection(t, r, "item a\nitem b\nitem d\nitem e\nitem f")
 }
 
 // hardWrapped is a component that wraps its text every w cells and can
