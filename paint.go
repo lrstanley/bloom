@@ -68,6 +68,8 @@ type op struct {
 	push    int
 	entries [2]int
 	offset  image.Point
+	// scrolled is set if the effects are inside a scroll.
+	scrolled bool
 }
 
 func (o *op) equal(p *op) bool {
@@ -415,6 +417,7 @@ func (r *renderer) paintTree(w, h int, c Child) int {
 // where those cells were composited. It then picks the cursor to show (see
 // [renderer.pickCursor]).
 func (r *renderer) placeEntries() {
+	cut := false
 	for i := range r.ops {
 		o := &r.ops[i]
 		if o.kind != opPop {
@@ -424,21 +427,20 @@ func (r *renderer) placeEntries() {
 			e := &r.entries[j]
 			e.rect = e.rect.Add(o.offset)
 			e.vis = e.vis.Add(o.offset).Intersect(o.clip)
+			// An effect inside a scroll may have drawn the node out of the scroll's
+			// sight. It's then treated like one that the scroll itself moved out of
+			// sight: it keeps its entry for the focus, and takes no input. An effect
+			// around the scroll says nothing about that, such as while the layer that
+			// the scroll is in comes in from the edge of the screen.
+			if o.scrolled && e.scrolled && !e.offscreen && e.vis.Empty() {
+				e.offscreen, cut = true, true
+				r.handlers[j], r.keys[j] = nil, nil
+			}
 		}
 		for j := range r.sinks {
 			if s := &r.sinks[j]; s.op > o.push && s.op < i {
 				s.vis = s.vis.Add(o.offset).Intersect(o.clip)
 			}
-		}
-	}
-	// An effect pass may have drawn a node out of a scroll's sight. Such a
-	// node is treated like one that the scroll itself moved out of sight: it
-	// keeps its entry for the focus, and takes no input.
-	cut := false
-	for j := range r.entries {
-		if e := &r.entries[j]; e.scrolled && !e.offscreen && e.vis.Empty() {
-			e.offscreen, cut = true, true
-			r.handlers[j], r.keys[j] = nil, nil
 		}
 	}
 	if cut {
@@ -980,6 +982,7 @@ func (r *renderer) push(rect image.Rectangle) int {
 
 // pop ends the innermost effect pass with o.
 func (r *renderer) pop(o op) {
+	o.scrolled = r.scrolls > 0
 	r.ops = append(r.ops, o)
 	r.open--
 }

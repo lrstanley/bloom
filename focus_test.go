@@ -577,6 +577,33 @@ func TestFocusScrolledOutNodes(t *testing.T) {
 		}
 	})
 
+	t.Run("sliding in", func(t *testing.T) {
+		t.Parallel()
+		// A layer with a scroll comes in from the edge of the screen. What has
+		// the focus in it takes keys from the first frame, while it's still past
+		// the edge. What the scroll has out of sight doesn't.
+		for _, id := range []ID{"a", "b"} {
+			want := id == "a"
+			var f Focus
+			r := New(WithFocus(&f))
+			var used bool
+			x := key.Do(key.New("test.x", "x", "x"), func() tea.Cmd { used = true; return nil })
+			panel := Fixed(1, Scroll(Column(
+				Text("a").ID("a").Focusable().Keys(x),
+				Text("b").ID("b").Focusable().Keys(x),
+			), 0))
+			r.Render(10, 1, Transition(0, Column(panel), fx.Slide{From: fx.Right}))
+			if _, ok := r.Frame().Visible("a"); ok {
+				t.Fatal("a is in sight before its layer is")
+			}
+			f.Set(id)
+			r.Key(keyPress("x"))
+			if used != want {
+				t.Errorf("%s took a key: %v, want %v", id, used, want)
+			}
+		}
+	})
+
 	t.Run("cut", func(t *testing.T) {
 		t.Parallel()
 		// A one-row list at the top of the scroll's view holds a two-row
