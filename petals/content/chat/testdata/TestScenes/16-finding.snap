@@ -1,0 +1,24 @@
+\x1b[90m│ \x1b[m    \x1b[90m│ 42\x1b[m \x1b[34;2mfunc\x1b[39m (s *\x1b[35mServer\x1b[39m) \x1b[33;1mShutdown\x1b[39;22;2m(ctx context.\x1b[35mContext\x1b[39m) \x1b[35merror\x1b[39m {   \x1b[m  
+\x1b[90m│ \x1b[m    \x1b[90m│ 43\x1b[m \x1b[2m    s.\x1b[36mcancel\x1b[39m()                                           \x1b[m  
+\x1b[90m│ \x1b[m    \x1b[90m│ 44\x1b[m \x1b[2m    \x1b[34mreturn\x1b[39m s.http.\x1b[33;1mShutdown\x1b[39;22;2m(ctx)                          \x1b[m  
+\x1b[90m│ \x1b[m    \x1b[90m│ 45\x1b[m \x1b[2m}                                                        \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m▸\x1b[m \x1b[32m✓\x1b[m \x1b[1mGrep\x1b[m \x1b[2ms.cancel\x1b[m  \x1b[90m30ms\x1b[m                                           
+\x1b[90m│ \x1b[m                                                                   ┃
+\x1b[90m│ ▾\x1b[m \x1b[31m✗\x1b[m \x1b[1mBash\x1b[m \x1b[2mgo \x1b[36mtest\x1b[39m -race -count=\x1b[33m20\x1b[39m ./server \x1b[m \x1b[31m3 failed\x1b[m \x1b[90m12s\x1b[m            ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 1                                      \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1;7mShutdown\x1b[39;22;27;2m 2                                      \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 3                                      \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 4                                      \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 5                                      \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 6                                      \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 7                                      \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 8                                      \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 9                                      \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 10                                     \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 11                                     \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 12                                     \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 13                                     \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 14                                     \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 15                                     \x1b[m  
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m--- FAIL: Test\x1b[33;1mShutdown\x1b[39;22;2m 16                           \x1b[34;22;7m ▼ latest \x1b[m  
+\x1b[34m/\x1b[m shutdown                                       \x1b[2m6 of 38\x1b[m \x1b[90mAa\x1b[m \x1b[90mW\x1b[m \x1b[90m.*\x1b[m \x1b[90m↑\x1b[m \x1b[90m↓\x1b[m \x1b[90m×\x1b[m

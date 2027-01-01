@@ -1,0 +1,24 @@
+\x1b[1m│ \x1b[m  \x1b[2m  6  7 \x1b[m      s.cancel()                                           
+\x1b[1m│ \x1b[m    7    -     \x1b[1mreturn\x1b[m s.http.Shutdown(ctx)                          
+\x1b[1m│ \x1b[m       8 +     s.workers.Wait()                                     
+\x1b[1m│ \x1b[m       9 +     \x1b[1mreturn\x1b[m err                                           
+\x1b[1m│ \x1b[m  \x1b[2m  8 10 \x1b[m  }                                                        
+\x1b[1m│ \x1b[m                                                                    
+\x1b[1m│ \x1b[22;2;3m▾\x1b[m ✓ \x1b[1mBash\x1b[m \x1b[1;2mfor\x1b[22;2m i \x1b[1min\x1b[22;2m 1 2 3; \x1b[1mdo\x1b[22;2m    \x1b[3m4s\x1b[23m         \x1b[m                          
+\x1b[1m│ \x1b[m         \x1b[2m    go test -race -count=20      \x1b[m                          
+\x1b[1m│ \x1b[m         \x1b[2m./server                         \x1b[m                          
+\x1b[1m│ \x1b[m         \x1b[1;2mdone\x1b[22;2m                             \x1b[m                          
+\x1b[1m│ \x1b[m  │ \x1b[2mok      server  1.2s                                          \x1b[m  
+\x1b[1m│ \x1b[m  │ \x1b[2mok      server  1.1s                                          \x1b[m  
+\x1b[1m│ \x1b[m  │ \x1b[2mok      server  1.2s                                          \x1b[m  
+\x1b[1m│ \x1b[m                                                                    
+\x1b[1m│ \x1b[22;2mConversation compacted\x1b[m ──────────────────────────────────────────  ┃
+\x1b[1m│ \x1b[m                                                                   ┃
+\x1b[1m│ \x1b[mIt's fixed: 60 runs, and none failed.                              ┃
+                                                                     ┃
+▌ \x1b[1myou\x1b[m \x1b[2;3m12:46\x1b[m                                                          ┃
+▌ Thanks!                                                            ┃
+▌                                                                    ┃
+▌ ╭───────╮                                                          ┃
+▌ │ \x1b[2ma cat\x1b[m │                                                          ┃
+▌ ╰───────╯                                                          ┃

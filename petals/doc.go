@@ -26,6 +26,8 @@
 //     leave out what .gitignore ignores, and what a program generated.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
 //     as the details of something. Values can be copied, and secrets revealed.
+//   - [bloomfx.dev/petals/content/chat] shows a conversation with an agent, with the tools
+//     it calls and text as it's being written, however long it is.
 //   - [bloomfx.dev/petals/content/code] shows source code or any other file,
 //     with line numbers, syntax highlighting, a search, diagnostics, folds and
 //     a minimap. [bloomfx.dev/petals/content/code/lang] highlights more than

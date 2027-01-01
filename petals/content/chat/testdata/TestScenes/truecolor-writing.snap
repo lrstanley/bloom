@@ -1,0 +1,24 @@
+\x1b[38;2;127;133;164m▌ \x1b[1msystem\x1b[m \x1b[38;2;89;93;116m12:41\x1b[m                                                        
+\x1b[38;2;58;60;78m│ \x1b[38;2;192;202;245mYou're in ~/src/flaky-shutdown.                                   \x1b[m  
+                                                                      
+\x1b[38;2;125;207;255m▌ \x1b[1myou\x1b[m \x1b[38;2;89;93;116m12:41\x1b[m                                                           
+\x1b[38;2;125;207;255m▌ \x1b[38;2;192;202;245mTestShutdown is flaky in CI. Find out why, and fix it without     \x1b[m  
+\x1b[38;2;125;207;255m▌ \x1b[38;2;192;202;245mmaking it slower.                                                 \x1b[m  
+\x1b[38;2;125;207;255m▌ \x1b[38;2;192;202;245m                                                                  \x1b[m  
+\x1b[38;2;125;207;255m▌ \x1b[38;2;192;202;245mIt began last week.                                               \x1b[m  
+                                                                      
+\x1b[38;2;122;162;247m▌ \x1b[1mclaude\x1b[m \x1b[38;2;89;93;116m12:41\x1b[m                                                        
+\x1b[38;2;58;60;78m│ \x1b[38;2;192;202;245mThe workers are canceled before\x1b[38;2;122;162;247m▌\x1b[38;2;192;202;245m                                  \x1b[m  
+\x1b[38;2;58;60;78m│ \x1b[m                                                                    
+\x1b[38;2;58;60;78m│ \x1b[38;2;224;175;104m●\x1b[m \x1b[38;2;127;133;164mWorking\x1b[m                                                           
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      

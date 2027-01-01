@@ -127,6 +127,19 @@ func (p *Picture) Err() error { return p.err }
 // [Loader] opened has the name of its file.
 func (p *Picture) Alt(s string) *Picture { p.alt = s; return p }
 
+// AltText returns the text that [Picture.Alt] set, or else one with the picture's
+// size, such as "Image, 640 × 480". A program can show it in place of the picture,
+// for example for a user who wants no pictures.
+func (p *Picture) AltText() string {
+	switch {
+	case p.alt != "":
+		return p.alt
+	case p.size != image.Point{}:
+		return fmt.Sprintf("Image, %d × %d", p.size.X, p.size.Y)
+	}
+	return "Image"
+}
+
 // Caption sets a line that goes under the picture. It's cut if it doesn't fit.
 func (p *Picture) Caption(s string) *Picture { p.caption = s; return p }
 
@@ -279,10 +292,7 @@ func (p *Picture) want(w want) {
 func (p *Picture) standIn(st *Styles, id bloom.ID, sizing Sizing, room bloom.Size, note string, failed bool) bloom.Child {
 	alt := p.alt
 	if alt == "" && note == "" {
-		alt = "Image"
-		if p.size != (image.Point{}) {
-			alt = fmt.Sprintf("Image, %d × %d", p.size.X, p.size.Y)
-		}
+		alt = p.AltText()
 	}
 	fills := sizing == Fill || sizing == Crop
 	frame := st.Placeholder

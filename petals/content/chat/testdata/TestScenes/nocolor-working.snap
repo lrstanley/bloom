@@ -1,0 +1,24 @@
+▌                                                                     
+▌ It began last week.                                                 
+                                                                      
+\x1b[1m▌ claude\x1b[m \x1b[2;3m12:41\x1b[m                                                        
+│ \x1b[2;3m▸\x1b[m \x1b[2;3mThought\x1b[m                                                           
+│                                                                    ┃
+│ \x1b[2;3m▾\x1b[m \x1b[1m●\x1b[m \x1b[1mBash\x1b[m \x1b[2mgo test ./server                 \x1b[m                         ┃
+│   │ \x1b[2;3m… 10 earlier lines\x1b[m                                             ┃
+│   │ \x1b[2m=== RUN TestShutdown 11                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 12                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 13                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 14                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 15                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 16                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 17                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 18                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 19                                       \x1b[m ┃
+│   │ \x1b[2m=== RUN TestShutdown 20                                       \x1b[m ┃
+│                                                                    ┃
+│   \x1b[1m?\x1b[m \x1b[1mEdit\x1b[m \x1b[2mserver/server.go\x1b[m  \x1b[1mallow this?\x1b[m                             ┃
+│                                                                    ┃
+│   \x1b[2;3m○\x1b[m \x1b[1mBash\x1b[m \x1b[2mgo vet ./...  \x1b[3mqueued\x1b[23m             \x1b[m                         ┃
+│                                                                    ┃
+│ \x1b[1m●\x1b[m \x1b[2mWorking\x1b[m                                                          ┃

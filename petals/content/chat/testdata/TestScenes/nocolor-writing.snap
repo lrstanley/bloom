@@ -1,0 +1,24 @@
+\x1b[2m▌ \x1b[1msystem\x1b[m \x1b[2;3m12:41\x1b[m                                                        
+│ You're in ~/src/flaky-shutdown.                                     
+                                                                      
+▌ \x1b[1myou\x1b[m \x1b[2;3m12:41\x1b[m                                                           
+▌ TestShutdown is flaky in CI. Find out why, and fix it without       
+▌ making it slower.                                                   
+▌                                                                     
+▌ It began last week.                                                 
+                                                                      
+\x1b[1m▌ claude\x1b[m \x1b[2;3m12:41\x1b[m                                                        
+│ The workers are canceled before\x1b[1m▌\x1b[m                                    
+│                                                                     
+│ \x1b[1m●\x1b[m \x1b[2mWorking\x1b[m                                                           
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      

@@ -28,6 +28,7 @@ import (
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/collection/tree"
+	"bloomfx.dev/petals/content/chat"
 	"bloomfx.dev/petals/content/code"
 	"bloomfx.dev/petals/content/data"
 	"bloomfx.dev/petals/content/diff"
@@ -164,6 +165,14 @@ func looks() map[string]look {
 			},
 			func(sc style.Scope) bloom.Child {
 				return query.New(query.Field{Name: "a"}).SetText("a:b c").Count(1, 2).Styles(query.StylesFor(sc, query.Boxed))
+			},
+		},
+		"chat": {
+			func() bloom.Child {
+				return chat.New().Look(chat.Filled).SetMessages(chat.Message{Parts: []chat.Part{chat.Text("a b")}})
+			},
+			func(sc style.Scope) bloom.Child {
+				return chat.New().Styles(chat.StylesFor(sc, chat.Filled)).SetMessages(chat.Message{Parts: []chat.Part{chat.Text("a b")}})
 			},
 		},
 		"prompt": {

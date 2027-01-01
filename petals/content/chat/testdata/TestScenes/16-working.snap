@@ -1,0 +1,24 @@
+\x1b[36m▌ \x1b[m                                                                    
+\x1b[36m▌ \x1b[mIt began last week.                                                 
+                                                                      
+\x1b[34m▌ \x1b[1mclaude\x1b[m \x1b[90m12:41\x1b[m                                                        
+\x1b[90m│ ▸\x1b[m \x1b[2;3mThought\x1b[m                                                           
+\x1b[90m│ \x1b[m                                                                   ┃
+\x1b[90m│ ▾\x1b[m \x1b[33m●\x1b[m \x1b[1mBash\x1b[m \x1b[2mgo \x1b[36mtest\x1b[39m ./server                 \x1b[m                         ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[3m… 10 earlier lines\x1b[m                                             ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 11                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 12                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 13                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 14                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 15                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 16                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 17                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 18                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 19                                       \x1b[m ┃
+\x1b[90m│ \x1b[m  \x1b[90m│ \x1b[39;2m=== RUN TestShutdown 20                                       \x1b[m ┃
+\x1b[90m│ \x1b[m                                                                   ┃
+\x1b[90m│ \x1b[m  \x1b[33;1m?\x1b[m \x1b[1mEdit\x1b[m \x1b[2mserver/server.go\x1b[m  \x1b[33;1mallow this?\x1b[m                             ┃
+\x1b[90m│ \x1b[m                                                                   ┃
+\x1b[90m│ \x1b[m  \x1b[90m○\x1b[m \x1b[1mBash\x1b[m \x1b[2mgo vet ./...  \x1b[90;22mqueued\x1b[39;2m             \x1b[m                         ┃
+\x1b[90m│ \x1b[m                                                                   ┃
+\x1b[90m│ \x1b[33m●\x1b[m \x1b[2mWorking\x1b[m                                                          ┃

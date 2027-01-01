@@ -1,0 +1,24 @@
+\x1b[1m│ \x1b[m  \x1b[90m  6  7 \x1b[m      s\x1b[2m.\x1b[36;22mcancel\x1b[39;2m()\x1b[m                                           
+\x1b[1m│ \x1b[m  \x1b[31m  7    -     return s.http.Shutdown(ctx)                        \x1b[m  
+\x1b[1m│ \x1b[m  \x1b[32m     8 +     s.workers.Wait()                                   \x1b[m  
+\x1b[1m│ \x1b[m  \x1b[32m     9 +     return err                                         \x1b[m  
+\x1b[1m│ \x1b[m  \x1b[90m  8 10 \x1b[m  \x1b[2m}\x1b[m                                                        
+\x1b[1m│ \x1b[m                                                                    
+\x1b[1m│ \x1b[90;22m▾\x1b[m \x1b[32m✓\x1b[m \x1b[1mBash\x1b[m \x1b[34;2mfor\x1b[39m i \x1b[34min\x1b[39m \x1b[33m1\x1b[39m \x1b[33m2\x1b[39m \x1b[33m3\x1b[39m; \x1b[34mdo\x1b[39m    \x1b[90;22m4s\x1b[39;2m         \x1b[m                          
+\x1b[1m│ \x1b[m         \x1b[2m    go \x1b[36mtest\x1b[39m -race -count=\x1b[33m20\x1b[39m      \x1b[m                          
+\x1b[1m│ \x1b[m         \x1b[2m./server                         \x1b[m                          
+\x1b[1m│ \x1b[m         \x1b[34;2mdone\x1b[39m                             \x1b[m                          
+\x1b[1m│ \x1b[m  \x1b[90m│ \x1b[39;2mok      server  1.2s                                          \x1b[m  
+\x1b[1m│ \x1b[m  \x1b[90m│ \x1b[39;2mok      server  1.1s                                          \x1b[m  
+\x1b[1m│ \x1b[m  \x1b[90m│ \x1b[39;2mok      server  1.2s                                          \x1b[m  
+\x1b[1m│ \x1b[m                                                                    
+\x1b[1m│ \x1b[22;2mConversation compacted\x1b[m \x1b[90m──────────────────────────────────────────\x1b[m  ┃
+\x1b[1m│ \x1b[m                                                                   ┃
+\x1b[1m│ \x1b[mIt's fixed: 60 runs, and none failed.                              ┃
+                                                                     ┃
+\x1b[36m▌ \x1b[1myou\x1b[m \x1b[90m12:46\x1b[m                                                          ┃
+\x1b[36m▌ \x1b[mThanks!                                                            ┃
+\x1b[36m▌ \x1b[m                                                                   ┃
+\x1b[36m▌ \x1b[90m╭───────╮\x1b[m                                                          ┃
+\x1b[36m▌ \x1b[90m│\x1b[m \x1b[2ma cat\x1b[m \x1b[90m│\x1b[m                                                          ┃
+\x1b[36m▌ \x1b[90m╰───────╯\x1b[m                                                          ┃
