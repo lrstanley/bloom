@@ -399,6 +399,28 @@ func (f *Frame) under(p image.Point, chain []int) (_ []int, floor int) {
 	return chain, floor
 }
 
+// underIn appends to chain the entry at p that is entry in or inside it, and
+// the entries around that one, innermost first. What is drawn over entry in
+// without being inside it is passed by. Like [Frame.under], it stops at the
+// modal layer that takes p, and finds nothing beneath one.
+func (f *Frame) underIn(in int, p image.Point, chain []int) []int {
+	floor := max(f.modalAt(p), 0)
+	if in < floor {
+		return chain
+	}
+	// An entry comes before those inside it.
+	for i := len(f.entries) - 1; i >= in; i-- {
+		if e := &f.entries[i]; e.leaving || e.keysOnly || !p.In(e.vis) || !f.within(i, in) {
+			continue
+		}
+		for ; i >= floor; i = f.entries[i].parent {
+			chain = append(chain, i)
+		}
+		break
+	}
+	return chain
+}
+
 // checkIDs panics when two nodes of a frame with entries have the same ID.
 // IDs must be unique in a frame, because two nodes with the same ID can't be
 // told apart, and neither can the nodes inside them. Nodes animating out of

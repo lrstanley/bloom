@@ -594,6 +594,131 @@ func TestUnselectableInAList(t *testing.T) {
 	wantSelection(t, r, "item a\nitem b\nitem d\nitem e\nitem f")
 }
 
+// TestSelectScrollsUnderALayer checks a drag past an edge of the text that
+// is covered there, as by a heading that stays at the top. What covers the
+// text doesn't scroll it, but the drag does.
+func TestSelectScrollsUnderALayer(t *testing.T) {
+	t.Parallel()
+
+	offset := 4
+	tree := func() Child {
+		text := Scroll(Text("0\n1\n2\n3\n4\n5\n6\n7").ID("text").Selectable(), offset)
+		return Column(
+			Text("title"),
+			Fixed(3, Overlay(
+				Box(lipgloss.NewStyle(), text).On(scrolled(&offset, 5)),
+				Layer(Box(lipgloss.NewStyle(), Text("head")).On(on.Click(func() tea.Cmd { return nil }))).Anchor(Start, Start),
+			)),
+			Text("status"),
+		)
+	}
+	r := New()
+	r.Render(6, 5, tree())
+	r.Update(down(0, 3))
+	r.Render(6, 5, tree())
+	if r.Update(dragTo(0, 0)) == nil {
+		t.Fatal("dragging past the edge that the heading covers did not start scrolling")
+	}
+	for range 2 {
+		r.Render(6, 5, tree())
+		r.Update(selScrollMsg{root: r})
+	}
+	if offset != 2 {
+		t.Fatalf("offset %d after two ticks, want 2", offset)
+	}
+	r.Render(6, 5, tree())
+	wantSelection(t, r, "1\n2\n3\n4\n5\n6") // the row under the pointer too, as below the text
+}
+
+// TestSelectScrollsALongItem checks a drag past the edge of a list whose only
+// item is taller than the list and lays out nothing but what is in sight, so
+// that no text is known to be out of sight.
+func TestSelectScrollsALongItem(t *testing.T) {
+	t.Parallel()
+
+	top := 5
+	tree := func() Child {
+		item := Column(Fixed(top, nil), Fixed(3, Text("a\nb\nc")), Fixed(20-top-3, nil))
+		list := List(1, func(int) Child { return item }).ID("list").Selectable()
+		return Column(Text("title"), Fixed(3, Scroll(Column(Fixed(top+3, list)), top)).On(scrolled(&top, 17)), Text("status"))
+	}
+	r := New()
+	r.Render(6, 5, tree())
+	r.Update(down(0, 2))
+	r.Render(6, 5, tree())
+	if r.Update(dragTo(0, 0)) == nil {
+		t.Fatal("dragging above the item did not start scrolling")
+	}
+	r.Render(6, 5, tree())
+	r.Update(selScrollMsg{root: r})
+	if top != 4 {
+		t.Fatalf("at %d after a tick, want 4", top)
+	}
+	r.Render(6, 5, tree())
+	r.Update(dragTo(0, 4))
+	if top != 4 {
+		t.Fatalf("at %d, want 4", top)
+	}
+	r.Update(selScrollMsg{root: r})
+	if top != 5 {
+		t.Fatalf("at %d after a tick below the item, want 5", top)
+	}
+	// At the top of it there's nothing more to scroll to.
+	top = 0
+	r.Render(6, 5, tree())
+	r.Update(dragTo(0, 0))
+	r.Update(selScrollMsg{root: r})
+	if cmd := r.Update(selScrollMsg{root: r}); cmd != nil {
+		t.Fatal("still scrolling at the top")
+	}
+}
+
+// TestSelectScrollsAtTheScreensEdge checks a drag in text that reaches the
+// edge of the screen, which the pointer can't go past.
+func TestSelectScrollsAtTheScreensEdge(t *testing.T) {
+	t.Parallel()
+
+	offset := 3
+	tree := func() Child {
+		return Box(lipgloss.NewStyle(), Scroll(Text("0\n1\n2\n3\n4\n5\n6\n7\n8\n9").ID("text").Selectable(), offset)).
+			On(scrolled(&offset, 6))
+	}
+	r := New()
+	r.Render(6, 4, tree())
+	r.Update(down(0, 0))
+	r.Render(6, 4, tree())
+	// The drag started at the edge, and only goes sideways there.
+	if r.Update(dragTo(3, 0)) != nil {
+		t.Fatal("a drag along the first row scrolled")
+	}
+	if r.Update(dragTo(0, 2)) != nil {
+		t.Fatal("a drag inside the text scrolled")
+	}
+	r.Render(6, 4, tree())
+	if r.Update(dragTo(0, 3)) == nil {
+		t.Fatal("a drag to the last row did not start scrolling")
+	}
+	r.Render(6, 4, tree())
+	r.Update(selScrollMsg{root: r})
+	if offset != 4 {
+		t.Fatalf("offset %d after a tick at the last row, want 4", offset)
+	}
+	r.Update(release(0, 3))
+
+	r = New()
+	r.Render(6, 4, tree())
+	r.Update(down(0, 2))
+	r.Render(6, 4, tree())
+	if r.Update(dragTo(0, 0)) == nil {
+		t.Fatal("a drag to the first row did not start scrolling")
+	}
+	r.Render(6, 4, tree())
+	r.Update(selScrollMsg{root: r})
+	if offset != 3 {
+		t.Fatalf("offset %d after a tick at the first row, want 3", offset)
+	}
+}
+
 // hardWrapped is a component that wraps its text every w cells and can
 // return the text without the wrapping.
 type hardWrapped struct {

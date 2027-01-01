@@ -238,6 +238,14 @@ func TestOutlineGeometry(t *testing.T) {
 	if _, all = o.Extent(); all.Min.Y != Endless.Min.Y || all.Max.Y != 9 {
 		t.Fatalf("with the list, all of it is %v", all)
 	}
+	// So does one with all of its items, the last of which is partly out of
+	// sight.
+	var long Outline
+	long.AddLeaf(Leaf{Rect: image.Rect(0, 0, 10, 5), Clip: image.Rect(0, 0, 10, 5)})
+	long.CloseList(long.OpenList(List{Rect: image.Rect(0, 0, 10, 5), Count: 1, Below: true}))
+	if _, all = long.Extent(); all.Min.Y != 0 || all.Max.Y != Endless.Max.Y {
+		t.Fatalf("with an item partly out of sight, all of it is %v", all)
+	}
 	o.AddLeaf(Leaf{Rect: image.Rect(0, 9, 10, 10), Open: true})
 	if _, all = o.Extent(); all != Endless {
 		t.Fatalf("with an open leaf, all of it is %v", all)

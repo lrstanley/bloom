@@ -517,7 +517,7 @@ func (r *renderer) collectLeaves(i int, clip image.Rectangle, path uint64, inner
 	case ListNode:
 		// kid clips the items to vis, and the headings at the top cover some.
 		vis.Min.Y = max(vis.Min.Y, b.rect.Min.Y+b.listAt.cover)
-		r.noteList(i, n, path, inner, kid)
+		r.noteList(i, n, vis, path, inner, kid)
 	case SlotNode, FlexNode, GridNode, WrapNode, ScrollNode, OverlayNode, LayerNode, CenterNode, TransitionNode, RuleNode:
 		for _, k := range r.kidsOf(i) {
 			kid(k, inner)
@@ -568,12 +568,12 @@ func textOfLeaf(c Child) (TextMap, TextSource) {
 	return nil, src
 }
 
-// noteList records list n, which is box i at path, and the leaves of the
-// items it built, between the list's marks. kid records the leaves of one
+// noteList records list n, which is box i at path with vis in sight, and the
+// leaves of the items it built, between the list's marks. kid records the leaves of one
 // item. Inside the layout of a [TextSource], whose cells are not text of
 // their own, noteList records only the leaves. The headings kept at the top
 // are left out, because they are out of order there.
-func (r *renderer) noteList(i int, n ListNode, path uint64, inner bool, kid func(k int, inner bool)) {
+func (r *renderer) noteList(i int, n ListNode, vis image.Rectangle, path uint64, inner bool, kid func(k int, inner bool)) {
 	kids := r.kidsOf(i)[r.boxes[i].listAt.stuck:]
 	if inner {
 		for _, k := range kids {
@@ -586,7 +586,11 @@ func (r *renderer) noteList(i int, n ListNode, path uint64, inner bool, kid func
 	l.Last = l.First - 1
 	if len(kids) > 0 {
 		// Each item is built with its index as its slot.
-		l.First, l.Last = r.boxes[kids[0]].slot, r.boxes[kids[len(kids)-1]].slot
+		first, last := &r.boxes[kids[0]], &r.boxes[kids[len(kids)-1]]
+		l.First, l.Last = first.slot, last.slot
+		if !vis.Empty() {
+			l.Above, l.Below = first.rect.Min.Y < vis.Min.Y, last.rect.Max.Y > vis.Max.Y
+		}
 	}
 	k := r.outline.OpenList(l)
 	for _, kd := range kids {
@@ -2137,10 +2141,16 @@ func (r *Root) autoScroll(f *Frame) tea.Cmd {
 // being selected in. When the pointer is past an edge of the part of the
 // text in sight, that direction brings more text into sight at that edge.
 //
+// The pointer can't go past the edge of the screen. The first and last row
+// of the screen therefore count as past the edge of text that reaches them,
+// unless the drag started on that row. The columns don't, because a drag often
+// goes to the side of the screen only to take whole lines.
+//
 // chain holds the entries that take the scroll, as they would for the wheel.
-// They are those of frame f under the point just inside that edge, from the
-// innermost with an [on.Scroll] handler outward. chain is nil when no entry
-// has such a handler.
+// They are those of frame f at the point just inside that edge, from the
+// innermost with an [on.Scroll] handler outward. What covers the text there,
+// for example a heading that stays at the top, is passed by. chain is nil
+// when no entry has such a handler.
 func (r *Root) scrollStep(f *Frame) (dx, dy int, chain []int) {
 	s := &r.sel
 	if !s.dragging || f == nil || !s.held && r.r.rngSeq != s.seq {
@@ -2165,13 +2175,20 @@ func (r *Root) scrollStep(f *Frame) (dx, dy int, chain []int) {
 		return 0, 0, nil
 	}
 	p := s.pointer
+	switch screen := r.r.area; p.Y {
+	case s.press.Y:
+	case screen.Min.Y:
+		p.Y--
+	case screen.Max.Y - 1:
+		p.Y++
+	}
 	dx = textsel.EdgeStep(p.X, shown.Min.X, shown.Max.X, all.Min.X, all.Max.X)
 	dy = textsel.EdgeStep(p.Y, shown.Min.Y, shown.Max.Y, all.Min.Y, all.Max.Y)
 	if dx == 0 && dy == 0 {
 		return 0, 0, nil
 	}
 	in := image.Pt(min(max(p.X, shown.Min.X), shown.Max.X-1), min(max(p.Y, shown.Min.Y), shown.Max.Y-1))
-	r.mouse.scrollChain, _ = f.under(in, r.mouse.scrollChain[:0])
+	r.mouse.scrollChain = f.underIn(f.find(s.key), in, r.mouse.scrollChain[:0])
 	for j, i := range r.mouse.scrollChain {
 		if has(f.handlers[i], kindsOf(on.KindScroll)) {
 			return dx, dy, r.mouse.scrollChain[j:]

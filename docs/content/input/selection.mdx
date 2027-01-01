@@ -200,6 +200,12 @@ bloom.Fixed(10, bloom.Scroll(bloom.Text(m.help).Selectable(), m.offset)).
 	On(on.Scroll(func(_, dy int) tea.Cmd { m.offset = min(max(m.offset+dy, 0), m.maxOffset); return nil }))
 ```
 
+What covers the text at that edge, such as a heading in a [layer](/layers/dialogs) over its first row, doesn't keep
+it from scrolling.
+
+Where the text reaches the top or the bottom of the screen, the pointer can't go past it. Dragging to the first or
+the last row of the screen scrolls it there, unless the drag started on that row.
+
 The selection is kept on the text it covers, so it moves with the text as it scrolls, and stays when it's scrolled
 out of sight.
 

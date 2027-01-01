@@ -73,6 +73,9 @@ type List struct {
 	Open, Close int
 	Parent      int
 	Item        int
+	// Above and Below are set when the first and the last item built are partly
+	// out of sight there. An item may have no leaf for what is out of sight.
+	Above, Below bool
 }
 
 // Mark is where the items that a list did not build belong among the leaves.
@@ -414,8 +417,9 @@ var Endless = image.Rect(-math.MaxInt32, -math.MaxInt32, math.MaxInt32, math.Max
 // of all of them as laid out. Inner leaves are ignored.
 //
 // all is [Endless] when a leaf is open. It is endless above when a list at
-// the top of what is visible did not build its first items, and endless
-// below when a list at the bottom did not build its last items.
+// the top of what is visible did not build its first items, or has one partly
+// out of sight, and endless below when a list at the bottom did not build its
+// last items, or has one partly out of sight.
 func (o *Outline) Extent() (shown, all image.Rectangle) {
 	for i := range o.Leaves {
 		if l := &o.Leaves[i]; !l.Inner {
@@ -427,10 +431,10 @@ func (o *Outline) Extent() (shown, all image.Rectangle) {
 	}
 	for i := range o.Lists {
 		l := &o.Lists[i]
-		if l.First > 0 && l.Rect.Min.Y <= shown.Min.Y {
+		if (l.First > 0 || l.Above) && l.Rect.Min.Y <= shown.Min.Y {
 			all.Min.Y = Endless.Min.Y
 		}
-		if l.Last < l.Count-1 && l.Rect.Max.Y >= shown.Max.Y {
+		if (l.Last < l.Count-1 || l.Below) && l.Rect.Max.Y >= shown.Max.Y {
 			all.Max.Y = Endless.Max.Y
 		}
 	}
