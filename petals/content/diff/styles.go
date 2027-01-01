@@ -78,6 +78,10 @@ type Styles struct {
 	// current hunk.
 	Actions, ActionsCurrent []control.ButtonStyles
 
+	// Match is what the matches of a search are drawn in, and MatchCurrent the current one
+	// (see [Flow.Mark]).
+	Match, MatchCurrent lipgloss.Style
+
 	// Unprintable is the style of what's drawn for characters that can't be shown, such
 	// as "^[".
 	Unprintable lipgloss.Style
@@ -103,8 +107,10 @@ func StylesFor(sc style.Scope, l Look) Styles {
 		Marker: "▎", MarkerStyle: sc.ToneText(style.Primary),
 		FoldOpen: "▾", FoldClosed: "▸", Fold: sc.Muted(),
 		Gap: sc.Subtle(), GapHover: sc.ToneText(style.Info), GapSign: "⋯", Note: sc.Muted(),
-		Unprintable: sc.ToneText(style.Warning),
-		Scrollbar:   bloom.ScrollbarStyle{Thumb: "┃", ThumbStyle: sc.LineStrong()},
+		Match:        sc.Tone(style.Warning, style.Soft, style.Idle),
+		MatchCurrent: sc.Tone(style.Warning, style.Solid, style.Idle),
+		Unprintable:  sc.ToneText(style.Warning),
+		Scrollbar:    bloom.ScrollbarStyle{Thumb: "┃", ThumbStyle: sc.LineStrong()},
 	}
 	st.ScrollbarHover = bloom.ScrollbarStyle{Thumb: "┃", ThumbStyle: sc.ToneText(style.Primary)}
 	if blend.Background(&st.Hunk) == nil {
@@ -114,6 +120,7 @@ func StylesFor(sc style.Scope, l Look) Styles {
 	if sc.Theme().Depth() == style.DepthNone {
 		st.Number, st.Gap, st.Unprintable = plain.Faint(true), plain.Faint(true), plain.Reverse(true)
 		st.Range, st.GapHover = plain, plain.Underline(true)
+		st.Match, st.MatchCurrent = plain.Underline(true), plain.Reverse(true)
 	}
 	if hover := sc.Row(style.Hover); blend.Mixable(blend.Background(&hover), blend.PageOf(sc)) {
 		st.Blank = plain.Background(blend.Mix(blend.PageOf(sc), blend.Background(&hover), 0.5))

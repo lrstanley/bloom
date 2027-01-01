@@ -16,7 +16,7 @@
 \x1b[34m│\x1b[m                                \x1b[34m│\x1b[m
 \x1b[34m│\x1b[m \x1b[90m┆\x1b[m \x1b[90msh\x1b[m                      \x1b[2mcopy\x1b[m \x1b[34m│\x1b[m
 \x1b[34m│\x1b[m \x1b[90m┆\x1b[m go get                       \x1b[34m│\x1b[m
-\x1b[34m│\x1b[m \x1b[90m┆\x1b[m example\x1b[2m.\x1b[mcom\x1b[2m/\x1b[mbloom\x1b[2m@\x1b[mlatest \x1b[2;3m#\x1b[m   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m┆\x1b[m example\x1b[2m.\x1b[mcom\x1b[2m/\x1b[mbloom\x1b[2m@\x1b[mlatest \x1b[2;3m# \x1b[m  \x1b[34m│\x1b[m
 \x1b[34m│\x1b[m \x1b[90m┆\x1b[m \x1b[2;3mthe newest\x1b[m                   \x1b[34m│\x1b[m
 \x1b[34m│\x1b[m                                \x1b[34m│\x1b[m
 \x1b[34m│\x1b[m ▎ \x1b[2;3mA quote goes on over more\x1b[m    \x1b[34m│\x1b[m

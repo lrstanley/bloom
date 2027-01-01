@@ -6,6 +6,7 @@ package diff
 
 import (
 	"errors"
+	"iter"
 	"slices"
 	"strconv"
 	"strings"
@@ -172,6 +173,36 @@ func (f *File) Stat() (added, removed int) {
 		added, removed = added+a, removed+r
 	}
 	return added, removed
+}
+
+// Lines returns the lines of the hunks as a [View] shows them and finds something in them, one
+// after another.
+func (f *File) Lines() iter.Seq[string] {
+	crlf := f.crlf()
+	return func(yield func(string) bool) {
+		for i := range f.Hunks {
+			for _, l := range f.Hunks[i].Lines {
+				if crlf {
+					l.Text = strings.TrimSuffix(l.Text, "\r")
+				}
+				if !yield(l.Text) {
+					return
+				}
+			}
+		}
+	}
+}
+
+// crlf reports whether every line of the hunks ends in "\r\n".
+func (f *File) crlf() bool {
+	for i := range f.Hunks {
+		for _, l := range f.Hunks[i].Lines {
+			if !l.NoNewline && !strings.HasSuffix(l.Text, "\r") {
+				return false
+			}
+		}
+	}
+	return len(f.Hunks) > 0
 }
 
 // Text returns the texts before and after. ok is false for a file from a patch, which has

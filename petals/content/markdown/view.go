@@ -66,7 +66,7 @@ type View struct {
 	ids    map[string]int // the blocks that have an ID
 
 	keys   key.Keys[KeyMap]
-	styles styled.Styles[Styles]
+	styles *styled.Styles[Styles]
 	look   Look
 	looks  int // how many times the styles were made
 	extra  []key.Handler
@@ -153,7 +153,7 @@ func New(text string) *View {
 	}
 	v.find = newFinder(v)
 	v.contents = newContents(v)
-	v.styles = styled.New(func(sc style.Scope) Styles { return StylesFor(sc, v.look) }).Finish(func(s Styles, sc style.Scope) Styles {
+	styles := styled.New(func(sc style.Scope) Styles { return StylesFor(sc, v.look) }).Finish(func(s Styles, sc style.Scope) Styles {
 		v.looks++
 		if v.boxed {
 			s.Frame, s.FrameFocused = sc.Frame(style.Neutral, style.Idle), sc.Frame(style.Neutral, style.Focus)
@@ -162,6 +162,7 @@ func New(text string) *View {
 		}
 		return s
 	})
+	v.styles = &styles
 	return v.SetID(bloom.NewID("markdown")).SetText(text)
 }
 
@@ -253,12 +254,18 @@ func (v *View) Text() string { return v.src }
 
 // set parses text. Blocks that are in the last version too keep what was worked out.
 func (v *View) set(text string) {
+	v.take(text, parse(text))
+	v.contents.fill()
+}
+
+// take shows blocks, which are those of text.
+func (v *View) take(text string, blocks []*block) {
 	// Two blocks that say the same can look different, so each has a cache of its own.
 	was := make(map[uint64][]*cache, len(v.blocks))
 	for _, b := range v.blocks {
 		was[b.sum] = append(was[b.sum], b.cache)
 	}
-	v.src, v.blocks = text, parse(text)
+	v.src, v.blocks = text, blocks
 	v.heads, v.ids = v.heads[:0:0], make(map[string]int)
 	for i, b := range v.blocks {
 		if same := was[b.sum]; len(same) > 0 {
@@ -274,7 +281,6 @@ func (v *View) set(text string) {
 		}
 	}
 	v.laid.n = 0
-	v.contents.fill()
 }
 
 // Title sets the view's title, such as the name of the file. It goes on the top border of a
@@ -324,8 +330,9 @@ func (v *View) HideScrollbar(hide bool) *View { v.noScrollbar = hide; return v }
 func (v *View) Selectable(on bool) *View { v.noSelect = !on; return v }
 
 // Highlighter sets what colors a block of code. fn gets the language that the block says
-// it's in, such as "go" or "", and returns nil to leave it in one color. The default is
-// [lang.Find].
+// it's in, such as "go", and returns nil to leave it in one color. If the block doesn't say,
+// that's the one that its code seems to be in, as [lang.Guess] finds it, or "". The default
+// is [lang.Find].
 func (v *View) Highlighter(fn func(lang string) syntax.Highlighter) *View {
 	v.lang = fn
 	for _, b := range v.blocks {

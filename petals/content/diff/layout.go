@@ -33,17 +33,15 @@ const (
 // It keeps what it worked out about the files, to draw the next frame faster. It doesn't
 // change the view otherwise. The handlers it makes do, when they run.
 func (v *View) Layout(ctx bloom.Context) bloom.Child {
-	st, sc := v.styles.Ref(ctx), ctx.Theme()
-	if d := &v.drawn; d.sc != sc || d.st != st {
-		d.st, d.sc = st, sc
-		clear(d.marks.made)
-	}
+	st := v.restyled(ctx)
 	frame := st.Frame
 	if drawfocus.Shown(ctx, v.Focused(), v.focus) {
 		frame = st.FrameFocused
 	}
-	wide := v.mode == Split || v.mode == Auto && ctx.Width() >= v.splitFrom
-	var inner bloom.Child = bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return v.body(ctx, st, wide) })
+	wide := v.splits(ctx.Width())
+	var inner bloom.Child = bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		return v.body(ctx, st, wide, bloom.Size{W: ctx.Width(), H: ctx.Height()})
+	})
 	switch {
 	case len(v.files) > 0:
 	case v.empty != nil:
@@ -92,6 +90,22 @@ func (v *View) Layout(ctx bloom.Context) bloom.Child {
 	return node
 }
 
+// restyled returns the styles for ctx, and has the lines drawn in them.
+func (v *View) restyled(ctx bloom.Context) *Styles {
+	sc := ctx.Theme()
+	var st *Styles
+	if v.shared != nil {
+		st, _ = v.shared.On(sc)
+	} else {
+		st = v.styles.Ref(ctx)
+	}
+	if d := &v.drawn; d.sc != sc || d.st != st {
+		d.st, d.sc = st, sc
+		clear(d.marks.made)
+	}
+	return st
+}
+
 // head returns the title and the info.
 func (v *View) head(st *Styles) (title, info string) {
 	if v.noTitle {
@@ -138,41 +152,49 @@ func stat(st *Styles, added, removed int) string {
 	return strings.Join(parts, " ")
 }
 
-// body lays out the lines, and the headers over them.
-func (v *View) body(ctx bloom.Context, st *Styles, split bool) bloom.Child {
-	w, h := ctx.Width(), ctx.Height()
+// columns returns how wide each side is when the text has w columns, and how many more
+// columns go before the numbers on the left. each is how many numbers there are beside a
+// line, room how wide the text is, and wrapped what its lines are wrapped to, or 0.
+func (v *View) columns(w int, split bool) (side, odd, each, room, wrapped int) {
 	// Each side has the same width, so that both can be scrolled as far. If there's a column
 	// more, it goes before the numbers on the left.
-	side, odd := w, 0
+	side, each = w, 2
 	if split {
-		side, odd = max((w-1)/2, 0), (w-1)&1
+		side, odd, each = max((w-1)/2, 0), (w-1)&1, 1
 		if w == 0 {
 			odd = 0
 		}
-	}
-	each := 2 // how many numbers there are beside a line
-	if split {
-		each = 1
 	}
 	numbers := v.gutter(each)
 	if v.noNumbers || w > 0 && side-numbers-signWide < numbersFrom {
 		each = 0
 		numbers = v.gutter(each)
 	}
-	room := side - numbers - signWide - 1 // for the text
-	columns := 0
-	if v.wrap && w > 0 {
-		columns = max(room, 1) // a viewport keeps the last one for its caret
+	room = side - numbers - signWide
+	if v.carets(split) {
+		room-- // a viewport keeps the last one for its caret
 	}
+	if v.wrap && w > 0 {
+		wrapped = max(room, 1)
+	}
+	return side, odd, each, room, wrapped
+}
+
+// body lays out the lines, and the headers over them, in a size.
+func (v *View) body(ctx bloom.Context, st *Styles, split bool, in bloom.Size) bloom.Child {
+	w, h := in.W, in.H
+	side, odd, each, room, columns := v.columns(w, split)
 	t := v.table(split, columns, ctx.WidthMethod())
 	if size := (bloom.Size{W: w, H: h}); t.size != size || t.columns != room {
 		t.size, t.columns = size, room
 		// When the text of a viewport changes size, it scrolls to keep what's selected in sight. The
 		// other side wouldn't, so they start over.
 		for i := range t.cols {
-			was := t.cols[i].buf
-			t.cols[i].buf = v.buffer()
-			t.cols[i].buf.Restore(was.Snapshot())
+			if v.carets(split) {
+				was := t.cols[i].buf
+				t.cols[i].buf = v.buffer()
+				t.cols[i].buf.Restore(was.Snapshot())
+			}
 		}
 	}
 	top := v.row(t)
@@ -196,7 +218,8 @@ func (v *View) body(ctx bloom.Context, st *Styles, split bool) bloom.Child {
 		if it.kind == noteRow {
 			id += "/note"
 		}
-		layers = append(layers, bloom.Layer(v.across(it, st)).ID(id).
+		// A header would be selected after the lines, and not among them.
+		layers = append(layers, bloom.Layer(v.across(it, st)).ID(id).Unselectable().
 			Anchor(bloom.Start, bloom.Start).Offset(0, y).Size(w, 1).On(v.wheel(ctx)))
 	}
 	stuck := v.stuck(t, top)
@@ -219,7 +242,7 @@ func (v *View) partID(file, part int) string {
 }
 
 // sticks reports whether headers stay in sight above their lines.
-func (v *View) sticks(t *table) bool { return !v.noSticky && t.size.H >= stickyFrom }
+func (v *View) sticks(t *table) bool { return !v.noSticky && v.shared == nil && t.size.H >= stickyFrom }
 
 // stuck returns the headers that stay in sight while the first row is top.
 func (v *View) stuck(t *table, top int) (items []int) {
@@ -259,13 +282,16 @@ func (v *View) lines(t *table, top, h, side, each, odd int) bloom.ViewportNode {
 		LineEnd(func(line, width int) string { return v.lineEnd(t, line, side, width) }).
 		Folds(col.hide).
 		Insets(col.spaces, func(i int) bloom.Child { return v.space(t, side, i, top, h, wide+signWide) }).
-		OnScroll(func(p bloom.ViewportPos) tea.Cmd { return v.scroll(t.top(side, p), p.X) }).
-		Caret(&t.sel[side]).
-		SelectionText(func(from, to bloom.Pos) string { return t.textIn(side, from, to) }).
-		OnCaret(func(sel bloom.Range) tea.Cmd {
+		SelectionText(func(from, to bloom.Pos) string { return t.textIn(side, from, to) })
+	if v.shared == nil {
+		vp = vp.OnScroll(func(p bloom.ViewportPos) tea.Cmd { return v.scroll(t.top(side, p), p.X) })
+	}
+	if v.carets(t.split) {
+		vp = vp.Caret(&t.sel[side]).OnCaret(func(sel bloom.Range) tea.Cmd {
 			t.sel[1-side] = bloom.Range{}
 			return v.clicked(t.item(side, sel.Head.Line))
 		})
+	}
 	of := func(line int) (it *item, s *SideStyles, look lipgloss.Style) {
 		if it = t.item(side, line); it == nil || it.kind != codeRow {
 			return nil, nil, look
@@ -383,6 +409,9 @@ func (v *View) clicked(it *item) tea.Cmd {
 // wheel scrolls the lines for something that's drawn over them.
 func (v *View) wheel(ctx bloom.Context) on.Handler {
 	return on.Scroll(func(dx, dy int) tea.Cmd {
+		if v.shared != nil {
+			return on.Pass
+		}
 		step, t, x := ctx.WheelStep(), v.rows(), v.x
 		row := v.row(t)
 		cmd := v.scroll(row+dy*step, x+dx*step)

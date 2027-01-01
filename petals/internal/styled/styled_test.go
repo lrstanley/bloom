@@ -70,3 +70,28 @@ func TestAllocates(t *testing.T) {
 		return nil
 	}))
 }
+
+func TestShare(t *testing.T) {
+	t.Parallel()
+	made := 0
+	s := New(func(style.Scope) int { made++; return made })
+	shared := s.Share()
+	page, panel := style.Default().Scope, style.Default().On(style.Surface)
+	a, n := shared.On(page)
+	b, m := shared.On(panel)
+	if *a == *b || n == m {
+		t.Errorf("got %d (%d) and %d (%d) for two layers", *a, n, *b, m)
+	}
+	for range 3 {
+		if c, k := shared.On(page); c != a || k != n {
+			t.Error("the styles for the page were made again")
+		}
+		if c, k := shared.On(panel); c != b || k != m {
+			t.Error("the styles for the panel were made again")
+		}
+	}
+	s.Set(40)
+	if c, _ := shared.On(page); *c != *a {
+		t.Error("they changed along with those they were made of")
+	}
+}

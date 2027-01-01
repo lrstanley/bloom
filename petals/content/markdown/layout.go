@@ -425,16 +425,22 @@ func drawLead(st *Styles, l *lead, beside bool) bloom.Child {
 // painter returns what paints block i at width w.
 func (v *View) painter(i, w int) painter {
 	b := v.blocks[i]
-	p := painter{st: v.laid.st, b: b, w: w}
+	p := painter{st: v.laid.st, looks: v.looks, b: b, w: w}
 	if b.Kind == Code && !b.cache.read {
-		b.cache.tokens, b.cache.read = nil, true
+		b.cache.parts, b.cache.read = nil, true
 		if v.lang != nil {
-			if h := v.lang(b.Lang); h != nil {
-				b.cache.tokens = highlight(h, b.Text)
+			name := b.Lang
+			if name == "" {
+				name = b.cache.guess(b.Text)
+			}
+			if h := v.lang(name); h != nil {
+				b.cache.parts = highlight(h, name, b.Text, b.cache.was)
 			}
 		}
 	}
-	p.tokens = b.cache.tokens
+	if b.cache.parts != nil {
+		p.tokens = b.cache.parts.tokens
+	}
 	return p
 }
 

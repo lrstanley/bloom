@@ -16,7 +16,7 @@
 │                                │
 │ ┆ \x1b[2;3msh\x1b[m                      \x1b[2mcopy\x1b[m │
 │ ┆ go get                       │
-│ ┆ example.com/bloom@latest \x1b[2m#\x1b[m   │
+│ ┆ example.com/bloom@latest \x1b[2m# \x1b[m  │
 │ ┆ \x1b[2mthe newest\x1b[m                   │
 │                                │
 │ ▎ \x1b[2;3mA quote goes on over more\x1b[m    │

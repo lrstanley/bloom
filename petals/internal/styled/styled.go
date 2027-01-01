@@ -24,6 +24,7 @@ type Styles[S any] struct {
 	fixed  bool             // s is what Set was given, before finish
 	ok     bool             // s is the petal's own styles, made for sc and motion
 	motion anim.MotionLevel // the motion level s was made for, which transitions follow
+	shared *Shared[S]       // what Share returned, until something changes
 }
 
 // New returns a Styles that uses the petal's own styles, made by own and
@@ -38,19 +39,21 @@ func New[S any](own func(style.Scope) S) Styles[S] { return Styles[S]{own: own} 
 func (s Styles[S]) Finish(fn func(S, style.Scope) S) Styles[S] { s.finish = fn; return s }
 
 // Set draws the petal in s, whatever the theme.
-func (s *Styles[S]) Set(st S) { s.s, s.fixed, s.ok, s.custom = st, true, false, nil }
+func (s *Styles[S]) Set(st S) { s.s, s.fixed, s.ok, s.custom, s.shared = st, true, false, nil, nil }
 
 // Func draws the petal in the styles fn returns. fn is called each time the
 // petal is drawn, because its result can depend on more than the theme.
-func (s *Styles[S]) Func(fn func(style.Scope) S) { s.custom, s.fixed, s.ok = fn, false, false }
+func (s *Styles[S]) Func(fn func(style.Scope) S) {
+	s.custom, s.fixed, s.ok, s.shared = fn, false, false, nil
+}
 
 // Reset drops any styles the program set, and makes the petal's own styles
 // again. Call it when an option they are made from changes.
-func (s *Styles[S]) Reset() { s.custom, s.fixed, s.ok = nil, false, false }
+func (s *Styles[S]) Reset() { s.custom, s.fixed, s.ok, s.shared = nil, false, false, nil }
 
 // Refresh makes the petal's own styles again, but keeps any styles the
 // program set. Call it when an option that [Styles.Finish] reads changes.
-func (s *Styles[S]) Refresh() { s.ok = false }
+func (s *Styles[S]) Refresh() { s.ok, s.shared = false, nil }
 
 // In returns the styles for drawing in ctx.
 func (s *Styles[S]) In(ctx bloom.Context) S { return s.On(ctx.Theme()) }

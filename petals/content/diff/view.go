@@ -8,7 +8,6 @@ import (
 	"hash/maphash"
 	"slices"
 	"strconv"
-	"strings"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
@@ -28,7 +27,9 @@ type View struct {
 	digits int // of the highest line number
 	keys   key.Keys[KeyMap]
 	lookup key.Lookup
-	styles styled.Styles[Styles]
+	styles *styled.Styles[Styles]
+	shared *styled.Shared[Styles] // in place of styles, for the view of a [Flow]
+	hits   hits                   // what a [Flow] marks
 	extra  []key.Handler
 
 	// What's shown.
@@ -145,7 +146,7 @@ func New(files ...File) *View {
 		keys: key.NewKeys(DefaultKeyMap()), splitFrom: splitFrom, tab: 4, onCopy: tea.SetClipboard, focused: true,
 		foldedFiles: map[string]struct{}{}, foldedHunks: map[uint64]struct{}{}, open: map[gap]struct{}{},
 	}
-	v.styles = styled.New(func(sc style.Scope) Styles { return StylesFor(sc, v.look) }).Finish(func(s Styles, sc style.Scope) Styles {
+	styles := styled.New(func(sc style.Scope) Styles { return StylesFor(sc, v.look) }).Finish(func(s Styles, sc style.Scope) Styles {
 		v.drawn.sc = style.Scope{} // the styles were made again
 		if v.boxed {
 			s.Frame, s.FrameFocused = sc.Frame(style.Neutral, style.Idle), sc.Frame(style.Neutral, style.Focus)
@@ -153,6 +154,7 @@ func New(files ...File) *View {
 		}
 		return s
 	})
+	v.styles = &styles
 	return v.SetID(bloom.NewID("diff")).SetFiles(files...)
 }
 
@@ -283,7 +285,7 @@ func (v *View) file(i int) *file {
 
 func newFile(of File) file {
 	f := file{
-		File: of, crlf: len(of.Hunks) > 0,
+		File: of, crlf: of.crlf(),
 		details: make([]*detail, len(of.Hunks)), keys: make([]uint64, len(of.Hunks)), sizes: make([]size, len(of.Hunks)),
 	}
 	same := make(map[uint64]uint64, len(of.Hunks)) // how many hunks have the same lines
@@ -294,7 +296,6 @@ func newFile(of File) file {
 		maphash.WriteComparable(&hash, of.Name())
 		for _, l := range of.Hunks[i].Lines {
 			maphash.WriteComparable(&hash, l)
-			f.crlf = f.crlf && (l.NoNewline || strings.HasSuffix(l.Text, "\r"))
 		}
 		k := hash.Sum64()
 		f.keys[i] = k + same[k]

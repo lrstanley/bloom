@@ -5,6 +5,7 @@
 package diff
 
 import (
+	"regexp"
 	"slices"
 
 	"bloomfx.dev/bloom"
@@ -24,6 +25,44 @@ type look struct {
 	kind syntax.Kind
 	op   Op
 	word bool // it's part of a word that differs
+	hit  hit
+}
+
+// hit is whether a character is in a match of a search.
+type hit uint8
+
+const (
+	noHit hit = iota
+	aHit
+	currentHit
+)
+
+// hits is what a search looks for, and its current match.
+type hits struct {
+	re *regexp.Regexp
+	at match
+}
+
+// match is where a match starts: in a line of a hunk of a file. ok is set if there is one.
+type match struct {
+	file, hunk, line, start int
+	ok                      bool
+}
+
+// mark has the matches in a line drawn as such, in front of everything else.
+func (h *hits) mark(looks []look, text string, file, hunk, line int) {
+	if h.re == nil {
+		return
+	}
+	for _, m := range h.re.FindAllStringIndex(text, -1) {
+		k := look{hit: aHit}
+		if h.at == (match{file, hunk, line, m[0], true}) {
+			k.hit = currentHit
+		}
+		for j := m[0]; j < min(m[1], len(looks)); j++ {
+			looks[j] = k
+		}
+	}
 }
 
 // marker makes the marks of the lines in sight.
@@ -74,6 +113,13 @@ func (v *View) line(t *table, it *item, side int) lipgloss.Style {
 
 // style returns the style of k.
 func (d *drawn) style(k look) lipgloss.Style {
+	switch k.hit {
+	case aHit:
+		return d.st.Match
+	case currentHit:
+		return d.st.MatchCurrent
+	case noHit:
+	}
 	if st, ok := d.marks.made[k]; ok {
 		return st
 	}
@@ -136,6 +182,7 @@ func (v *View) marks(t *table, line, side int, text string) []bloom.Mark {
 			}
 		}
 	}
+	v.hits.mark(m.looks, text, it.file, it.hunk(), it.cells[side].line)
 	for j := 0; j < n; {
 		k, from := m.looks[j], j
 		for j < n && m.looks[j] == k {

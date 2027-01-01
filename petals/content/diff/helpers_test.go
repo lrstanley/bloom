@@ -193,6 +193,9 @@ func (p *page) take(msg tea.Msg) {
 		}
 		return
 	}
+	if fmt.Sprintf("%T", msg) == "bloom.selScrollMsg" {
+		return // a drag at an edge sends one after the other until the button comes up
+	}
 	if !strings.HasPrefix(fmt.Sprintf("%T", msg), "bloom.") { // the root's own
 		p.got = append(p.got, msg)
 	}

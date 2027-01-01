@@ -235,7 +235,9 @@ func (t *table) look(p place) int {
 		case p.kind == codeRow:
 			ok = ok || it.main().line < p.line
 			for _, c := range it.cells {
-				ok = ok || c.number != 0 && c.line == p.line
+				if c.number != 0 && c.line == p.line {
+					return i
+				}
 			}
 		}
 		if ok {

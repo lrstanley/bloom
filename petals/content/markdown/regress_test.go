@@ -191,8 +191,15 @@ func TestTableHeights(t *testing.T) {
 // A match in code is found on the line that it's drawn on.
 func TestMatchRow(t *testing.T) {
 	t.Parallel()
+	for _, before := range []string{"short", "", "\n\n"} {
+		testMatchRow(t, before)
+	}
+}
+
+func testMatchRow(t *testing.T, before string) {
+	t.Helper()
 	for _, lang := range []string{"", "go"} {
-		v := New("```" + lang + "\n\n" + strings.Repeat("a\tlong line that wraps around at the end\n", 9) + "short\nlong before the\tneedle is here\n```")
+		v := New("```" + lang + "\n\n" + strings.Repeat("a\tlong line that wraps around at the end\n", 9) + before + "\nlong before the\tneedle is here\n```")
 		for _, w := range []int{9, 20, 40, 90} {
 			bloom.Render(w, 9, v)
 			if err := v.Find(code.Query{Text: "needle"}); err != nil {

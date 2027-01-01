@@ -90,7 +90,12 @@ type holder struct {
 // parse returns the blocks of src.
 func parse(src string) []*block {
 	src = strings.ReplaceAll(src, "\r\n", "\n")
-	p := parser{src: []byte(src[frontMatter(src):]), slugs: slugs{}}
+	return parseBody(src[frontMatter(src):])
+}
+
+// parseBody is parse for a text whose lines end in "\n", without data at its start.
+func parseBody(src string) []*block {
+	p := parser{src: []byte(src), slugs: slugs{}}
 	p.children(dialect.Parse(text.NewReader(p.src)))
 	for _, b := range p.blocks {
 		b.hash()

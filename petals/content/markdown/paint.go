@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/table"
+	"bloomfx.dev/petals/content/code/lang"
 	"bloomfx.dev/petals/content/code/syntax"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -27,9 +28,18 @@ import (
 // cache is what was worked out about a block. Another version of the document that has the
 // same block keeps it.
 type cache struct {
-	// tokens are the parts of the code, by line.
-	tokens [][]syntax.Token
-	read   bool
+	// parts is what's highlighted in the code, or nil for nothing. was is that of the last
+	// version of the block, while it's being written.
+	parts, was *highlighted
+	read       bool
+	// guessed is what language the code seems to be in, as of when it had guessedAt bytes.
+	guessed   string
+	guessedAt int
+	// written is the code while it's being written, to count its lines, or nil.
+	written *written
+	// buf is the code as it's drawn, made for code.
+	buf  *bloom.Buffer
+	code codeKey
 
 	at                 paintKey
 	drawn              bloom.Child
@@ -51,9 +61,10 @@ type paintKey struct {
 
 // painter paints a block.
 type painter struct {
-	st *Styles
-	b  *block
-	w  int
+	st    *Styles
+	looks int // which styles
+	b     *block
+	w     int
 	// probing makes each link go to its index, as in "#1", and the matches to "#m". So what
 	// is where shows once the block is laid out.
 	probing        bool
@@ -329,7 +340,7 @@ func (p *painter) height() int {
 		return 1
 	case Code:
 		w, above, below := p.codeRoom()
-		return above + max(bloom.Measure(w, 0, bloom.Text(untab(p.b.Text))).H, 1) + below
+		return above + codeHeight(p.b.cache.counted(p.b.Text), w) + below
 	case Table:
 		if p.stacks() {
 			return bloom.Measure(p.w, 0, bloom.Text(p.cards())).H
@@ -367,14 +378,14 @@ func (p *painter) codeRow(m match) int {
 	from := strings.LastIndexByte(text[:m.from], '\n') + 1
 	w, row, _ := p.codeRoom()
 	if from > 0 {
-		row += max(bloom.Measure(w, 0, bloom.Text(untab(text[:from-1]))).H, 1)
+		row += codeHeight(codeBuffer(text[:from-1]), w)
 	}
 	line, _, _ := strings.Cut(text[from:], "\n")
 	one := painter{
 		st: p.st, b: &block{Text: line}, probing: true,
 		marks: []mark{{from: m.from - from, to: min(m.to-from, len(line))}},
 	}
-	return row + rowOf(canvas.Parse(bloom.Render(w, 0, bloom.Text(one.lines())), ansi.GraphemeWidth), probeMatch)
+	return row + rowOf(canvas.Parse(bloom.Render(w, 0, bloom.Viewport(codeBuffer(one.lines(0))).Wrap(bloom.WrapWords)), ansi.GraphemeWidth), probeMatch)
 }
 
 const (
@@ -384,28 +395,38 @@ const (
 	codeMin = 16
 )
 
-// untab returns s with spaces for its tabs.
-func untab(s string) string {
-	if !strings.Contains(s, "\t") {
-		return s
+// codeBuffer returns a buffer with code.
+func codeBuffer(text string) *bloom.Buffer {
+	buf := &bloom.Buffer{}
+	buf.SetTabWidth(tabWidth)
+	buf.SetContent(text + "\n") // which only ends the last line, also if that's empty
+	return buf
+}
+
+// written is a buffer with a text that's added to.
+type written struct {
+	buf  *bloom.Buffer
+	text string
+}
+
+// counted returns a buffer with text, which is the code of a block. While that's being
+// written, only what was added to it is read.
+func (c *cache) counted(text string) *bloom.Buffer {
+	w := c.written
+	if w == nil || !strings.HasPrefix(text, w.text) {
+		return codeBuffer(text)
 	}
-	var out strings.Builder
-	for i, line := range strings.Split(s, "\n") {
-		if i > 0 {
-			out.WriteByte('\n')
-		}
-		col := 0
-		for j, part := range strings.Split(line, "\t") {
-			if j > 0 {
-				n := tabWidth - col%tabWidth
-				out.WriteString(strings.Repeat(" ", n))
-				col += n
-			}
-			out.WriteString(part)
-			col += ansi.StringWidth(part)
-		}
+	w.buf.Insert(w.buf.End(), text[len(w.text):])
+	w.text = text
+	return w.buf
+}
+
+// codeHeight returns how many lines the code in buf takes in w columns.
+func codeHeight(buf *bloom.Buffer, w int) (n int) {
+	for i := range buf.Len() {
+		n += buf.RowsOf(i, w, bloom.WrapWords, ansi.GraphemeWidth)
 	}
-	return out.String()
+	return max(n, 1)
 }
 
 func (p *painter) copyWidth() int {
@@ -416,7 +437,12 @@ func (p *painter) copyWidth() int {
 // line. Without a language, the button is beside the code.
 func (p *painter) code() bloom.Child {
 	st := p.st
-	text := bloom.Text(p.lines())
+	// A viewport copies the code as it is, with its tabs, and not as it's drawn.
+	text := bloom.Viewport(p.coded()).Wrap(bloom.WrapWords)
+	if len(p.marks) > 0 && !p.probing {
+		marks := p.lineMarks()
+		text = text.Marks(func(line int, _ string) []bloom.Mark { return marks[line] })
+	}
 	if p.w < codeMin {
 		return text
 	}
@@ -430,44 +456,105 @@ func (p *painter) code() bloom.Child {
 		}
 		button = press
 	}
-	button = bloom.Fixed(p.copyWidth(), bloom.Column(bloom.Fixed(1, bloom.Row(bloom.Fill(nil), bloom.Auto(button)))))
+	button = bloom.Row(bloom.Fill(nil), bloom.Auto(button))
 	label := st.CodeLabel
 	if p.chosen {
 		label = st.CodeCurrent
 	}
 	if p.b.Lang == "" {
-		return bloom.Box(st.CodeBlock, bloom.Row(bloom.Fill(text), button).Gap(1))
+		return bloom.Box(st.CodeBlock, bloom.Row(bloom.Fill(text), bloom.Fixed(p.copyWidth(), bloom.Column(bloom.Fixed(1, button))).Unselectable()).Gap(1))
 	}
 	return bloom.Box(st.CodeBlock, bloom.Column(
-		bloom.Fixed(1, bloom.Row(bloom.Auto(bloom.Text(clean(p.b.Lang)).Style(label).Truncate()), bloom.Fill(nil), button).Gap(1)),
-		text,
+		bloom.Fixed(1, bloom.Row(
+			bloom.Auto(bloom.Text(clean(p.b.Lang)).Style(label).Truncate()), bloom.Fill(nil), bloom.Fixed(p.copyWidth(), button),
+		).Gap(1)).Unselectable(),
+		bloom.Auto(text),
 	))
 }
 
-// lines returns the code with its colors.
-func (p *painter) lines() string {
+// coded returns the code with its colors. The buffer of the last version of the block is kept,
+// with only what was added to it changed.
+func (p *painter) coded() *bloom.Buffer {
+	c := p.b.cache
+	if p.probing {
+		return codeBuffer(p.lines(0)) // with the matches in it
+	}
+	bare := *p
+	bare.marks = nil // the viewport draws them
+	key := codeKey{text: p.b.Text, looks: p.looks}
+	if c.parts != nil {
+		key.lang = c.parts.lang
+	}
+	switch was := c.code; {
+	case c.buf == nil || was.looks != key.looks || was.lang != key.lang || !strings.HasPrefix(key.text, was.text):
+		c.buf = codeBuffer(bare.lines(0))
+	case was.text != key.text:
+		// The last line can have got longer, and the one before it look different.
+		from := max(c.buf.Len()-2, 0)
+		c.buf.Replace(bloom.Pos{Line: from}, c.buf.End(), bare.lines(from))
+	}
+	c.code = key
+	return c.buf
+}
+
+// lineMarks returns the marks of the code for each of its lines.
+func (p *painter) lineMarks() map[int][]bloom.Mark {
+	out := make(map[int][]bloom.Mark, len(p.marks))
+	text, line, start, read := p.b.Text, 0, 0, 0 // up to where it looked for lines
+	for i := range p.marks {
+		m := &p.marks[i]
+		for from := m.from; from < m.to; {
+			if n := strings.LastIndexByte(text[read:from], '\n'); n >= 0 {
+				line += strings.Count(text[read:from], "\n")
+				start = read + n + 1
+			}
+			read = from
+			to := m.to
+			if n := strings.IndexByte(text[from:to], '\n'); n >= 0 {
+				to = from + n
+			}
+			out[line] = append(out[line], bloom.Mark{Start: from - start, End: to - start, Style: m.look})
+			from = to + 1
+		}
+	}
+	return out
+}
+
+// codeKey is what the buffer of a block of code is made from.
+type codeKey struct {
+	text, lang string
+	looks      int
+}
+
+// lines returns the code with its colors, from line first on.
+func (p *painter) lines(first int) string {
 	var out strings.Builder
 	base := p.st.Text
 	at := 0
-	for i, line := range strings.Split(p.b.Text, "\n") {
-		if i > 0 {
+	i := -1
+	for line := range strings.SplitSeq(p.b.Text, "\n") {
+		i++
+		if i < first {
+			at += len(line) + 1
+			continue
+		}
+		if i > first {
 			out.WriteByte('\n')
 		}
-		col, from := 0, 0
+		from := 0
 		add := func(to int, look lipgloss.Style) {
 			for from < to {
+				// A style would turn the tabs into spaces.
 				n := strings.IndexByte(line[from:to], '\t')
 				if n == 0 {
-					w := tabWidth - col%tabWidth
-					out.WriteString(strings.Repeat(" ", w))
-					col, from = col+w, from+1
+					out.WriteByte('\t')
+					from++
 					continue
 				}
 				if n < 0 {
 					n = to - from
 				}
 				p.piece(&out, line[from:from+n], at+from, look, "")
-				col += ansi.StringWidth(line[from : from+n])
 				from += n
 			}
 		}
@@ -486,16 +573,51 @@ func (p *painter) lines() string {
 	return out.String()
 }
 
-// highlight finds the parts of code, all at once.
-func highlight(h syntax.Highlighter, code string) (out [][]syntax.Token) {
+// guess returns the language that code seems to be in, or "". While more of it is being
+// written, that's looked at again only now and then.
+func (c *cache) guess(code string) string {
+	if c.guessedAt == 0 || len(code) < c.guessedAt || len(code) >= c.guessedAt+c.guessedAt/4 {
+		c.guessed, c.guessedAt = "", max(len(code), 1)
+		if l := lang.Guess(code); l != lang.Text {
+			c.guessed = l.Name
+		}
+	}
+	return c.guessed
+}
+
+// highlighted is what was found in a block of code, and the state after each line.
+type highlighted struct {
+	lang   string
+	text   string
+	tokens [][]syntax.Token
+	states []syntax.State
+}
+
+// highlight finds the parts of code in the language called name. was is what was found in the
+// last version of it, or nil. The lines that are the same in both aren't read again.
+func highlight(h syntax.Highlighter, name, code string, was *highlighted) *highlighted {
 	if whole, ok := h.(syntax.Whole); ok {
-		return whole(context.Background(), code)
+		return &highlighted{lang: name, text: code, tokens: whole(context.Background(), code)}
+	}
+	out := &highlighted{lang: name, text: code}
+	skip := 0
+	if was != nil && len(was.states) > 0 && was.lang == name && strings.HasPrefix(code, was.text) {
+		skip = len(was.states) - 1 // the last line can have got longer
+		out.tokens, out.states = was.tokens[:skip], was.states[:skip]
 	}
 	var state syntax.State
+	if skip > 0 {
+		state = out.states[skip-1]
+	}
+	i := -1
 	for line := range strings.SplitSeq(code, "\n") {
+		i++
+		if i < skip {
+			continue
+		}
 		var ts []syntax.Token
 		ts, state = h.Line(state, line, nil)
-		out = append(out, ts)
+		out.tokens, out.states = append(out.tokens, ts), append(out.states, state)
 	}
 	return out
 }
