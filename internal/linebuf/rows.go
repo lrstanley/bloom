@@ -14,9 +14,11 @@ import (
 
 // RowAt returns the line that row y shows, and the cells of the line that
 // the row takes, from a up to end. For the last row of a line, end is
-// [math.MaxInt]. The starts of wrapped rows are computed in scratch.
+// [math.MaxInt]. The starts of wrapped rows are computed in scratch. A row
+// of an inset gives the row of text above it, or the first one.
 func (r Index) RowAt(y int, scratch *[]int) (line, a, end int) {
-	line, sub := r.LineAt(y)
+	t, _ := r.text(y)
+	line, sub := r.lineAt(r.unfolded(t))
 	if r.Uniform() || r.RowsOf(line) == 1 {
 		return line, 0, math.MaxInt
 	}
@@ -31,13 +33,17 @@ func (r Index) RowAt(y int, scratch *[]int) (line, a, end int) {
 // PosAt returns the position in the text of the character drawn at cell of
 // row. A cell past the row's text gives the end of the row. On a row that
 // its line wraps after, that is where the next row starts. A row before the
-// first gives the start of the text, and one past the last gives its end.
+// first gives the start of the text, and one past the last gives its end. A
+// row of an inset gives the end of the line above it.
 func (r Index) PosAt(row, cell int, scratch *[]int) Pos {
 	switch {
 	case r.s.Len() == 0 || row < 0:
 		return Pos{}
 	case row >= r.Total():
 		return r.End()
+	}
+	if _, k := r.text(row); k >= 0 {
+		return r.insetEnd(k)
 	}
 	line, a, end := r.RowAt(row, scratch)
 	return r.s.Clamp(Pos{Line: line, Col: r.s.ByteAt(line, r.key.method, r.rowCell(a, end, cell))})
@@ -62,7 +68,7 @@ func (r Index) rowCell(a, end, cell int) int {
 // what PosAt does.
 func (r Index) After(row, cell int, scratch *[]int) Pos {
 	p := r.PosAt(row, cell, scratch)
-	if row < 0 || row >= r.Total() {
+	if _, k := r.text(row); k >= 0 || row < 0 || row >= r.Total() {
 		return p
 	}
 	line, a, end := r.RowAt(row, scratch)
@@ -83,6 +89,9 @@ func (r Index) After(row, cell int, scratch *[]int) Pos {
 // the row.
 func (r Index) CharAt(row, cell int, scratch *[]int) (Pos, bool) {
 	if r.s.Len() == 0 || cell < 0 || row < 0 || row >= r.Total() {
+		return Pos{}, false
+	}
+	if _, k := r.text(row); k >= 0 {
 		return Pos{}, false
 	}
 	line, a, end := r.RowAt(row, scratch)
@@ -156,7 +165,7 @@ func (r Index) RowEnd(row int, scratch *[]int) (p Pos, wraps bool) {
 // the place that row's line wraps after it. A caret at the end of such a row
 // is at that place.
 func (r Index) EndsRow(p Pos, row int, scratch *[]int) bool {
-	if row < 0 || row >= r.Total() {
+	if _, k := r.text(row); k >= 0 || row < 0 || row >= r.Total() {
 		return false
 	}
 	line, _, end := r.RowAt(row, scratch)
@@ -205,14 +214,19 @@ func (r Index) AtColumn(row, column int, scratch *[]int) (Pos, bool) {
 // BlockText returns the text of the cells from x0 to x1 of each row from y0
 // to y1, all inclusive, with one line for each row as laid out. The spaces
 // at the end of each row, and the empty rows at the end, are left out. The
-// rows up to y1 must be rows of r.
+// rows up to y1 must be rows of r. Those of insets are skipped.
 func (r Index) BlockText(x0, y0, x1, y1 int) string {
 	var b strings.Builder
 	var scratch []int
+	first := true
 	for y := max(y0, 0); y <= y1; y++ {
-		if y > y0 {
+		if _, k := r.text(y); k >= 0 {
+			continue
+		}
+		if !first {
 			b.WriteByte('\n')
 		}
+		first = false
 		line, a, end := r.RowAt(y, &scratch)
 		lo, hi := a+x0, min(a+x1, end-1)
 		b.WriteString(strings.TrimRight(r.s.CellText(line, r.key.method, lo, hi), " "))
@@ -231,13 +245,17 @@ type RowMemo struct {
 
 // RowCells returns the cells of row y, from its first cell to its end. The
 // result is kept in m for the next call, because reading the cells of a
-// selection asks for each cell of a row in turn.
+// selection asks for each cell of a row in turn. A row of an inset has none.
 func (r Index) RowCells(y int, m *RowMemo) string {
+	y, k := r.text(y)
+	if k >= 0 {
+		return ""
+	}
 	y = r.unfolded(y)
 	if m.s == r.s && m.rev == r.s.Rev() && m.key == r.key && m.y == y {
 		return m.cells
 	}
-	r.folds = nil // y is counted with them
+	r.folds, r.insets = nil, nil // y is counted with the lines that are folded
 	var scratch []int
 	line, a, b := r.RowAt(y, &scratch)
 	*m = RowMemo{s: r.s, rev: r.s.Rev(), key: r.key, y: y, cells: r.s.CutRow(line, r.key.method, a, b, nil)}
@@ -246,7 +264,10 @@ func (r Index) RowCells(y int, m *RowMemo) string {
 
 // RowSpan is a visible row: the cells from A up to B of line Line. Sub is
 // which of the line's rows it is, counted from 0.
-type RowSpan struct{ Line, Sub, A, B int }
+//
+// A row of an inset has a Line of -1. Inset is then its index plus one, and
+// Sub is which of its rows it is.
+type RowSpan struct{ Line, Sub, A, B, Inset int }
 
 // Covered returns which cells of row the text from from up to to covers, and
 // whether it covers any. row is one of the visible rows. The cells run from
@@ -274,7 +295,8 @@ func (r Index) Covered(row RowSpan, from, to Pos) (lo, hi int, ok bool) {
 }
 
 // InSight appends to out the rows visible in a viewport, and returns it. The
-// viewport is h rows tall, and its top row is row sub of line. A line that
+// viewport is h rows tall, and its top row is row sub of line, counted as
+// [Index.RowFor] does. A line that
 // is not wrapped gives its cells from column col on. A wrapped line gives
 // each of its rows. No row has more cells than the wrap width.
 func (r Index) InSight(line, sub, h, col int, out []RowSpan) []RowSpan {
@@ -282,10 +304,33 @@ func (r Index) InSight(line, sub, h, col int, out []RowSpan) []RowSpan {
 	// caller already has it.
 	m := Measure{s: r.s, method: r.key.method}
 	var scratch []int
-	for y := 0; y < h && line < r.s.Len(); line = r.after(line) {
+	// inset adds the rows from sub on of the insets after a line, and returns
+	// how many of the rows to skip are left.
+	y := 0
+	inset := func(after, sub int) int {
+		if r.insets == nil {
+			return sub
+		}
+		for k, to := r.runsOf(after); k < to; k++ {
+			run := &r.insets.runs[k]
+			for ; sub < run.rows && y < h; sub++ {
+				out = append(out, RowSpan{Line: -1, Inset: run.of + 1, Sub: sub})
+				y++
+			}
+			sub = max(sub-run.rows, 0)
+		}
+		return sub
+	}
+	if line == 0 {
+		sub = inset(-1, sub)
+	}
+	for ; y < h && line < r.s.Len(); line = r.after(line) {
 		if r.Uniform() || r.RowsOf(line) == 1 {
-			out = append(out, RowSpan{Line: line, A: col, B: col + r.key.width})
-			y++
+			if sub == 0 {
+				out = append(out, RowSpan{Line: line, A: col, B: col + r.key.width})
+				y++
+			}
+			inset(line, max(sub-1, 0))
 			sub = 0
 			continue
 		}
@@ -299,6 +344,7 @@ func (r Index) InSight(line, sub, h, col int, out []RowSpan) []RowSpan {
 			out = append(out, RowSpan{Line: line, Sub: k, A: starts[k], B: min(rowEnd, starts[k]+r.key.width)})
 			y++
 		}
+		inset(line, max(sub-len(starts), 0))
 		sub = 0
 	}
 	return out

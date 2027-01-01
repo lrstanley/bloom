@@ -146,9 +146,9 @@ func (x Index) hide(n int, at func(i int) Fold, key rowKey) *Folds {
 	return f
 }
 
-// RowsBefore returns how many rows the lines before line i take. For one that's folded,
-// it's the last row of the line that stands for it.
-func (x Index) RowsBefore(i int) int {
+// textBefore returns how many rows of text the lines before line i take. For one that's
+// folded, it's the last row of the line that stands for it.
+func (x Index) textBefore(i int) int {
 	if x.folds == nil {
 		return x.rowsBefore(i)
 	}
@@ -162,11 +162,7 @@ func (x Index) RowsBefore(i int) int {
 	return x.rowsBefore(i) - x.folds.runs[n].before
 }
 
-// LineAt returns the line that row is in, and which of the line's rows it is, counted
-// from 0. row is counted over all of the lines that aren't folded.
-func (x Index) LineAt(row int) (line, sub int) { return x.lineAt(x.unfolded(row)) }
-
-// unfolded returns which row it is, counted with those that are folded.
+// unfolded returns which row a row of text is, counted with those that are folded.
 func (x Index) unfolded(row int) int {
 	if x.folds == nil {
 		return row

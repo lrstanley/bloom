@@ -532,6 +532,23 @@ func (b *Buffer) Column(p Pos) int {
 	return b.s.CellOf(p.Line, ansi.GraphemeWidth, p.Col)
 }
 
+// RowsOf returns how many rows a line takes in a [Viewport] that wraps it to columns, which
+// is [ViewportView.Width]. method is how characters are measured, as [Context.WidthMethod]
+// returns it. Use it to keep other lines beside those that wrap, as a diff does.
+//
+// The rows of all lines are counted the first time, and kept for the viewport to use. It
+// returns 0 for a line that isn't in the buffer.
+func (b *Buffer) RowsOf(line, columns int, wrap WrapMode, method ansi.Method) int {
+	if line < 0 || line >= b.s.Len() {
+		return 0
+	}
+	return b.s.Index(method, linebuf.Mode(wrap), columns).RowsOf(line)
+}
+
+// Widest returns how many columns the widest line takes when it isn't wrapped, as
+// [ViewportView.Widest] does. method is how characters are measured.
+func (b *Buffer) Widest(method ansi.Method) int { return b.s.Measure(method).Widest }
+
 // AtColumn returns the position of the character that is drawn at a column of line (see
 // [Buffer.Column]), or the end of the line for a column past it. line is clamped first.
 func (b *Buffer) AtColumn(line, column int) Pos {

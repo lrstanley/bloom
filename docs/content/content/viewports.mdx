@@ -277,6 +277,30 @@ if v, ok := m.ui.Frame().Viewport("file"); ok {
 }
 ```
 
+## Put rows between lines
+
+`Insets` puts rows between two lines that aren't in the buffer, such as an error below the line it's about, or a header
+above a group of them. Each `Inset` names the line it goes after and how many rows it has, and a function returns what
+each shows:
+
+```go
+bloom.Viewport(m.file).ID("file").At(m.pos).
+	Insets([]bloom.Inset{{After: 11, Rows: 1}}, func(i int) bloom.Child {
+		return bloom.Text("└ undefined: conn").Style(failed)
+	})
+```
+
+What's shown is a node like any other, so it can have buttons, take the focus, and be animated. It's as wide as the
+viewport with its gutters, and stays in place when the lines are scrolled sideways. The function runs only for the
+insets in sight. An `After` of `-1` is above the first line.
+
+Scrolling and the scrollbar count the rows of insets, but a caret steps over them, and they aren't selected, copied, or
+searched. One after a line that's folded away isn't shown. As with folds, they don't move when the text is edited, and
+`WithInsets` gives the view with ones that were just changed.
+
+To keep two viewports level while their lines wrap, as a side-by-side diff does, ask each buffer how many rows a line
+takes with `RowsOf`, and put an inset after the one that takes fewer.
+
 ## Search and highlight
 
 `Marks(fn)` draws parts of lines in styles of their own. It's given only the lines in sight, as text without styles,

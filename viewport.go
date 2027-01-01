@@ -37,6 +37,8 @@ type ViewportNode struct {
 	follow    bool
 	gutters   []gutter
 	folds     []Fold
+	insets    []Inset
+	inset     func(i int) Child // what inset i shows
 	marks     func(line int, text string) []Mark
 	lineStyle func(line int) lipgloss.Style
 	lineEnd   func(line, width int) string
@@ -80,7 +82,9 @@ type ViewportPos struct {
 	// Line is the line at the top. A line past the last one, as in
 	// [ViewportEnd], shows the last lines.
 	Line int
-	// Row is how many rows of Line are above the top, when it wraps.
+	// Row is how many rows of Line are above the top, when it wraps. The rows
+	// of [ViewportNode.Insets] after a line are counted as its own, after
+	// those of its text. Those above the first line are its first rows.
 	Row int
 	// X is how many columns the lines are scrolled sideways, when they do
 	// not wrap.
@@ -221,6 +225,36 @@ type Fold struct{ From, To int }
 // usually opens the fold if it moves the caret into one, for example to a match of a
 // search. The buffer's changes don't move folds. Use [Change.Map] for that.
 func (n ViewportNode) Folds(folds []Fold) ViewportNode { n.folds = folds; return n }
+
+// Inset is rows of a [Viewport] that show something other than the buffer's lines, between
+// two of them. See [ViewportNode.Insets].
+type Inset struct {
+	// After is the line that the inset is below. One with -1 is above the first line.
+	After int
+	// Rows is how tall it is. One without any isn't shown.
+	Rows int
+}
+
+// Insets puts rows between the lines that aren't in the buffer, for example a message below
+// the line it's about. show returns what inset i of insets shows. Insets after the same line
+// go in the order given.
+//
+// What's shown is a node like any other, as wide as the viewport with its gutters, so it can
+// take the mouse and the focus, and be animated. It stays where it is when the lines are
+// scrolled sideways. show runs only for the insets in sight.
+//
+// The viewport scrolls through insets row by row, but a caret steps over them, and they
+// aren't searched, selected, or copied. A press on one doesn't move the caret. An inset
+// after a line that a fold hides isn't shown, and neither is one in a viewport of an empty
+// buffer. The buffer's changes don't move insets. Use [Change.Map] for that.
+//
+// Rows has to be known before the inset is laid out, since the scrollbar counts those out of
+// sight too. To wrap a text in one, work out its height for the width it gets. What's taller
+// is cut off.
+func (n ViewportNode) Insets(insets []Inset, show func(i int) Child) ViewportNode {
+	n.insets, n.inset = insets, show
+	return n
+}
 
 // Mark is part of a line drawn in a style of its own, for example a match of
 // a search. The function given to [ViewportNode.Marks] returns the marks of
@@ -506,6 +540,7 @@ type ViewportView struct {
 	method ansi.Method
 	wrap   WrapMode
 	folds  *linebuf.Folds
+	insets *linebuf.Insets
 	follow bool
 	gutter int  // how many columns the gutters took
 	caret  bool // a column past Width is kept for the caret
@@ -521,17 +556,20 @@ type ViewportView struct {
 // index returns the index of the rows that the buffer's lines take at the
 // view's width.
 func (v ViewportView) index() linebuf.Index {
-	return v.buf.s.Index(v.method, linebuf.Mode(v.wrap), v.Width).FoldAs(v.folds)
+	return v.buf.s.Index(v.method, linebuf.Mode(v.wrap), v.Width).FoldAs(v.folds).InsetAs(v.insets)
 }
 
-// foldedIndex returns the index of the rows that the lines of buf take, without those that
-// are folded.
-func foldedIndex(buf *Buffer, method ansi.Method, wrap WrapMode, width int, folds []Fold) linebuf.Index {
+// indexOf returns the index of the rows that the lines of buf take, without those that are
+// folded, and with insets.
+func indexOf(buf *Buffer, method ansi.Method, wrap WrapMode, width int, folds []Fold, insets []Inset) linebuf.Index {
 	x := buf.s.Index(method, linebuf.Mode(wrap), width)
-	if len(folds) == 0 {
-		return x
+	if len(folds) > 0 {
+		x = x.Fold(len(folds), func(i int) linebuf.Fold { return linebuf.Fold(folds[i]) })
 	}
-	return x.Fold(len(folds), func(i int) linebuf.Fold { return linebuf.Fold(folds[i]) })
+	if len(insets) > 0 {
+		x = x.Inset(insets)
+	}
+	return x
 }
 
 // WithFolds returns the view as it would be with other folds (see [ViewportNode.Folds]).
@@ -540,8 +578,27 @@ func (v ViewportView) WithFolds(folds []Fold) ViewportView {
 	if v.buf == nil || v.buf.Len() == 0 {
 		return v
 	}
-	x := foldedIndex(v.buf, v.method, v.wrap, v.Width, folds)
-	v.folds, v.TotalRows = x.Folds(), x.Total()
+	return v.with(indexOf(v.buf, v.method, v.wrap, v.Width, folds, nil).InsetAs(v.insets))
+}
+
+// WithInsets returns the view as it would be with other insets (see
+// [ViewportNode.Insets]), as [ViewportView.WithFolds] does with folds.
+func (v ViewportView) WithInsets(insets []Inset) ViewportView {
+	if v.buf == nil || v.buf.Len() == 0 {
+		return v
+	}
+	x := v.buf.s.Index(v.method, linebuf.Mode(v.wrap), v.Width).FoldAs(v.folds)
+	return v.with(x.Inset(insets))
+}
+
+// onInset reports whether row y in sight is one of an inset.
+func (v ViewportView) onInset(y int) bool {
+	return v.insets != nil && v.buf != nil && v.index().OnInset(v.Row+y)
+}
+
+// with returns the view as it would be with the rows of x.
+func (v ViewportView) with(x linebuf.Index) ViewportView {
+	v.folds, v.insets, v.TotalRows = x.Folds(), x.Insets(), x.Total()
 	v.Row = v.top(x)
 	v.First, _ = x.LineAt(v.Row)
 	return v
@@ -654,7 +711,7 @@ func (v ViewportView) top(x linebuf.Index) int {
 	case p.Line >= v.buf.Len():
 		return bottom
 	case p.Line >= 0:
-		return min(x.RowsBefore(p.Line)+min(max(p.Row, 0), x.RowsOf(p.Line)-1), bottom)
+		return min(x.RowFor(p.Line, p.Row), bottom)
 	}
 	return 0
 }
@@ -764,13 +821,19 @@ func (v ViewportView) MoveRows(sel Range, n, column int) Range {
 	rs := v.index()
 	var scratch []int
 	row, _ := rs.CaretIn(linebuf.Pos(sel.Head), sel.EndOfRow, &scratch)
-	switch row += n; {
+	return moveTo(rs, sel, rs.Move(row, n), column, &scratch)
+}
+
+// moveTo returns sel with its Head moved to column of a row, or to an end of the text for a
+// row past it.
+func moveTo(rs linebuf.Index, sel Range, row, column int, scratch *[]int) Range {
+	switch {
 	case row < 0:
 		return sel.WithHead(Pos{})
 	case row >= rs.Total():
 		return sel.WithHead(Pos(rs.End()))
 	}
-	p, end := rs.AtColumn(row, column, &scratch)
+	p, end := rs.AtColumn(row, column, scratch)
 	sel = sel.WithHead(Pos(p))
 	sel.EndOfRow = end
 	return sel
@@ -786,13 +849,19 @@ func (v ViewportView) MoveRows(sel Range, n, column int) Range {
 // If it would not be, for example because it was out of sight before, the
 // position is scrolled to show it, as [ViewportView.Show] does.
 func (v ViewportView) ScrollRows(sel Range, n, column int) (Range, ViewportPos) {
-	sel = v.MoveRows(sel, n, column)
 	if v.buf == nil || v.buf.Len() == 0 {
-		return sel, v.Pos
+		return sel.WithHead(Pos{}), v.Pos
 	}
 	rs := v.index()
 	top := min(max(v.top(rs)+n, 0), max(rs.Total()-v.Rows, 0))
 	var scratch []int
+	row, _ := rs.CaretIn(linebuf.Pos(sel.Head), sel.EndOfRow, &scratch)
+	// A caret that would be in an inset goes past it, so that one taller than
+	// the viewport doesn't stop it.
+	if row += n; row >= 0 && row < rs.Total() {
+		row = rs.Skip(row, n < 0)
+	}
+	sel = moveTo(rs, sel, row, column, &scratch)
 	row, cell := rs.CaretIn(linebuf.Pos(sel.Head), sel.EndOfRow, &scratch)
 	return sel, v.show(rs, v.AtRow(top), top, row, cell)
 }
@@ -893,8 +962,9 @@ func (e *engine) measureViewport(n ViewportNode, avail Size) Size {
 	}
 	lines := n.buf.Len()
 	g := gutterWidth(n.gutters, lines) + caret
-	if len(n.folds) > 0 {
-		lines = foldedIndex(n.buf, e.method, WrapNone, 0, n.folds).Total()
+	between := len(n.folds) > 0 || len(n.insets) > 0
+	if between {
+		lines = indexOf(n.buf, e.method, WrapNone, 0, n.folds, n.insets).Total()
 	}
 	m := n.buf.s.Measure(e.method)
 	w := m.Widest
@@ -909,8 +979,8 @@ func (e *engine) measureViewport(n ViewportNode, avail Size) Size {
 	if n.wrap == WrapNone || m.Widest <= w {
 		return Size{W: w + g, H: lines}
 	}
-	if avail.H >= unbounded || len(n.folds) > 0 {
-		return Size{W: w + g, H: foldedIndex(n.buf, e.method, n.wrap, w, n.folds).Total()}
+	if avail.H >= unbounded || between {
+		return Size{W: w + g, H: indexOf(n.buf, e.method, n.wrap, w, n.folds, n.insets).Total()}
 	}
 	// It only matters whether the lines fill avail, so rows are counted only
 	// until they do.
@@ -932,6 +1002,38 @@ func (e *engine) layoutViewport(i int, n ViewportNode, r image.Rectangle) {
 	l.rows[1] = len(e.vpRows)
 	e.vps = append(e.vps, l)
 	e.boxes[i].vp = len(e.vps)
+	if l.view.insets != nil && n.inset != nil {
+		e.layoutInsets(i, n, r, l.rows)
+	}
+}
+
+// layoutInsets builds the insets in sight of viewport n, box i, as its children, and
+// arranges them. The viewport is laid out in r, and its rows are in the span rows of vpRows.
+func (e *engine) layoutInsets(i int, n ViewportNode, r image.Rectangle, rows [2]int) {
+	start, at := len(e.stack), len(e.ints)
+	for k := rows[0]; k < rows[1]; k++ {
+		row := e.vpRows[k]
+		if row.Inset == 0 || k > rows[0] && row.Sub > 0 {
+			continue // a line, or a row of the inset above
+		}
+		c := n.inset(row.Inset - 1)
+		if c == nil || absent(c) {
+			continue
+		}
+		// Its index is its slot, so that it's the same node wherever it's
+		// scrolled to.
+		e.stack = append(e.stack, e.build(c, i, row.Inset-1))
+		e.ints = append(e.ints, r.Min.Y+k-rows[0]-row.Sub, n.insets[row.Inset-1].Rows)
+	}
+	b := &e.boxes[i]
+	b.kidsOff, b.kidsLen = len(e.kids), len(e.stack)-start
+	e.kids = append(e.kids, e.stack[start:]...)
+	e.stack = e.stack[:start]
+	for j, k := range e.kidsOf(i) {
+		y, h := e.ints[at+2*j], e.ints[at+2*j+1]
+		e.arrange(k, image.Rect(r.Min.X, y, r.Max.X, y+h))
+	}
+	e.ints = e.ints[:at]
 }
 
 // lastView returns how viewport n, box i, was laid out in the last frame
@@ -966,8 +1068,9 @@ func (e *engine) viewportRows(l *vpLayout, n ViewportNode, lines int, prev *View
 		w = max(w-1, 0)
 	}
 	m := n.buf.s.Measure(e.method)
-	x := foldedIndex(n.buf, e.method, n.wrap, w, n.folds)
-	v.Lines, v.Width, v.Widest, v.TotalRows, v.folds = lines, w, m.Widest, x.Total(), x.Folds()
+	x := indexOf(n.buf, e.method, n.wrap, w, n.folds, n.insets)
+	v.Lines, v.Width, v.Widest, v.TotalRows = lines, w, m.Widest, x.Total()
+	v.folds, v.insets = x.Folds(), x.Insets()
 	switch {
 	case lines == 0:
 		l.past = h
@@ -986,7 +1089,7 @@ func (e *engine) viewportRows(l *vpLayout, n ViewportNode, lines int, prev *View
 		case p.Line >= lines:
 			row = bottom
 		case p.Line >= 0:
-			row = x.RowsBefore(p.Line) + min(max(p.Row, 0), x.RowsOf(p.Line)-1)
+			row = x.RowFor(p.Line, p.Row)
 		}
 		row = min(row, bottom)
 		line, sub = x.LineAt(row)
@@ -1098,9 +1201,21 @@ func (e *engine) viewportScroll(n ViewportNode, key nodeKey) on.Handler {
 	})
 }
 
-// paintViewport adds the ops that draw the rows in sight of viewport n, box
-// i, clipped to vis.
-func (r *renderer) paintViewport(i int, n ViewportNode, vis image.Rectangle) {
+// paintViewport adds the ops that draw viewport n, box i, inside entry parent,
+// clipped to vis: the lines, then what's selected, and the insets.
+func (r *renderer) paintViewport(i int, n ViewportNode, vis image.Rectangle, parent int) {
+	r.paintLines(i, n, vis)
+	if n.caret != nil {
+		r.paintCaret(i, n, vis, parent)
+	}
+	for _, k := range r.kidsOf(i) {
+		r.paint(k, vis, parent)
+	}
+}
+
+// paintLines adds the ops that draw the rows in sight of viewport n, box i,
+// clipped to vis.
+func (r *renderer) paintLines(i int, n ViewportNode, vis image.Rectangle) {
 	l := r.viewportOf(i)
 	if l == nil || !r.parse {
 		return
@@ -1116,6 +1231,13 @@ func (r *renderer) paintViewport(i int, n ViewportNode, vis image.Rectangle) {
 	lineSGR, marks, markLine := "", r.vpMarks[:0], -1
 	for k, row := range rows {
 		y := content.Min.Y + k
+		if row.Inset > 0 {
+			if n.style != "" {
+				area := image.Rect(r.boxes[i].rect.Min.X, y, content.Max.X, y+1)
+				r.blit(n.style+strings.Repeat(" ", area.Dx())+ansi.ResetStyle, area, vis)
+			}
+			continue
+		}
 		r.paintGutters(i, n, y, GutterRow{Line: row.Line, Continued: row.Sub > 0, Lines: buf.Len()}, vis)
 
 		if row.Line != markLine {

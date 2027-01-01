@@ -298,7 +298,7 @@ func (r *Root) pressLeft(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Poi
 	}
 	// The innermost node that drags or selects takes the drag. In a node
 	// that does both, the drag handler wins.
-	i := f.dragTarget(chain)
+	i := f.dragTarget(chain, p)
 	if i >= 0 && has(f.handlers[i], kindsOf(on.KindDrag)) {
 		cmds = r.settleHeld(cmds, nodeKey{}, p)
 		t := f.target(i)
@@ -467,10 +467,15 @@ func (f *Frame) from(chain []int, k nodeKey) []int {
 }
 
 // dragTarget returns the first entry of chain that is selectable or has a
-// drag handler, or -1.
-func (f *Frame) dragTarget(chain []int) int {
+// drag handler, or -1. p is where the press is. A press on an inset of a
+// viewport selects nothing, since it isn't on the viewport's text.
+func (f *Frame) dragTarget(chain []int, p image.Point) int {
 	for _, i := range chain {
-		if f.entries[i].selectable || has(f.handlers[i], kindsOf(on.KindDrag)) {
+		e := &f.entries[i]
+		if e.selectable && e.isVP && e.vp.onInset(p.Y-e.rect.Min.Y) && !has(f.handlers[i], kindsOf(on.KindDrag)) {
+			return -1
+		}
+		if e.selectable || has(f.handlers[i], kindsOf(on.KindDrag)) {
 			return i
 		}
 	}

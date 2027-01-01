@@ -324,6 +324,27 @@ func BenchmarkViewportSelectAll(b *testing.B) {
 	}
 }
 
+// BenchmarkViewportInsets scrolls through a million lines with insets between them, three
+// rows a frame.
+func BenchmarkViewportInsets(b *testing.B) {
+	for _, n := range []int{100, 10_000} {
+		b.Run(fmt.Sprintf("insets=%d", n), func(b *testing.B) {
+			buf := benchBuffer(b, benchLines)
+			insets := make([]Inset, n)
+			for i := range insets {
+				insets[i] = Inset{After: i * 20, Rows: 2}
+			}
+			show := func(int) Child { return Text("something about the line above").Style(benchItem) }
+			r := New(WithColors(color.White, color.Black))
+			b.ReportAllocs()
+			for i := 0; b.Loop(); i++ {
+				r.ViewSize(benchW, benchH, Box(benchBorder, Viewport(buf).ID("log").At(ViewportPos{Line: i * 3 % (n * 20)}).
+					LineNumbers(benchItem).Insets(insets, show)).Edge(Right, Stretch, ScrollbarOf("log")))
+			}
+		})
+	}
+}
+
 // BenchmarkViewportScrollWrapped scrolls through a million lines wrapped at
 // words, three rows a frame.
 func BenchmarkViewportScrollWrapped(b *testing.B) {

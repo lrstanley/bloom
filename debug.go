@@ -207,27 +207,7 @@ func debugNode(c Child) (kind string, attrs []string) {
 	case ViewNode:
 		return fmt.Sprintf("View(%T)", n.v), nil
 	case ViewportNode:
-		lines := 0
-		if n.buf != nil {
-			lines = n.buf.Len()
-		}
-		attrs = []string{fmt.Sprintf("lines=%d", lines)}
-		if (n.pos != ViewportPos{}) {
-			attrs = append(attrs, "at="+n.pos.String())
-		}
-		if n.wrap != WrapNone {
-			attrs = append(attrs, "wrap="+n.wrap.String())
-		}
-		if n.follow {
-			attrs = append(attrs, "follow")
-		}
-		if n.caret != nil {
-			attrs = append(attrs, "caret="+n.caret.Head.String())
-			if n.caret.EndOfRow {
-				attrs = append(attrs, "end-of-row")
-			}
-		}
-		return "Viewport", attrs
+		return "Viewport", debugViewport(n)
 	default:
 		return fmt.Sprintf("%T", c), nil
 	}
@@ -321,4 +301,31 @@ func debugID(id ID) string { return strconv.Quote(string(id)) }
 func debugText(s string) string {
 	s = textfit.OneLine(ansi.Strip(s))
 	return strconv.Quote(ansi.Truncate(s, 24, "…"))
+}
+
+func debugViewport(n ViewportNode) []string {
+	lines := 0
+	if n.buf != nil {
+		lines = n.buf.Len()
+	}
+	attrs := []string{fmt.Sprintf("lines=%d", lines)}
+	if (n.pos != ViewportPos{}) {
+		attrs = append(attrs, "at="+n.pos.String())
+	}
+	if n.wrap != WrapNone {
+		attrs = append(attrs, "wrap="+n.wrap.String())
+	}
+	if n.follow {
+		attrs = append(attrs, "follow")
+	}
+	if len(n.insets) > 0 {
+		attrs = append(attrs, fmt.Sprintf("insets=%d", len(n.insets)))
+	}
+	if n.caret != nil {
+		attrs = append(attrs, "caret="+n.caret.Head.String())
+		if n.caret.EndOfRow {
+			attrs = append(attrs, "end-of-row")
+		}
+	}
+	return attrs
 }

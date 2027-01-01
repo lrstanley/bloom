@@ -707,10 +707,7 @@ func (r *renderer) paintBox(i int, clip image.Rectangle, parent int) {
 	case TooltipSinkNode:
 		r.paintSink(i, vis)
 	case ViewportNode:
-		r.paintViewport(i, n, vis)
-		if n.caret != nil {
-			r.paintCaret(i, n, vis, parent)
-		}
+		r.paintViewport(i, n, vis, parent)
 	case ScrollbarNode:
 		r.paintScrollbar(i, b, n, clip, parent)
 	case LayerNode:

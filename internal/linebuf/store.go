@@ -28,16 +28,17 @@ import (
 // The zero value is an empty store, ready to use. A Store is not safe for
 // use by more than one goroutine at a time.
 type Store struct {
-	root *node
-	tok  *token       // owns the nodes that may be changed in place
-	rev  uint64       // counts changes
-	fin  cursor       // the leaf last looked up, valid while finOK
-	work work         // scratch for computing what the nodes cache
-	pool []*work      // the same scratch, for each processor sharing the work
-	todo []*node      // scratch for listing the subtrees they share
-	long [4]*longLine // the long lines last shown, most recent first
-	fold [2]*Folds    // the folds last asked for, most recent first
-	rows [2]rowKey    // how the rows last asked for were wrapped, most recent first
+	root   *node
+	tok    *token       // owns the nodes that may be changed in place
+	rev    uint64       // counts changes
+	fin    cursor       // the leaf last looked up, valid while finOK
+	work   work         // scratch for computing what the nodes cache
+	pool   []*work      // the same scratch, for each processor sharing the work
+	todo   []*node      // scratch for listing the subtrees they share
+	long   [4]*longLine // the long lines last shown, most recent first
+	fold   [2]*Folds    // the folds last asked for, most recent first
+	insets [2]*Insets   // and the insets
+	rows   [2]rowKey    // how the rows last asked for were wrapped, most recent first
 
 	// slab is the storage of the tree last built. spare is the storage of a
 	// cleared tree, which the next tree built may reuse.
@@ -501,7 +502,8 @@ type Index struct {
 	n       int // lines
 	total   int // rows
 	uniform bool
-	folds   *Folds // nil without folds
+	folds   *Folds  // nil without folds
+	insets  *Insets // nil without insets
 }
 
 // Index returns how many rows the store's lines take when wrapped to width
@@ -595,7 +597,7 @@ func (x Index) RowsOf(i int) int {
 }
 
 // Total returns how many rows all the lines take.
-func (x Index) Total() int { return x.total - x.folds.all() }
+func (x Index) Total() int { return x.total - x.folds.all() + x.insets.all() }
 
 // Uniform reports whether every line takes one row.
 func (x Index) Uniform() bool { return x.uniform }
