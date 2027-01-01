@@ -92,6 +92,22 @@ func ExampleView_Section() {
 	//     Use
 }
 
+// The section that's being read and those around it, as breadcrumbs.
+func ExampleView_Path() {
+	doc := markdown.New("# Manual\n\n## Install\n\n### From source\n\n## Use\n\n### Deploy")
+	for _, id := range []string{"from-source", "deploy"} {
+		doc.GoTo(id)
+		var names []string
+		for _, h := range doc.Path() {
+			names = append(names, h.Text)
+		}
+		fmt.Println(strings.Join(names, " › "))
+	}
+	// Output:
+	// Manual › Install › From source
+	// Manual › Use › Deploy
+}
+
 // The name of the section that's being read, on the border.
 func ExampleView_TitleFunc() {
 	doc := markdown.New(readme).Boxed(true)

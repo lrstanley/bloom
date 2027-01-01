@@ -6,6 +6,7 @@ package markdown
 
 import (
 	"net/url"
+	"slices"
 	"sort"
 	"time"
 
@@ -488,6 +489,23 @@ func (v *View) Section() (Heading, bool) {
 		return Heading{}, false
 	}
 	return v.heads[at], true
+}
+
+// Path returns the headings that what's being read is under, from the outermost to the one
+// that [View.Section] returns, such as "Install" and "From source". It's empty where there's
+// no section. It can be shown as breadcrumbs, whose items go to a heading with [View.GoTo].
+func (v *View) Path() []Heading {
+	at, ok := v.Section()
+	if !ok {
+		return nil
+	}
+	path := []Heading{at}
+	for i := v.headingAt(at.block) - 1; i >= 0 && path[0].Level > 1; i-- {
+		if v.heads[i].Level < path[0].Level {
+			path = slices.Insert(path, 0, v.heads[i])
+		}
+	}
+	return path
 }
 
 // headingAt returns the index of the heading that block i is under, or -1.

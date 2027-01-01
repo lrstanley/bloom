@@ -218,21 +218,7 @@ func (m *model) crumbs() []nav.Crumb[string] {
 	page.Siblings = func() []nav.Crumb[string] { return pages }
 	path := []nav.Crumb[string]{{Value: pages[0].Value, Label: "Orchard"}, page}
 
-	at, ok := m.doc.Section()
-	if !ok {
-		return path
-	}
-	var around []markdown.Heading
-	for _, h := range m.doc.Headings() {
-		for len(around) > 0 && around[len(around)-1].Level >= h.Level {
-			around = around[:len(around)-1]
-		}
-		around = append(around, h)
-		if h == at {
-			break
-		}
-	}
-	for _, h := range around {
+	for _, h := range m.doc.Path() {
 		if h.Level > 1 { // the first heading is the page's title
 			path = append(path, nav.Crumb[string]{Value: m.page + "#" + h.ID, Label: h.Text})
 		}

@@ -64,6 +64,8 @@
 //		return at.Text
 //	})
 //
+// [View.Path] has the headings around the section too, for breadcrumbs.
+//
 // # Links
 //
 // A click on a link, or the enter key once [ or ] went to it, follows it. A link to a

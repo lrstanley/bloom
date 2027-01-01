@@ -292,6 +292,26 @@ func TestSections(t *testing.T) {
 	}
 }
 
+// The path has the headings around the section, also where levels are skipped.
+func TestPath(t *testing.T) {
+	t.Parallel()
+
+	v := New("text\n\n### a\n\n# b\n\n#### c\n\n## d\n\n### e\n\n### f\n\n# g")
+	if got := v.Path(); len(got) != 0 {
+		t.Errorf("above the first heading, the path is %v", got)
+	}
+	for id, want := range map[string]string{"a": "a", "b": "b", "c": "b c", "d": "b d", "f": "b d f", "g": "g"} {
+		v.GoTo(id)
+		var got []string
+		for _, h := range v.Path() {
+			got = append(got, h.ID)
+		}
+		if strings.Join(got, " ") != want {
+			t.Errorf("the path to %s is %q, want %q", id, got, want)
+		}
+	}
+}
+
 // A title or an info that says the section is right in the frame that it's drawn in, also
 // where that depends on how the text is laid out.
 func TestSectionInTitle(t *testing.T) {
