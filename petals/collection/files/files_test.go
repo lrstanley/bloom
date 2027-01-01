@@ -5,11 +5,13 @@
 package files
 
 import (
+	"fmt"
 	"io/fs"
 	"strings"
 	"testing"
 	"testing/fstest"
 	"testing/synctest"
+	"time"
 
 	"bloomfx.dev/bloom/key"
 	tea "charm.land/bubbletea/v2"
@@ -343,7 +345,7 @@ func TestJump(t *testing.T) {
 	t.Parallel()
 	browse(t, 90, 14, New(project()).At("code"), func(d *desk) {
 		d.press("z")
-		d.shows("bloom/fx/slide.go", "steep/", "13 paths")
+		d.shows("bloom/fx/slide.go", "steep/", "Find a path", "  13")
 		d.hides(".env", "notes.txt")
 		d.write("layst")
 		d.press("enter")
@@ -365,6 +367,87 @@ func TestJump(t *testing.T) {
 			t.Errorf("jumped to %q", d.m.Dir())
 		}
 	})
+}
+
+func TestJumpAgain(t *testing.T) {
+	t.Parallel()
+	km, err := key.NewMap(map[string][]string{"files.jump-go": {"ctrl+g"}, "files.jump-close": {"ctrl+x"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	browse(t, 90, 14, New(project()).At("code/bloom").Rebind(km), func(d *desk) {
+		// What the first jump still finds doesn't show in one opened right after it.
+		d.update(keyPress("z"))
+		d.update(tea.KeyPressMsg{Code: 'x', Mod: tea.ModCtrl})
+		if d.m.jump != nil {
+			t.Fatal("ctrl+x didn't close the jump")
+		}
+		d.run(d.m.Go("code/steep"))
+		d.press("z")
+		if n := d.m.jump.Len(); n != 1 {
+			t.Errorf("found %d paths below code/steep, want 1", n)
+		}
+		d.hides("layer")
+		d.write("mod")
+		d.press("esc", "enter") // neither is its key now
+		if d.m.jump == nil {
+			t.Fatal("esc or enter closed the jump")
+		}
+		d.send(tea.KeyPressMsg{Code: 'g', Mod: tea.ModCtrl})
+		if d.m.jump != nil || d.cursor() != "code/steep/go.mod" {
+			t.Errorf("jumped to %q", d.cursor())
+		}
+	})
+}
+
+// many is a directory with n files in each of its directories.
+type many struct{ dirs, n int }
+
+func (m many) Open(name string) (fs.File, error) {
+	return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
+}
+
+func (m many) ReadDir(name string) ([]fs.DirEntry, error) {
+	n, mode := m.n, fs.FileMode(0)
+	if name == "." {
+		n, mode = m.dirs, fs.ModeDir
+	}
+	out := make([]fs.DirEntry, n)
+	for i := range out {
+		out[i] = fs.FileInfoToDirEntry(manyInfo{fmt.Sprintf("%05d", i), mode})
+	}
+	return out, nil
+}
+
+type manyInfo struct {
+	name string
+	mode fs.FileMode
+}
+
+func (i manyInfo) Name() string      { return i.name }
+func (manyInfo) Size() int64         { return 0 }
+func (i manyInfo) Mode() fs.FileMode { return i.mode }
+func (manyInfo) ModTime() time.Time  { return modified }
+func (i manyInfo) IsDir() bool       { return i.mode.IsDir() }
+func (manyInfo) Sys() any            { return nil }
+
+func TestJumpMost(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		dirs, want int
+		more       bool
+	}{{49, 49 + 49*1000, false}, {60, jumpMost, true}} {
+		browse(t, 90, 14, New(many{tt.dirs, 1000}), func(d *desk) {
+			d.press("z")
+			if n := d.m.jump.Len(); n != tt.want {
+				t.Errorf("found %d paths, want %d", n, tt.want)
+			}
+			const text = "There are more paths"
+			if got := strings.Contains(d.view(), text); got != tt.more {
+				t.Errorf("saying that there are more: %v, want %v", got, tt.more)
+			}
+		})
+	}
 }
 
 func TestBookmarks(t *testing.T) {

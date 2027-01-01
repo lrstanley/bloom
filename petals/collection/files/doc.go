@@ -58,8 +58,9 @@
 //
 // [Model.ShowHidden], [Model.Glob] and [Model.Sort] decide which files show, in
 // which order. The user narrows them down with a filter, which takes letters of
-// a name, or patterns such as "*.go *.mod". A jump finds a path anywhere below
-// the current directory, up to a limit of 50,000 paths.
+// a name, or patterns such as "*.go *.mod". A jump opens a
+// [bloomfx.dev/petals/collection/finder] of the paths below the current
+// directory, up to a limit of 50,000. It takes the same letters and patterns.
 //
 // [Model.Picks] sets whether files or directories are picked, and
 // [Model.Multiple] lets several be marked, in any number of directories.
@@ -126,6 +127,7 @@
 // The rows take the keys of [bloomfx.dev/petals/collection/tree]: the arrows
 // and j and k move, space marks, / filters, and enter opens a directory or
 // picks a file. In a [Tree], right and left expand and collapse directories.
+// While finding, the other keys are the finder's.
 //
 // The bindings are on the browser's node, and [bloom.Root.Update] routes keys
 // to them while it has the focus. Pass every message to [Model.Update] after

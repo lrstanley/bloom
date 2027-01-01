@@ -75,11 +75,8 @@ func (m *Model) handlers() []key.Handler {
 	browsing := func(also func() bool) func() bool {
 		return func() bool { return m.jump == nil && !m.rows.Filtering() && (also == nil || also()) }
 	}
-	jumping := func() bool { return m.jump != nil }
 	do := func(fn func()) func() tea.Cmd { return func() tea.Cmd { fn(); return nil } }
 	hs := []key.Handler{
-		key.Do(k.JumpGo, m.jumpGo).When(jumping),
-		key.Do(k.JumpClose, do(m.closeJump)).When(jumping),
 		key.Do(k.Enter, m.enter).When(browsing(func() bool { e, ok := m.Cursor(); return m.look != Tree && ok && e.IsDir() && m.why(&e) == "" })),
 		key.Do(k.Up, m.Up).When(browsing(func() bool { return m.dir != "." })),
 		key.Do(k.Pick, m.Pick).When(browsing(func() bool { e, ok := m.Cursor(); return len(m.marks) > 0 || ok && m.pickable(&e) })),

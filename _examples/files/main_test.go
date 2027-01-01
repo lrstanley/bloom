@@ -52,7 +52,7 @@ func TestFiles(t *testing.T) {
 	h.Wait("bloom/").WaitNot("› layer")
 	h.Key("z").Wait("steep/harness.go")
 	beat(500)
-	h.Type("blread").Wait("1 of")
+	h.Type("blread").Wait("1/17")
 	beat(700)
 	h.Key("enter").Wait("Bloom lays out")
 	beat(900)

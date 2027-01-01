@@ -66,7 +66,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 // body returns the panes, in w cells.
 func (m *Model) body(ctx bloom.Context, st *Styles, w int) bloom.Child {
 	if m.jump != nil {
-		return m.jump.list
+		return m.jump
 	}
 	divider := bloom.Fixed(ansi.StringWidth(st.Divider), bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		return bloom.Text(strings.TrimSuffix(strings.Repeat(st.Divider+"\n", max(ctx.Height(), 1)), "\n")).Style(st.DividerStyle).NoWrap()
@@ -208,7 +208,10 @@ func (m *Model) header(st *Styles, w int) bloom.Child {
 // status returns the line under the panes.
 func (m *Model) status(st *Styles) bloom.Child {
 	if m.jump != nil {
-		return bloom.Text(m.jump.count()).Style(st.Status).Truncate()
+		if m.jump.Len() < jumpMost {
+			return nil // the finder says how many there are
+		}
+		return bloom.Text("There are more paths than it can list").Style(st.Status).Truncate()
 	}
 	var parts []bloom.Child
 	if n := len(m.marks); n > 0 {

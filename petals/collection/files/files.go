@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/collection/finder"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/internal/redraw"
 	"bloomfx.dev/petals/internal/styled"
@@ -139,7 +140,7 @@ type Model struct {
 	crumbs              *nav.Breadcrumbs[string]
 	menu                *menu.Model
 	bookmarks           []Bookmark
-	jump                *jump
+	jump                *finder.Model // while it's open
 
 	onPick     func(PickMsg) tea.Cmd
 	onGo       func(GoMsg) tea.Cmd
@@ -387,7 +388,13 @@ func (m *Model) Styles(s Styles) *Model { m.styles.Set(s); return m }
 func (m *Model) StylesFunc(fn func(sc style.Scope) Styles) *Model { m.styles.Func(fn); return m }
 
 // KeyMap sets the browser's own keys.
-func (m *Model) KeyMap(km KeyMap) *Model { m.keys.Set(km); return m }
+func (m *Model) KeyMap(km KeyMap) *Model {
+	m.keys.Set(km)
+	if m.jump != nil {
+		m.jump.KeyMap(m.jumpKeys())
+	}
+	return m
+}
 
 // RowKeyMap sets the keys of the collection under the rows, which move the
 // cursor, mark entries, and expand the directories of a [Tree]. The one that
@@ -408,7 +415,7 @@ func (m *Model) Rebind(lk key.Lookup) *Model {
 	m.crumbs.Rebind(lk)
 	m.menu.Rebind(lk)
 	if m.jump != nil {
-		m.jump.list.Rebind(lk)
+		m.jump.Rebind(lk)
 	}
 	return m
 }
@@ -473,7 +480,7 @@ func (m *Model) focusRows() {
 	}
 	focus(m.rows)
 	if m.jump != nil {
-		focus(m.jump.list)
+		focus(m.jump)
 	}
 }
 
@@ -783,11 +790,6 @@ func (m *Model) update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool) {
 			m.label()
 		}
 		return nil, true
-	case jumpMsg:
-		if msg.id != m.id {
-			return nil, false
-		}
-		return m.jumped(msg), true
 	case previewTickMsg:
 		if msg.id != m.id {
 			return nil, false
@@ -820,7 +822,7 @@ func (m *Model) update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool) {
 		return cmd, true
 	}
 	if m.jump != nil {
-		return m.jump.list.Update(msg, f)
+		return m.jump.Update(msg, f)
 	}
 	return m.rows.Update(msg, f)
 }
@@ -852,7 +854,7 @@ func (m *Model) HandleKey(k tea.KeyPressMsg, f *bloom.Frame) (tea.Cmd, bool) {
 	}
 	part := m.rows.HandleKey
 	if m.jump != nil {
-		part = m.jump.list.HandleKey
+		part = m.jump.HandleKey
 	}
 	if cmd, used := part(k, f); used {
 		return cmd, true

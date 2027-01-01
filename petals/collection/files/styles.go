@@ -7,7 +7,7 @@ package files
 import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
-	"bloomfx.dev/petals/collection/list"
+	"bloomfx.dev/petals/collection/finder"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/nav"
 	"charm.land/lipgloss/v2"
@@ -20,8 +20,8 @@ type Styles struct {
 	// the filter above them. Parent and Child are for the panes beside them:
 	// the directory that the current one is in, and the one under the cursor.
 	Rows, Parent, Child tree.Styles
-	// Jump is how the paths look that a jump finds.
-	Jump list.Styles
+	// Jump is how the finder looks that a jump opens.
+	Jump finder.Styles
 
 	// Crumbs is how the breadcrumbs look. Chip is the style of what's beside
 	// them, such as "★ bookmarks", ChipHover is for one under the pointer, and
@@ -72,7 +72,7 @@ func StylesFor(sc style.Scope, look Look) Styles {
 		Rows:         rows,
 		Parent:       parent,
 		Child:        child,
-		Jump:         list.StylesFor(sc, list.Bar, collection.Compact),
+		Jump:         finder.StylesFor(sc, collection.Bar),
 		Crumbs:       nav.DefaultBreadcrumbsStyles(sc),
 		Chip:         sc.Muted(),
 		ChipHover:    sc.Tone(style.Primary, style.Link, style.Idle),
