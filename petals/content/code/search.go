@@ -7,10 +7,9 @@ package code
 import (
 	"regexp"
 	"slices"
-	"strings"
-	"unicode/utf8"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/petals/internal/seek"
 )
 
 // maxMatches is how many matches a search finds at most.
@@ -19,45 +18,12 @@ const maxMatches = 10_000
 // search is what [View.Search] looks for, and where it is.
 type search struct {
 	re     *regexp.Regexp
-	needle needle
+	needle seek.Needle
 	found  []bloom.Match // in order
 	at     int           // the match that was gone to, or -1
 	from   int           // the first line that changed since found was right
 	to     int           // the line after the last
 	lines  int           // how many lines the text had
-}
-
-// needle is text that every match has, or empty if that isn't known. Looking for it is much
-// faster than a regular expression, which most lines then don't need. With fold, its letters
-// are ASCII, and can be of either case.
-type needle struct {
-	text string
-	fold bool
-}
-
-// maybeIn reports whether s can have the text. With fold, letters that aren't ASCII can stand
-// for some that are, so a line with any of them always can.
-func (n needle) maybeIn(s string) bool {
-	if n.text == "" || !n.fold {
-		return strings.Contains(s, n.text)
-	}
-	first := lower(n.text[0])
-	for i := range len(s) {
-		switch c := s[i]; {
-		case c >= utf8.RuneSelf:
-			return true
-		case lower(c) == first && i+len(n.text) <= len(s) && strings.EqualFold(s[i:i+len(n.text)], n.text):
-			return true
-		}
-	}
-	return false
-}
-
-func lower(c byte) byte {
-	if c >= 'A' && c <= 'Z' {
-		c += 'a' - 'A'
-	}
-	return c
 }
 
 // find finds all matches anew.
@@ -72,7 +38,7 @@ func (s *search) find(buf *bloom.Buffer) {
 func (s *search) in(buf *bloom.Buffer, from, to int, out []bloom.Match) []bloom.Match {
 	for l := from; l < to && len(out) < maxMatches; l++ {
 		text := buf.Text(l)
-		if !s.needle.maybeIn(text) {
+		if !s.needle.In(text) {
 			continue
 		}
 		for _, m := range s.re.FindAllStringIndex(text, maxMatches-len(out)) {

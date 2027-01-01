@@ -6,14 +6,12 @@ package code
 
 import (
 	"regexp"
-	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/findbar"
+	"bloomfx.dev/petals/internal/seek"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -46,16 +44,14 @@ func (q Query) Compile() (*regexp.Regexp, error) {
 	return regexp.Compile(s)
 }
 
-// exact reports whether it matters which letters are upper case.
-func (q Query) exact() bool { return q.Case || strings.ContainsFunc(q.Text, unicode.IsUpper) }
+func (q Query) exact() bool { return seek.Exact(q.Text, q.Case) }
 
 // needle returns text that every match has.
-func (q Query) needle() needle {
-	n := needle{text: q.Text, fold: !q.exact()}
-	if q.Regexp || n.fold && strings.ContainsFunc(q.Text, func(r rune) bool { return r >= utf8.RuneSelf }) {
-		return needle{}
+func (q Query) needle() seek.Needle {
+	if q.Regexp {
+		return seek.Needle{}
 	}
-	return n
+	return seek.For(q.Text, q.exact())
 }
 
 // FindKeyMap holds the keys of the find bar while it's typed in.

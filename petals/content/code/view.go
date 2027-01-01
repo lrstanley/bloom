@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/content/code/syntax"
 	"bloomfx.dev/petals/internal/lexed"
+	"bloomfx.dev/petals/internal/seek"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/minimap"
 	tea "charm.land/bubbletea/v2"
@@ -616,9 +617,9 @@ func (v *View) Select(r bloom.Range) *View {
 
 // Search marks the matches of re, and finds how many there are. nil ends the search.
 // [View.Next] goes to a match.
-func (v *View) Search(re *regexp.Regexp) *View { return v.searchFor(re, needle{}) }
+func (v *View) Search(re *regexp.Regexp) *View { return v.searchFor(re, seek.Needle{}) }
 
-func (v *View) searchFor(re *regexp.Regexp, n needle) *View {
+func (v *View) searchFor(re *regexp.Regexp, n seek.Needle) *View {
 	v.search = search{re: re, needle: n, at: -1}
 	v.sync()
 	v.search.find(v.buf)

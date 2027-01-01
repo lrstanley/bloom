@@ -34,9 +34,11 @@ type Bar struct {
 	Field   *input.Text
 	OnField func()
 	// Err is why the query can't be looked for. Otherwise, At is the number of the match
-	// that was gone to, from 1, or 0, of the Total there are, and at Max there can be more.
+	// that was gone to, from 1, or 0, of the Total there are. If Max isn't 0, there can be more once there are as many.
 	Err            error
 	At, Total, Max int
+	// Busy is set while there can be more matches that weren't found yet.
+	Busy bool
 	// Case, Word, Regexp and Bytes are the options of the query. One that's nil has no
 	// button. Changed runs when one is switched.
 	Case, Word, Regexp, Bytes *bool
@@ -111,11 +113,13 @@ func (b *Bar) count() bloom.Child {
 		return Label("invalid", b.Look.Error)
 	case b.Field.Value() == "":
 		return Label("", b.Look.Count)
+	case b.Total == 0 && b.Busy:
+		return Label("…", b.Look.Count)
 	case b.Total == 0:
 		return Label("no matches", b.Look.Error)
 	}
 	total := strconv.Itoa(b.Total)
-	if b.Total >= b.Max {
+	if b.Busy || b.Max > 0 && b.Total >= b.Max {
 		total += "+"
 	}
 	if b.At > 0 {
