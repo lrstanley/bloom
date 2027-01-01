@@ -1,0 +1,28 @@
+  WORKSPACE                  /     api                                              
+  ⌂ Overview                 1                                                      
+  ▲ Deployments              2     4 of 4 replicas are ready. The last deployment   
+  ◇ Services ▾                     was 2 hours ago.                                 
+▌ │ api                                                                             
+  │ worker                down                                                      
+  ≡ Logs                  12 3                                                      
+                                                                                    
+  FAVORITES                                                                         
+  ▪ beacon                 4 ★                                                      
+                                                                                    
+  PROJECTS                   +                                                      
+  ▪ atlas                    5                                                      
+  ▪ cinder                   6                                                      
+  ▪ dynamo                   7                                                      
+  ▾ 8 more                   •                                                      
+                                                                                    
+  ACCOUNT ▸                  3                                                      
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+  ☺ alice                                                                           
+    owner · 4h12m left             frame: panel                                     
+↑↓ move · / filter · enter go · ctrl+b sidebar · s settings · v look · b frame · …  

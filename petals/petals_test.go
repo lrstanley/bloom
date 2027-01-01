@@ -56,6 +56,7 @@ import (
 	"bloomfx.dev/petals/nav"
 	"bloomfx.dev/petals/nav/accordion"
 	"bloomfx.dev/petals/nav/menu"
+	"bloomfx.dev/petals/nav/sidebar"
 	"bloomfx.dev/petals/overlay"
 	"bloomfx.dev/petals/overlay/tour"
 	tea "charm.land/bubbletea/v2"
@@ -236,6 +237,18 @@ func looks() map[string]look {
 			func(sc style.Scope) bloom.Child {
 				return accordion.New(accordion.NewSection("one"), accordion.NewSection("two")).
 					Styles(accordion.StylesFor(sc, accordion.Titled, style.Info))
+			},
+		},
+		"sidebar": {
+			func() bloom.Child {
+				s := sidebar.New(sidebar.Section[string]{Items: []sidebar.Item[string]{{Value: "one"}, {Value: "two"}}})
+				s.SetValue("one")
+				return s.Look(sidebar.Filled).Frame(sidebar.Boxed).Tone(style.Info)
+			},
+			func(sc style.Scope) bloom.Child {
+				s := sidebar.New(sidebar.Section[string]{Items: []sidebar.Item[string]{{Value: "one"}, {Value: "two"}}})
+				s.SetValue("one")
+				return s.Styles(sidebar.StylesFor(sc, sidebar.Filled, sidebar.Boxed, style.Info))
 			},
 		},
 		"stepper": {

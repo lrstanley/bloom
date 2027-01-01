@@ -1,0 +1,28 @@
+  WORKSPACE            /  │  harbor                                                 
+  ⌂ Overview           1  │                                                         
+  ▲ Deployments        2  │  This is the project harbor.                            
+  ◇ Services ▾            │                                                         
+  │ api                   │                                                         
+  │ worker          down  │                                                         
+  ≡ Logs            12 3  │                                                         
+                          │                                                         
+  FAVORITES               │                                                         
+  ▪ beacon           4 ★  │                                                         
+                          │                                                         
+  PROJECTS             +  │                                                         
+  ▪ atlas              5  │                                                         
+  ▪ cinder             6  │                                                         
+  ▪ dynamo             7  │                                                         
+▌ ▪ harbor       failing  │                                                         
+  ▾ 7 more                │                                                         
+                          │                                                         
+  ACCOUNT ▸            3  │                                                         
+                          │                                                         
+                          │                                                         
+                          │                                                         
+                          │                                                         
+                          │                                                         
+                          │                                                         
+  ☺ alice                 │                                                         
+    owner · 4h12m left    │  went to harbor                                         
+↑↓ move · / filter · enter go · ctrl+b sidebar · s settings · v look · b frame · …  

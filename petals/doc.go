@@ -85,6 +85,9 @@
 //     showing its state in a status bar.
 //   - [bloomfx.dev/petals/nav/accordion] has sections that fold open and shut
 //     under their headers, to save space.
+//   - [bloomfx.dev/petals/nav/sidebar] lists the pages of a program down its
+//     side, with content of the program's own among them, and folds to a rail
+//     of icons.
 //   - [bloomfx.dev/petals/nav/menu] is a menu of actions, for a right click
 //     or a button, with submenus, and a menu bar.
 //   - [bloomfx.dev/petals/nav/palette] is a command palette, which searches

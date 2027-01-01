@@ -1,0 +1,28 @@
+╭───────────────────────────────╮  api                                              
+│  WORKSPACE                 /  │                                                   
+│  ⌂ Overview                1  │  4 of 4 replicas are ready. The last deployment   
+│  ▲ Deployments             2  │  was 2 hours ago.                                 
+│  ◇ Services ▾                 │                                                   
+│▌ │ api                        │                                                   
+│  │ worker               down  │                                                   
+│  ≡ Logs                 12 3  │                                                   
+│                               │                                                   
+│  FAVORITES                    │                                                   
+│  ▪ beacon                4 ★  │                                                   
+│                               │                                                   
+│  PROJECTS                  +  │                                                   
+│  ▪ atlas                   5  │                                                   
+│  ▪ cinder                  6  │                                                   
+│  ▪ dynamo                  7  │                                                   
+│  ▾ 8 more                  •  │                                                   
+│                               │                                                   
+│  ACCOUNT ▸                 3  │                                                   
+│                               │                                                   
+│                               │                                                   
+│                               │                                                   
+│                               │                                                   
+│                               │                                                   
+│  ☺ alice                      │                                                   
+│    owner · 4h12m left         │                                                   
+╰───────────────────────────────╯  frame: boxed                                     
+↑↓ move · / filter · enter go · ctrl+b sidebar · s settings · v look · b frame · …  

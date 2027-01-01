@@ -1,0 +1,28 @@
+  WORKSPACE            /  │  Overview                                               
+▌ ⌂ Overview           1  │                                                         
+  ▲ Deployments      3 2  │  Everything is running but the worker.                  
+  ◇ Services ▾            │                                                         
+  │ api                   │                                                         
+  │ worker          down  │                                                         
+  ≡ Logs            12 3  │                                                         
+                          │                                                         
+  PROJECTS             +  │                                                         
+  ▪ atlas              4  │                                                         
+  ▪ beacon             5  │                                                         
+  ▪ cinder             6  │                                                         
+  ▾ 9 more             •  │                                                         
+                          │                                                         
+  ACCOUNT ▾               │                                                         
+  $ Billing               │                                                         
+  ◉ Members               │                                                         
+  ◈ Settings           s  │                                                         
+  12.2 of 20 GB           │                                                         
+  ━━━━━━━━━━───────  61%  │                                                         
+                          │                                                         
+                          │                                                         
+                          │                                                         
+                          │                                                         
+                          │                                                         
+  ☺ alice                 │                                                         
+    owner · 4h12m left    │  drag the edge of the sidebar to resize it              
+ctrl+b sidebar · s settings · v look · b frame · q quit · tab next                  

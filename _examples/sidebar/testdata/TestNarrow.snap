@@ -1,0 +1,18 @@
+  WORKSPACE            / ┃│                     
+▌ ⌂ Overview           1 ┃│                     
+  ▲ Deployments      3 2 ┃│ng but the worker.   
+  ◇ Services ▾           ┃│                     
+  │ api                  ┃│                     
+  │ worker          down ┃│                     
+  ≡ Logs            12 3 ┃│                     
+                         ┃│                     
+  PROJECTS             + ┃│                     
+  ▪ atlas              4 ┃│                     
+  ▪ beacon             5 ┃│                     
+  ▪ cinder             6 ┃│                     
+  ▾ 9 more             •  │                     
+                          │                     
+  ACCOUNT ▾               │                     
+                          │                     
+  ☺ alice                 │e sidebar to resiz…  
+↑↓ move · / filter · enter go · esc close · …   

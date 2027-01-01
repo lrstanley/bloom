@@ -1,0 +1,28 @@
+  WORKSPACE            /  │  Deployments                                            
+  ⌂ Overview           1  │                                                         
+▌ ▲ Deployments        2  │  3 deployments wait for a review.                       
+  ◇ Services ▾            │                                                         
+  │ api                   │                                                         
+  │ worker          down  │                                                         
+  ≡ Logs            12 3  │                                                         
+                          │                                                         
+  FAVORITES               │                                                         
+  ▪ beacon           4 ★  │                                                         
+                          │                                                         
+  PROJECTS             +  │                                                         
+  ▪ atlas              5  │                                                         
+  ▪ cinder             6  │                                                         
+  ▪ dynamo             7  │                                                         
+  ▾ 8 more             •  │                                                         
+                          │                                                         
+  ACCOUNT ▾               │                                                         
+  $ Billing               │                                                         
+  ◉ Members               │                                                         
+  ◈ Settings           s  │                                                         
+  12.2 of 20 GB           │                                                         
+  ━━━━━━━━━━───────  61%  │                                                         
+                          │                                                         
+                          │                                                         
+  ☺ alice                 │                                                         
+    owner · 4h12m left    │  beacon is a favorite                                   
+↑↓ move · / filter · enter go · ctrl+b sidebar · s settings · v look · b frame · …  
