@@ -23,8 +23,6 @@ type styles struct {
 	hovered  lipgloss.Style // a file under the pointer
 	selected lipgloss.Style // the selected file
 	selHover lipgloss.Style // the selected file, under the pointer
-	divider  lipgloss.Style // the line between the panes
-	grabbed  lipgloss.Style // the line between the panes, under the pointer
 	heading  lipgloss.Style // the name of the opened file, padded
 	page     lipgloss.Style // the padding around the file's text
 	code     lipgloss.Style // the file's text
@@ -46,8 +44,6 @@ func newStyles(t *style.Theme) styles {
 		hovered:  style.Onto(t.Text(), t.Row(style.Hover)).Padding(0, 1),
 		selected: style.Onto(onSel, t.Row(sel)).Bold(true).Padding(0, 1),
 		selHover: style.Onto(onSel, t.Row(sel|style.Hover)).Bold(true).Padding(0, 1),
-		divider:  t.Line(),
-		grabbed:  t.ToneText(style.Primary),
 		heading:  t.ToneText(style.Primary).Bold(true).Padding(0, 1),
 		page:     lipgloss.NewStyle().Padding(0, 1),
 		code:     t.Text(),

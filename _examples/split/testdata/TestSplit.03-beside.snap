@@ -1,0 +1,24 @@
+  ▾ cmd/                 ┃main.go                                     │ $ go run .        
+▎ ├── main.go            ┃ 1 package main                             │ 14:02:11 listenin 
+  └── health.go          ┃ 2                                          │ 14:02:14 GET /hea 
+    go.mod               ┃ 3 import (                                 │ 14:02:19 GET /hea 
+                         ┃ 4     "log"                                │                   
+                         ┃ 5     "net/http"                           │                   
+                         ┃ 6 )                                        │                   
+                         ┃ 7                                          │                   
+                         ┃ 8 func main() {                            │                   
+                         ┃ 9     mux := http.NewServeMux()            │                   
+                         ┃10     mux.HandleFunc("GET /healthz", heal  ┃                   
+                         ┃11     log.Println("listening on :8080")    ┃                   
+                         ┃12     log.Fatal(http.ListenAndServe(":808  ┃                   
+                         ┃13 }                                        │                   
+                         ┃                                            │                   
+                         ┃                                            │                   
+                         ┃                                            │                   
+                         ┃                                            │                   
+                         ┃                                            │                   
+                         ┃                                            │                   
+                         ┃                                            │                   
+                         ┃                                            │                   
+ the file list has 28% of the room                                                        
+←→ resize · enter reset size · space collapse · t files · o output · p beside · v look · …

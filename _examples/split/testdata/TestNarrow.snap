@@ -1,0 +1,14 @@
+main.go                             
+ 1 package main                    ┃
+ 2                                 ┃
+ 3 import (                        ┃
+ 4     "log"                       ┃
+ 5     "net/http"                   
+ 6 )                                
+ 7                                  
+─────────────────━━━────────────────
+ $ go run .                         
+ 14:02:11 listening on :8080        
+ 14:02:14 GET /healthz 204          
+ drag a divider, or press tab to g… 
+t files · o output · p beside · …   

@@ -330,3 +330,45 @@ func ExampleNewCountdown() {
 	// Output:
 	//  ttl 28m
 }
+
+// Two panes, with a divider that the user can move.
+func ExampleSplit() {
+	files := bloom.Text("cmd/\ninternal/\ngo.mod").NoWrap()
+	editor := bloom.Text("package main\n\nfunc main() {}").NoWrap()
+	split := nav.NewSplit(files, editor).Start(0.4).Min(8, 12)
+	fmt.Println(show(split, 31, 5))
+	fmt.Println()
+
+	// The ratio that the user chose, when the program runs again.
+	split.SetRatio(0.5)
+	fmt.Println(show(split, 31, 5))
+	// Output:
+	// cmd/        │package main
+	// internal/   ┃
+	// go.mod      ┃func main() {}
+	//             ┃
+	//             │
+	//
+	// cmd/           │package main
+	// internal/      ┃
+	// go.mod         ┃func main() {}
+	//                ┃
+	//                │
+}
+
+// A split in a pane of another one, for three panes.
+func ExampleSplit_nested() {
+	right := nav.NewSplit(bloom.Text("editor"), bloom.Text("terminal")).Stacked(true)
+	split := nav.NewSplit(bloom.Text("files"), right).Start(0.3)
+	fmt.Println(show(split, 31, 9))
+	// Output:
+	// files    │editor
+	//          │
+	//          │
+	//          ┃
+	//          ┃─────────━━━─────────
+	//          ┃terminal
+	//          │
+	//          │
+	//          │
+}

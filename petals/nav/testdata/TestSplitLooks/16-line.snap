@@ -1,0 +1,15 @@
+Files      \x1b[90m│\x1b[mstore.go    Files      │store.go    Files      \x1b[34m┃\x1b[mstore.go     \x1b[90m│\x1b[mstore.go               Files                 \x1b[90m│\x1b[m
+▸ cmd/     \x1b[90m│\x1b[mpackage db  ▸ cmd/     │package db  ▸ cmd/     \x1b[34m┃\x1b[mpackage db   \x1b[90m│\x1b[mpackage db             ▸ cmd/                \x1b[90m│\x1b[m
+▾ internal/\x1b[90m┃\x1b[mtype DB st  ▾ internal/┃type DB st  ▾ internal/\x1b[34m┃\x1b[mtype DB str  \x1b[90m│\x1b[mtype DB struct {       ▾ internal/           \x1b[90m│\x1b[m
+  store.go \x1b[90m┃\x1b[m              store.go ┃              store.go \x1b[34m┃\x1b[m             \x1b[90m▸\x1b[m                         store.go            \x1b[90m◂\x1b[m
+           \x1b[90m┃\x1b[m                       ┃                       \x1b[34m┃\x1b[m             \x1b[90m│\x1b[m                                             \x1b[90m│\x1b[m
+           \x1b[90m│\x1b[m                       │                       \x1b[34m┃\x1b[m             \x1b[90m│\x1b[m                                             \x1b[90m│\x1b[m
+                                                                                                                        
+Files                   Files                   Files                    \x1b[90m───────────▾──────────\x1b[m  Files                  
+▸ cmd/                  ▸ cmd/                  ▸ cmd/                   store.go                ▸ cmd/                 
+▾ internal/             ▾ internal/             ▾ internal/              package db              ▾ internal/            
+  store.go                store.go                store.go               type DB struct {          store.go             
+\x1b[90m──────────━━━─────────\x1b[m  ──────────━━━─────────  \x1b[34m━━━━━━━━━━━━━━━━━━━━━━━\x1b[m                                                 
+store.go                store.go                store.go                                                                
+package db              package db              package db                                                              
+type DB struct {        type DB struct {        type DB struct {                                 \x1b[90m───────────▴───────────\x1b[m

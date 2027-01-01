@@ -5,8 +5,8 @@
 // Package nav holds the petals for finding the way around a program: [Tabs],
 // which switch between views, [Breadcrumbs], which show where the user is in a
 // hierarchy, a [Stepper], which shows the steps of a flow, a [Paginator], which
-// goes through pages, and a [StatusBar], which shows the program's state on one
-// line.
+// goes through pages, a [Split], which shows two panes with a divider to move
+// between them, and a [StatusBar], which shows the program's state on one line.
 //
 // The look of tabs marks the active tab with an underline, a pill, a folder's
 // tab, a powerline, brackets on a box's border, or a bar down a sidebar:
@@ -335,6 +335,58 @@
 //
 // [PaginatorStyles] is for looks that [Paginator.Look] and [Paginator.Tone] don't
 // give, such as other dots or labels. Make one with [PaginatorStylesFor].
+//
+// # Split panes
+//
+// A [Split] shows two panes, side by side or with [Split.Stacked] one above the
+// other. The user drags the divider between them, and a double click on it goes
+// back to the size of [Split.Start]. Keep the split in the model, and set its
+// panes in View:
+//
+//	m.split = nav.NewSplit(nil, nil).Start(0.3).Min(16, 30).Collapsible(true, false)
+//
+//	return m.split.SetPanes(m.files, m.editor) // in View
+//
+// A pane can be another split, for more than two. [Split.Look] picks one of three
+// [SplitLook]s, by default [SplitLine]:
+//
+//	line       │       thick      ┃       dots       │
+//	           ┃                  ┃                  │
+//	     files ┃ editor     files ┃ editor     files ⋮ editor
+//	           ┃                  ┃                  │
+//	           │                  ┃                  │
+//
+// No pane gets smaller than its [Split.Min]. Where there's no room for both, only
+// the pane of [Split.Keep] shows. The split remembers what the user chose, so in a
+// larger terminal the panes have their sizes back.
+//
+// The panes of [Split.Collapsible] collapse too, as the divider is dragged more than
+// halfway over the smallest size. The divider stays, with a mark that points to where
+// the pane opens. A click on it, a drag or a key brings the pane back at the size it
+// had. [Split.Toggle] is for a key of the program's own, wherever the focus is:
+//
+//	key.Do(keys.Sidebar, func() tea.Cmd { return m.split.Toggle(nav.SplitFirst) })
+//
+// When the sizes change, the split runs [Split.OnChange], or sends a [SplitMsg]
+// without it. Save its Ratio and Collapsed once it's Done, and pass them to
+// [Split.SetRatio] and [Split.SetCollapsed] when the program runs again. Those two
+// send nothing, and [Split.Resize], [Split.Collapse] and [Split.Expand] do.
+//
+// The divider glides there for a key and for the program, unless motion is off. It
+// never does while it's dragged.
+//
+// With [Split.FocusFrom], the tab key stops at the divider. These are the bindings of
+// [DefaultSplitKeyMap], by ID. All need the focus:
+//
+//	split.left, .right         ←/h, →/l   move the divider a cell
+//	split.up, .down            ↑/k, ↓/j   move the divider of stacked panes a cell
+//	split.big-less, .big-more  shift+←/→  move it five cells, or with shift+↑/↓
+//	split.min, .max            home, end  make the first pane as small or large as it gets
+//	split.reset                enter      go back to the size it started with
+//	split.collapse, .expand    space      collapse a pane, or bring it back
+//
+// [SplitStyles] is for looks that [Split.Look] and [Split.Tone] don't give, such as
+// other glyphs or a longer grip. Make one with [SplitStylesFor].
 //
 // # The status bar
 //

@@ -35,11 +35,11 @@ func TestMouse(t *testing.T) {
 	// The wheel scrolls the file under the pointer.
 	h.Wheel(vt.MouseWheelDown, 40, 6).WaitNot(" 1  // line 1").Sleep(demo.Hold(500 * time.Millisecond))
 
-	// The one-cell divider keeps following the drag after the pointer
+	// The divider keeps following the drag after the pointer
 	// leaves it.
-	h.MouseDrag(vt.MouseLeft, 22, 6, 36, 6, reel.Delay(40*time.Millisecond)).Wait("the sidebar is 36 cells")
+	h.MouseDrag(vt.MouseLeft, 22, 6, 36, 6, reel.Delay(40*time.Millisecond)).Wait("the sidebar has 57%")
 	h.Sleep(400 * time.Millisecond)
-	h.MouseDrag(vt.MouseLeft, 36, 6, 16, 6, reel.Delay(40*time.Millisecond)).Wait("the sidebar is 16 cells")
+	h.MouseDrag(vt.MouseLeft, 36, 6, 16, 6, reel.Delay(40*time.Millisecond)).Wait("the sidebar has 25%")
 	h.Sleep(800 * time.Millisecond)
 	h.WaitSettle().AssertSnapshot()
 

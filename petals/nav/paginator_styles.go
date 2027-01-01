@@ -28,7 +28,7 @@ const (
 	PaginatorCompact
 )
 
-var paginatorLookNames = [...]string{"numbers", "dots", "compact"}
+var paginatorLookNames = [...]string{"numbers", dotsName, "compact"}
 
 // String returns the look's name, such as "numbers".
 func (l PaginatorLook) String() string {

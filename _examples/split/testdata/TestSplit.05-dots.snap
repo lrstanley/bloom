@@ -1,0 +1,24 @@
+  ▾ cmd/                 │main.go                                                         
+▎ ├── main.go            │ 1 package main                                                 
+  └── health.go          │ 2                                                              
+    go.mod               │ 3 import (                                                     
+                         │ 4     "log"                                                    
+                         │ 5     "net/http"                                               
+                         │ 6 )                                                            
+                         │ 7                                                              
+                         │ 8 func main() {                                                
+                         │ 9     mux := http.NewServeMux()                                
+                         │10     mux.HandleFunc("GET /healthz", health)                   
+                         ⋮11     log.Println("listening on :8080")                        
+                         │12     log.Fatal(http.ListenAndServe(":8080", mux))             
+                         │13 }                                                            
+                         │                                                                
+                         │────────────────────────────────⋯───────────────────────────────
+                         │ $ go run .                                                     
+                         │ 14:02:11 listening on :8080                                    
+                         │ 14:02:14 GET /healthz 204                                      
+                         │ 14:02:19 GET /healthz 204                                      
+                         │                                                                
+                         │                                                                
+ look: dots                                                                               
+↑↓ scroll · / find · y copy · w wrap · t files · o output · p beside · v look · q quit · …

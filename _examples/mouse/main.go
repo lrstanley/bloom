@@ -7,8 +7,8 @@
 //
 // Files light up under the pointer with a hover style, which keeps no state
 // in the model. A click selects a file, and a double click opens it. The
-// wheel scrolls the open file. The one-cell divider between the panes can be
-// dragged, and keeps following the drag after the pointer leaves it.
+// wheel scrolls the open file. The divider between the panes is that of a
+// nav.Split. It can be dragged, and a double click puts it back.
 //
 // The file's text is selectable. Dragging over it selects text only inside
 // the reader, including lines scrolled out of sight, and ctrl+c copies the
@@ -33,8 +33,8 @@ import (
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
 )
@@ -47,7 +47,7 @@ type model struct {
 	keys keys
 
 	reader   reader
-	split    int // the sidebar's width, set by dragging the divider
+	split    *nav.Split // the file list and the reader
 	selected int
 	status   string
 }
@@ -56,10 +56,17 @@ func newModel() *model {
 	m := &model{
 		st:     newStyles(theme.New(tint.TintCatppuccinMocha, colorprofile.TrueColor)),
 		keys:   defaultKeys(),
-		split:  22,
+		split:  nav.NewSplit(nil, nil).Start(0.35).Min(12, 20).Look(nav.SplitThick),
 		status: "hover, click, or double click a file; drag the divider or over the text",
 	}
 	m.ui = bloom.New(bloom.WithTheme(m.st.theme), bloom.WithClipboard(clip.Write))
+	m.split.OnChange(func(c nav.SplitMsg) tea.Cmd {
+		m.status = fmt.Sprintf("the sidebar has %.0f%% of the room", 100*c.Ratio)
+		if !c.Done {
+			m.status = "dragging: " + m.status
+		}
+		return nil
+	})
 	m.reader = reader{st: m.st, buf: bloom.NewBuffer("double click a file to open it")}
 	return m
 }
@@ -99,13 +106,11 @@ func (m *model) handlers() []key.Handler {
 }
 
 func (m *model) View() tea.View {
-	// Place the file list, the divider, and the reader side by side, above
-	// the status line.
+	// Place the file list and the reader side by side, above the status line.
 	return m.ui.View(bloom.Column(
-		bloom.Fill(bloom.Row(
-			bloom.Fixed(m.split, bloom.Box(m.st.panel, m.fileList())),
-			bloom.Fixed(1, m.divider()),
-			bloom.Fill(bloom.Box(m.st.panel, &m.reader)),
+		bloom.Fill(m.split.SetPanes(
+			bloom.Box(m.st.panel, m.fileList()),
+			bloom.Box(m.st.panel, &m.reader),
 		)),
 		bloom.Text(" "+m.status).Style(m.st.status).Truncate(),
 	).Keys(m.handlers()...))
@@ -133,19 +138,6 @@ func (m *model) fileList() bloom.Child {
 	}
 	rows = append(rows, bloom.Space())
 	return bloom.Column(rows...)
-}
-
-// divider returns the line between the panes. Dragging it sets the
-// sidebar's width.
-func (m *model) divider() bloom.Child {
-	return bloom.Rule(lipgloss.ThickBorder()).Vertical().Style(m.st.divider).HoverStyle(m.st.grabbed).On(on.Drag(func(e on.Event) tea.Cmd {
-		m.split = min(max(e.Screen.X, 12), max(m.ui.Size().W-20, 12))
-		m.status = fmt.Sprintf("dragging: the sidebar is %d cells", m.split)
-		if e.Done {
-			m.status = fmt.Sprintf("the sidebar is %d cells", m.split)
-		}
-		return nil
-	}))
 }
 
 func main() {

@@ -29,7 +29,7 @@ const (
 	StepperVertical
 )
 
-var stepperLookNames = [...]string{"numbers", "dots", "inline", "vertical"}
+var stepperLookNames = [...]string{"numbers", dotsName, "inline", "vertical"}
 
 // String returns the look's name, such as "numbers".
 func (l StepperLook) String() string {

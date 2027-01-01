@@ -197,3 +197,44 @@ func (km PaginatorKeyMap) FocusedOnly() PaginatorKeyMap {
 
 // Registered so that a [key.Map] knows the paginator's IDs.
 var _ = key.Register(DefaultPaginatorKeyMap())
+
+// SplitKeyMap is the keys of a [Split], which work while its divider has focus. For the
+// divider to take the model's focus, use [Split.FocusFrom].
+type SplitKeyMap struct {
+	// Left and Right move the divider a cell. Up and Down do the same for panes that are
+	// [Split.Stacked]. Where the divider can't go any further, or for the other direction,
+	// they leave the key to the nodes around the split.
+	Left, Right, Up, Down key.Binding
+	// BigLess and BigMore move it five cells, to make the first pane smaller or larger.
+	BigLess, BigMore key.Binding
+	// Min and Max make the first pane as small or as large as it can be.
+	Min, Max key.Binding
+	// Reset goes back to the ratio of [Split.Start].
+	Reset key.Binding
+	// Collapse collapses the pane that's [Split.Collapsible], or the smaller one if both
+	// are. While one is collapsed, Expand brings it back, as moving the divider away from
+	// it does.
+	Collapse, Expand key.Binding
+}
+
+// DefaultSplitKeyMap returns the default keys of a [Split]: the arrows, or h, j, k and l,
+// to move the divider, further with shift, home and end for the smallest and largest first
+// pane, enter to reset, and space to collapse a pane and bring it back.
+func DefaultSplitKeyMap() SplitKeyMap {
+	return SplitKeyMap{
+		Left:     key.New("split.left", "move left", "left", "h").WithHelp("←/h").WithGroup("resize").WithOrder(-1),
+		Right:    key.New("split.right", "move right", "right", "l").WithHelp("→/l").WithGroup("resize").WithOrder(-1),
+		Up:       key.New("split.up", "move up", "up", "k").WithHelp("↑/k").WithGroup("resize").WithOrder(-1),
+		Down:     key.New("split.down", "move down", "down", "j").WithHelp("↓/j").WithGroup("resize").WithOrder(-1),
+		BigLess:  key.New("split.big-less", "a lot smaller", "shift+left", "shift+up", "H", "K").WithSecondary(),
+		BigMore:  key.New("split.big-more", "a lot larger", "shift+right", "shift+down", "L", "J").WithSecondary(),
+		Min:      key.New("split.min", "smallest", "home").WithSecondary(),
+		Max:      key.New("split.max", "largest", "end").WithSecondary(),
+		Reset:    key.New("split.reset", "reset size", "enter"),
+		Collapse: key.New("split.collapse", "collapse", "space"),
+		Expand:   key.New("split.expand", "expand", "space"),
+	}
+}
+
+// Registered so that a [key.Map] knows the split's IDs.
+var _ = key.Register(DefaultSplitKeyMap())

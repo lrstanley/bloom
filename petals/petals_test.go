@@ -221,6 +221,12 @@ func looks() map[string]look {
 					Styles(blank.StylesFor(sc, blank.NoResults, blank.Compact, style.Success))
 			},
 		},
+		"split pane": {
+			func() bloom.Child { return nav.NewSplit(nil, nil).Look(nav.SplitThick).Tone(style.Info) },
+			func(sc style.Scope) bloom.Child {
+				return nav.NewSplit(nil, nil).Styles(nav.SplitStylesFor(sc, nav.SplitThick, style.Info))
+			},
+		},
 		"accordion": {
 			func() bloom.Child {
 				return accordion.New(accordion.NewSection("one"), accordion.NewSection("two")).Look(accordion.Titled).Tone(style.Info)
