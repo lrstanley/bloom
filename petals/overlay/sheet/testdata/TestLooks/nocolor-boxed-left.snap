@@ -1,0 +1,12 @@
+╭─ \x1b[1mbilling v1.13\x1b[m ────── \x1b[1mesc\x1b[m × ─╮\x1b[38;2;111;111;111m                            \x1b[m
+│                              │\x1b[38;2;111;111;111mago    eu-central-1         \x1b[m
+│  \x1b[1;3m? failed\x1b[m                    │\x1b[38;2;111;111;111mago    eu-central-1         \x1b[m
+│  Health check timed out      │\x1b[38;2;111;111;111mago    us-east-1            \x1b[m
+│  after 30s on /readyz.       │\x1b[38;2;111;111;111mago    us-east-1            \x1b[m
+│                              │\x1b[38;2;111;111;111m                            \x1b[m
+│                              │\x1b[38;2;111;111;111m                            \x1b[m
+│                              │\x1b[38;2;111;111;111m                            \x1b[m
+│                              │\x1b[38;2;111;111;111m                            \x1b[m
+│                              │\x1b[38;2;111;111;111m                            \x1b[m
+│                              │\x1b[38;2;111;111;111m                            \x1b[m
+╰──────────────────────────────╯\x1b[38;2;111;111;111m                            \x1b[m

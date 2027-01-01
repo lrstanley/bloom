@@ -61,6 +61,7 @@ import (
 	"bloomfx.dev/petals/nav/menu"
 	"bloomfx.dev/petals/nav/sidebar"
 	"bloomfx.dev/petals/overlay"
+	"bloomfx.dev/petals/overlay/sheet"
 	"bloomfx.dev/petals/overlay/tour"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -261,6 +262,18 @@ func looks() map[string]look {
 				s := sidebar.New(sidebar.Section[string]{Items: []sidebar.Item[string]{{Value: "one"}, {Value: "two"}}})
 				s.SetValue("one")
 				return s.Styles(sidebar.StylesFor(sc, sidebar.Filled, sidebar.Boxed, style.Info))
+			},
+		},
+		"sheet": {
+			func() bloom.Child {
+				s := sheet.New("Details").Modal(false).Look(sheet.Boxed).Tone(style.Info).Start(20)
+				s.Open()
+				return s.Attach(bloom.Text("page"), bloom.Text("more"))
+			},
+			func(sc style.Scope) bloom.Child {
+				s := sheet.New("Details").Modal(false).Styles(sheet.StylesFor(sc, sheet.Boxed, style.Info)).Start(20)
+				s.Open()
+				return s.Attach(bloom.Text("page"), bloom.Text("more"))
 			},
 		},
 		"stepper": {
@@ -795,6 +808,11 @@ func TestRootPetalsFollowTheTheme(t *testing.T) {
 			p := overlay.NewPopover()
 			p.Open()
 			return func() string { return root.Render(40, 6, p.Attach(bloom.Text("Filter"), bloom.Text("by name"))) }
+		},
+		"sheet": func(root *bloom.Root) func() string {
+			s := sheet.New("Details")
+			s.Open()
+			return func() string { return root.Render(60, 12, s.Attach(bloom.Text("page"), bloom.Text("more"))) }
 		},
 		"tour": func(root *bloom.Root) func() string {
 			tr := tour.New(tour.Step{Title: "Welcome"})

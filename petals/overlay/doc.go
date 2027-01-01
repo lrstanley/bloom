@@ -10,6 +10,9 @@
 //   - A [Float] is what popovers are made of, along with menus and dropdowns. It
 //     places anything next to something else.
 //
+// Package [bloomfx.dev/petals/overlay/sheet] has a panel at an edge of the screen, for what
+// needs more room than these.
+//
 // # Popovers
 //
 // Put a popover around the button that opens it, and have the button toggle it:

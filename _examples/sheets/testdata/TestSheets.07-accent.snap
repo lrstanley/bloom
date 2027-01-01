@@ -1,0 +1,24 @@
+                                              ┃                                           
+  Deployments                                 ┃  cron v1.12                        esc ×  
+                                              ┃                                           
+    SERVICE                                  V┃  status    ? paused  ⧉                    
+  ────────────────────────────────────────────┃  deployed  3d ago  by alice               
+    api                                      v┃  region    us-east-1                      
+    worker                                   v┃  image     ghcr.io/acme/cron:v1.12        
+    billing                                  v┃  replicas  3                              
+  ▎ cron                                     v┃                                           
+    search                                   v┃  Paused by alice until the migration is   
+                                              ┃  done.                                    
+                                              ┃                                           
+                                              ┃   Retry  r    Commit a1f3c09  o           
+                                              ┃                                           
+━ Logs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┃                                           
+  12:04:08 INFO  starting cron v1.12          ┃                                           
+  12:04:09 INFO  connected to postgres in 41ms┃                                           
+  12:04:09 INFO  listening on :8080           ┃                                           
+  12:05:00 WARN  paused, 3 jobs are waiting   ┃                                           
+                                              ┃                                           
+                                              ┃                                           
+                                              ┃                                           
+                                              ┃                                           
+  ↑↓ move · enter copy · tab next             ┃                                           

@@ -16,10 +16,10 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-// Reason is why a [Float] closed.
+// Reason is why a [Float], or something else over the page, closed.
 type Reason uint8
 
-// The reasons a float closes.
+// The reasons that a float, or something else over the page, closes.
 const (
 	// Closed means that the owner closed the float with [Float.Close], for
 	// example once an option was picked.
@@ -43,6 +43,11 @@ const (
 	// Moved means that a popover closed to open for another of its triggers.
 	// See [Popover.For].
 	Moved
+	// CloseButton means that the user pressed the button that closes it, such as
+	// the "×" of a sheet.
+	CloseButton
+	// DraggedShut means that the user dragged the edge of a sheet off the screen.
+	DraggedShut
 )
 
 // String returns the reason's name, such as "escape".
@@ -62,13 +67,18 @@ func (r Reason) String() string {
 		return "pointer left"
 	case Moved:
 		return "moved"
+	case CloseButton:
+		return "close button"
+	case DraggedShut:
+		return "dragged shut"
 	}
 	return "unknown"
 }
 
-// ClosedMsg is sent when a [Float] closes, and says why.
+// ClosedMsg is sent when a [Float] closes, and says why. A popover and a sheet
+// send it too.
 type ClosedMsg struct {
-	// ID is the ID of the float, from [Float.ID].
+	// ID is the ID of what closed, such as from [Float.ID].
 	ID     bloom.ID
 	Reason Reason
 }

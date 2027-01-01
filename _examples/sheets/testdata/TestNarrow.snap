@@ -1,0 +1,14 @@
+    │                                   
+  De│  billing v1.13             esc ×  
+    │                                   
+    │  status    ? failed  ⧉            
+  ──│  deployed  9m ago  by alice       
+    │  region    us-east-1              
+    ┃  image     ghcr.io/acme/billing…  
+  ▎ ┃  replicas  3                      
+    ┃                                   
+    │  The health check on /readyz      
+    │  timed out after 30s.             
+    │                                   
+    │   Retry  r    Commit a1f3c09  o   
+  ↑↓│                                   

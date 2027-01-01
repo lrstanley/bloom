@@ -49,6 +49,8 @@
 //     rail, grouped by day.
 //   - [bloomfx.dev/petals/overlay] holds what goes over the rest of
 //     a program: popovers, hover cards, and dialogs that ask a question.
+//   - [bloomfx.dev/petals/overlay/sheet] is a panel that slides in from an edge of
+//     the screen, such as for the details of something, or a log.
 //   - [bloomfx.dev/petals/overlay/tour] leads the user through a program, and
 //     shows what's new in it.
 //   - [bloomfx.dev/petals/feedback] shows status and progress, for example

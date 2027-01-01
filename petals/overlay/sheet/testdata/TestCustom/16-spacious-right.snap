@@ -1,0 +1,14 @@
+\x1b[38;2;111;111;111;1mDeployments\x1b[22m             \x1b[90m \x1b[m                                   
+\x1b[38;2;111;111;111m? api       v1.14   ok  \x1b[90m \x1b[m                                   
+\x1b[38;2;111;111;111m? worker    v1.14   ok  \x1b[90m \x1b[m     \x1b[34;1mbilling v1.13\x1b[m       \x1b[1mesc\x1b[m ×     
+\x1b[38;2;111;111;111m▸ billing   v1.13   fail\x1b[90m \x1b[m                                   
+\x1b[38;2;111;111;111m○ cron      -       paus\x1b[90m \x1b[m     \x1b[31m? failed\x1b[m                      
+\x1b[38;2;111;111;111m                        \x1b[90m \x1b[m     Health check timed out        
+\x1b[38;2;111;111;111m                        \x1b[90m┃\x1b[m     after 30s on /readyz.         
+\x1b[38;2;111;111;111m                        \x1b[90m┃\x1b[m                                   
+\x1b[38;2;111;111;111m                        \x1b[90m┃\x1b[m                                   
+\x1b[38;2;111;111;111m                        \x1b[90m \x1b[m                                   
+\x1b[38;2;111;111;111m                        \x1b[90m \x1b[m                                   
+\x1b[38;2;111;111;111m                        \x1b[90m \x1b[m                                   
+\x1b[38;2;111;111;111m                        \x1b[90m \x1b[m                                   
+\x1b[38;2;111;111;111m                        \x1b[90m \x1b[m                                   

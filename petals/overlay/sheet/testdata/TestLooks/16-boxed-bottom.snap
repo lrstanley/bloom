@@ -1,0 +1,12 @@
+\x1b[1mDeployments\x1b[m                                                 
+? api       v1.14   ok       2m ago    eu-central-1         
+? worker    v1.14   ok       2m ago    eu-central-1         
+▸ billing   v1.13   failed   2m ago    us-east-1            
+○ cron      -       paused   3d ago    us-east-1            
+                                                            
+                                                            
+                                                            
+\x1b[90m╭─\x1b[m \x1b[34;1mLogs\x1b[m \x1b[90m─────────────────────━━━───────────────────\x1b[m \x1b[1mesc\x1b[m × \x1b[90m─╮\x1b[m
+\x1b[90m│\x1b[m  \x1b[31m? failed\x1b[m                                                \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m  Health check timed out after 30s on /readyz.            \x1b[90m│\x1b[m
+\x1b[90m╰──────────────────────────────────────────────────────────╯\x1b[m

@@ -1,0 +1,24 @@
+                                                                                          
+  Deployments                                                              sheets: panel  
+                                                                                          
+    SERVICE                                  VERSION  STATUS    DEPLOYED  REGION          
+  ─────────────────────────────────────────────────────────────────────────────────────   
+    api                                      v1.14    ? ok      2m ago    eu-central-1    
+    worker                                   v1.14    ? ok      2m ago    eu-central-1    
+  ▎ billing                                  v1.13    ? failed  9m ago    us-east-1       
+    cron                                     v1.12    ? paused  3d ago    us-east-1       
+    search                                   v1.9     ? ok      4h ago    eu-west-1       
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+─ Logs ─────────────────────────────────────━━━─────────────────────────  billing  esc × ─
+  12:04:08 INFO  starting billing v1.13                                                   
+  12:04:09 INFO  connected to postgres in 41ms                                            
+  12:04:09 INFO  listening on :8080                                                       
+  12:04:12 WARN  charge: upstream timeout, retry 1 of 5                                   
+  12:04:14 WARN  charge: upstream timeout, retry 2 of 5                                   
+  12:04:16 WARN  charge: upstream timeout, retry 3 of 5                                   
+  12:04:38 ERROR GET /readyz: timed out after 30s                                         
+  12:04:39 ERROR stopped with exit code 1                                                 
+  ↑↓ move · enter open · / filter · l logs · s side · v style · q quit · tab next         

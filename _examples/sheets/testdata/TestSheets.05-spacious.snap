@@ -1,0 +1,24 @@
+                                                                                          
+                                                                        sheets: spacious  
+     cron v1.12                  esc ×                                                    
+                                             VERSION  STATUS    DEPLOYED  REGION          
+     status    ? paused  ⧉                  ───────────────────────────────────────────   
+     deployed  3d ago  by alice              v1.14    ? ok      2m ago    eu-central-1    
+     region    us-east-1                     v1.14    ? ok      2m ago    eu-central-1    
+     image     ghcr.io/acme/cron:v1.12       v1.13    ? ok      9m ago    us-east-1       
+     replicas  3                             v1.12    ? paused  3d ago    us-east-1       
+                                             v1.9     ? ok      4h ago    eu-west-1       
+     Paused by alice until the                                                            
+     migration is done.                    ┃                                              
+                                           ┃                                              
+      Retry  r    Commit a1f3c09  o        ┃                                              
+                                            ━━━                           cron  esc ×     
+                                                                                          
+                                                                                          
+                                             41ms                                         
+                                                                                          
+                                            ng                                            
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
