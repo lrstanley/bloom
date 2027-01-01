@@ -1,20 +1,20 @@
   notes    palette inline   read-only on                                                        
-   Notes                  README.md                                                             
-  ▎ README.md              1 # Notes                                                            
-    standup.md             2 A place for the team's notes, kept as plain text.                  
-    release.md             3                                                                    
-    ideas.md               4 ## Layout                                                          
-    meeting.md             5 Each note is a file. Headings split it up,                         
-    todo.md                6 and @ in the palette goes to one.                                  
-                           7                                                                    
-                           8 ## Search                                                          
-                           9 / in the palette searches every note at once,                      
-                          10 streaming in what it finds, a note at a time.                      
-                          11                                                                    
+  NOTES            +  │   ideas.md                                                              
+  README.md        1  │    1 # Ideas                                                            
+  standup.md       2  │    2 ## Palette                                                         
+  release.md       3  │    3 - fuzzy search over every action                                   
+▌ ideas.md         4  │    4 - a page of themes, previewed live                                 
+  meeting.md       5  │    5 - prefix modes: > : @ /                                            
+  todo.md          6  │    6                                                                    
+                      │    7 ## Later                                                           
+                      │    8 - a calendar petal                                                 
+                      │    9 - a color picker                                                   
+                      │   10 - drag and drop between lists                                      
+                      │                                                                         
 ─ > actions  : go to  @ headings  / search ─────────────────────────────────────────────────────
   Recent                                                                                       ┃
 ▎ Toggle read-only  App                                                                      o ┃
-  Toggle sidebar  View                                                                  ctrl+b ┃
+  Toggle sidebar  Sidebar                                                               ctrl+b ┃
   Preferences                                                                                  ┃
   Theme  change the colors                                                                   › ┃
   Palette shape  where the palette goes                                                      ›  

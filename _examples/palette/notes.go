@@ -77,15 +77,6 @@ as the cursor rests on it.`},
 - [ ] reduced motion check`},
 }
 
-// names returns the names of the notes.
-func names() []string {
-	out := make([]string, len(notes))
-	for i, n := range notes {
-		out[i] = n.name
-	}
-	return out
-}
-
 // noteOf returns the note with the given name, or the first note if there
 // is none.
 func noteOf(name string) note {

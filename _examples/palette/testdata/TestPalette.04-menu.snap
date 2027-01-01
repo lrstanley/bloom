@@ -1,0 +1,24 @@
+  notes    palette dialog   read-only off                                                       
+  NOTES            +  │   ideas.md                                                              
+  README.md        1  │    1 # Ideas                                                            
+  standup.md       2  │    2 ## Palette                                                         
+  release.md       3  │    3 - fuzzy search over every action                                   
+▌   Rename   r     4  │    4 - a page of themes, previewed live                                 
+    Delete   d     5  │    5 - prefix modes: > : @ /                                            
+  todo.md          6  │    6                                                                    
+                      │    7 ## Later                                                           
+                      │    8 - a calendar petal                                                 
+                      │    9 - a color picker                                                   
+                      │   10 - drag and drop between lists                                      
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+ ↓↑ move · n new note · r rename note · d delete note · q quit · …                   ran Themes 

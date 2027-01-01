@@ -32,7 +32,7 @@ type requests struct {
 	at    int // the service the cursor was last put on
 }
 
-func newRequests(selected *int) *requests {
+func newRequests(pick func(svc int)) *requests {
 	r := &requests{rows: make([]*request, 120)}
 	for i := range r.rows {
 		r.rows[i] = &request{id: i, svc: i % len(services)}
@@ -52,7 +52,8 @@ func newRequests(selected *int) *requests {
 			Sort(func(a, b *request) int { return a.load - b.load }).Collapse(1),
 	).Key(func(q *request) string { return strconv.Itoa(q.id) }).SetRows(r.rows).
 		OnMove(func(e table.Event[*request]) tea.Cmd {
-			*selected, r.at = e.Row.svc, e.Row.svc
+			r.at = e.Row.svc
+			pick(r.at)
 			return nil
 		})
 	// The app's keys select a service whichever pane has focus, so the table

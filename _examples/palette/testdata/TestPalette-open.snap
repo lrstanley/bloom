@@ -1,21 +1,21 @@
   notes    palette dialog   read-only off                                                       
-   Notes                  README.md                                                             
-  ▎ README.m                                                                                    
-    standup.   Commands                                                                         
-    release.                                                                                    
-    ideas.md   All  > Actions  : Go to  @ Headings  / Search                                    
-    meeting.  ────────────────────────────────────────────────────────────────────              
-    todo.md   › Search commands                                                                 
+  NOTES            +  │   README.md                                                             
+▌ README.md                                                                                     
+  standup.md   Commands                                                                         
+  release.md                                                                                    
+  ideas.md     All  > Actions  : Go to  @ Headings  / Search                                    
+  meeting.md  ────────────────────────────────────────────────────────────────────              
+  todo.md     › Search commands                                                                 
                                                                                                 
                 Preferences                                                      ┃              
               › Theme  change the colors                                       › ┃              
                 Palette shape  where the palette goes                          › ┃              
                 Actions                                                          ┃              
+                Toggle sidebar  Sidebar                                   ctrl+b ┃              
                 New note  Note                                                 n ┃              
                 Rename note  Note                                              r ┃              
                 ⊘ Delete note  README.md is protected                          d ┃              
                 Quit  App                                                      q ┃              
-                Toggle sidebar  View                                      ctrl+b ┃              
                 Toggle read-only  App                                          o                
                                                                                                 
               ────────────────────────────────────────────────────────────────────              

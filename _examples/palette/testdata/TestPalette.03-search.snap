@@ -1,11 +1,11 @@
   notes    palette dialog   read-only off                                                       
-   Notes                  README.md                                                             
-  ▎ README.m                                                                                    
-    standup.   Commands                                                                         
-    release.                                                                                    
-    ideas.md   All  > Actions  : Go to  @ Headings  / Search                                    
-    meeting.  ────────────────────────────────────────────────────────────────────              
-    todo.md   / the                                                             ×               
+  NOTES            +  │   README.md                                                             
+▌ README.md                                                                                     
+  standup.md   Commands                                                                         
+  release.md                                                                                    
+  ideas.md     All  > Actions  : Go to  @ Headings  / Search                                    
+  meeting.md  ────────────────────────────────────────────────────────────────────              
+  todo.md     / the                                                             ×               
                                                                                                 
                 README.md                                                        ┃              
               › A place for the team's notes, kept as plain text.  line 2        ┃              

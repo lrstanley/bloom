@@ -1,11 +1,11 @@
   notes    palette dialog   read-only off                                                       
-   Notes                  README.md                                                             
-  ▎ README.m                                                                                    
-    standup.  Commands ›  Theme                                                                 
-    release.  ────────────────────────────────────────────────────────────────────              
-    ideas.md  › Pick a theme                                                                    
-    meeting.                                                                                    
-    todo.md     ? TokyoNight  dark                                                              
+  NOTES            +  │   README.md                                                             
+▌ README.md                                                                                     
+  standup.md  Commands ›  Theme                                                                 
+  release.md  ────────────────────────────────────────────────────────────────────              
+  ideas.md    › Pick a theme                                                                    
+  meeting.md                                                                                    
+  todo.md       ? TokyoNight  dark                                                              
                   Rose Pine  dark                                                               
                   Catppuccin Mocha  dark                                                        
               ›   Kanagawa Wave  dark                                                           
@@ -16,9 +16,9 @@
               ────────────────────────────────────────────────────────────────────              
               ↑↓ select   enter run   tab complete   esc back                                   
                                                                                                 
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
-                                                                                                
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
+                      │                                                                         
  ↑↓ select · enter run · tab complete · esc close                            ran Toggle sidebar 

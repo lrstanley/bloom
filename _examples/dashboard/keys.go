@@ -10,13 +10,12 @@ import "bloomfx.dev/bloom/key"
 // work wherever the focus is, except while the dialog is open, because it is
 // modal.
 type keys struct {
-	Restart, Sidebar, Quit key.Binding
+	Restart, Quit key.Binding
 }
 
 func defaultKeys() keys {
 	return keys{
 		Restart: key.New("app.restart", "restart", "enter").WithWeight(1),
-		Sidebar: key.New("app.sidebar", "sidebar", "ctrl+b"),
 		Quit:    key.New("app.quit", "quit", "q", "ctrl+c").WithWeight(2),
 	}
 }

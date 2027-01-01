@@ -22,8 +22,9 @@ func TestTour(t *testing.T) {
 	h.Wait("cache").Sleep(400 * time.Millisecond)
 
 	// A click selects a service. The header is on row 0 and the sidebar's
-	// border on row 1, so the sixth service, ingest, is on row 7.
-	h.LeftClick(4, 7).Wait("◆ fleet  ·  10 services  ·  ingest").Sleep(demo.Hold(400 * time.Millisecond))
+	// border on row 1, with its title under it, so the sixth service, ingest, is
+	// on row 8.
+	h.LeftClick(4, 8).Wait("◆ fleet  ·  10 services  ·  ingest").Sleep(demo.Hold(400 * time.Millisecond))
 
 	// The dialog slides up over a dimmed, desaturated backdrop. It starts on
 	// cancel.
@@ -36,16 +37,16 @@ func TestTour(t *testing.T) {
 		h.Key(strconv.Itoa(i + 1)).Wait("✓ " + name).Sleep(demo.Hold(900 * time.Millisecond))
 	}
 
-	// The sidebar springs shut and open again.
-	h.Key("ctrl+b").WaitNot("● api").Sleep(demo.Hold(700 * time.Millisecond))
-	h.Key("ctrl+b").Wait("● api").Sleep(demo.Hold(700 * time.Millisecond))
+	// The sidebar springs to a rail and back.
+	h.Key("ctrl+b").WaitNot("SERVICES").Sleep(demo.Hold(700 * time.Millisecond))
+	h.Key("ctrl+b").Wait("SERVICES").Sleep(demo.Hold(700 * time.Millisecond))
 
-	// A narrower terminal collapses the log panel first, and then the
+	// A narrower terminal collapses the log panel first, and then folds the
 	// sidebar. The status bar stays one row, and drops key hints before the
 	// timing.
 	h.Resize(84, 30).Wait("of 120fps").Sleep(demo.Hold(700 * time.Millisecond))
-	h.Resize(60, 30).WaitNot("● api").Wait("of 120fps").Sleep(demo.Hold(700 * time.Millisecond))
-	h.Resize(120, 30).Wait("● api").Sleep(demo.Hold(900 * time.Millisecond))
+	h.Resize(60, 30).WaitNot("SERVICES").Wait("of 120fps").Sleep(demo.Hold(700 * time.Millisecond))
+	h.Resize(120, 30).Wait("SERVICES").Sleep(demo.Hold(900 * time.Millisecond))
 
 	h.Key("q")
 	h.WaitFinished()

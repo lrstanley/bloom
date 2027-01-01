@@ -19,12 +19,10 @@ type styles struct {
 	theme *style.Theme
 
 	// Styles for the screen's background.
-	panel    lipgloss.Style
-	focused  lipgloss.Style
-	header   lipgloss.Style
-	item     lipgloss.Style
-	selected lipgloss.Style
-	logText  lipgloss.Style
+	panel   lipgloss.Style
+	focused lipgloss.Style
+	header  lipgloss.Style
+	logText lipgloss.Style
 
 	toast lipgloss.Style
 }
@@ -38,12 +36,10 @@ func newStyles(t *style.Theme) styles {
 	return styles{
 		theme: t,
 
-		panel:    t.Box(style.Idle),
-		focused:  t.Box(style.Focus),
-		header:   t.Tone(style.Primary, style.Solid, style.Idle).Padding(0, 1),
-		item:     t.Fill().Padding(0, 1),
-		selected: t.Tone(style.Primary, style.Solid, style.Idle).Padding(0, 1),
-		logText:  t.Text().AlignVertical(lipgloss.Bottom),
+		panel:   t.Box(style.Idle),
+		focused: t.Box(style.Focus),
+		header:  t.Tone(style.Primary, style.Solid, style.Idle).Padding(0, 1),
+		logText: t.Text().AlignVertical(lipgloss.Bottom),
 
 		toast: raised.Frame(style.Success, style.Idle).Padding(0, 1),
 	}

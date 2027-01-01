@@ -21,7 +21,7 @@ func TestPalette(t *testing.T) {
 	h := steep.NewHarness(t, newModel(), demo.Options("palette", 96, 24, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	typing := func(s string) { h.Type(s, reel.Delay(110*time.Millisecond)) }
-	h.Wait("Notes").Wait("# Notes")
+	h.Wait("NOTES").Wait("# Notes")
 	beat(700)
 
 	// : lists every action with its key, beside the app's own commands.
@@ -91,6 +91,15 @@ func TestPalette(t *testing.T) {
 	h.Key("esc").Key("esc").WaitNot("Search every note")
 	beat(400)
 	h.Key("esc").WaitNot("Search commands")
+
+	// A right click on a note goes to it, and lists what can be done with it.
+	h.WaitSettle().Locate(reel.Contains("ideas.md")).RightClick()
+	h.Wait("# Ideas").Wait("Rename")
+	beat(900)
+	h.WaitSettle().AssertSnapshot(snapshot.WithSuffix("menu"))
+	h.Locate(reel.Contains("Rename")).LeftClick()
+	h.Wait("renaming ideas.md")
+	beat(700)
 
 	// The palette can also go across the top, or on a line at the bottom,
 	// like vim's ":".
