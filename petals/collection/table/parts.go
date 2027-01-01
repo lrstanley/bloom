@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/handle"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -165,7 +166,7 @@ func (m *Model[T]) header(s *slot) Header[T] {
 	return Header[T]{
 		Column: s.c, Title: col.title, Align: col.align, X: s.x, Width: s.w, Pinned: s.pinned,
 		Sortable: col.compare != nil, Sorted: s.c == m.sortCol, Desc: s.c == m.sortCol && m.desc,
-		Current: m.cursor == CursorCell && s.c == m.col, Edge: m.resize.on(s.c), m: m,
+		Current: m.cursor == CursorCell && s.c == m.col, Edge: m.edges[s.c].Hovered() || m.edges[s.c].Held(), m: m,
 	}
 }
 
@@ -197,33 +198,15 @@ func (h Header[T]) Handlers() []on.Handler {
 // EdgeHandlers returns the handlers for the column's right edge. Put them on
 // a part of the title's line about a cell wide. Dragging it resizes the
 // column, and a double click returns the column to the width of its values.
+// Give that part an ID with the column in it, which keeps a drag on the column
+// when the columns scroll.
 func (h Header[T]) EdgeHandlers() []on.Handler {
 	m, c := h.m, h.Column
-	return []on.Handler{
-		on.Hover(func(over bool) tea.Cmd {
-			switch {
-			case over:
-				m.resize.hover, m.resize.hovered = c, true
-			case m.resize.hover == c:
-				m.resize.hovered = false
-			}
-			return nil
-		}),
-		on.Drag(func(e on.Event) tea.Cmd {
-			if !m.resize.active {
-				m.resize.active, m.resize.col, m.resize.from = true, c, m.widthOf(c)
-			}
-			m.SetWidth(c, max(m.resize.from+e.Screen.X-e.Start.X, 1))
-			if e.Done {
-				m.resize.active = false
-			}
-			return nil
-		}),
-		on.DoubleClick(func() tea.Cmd {
-			m.SetWidth(c, 0)
-			return nil
-		}),
-	}
+	return m.edges[c].Mouse(handle.Edge{
+		Size:  func() int { return m.widthOf(c) },
+		Drag:  func(size int, _ bool) tea.Cmd { m.SetWidth(c, max(size, 1)); return nil },
+		Reset: func() tea.Cmd { m.SetWidth(c, 0); return nil },
+	})
 }
 
 // FooterHandlers returns the handlers for the column's footer. A right click

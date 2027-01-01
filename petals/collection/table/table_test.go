@@ -619,3 +619,34 @@ func TestKeysWithoutRoot(t *testing.T) {
 		t.Fatal("x used")
 	}
 }
+
+// Dragging the edge of a column stays on that column as it gets wide enough to scroll
+// the others, and ends there.
+func TestResizeScrolls(t *testing.T) {
+	t.Parallel()
+
+	u := newUI(t, newTable().Cursor(CursorCell), 40, 10)
+	u.keys("right", "right", "right", "right", "right", "right")
+	cols := u.m.laid.cols
+	at := slices.IndexFunc(cols, func(s slot) bool { return !s.pinned })
+	c, x, w := cols[at].c, cols[at].x+cols[at].w-1, cols[at].w
+	u.root.Update(tea.MouseClickMsg{X: x, Button: tea.MouseLeft})
+	u.draw()
+	for by := 1; by <= 12; by++ {
+		u.root.Update(tea.MouseMotionMsg{X: x + by, Button: tea.MouseLeft})
+		u.draw()
+	}
+	u.root.Update(tea.MouseReleaseMsg{X: x + 12, Button: tea.MouseLeft})
+	u.draw()
+	if got := u.m.Width(c); got <= w {
+		t.Errorf("the drag left column %d at %d", c, got)
+	}
+	for i := range u.m.edges {
+		if u.m.edges[i].Held() {
+			t.Errorf("column %d is still held", i)
+		}
+		if i != c && u.m.Width(i) != 0 {
+			t.Errorf("the drag resized column %d too", i)
+		}
+	}
+}

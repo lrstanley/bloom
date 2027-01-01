@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/handle"
 	"bloomfx.dev/petals/internal/shell"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
@@ -117,7 +118,7 @@ type Model[T any] struct {
 
 	edit    *editing
 	foot    footCache[T]
-	resize  resizing
+	edges   []handle.Handle // each column's right edge
 	shimmer anim.Ticker
 
 	onMove, onActivate func(Event[T]) tea.Cmd
@@ -193,6 +194,9 @@ func (m *Model[T]) ListID() bloom.ID { return m.rows.ListID() }
 // longer exists, it stops sorting.
 func (m *Model[T]) Columns(cols ...Column[T]) *Model[T] {
 	m.cols = cols
+	if len(m.edges) != len(cols) {
+		m.edges = make([]handle.Handle, len(cols))
+	}
 	if m.sortCol >= len(cols) {
 		m.sortCol = -1
 	}

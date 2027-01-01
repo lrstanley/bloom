@@ -152,7 +152,9 @@ func (m *Model[T]) title(st *Styles, i int) bloom.Child {
 	if p.right && i == len(p.cols)-1 && p.width-(s.x+s.w) < ansi.StringWidth(st.MoreRight) {
 		tail = m.more(st, st.MoreRight, 1)
 	} else {
-		tail = bloom.Text(pick(h.Edge, st.Handle, "")).Style(st.HandleStyle).On(h.EdgeHandlers()...)
+		// A wider column can scroll the others, and the drag stays on this one by its ID.
+		tail = bloom.Text(pick(h.Edge, st.Handle, "")).Style(st.HandleStyle).
+			ID(m.sh.ID.Sub("edge-" + strconv.Itoa(s.c))).On(h.EdgeHandlers()...)
 	}
 	return bloom.Row(bloom.Fixed(pad, lead), bloom.Fill(text), bloom.Fixed(pad, tail)).
 		On(m.rightClick(TargetHeader, "", none, s.c))
@@ -165,22 +167,6 @@ func (m *Model[T]) more(st *Styles, glyph string, dir int) bloom.Child {
 		m.ScrollColumns(dir)
 		return nil
 	}))
-}
-
-// resizing is the state of a column's edge while the pointer is over it or
-// drags it.
-type resizing struct {
-	// hover is the column whose edge is under the pointer, while hovered is
-	// set. While active is set, col is the column being resized, and from is
-	// its width when the drag started.
-	hover, col, from int
-	active, hovered  bool
-}
-
-// on reports whether column c's edge is being dragged or is under the
-// pointer.
-func (r *resizing) on(c int) bool {
-	return (r.hovered && r.hover == c) || (r.active && r.col == c)
 }
 
 // rule returns the line under the header or over the footer. cross is drawn
