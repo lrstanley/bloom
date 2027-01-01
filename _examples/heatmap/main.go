@@ -118,7 +118,8 @@ func newModel() *model {
 	for name, h := range m.maps {
 		h.SetID(bloom.ID(name)).FocusFrom(&m.focus).Scale(scales[name][0].of)
 	}
-	m.day = timeline.New().FocusFrom(&m.focus).ExactTimes(true).Zone(time.UTC)
+	m.day = timeline.New().FocusFrom(&m.focus).ExactTimes(true).Zone(time.UTC).
+		Clock(func() time.Time { return today.In(time.UTC) })
 	today, _ := m.maps[sceneCommits].Cursor()
 	m.open(today)
 
