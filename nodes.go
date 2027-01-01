@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/internal/textfit"
 	"bloomfx.dev/bloom/style"
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 )
@@ -577,12 +578,49 @@ func absent(c Child) bool {
 type DrawableNode struct {
 	meta
 
-	d uv.Drawable
+	d      uv.Drawable
+	cursor *tea.Cursor
 }
 
 // Drawable returns a node that draws d directly onto the node's cells,
 // clipped to them. Its natural size is zero unless d implements [Measurer].
+//
+// d could draw other cells each time, so its rows are drawn again in every
+// frame. If d implements [Incremental], only those that changed are.
 func Drawable(d uv.Drawable) DrawableNode { return DrawableNode{d: d} }
+
+// Incremental is implemented by a [uv.Drawable] that can tell what changed
+// since the last frame, so that only that is drawn again. It is checked on the
+// drawable of a [Drawable].
+//
+// Changed returns the part of area in which the drawable may draw other cells
+// than prev did, which is the drawable that was in its place in the last
+// frame. It returns an empty rectangle if they draw the same. It must return
+// area if prev is something else, or if it can't tell. area is the one that
+// Draw gets, and has the same size as in the last frame.
+//
+// A drawable that is a plain value with all that its cells depend on can be
+// compared:
+//
+//	func (m meter) Changed(prev uv.Drawable, area uv.Rectangle) uv.Rectangle {
+//		if prev == uv.Drawable(m) {
+//			return uv.Rectangle{}
+//		}
+//		return area
+//	}
+//
+// One that points to something that is changed in place can't, as prev points
+// to the same. Give it a number that goes up with each change, and compare
+// those.
+//
+// A change that isn't reported stays off the screen until something else has
+// those rows drawn again. Draw may be called for rows that didn't change, and
+// only for some of them. The screen it gets tells which are wanted with its
+// Visible method (see [bloomfx.dev/bloom/canvas.Canvas.Screen]).
+type Incremental interface {
+	uv.Drawable
+	Changed(prev uv.Drawable, area uv.Rectangle) uv.Rectangle
+}
 
 // Viewer is a component drawn from a string, for example a Bubbles
 // component. Place one in a layout with [View].

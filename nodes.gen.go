@@ -1110,6 +1110,18 @@ func (n DrawableNode) TooltipOpen(open bool) DrawableNode {
 	return n
 }
 
+// Cursor shows the terminal cursor at c, relative to the node's top-left
+// cell, while that cell is on screen and not covered by a later layer.
+//
+// A terminal has one cursor. With [WithFocus], a cursor inside a focusable
+// node with an ID is shown only while the nearest such node, which may be the
+// node itself, is focused. It is then shown over a cursor that is in no such
+// node. Otherwise, the cursor drawn last is shown.
+func (n DrawableNode) Cursor(c *tea.Cursor) DrawableNode {
+	n.cursor = c
+	return n
+}
+
 // ID sets the ID that focus and [Frame.Rect] use to find the overlay.
 func (n OverlayNode) ID(id ID) OverlayNode {
 	n.id = id

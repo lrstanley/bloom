@@ -1137,7 +1137,12 @@ type keepCells struct{ kept *canvas.Canvas }
 // Apply implements [fx.Effect].
 func (k keepCells) Apply(s *canvas.Surface, _ float64) {
 	k.kept.Resize(s.Width(), s.Height())
-	k.kept.Clear()
+	k.keep(s, 0)
+}
+
+// keep copies s into the rows of kept from row top on.
+func (k keepCells) keep(s *canvas.Surface, top int) {
+	k.kept.ClearArea(image.Rect(0, top, s.Width(), top+s.Height()))
 	for y := range s.Height() {
 		for x := range s.Width() {
 			if c := s.Cell(x, y); c != nil && c.Width > 0 && s.Visible(x, y) {
@@ -1145,7 +1150,7 @@ func (k keepCells) Apply(s *canvas.Surface, _ float64) {
 				if _, ok := markedPicture(c); ok {
 					cell.Link = uv.Link{} // the picture itself isn't kept
 				}
-				k.kept.SetCell(x, y, &cell)
+				k.kept.SetCell(x, top+y, &cell)
 			}
 		}
 	}

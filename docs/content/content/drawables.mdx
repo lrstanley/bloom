@@ -188,6 +188,17 @@ bloom.Drawable(boardView{b: m.board}).ID("board").On(
 For the pointer as it moves without a button down, add an [`on.Hover`](/input/mouse) handler, which turns on motion
 events, and read them with `on.Mouse`.
 
+## Show the cursor
+
+To show the terminal's cursor on one of the cells, such as in an editor or an embedded terminal that you draw yourself,
+give its position in the drawable to [`Cursor`](https://pkg.go.dev/bloomfx.dev/bloom#DrawableNode.Cursor):
+
+```go
+bloom.Drawable(screen).ID("shell").Focusable().Cursor(tea.NewCursor(m.col, m.row))
+```
+
+As with a text's cursor, it shows while the drawable [has the focus](/input/focus), and while its cell is in sight.
+
 ## Read its size in Update
 
 State sized to the drawable, such as a board with a pixel for each half cell, needs the drawable's size in
@@ -215,17 +226,67 @@ For a drawable that moves on its own, such as a simulation, step its state on an
 [`anim.Ticker`](https://pkg.go.dev/bloomfx.dev/bloom/anim#Ticker) in `Update`, and the next frame draws it. Transitions and effects run
 on a drawable's cells as they do on any node's, so `bloom.Transition(t, bloom.Drawable(d), fx.Fade{})` fades one in.
 
+## Draw only what changed
+
+bloom only draws the rows of a frame again in which something changed. It can't tell whether a drawable would draw
+the same cells, so its rows always are. For one that's large, or on screen for long without changing, implement
+[`bloom.Incremental`](https://pkg.go.dev/bloomfx.dev/bloom#Incremental). `Changed` gets the drawable that was in its place in the last frame,
+and returns the part of the area that can look different now. A drawable that's a plain value, such as the meter,
+can be compared with it:
+
+```go
+func (m meter) Changed(prev uv.Drawable, area uv.Rectangle) uv.Rectangle {
+	if prev == uv.Drawable(m) {
+		return uv.Rectangle{} // nothing
+	}
+	return area // all of it
+}
+```
+
+A drawable with a pointer to state that changes in place can't compare that, because `prev` points to the same
+state. Count the changes, and give each drawable the count as it's built. Here, the board also notes in which change
+each of its rows was last painted, so a stroke of the mouse draws only the rows it touched:
+
+```go
+type boardView struct {
+	b *board
+	n int // b.n, when the view was built
+}
+
+func (v boardView) Changed(prev uv.Drawable, area uv.Rectangle) uv.Rectangle {
+	p, ok := prev.(boardView)
+	if !ok || p.b != v.b {
+		return area
+	}
+	var rows uv.Rectangle
+	for y, n := range v.b.painted {
+		if n > p.n {
+			rows = rows.Union(uv.Rect(area.Min.X, area.Min.Y+y, area.Dx(), 1))
+		}
+	}
+	return rows
+}
+```
+
+Everything that `Draw` reads has to be covered, including colors from a theme. A change that `Changed` doesn't report
+stays off the screen until something else in the same rows changes, which is an easy bug to miss. Leave `Changed` out
+for a drawable that's small, or that changes in most frames anyway: it gains nothing there.
+
+`Draw` can then be asked for only some of the rows. That needs no change, as cells set in the others are dropped.
+To skip the work for them too, check which are wanted with the `Visible` method of
+[the screen](https://pkg.go.dev/bloomfx.dev/bloom/canvas#Canvas.Screen), which also leaves out what's scrolled out of
+sight.
+
 ## What it costs
 
-bloom keeps a frame that would be the same as the last one, rather than drawing it again. It can't tell whether a
-drawable would draw the same cells, so a frame with a drawable in it is always drawn again. On a recent desktop CPU,
-with the 200×60 dashboard of the repository's benchmarks:
+On a recent desktop CPU, with the 200×60 dashboard of the repository's benchmarks:
 
 | Frame | Time |
 | --- | --- |
 | the dashboard, unchanged | about 0.02ms |
-| the dashboard, unchanged, with a row beneath it holding a small drawable that doesn't change | about 0.2ms |
+| the dashboard, unchanged, with a row beneath it holding a small drawable that doesn't change | about 0.03ms |
 | every cell of the screen from a drawable, each in colors of its own | about 0.75ms |
+| the same, with an `Incremental` drawable that didn't change, and a line of text beneath it that did | about 0.03ms |
 | the same cells as a string placed with `View`, a new string every frame | about 3.3ms |
 
 Most of the cost of a full screen from a drawable is encoding it for the terminal, not drawing it: in a CPU profile
@@ -234,10 +295,9 @@ frame together, so cells that change every frame are cheaper drawn than rendered
 bloom's share of a frame, which at 120 frames a second has 8.3ms: Bubble Tea then writes what changed to the
 terminal, which costs more the more cells change.
 
-To keep still frames cheap, leave a drawable out of the tree while it has nothing to show. For something that
-rarely changes, render it to a string, and place it with [`View`](https://pkg.go.dev/bloomfx.dev/bloom#View), which is parsed
-once and kept while the string is the same. Run the benchmarks yourself with
-`go test -bench 'Drawable' .` in the repository.
+To keep still frames cheap, leave a drawable out of the tree while it has nothing to show, and implement
+`Incremental` for a large one. Run the benchmarks yourself with
+`go test -bench 'Drawable|Line' .` in the repository.
 
 ## Related
 

@@ -214,6 +214,29 @@ func TestRenderMatchesUV(t *testing.T) {
 	}
 }
 
+func TestRenderRows(t *testing.T) {
+	t.Parallel()
+
+	c := Parse("\x1b[31mone\x1b[m\n\n世界 \x1b[44m  \x1b[m\nfour", method)
+	if got, want := c.RenderRows(make([]bool, 4)), uv.Lines(c.lines).Render(); got != want {
+		t.Fatalf("without a last result: %q, want %q", got, want)
+	}
+	c.SetCell(1, 1, uv.NewCell(method, "世"))
+	c.SetCell(0, 3, uv.NewCell(method, "F"))
+	got := c.RenderRows([]bool{false, true, false, true})
+	if want := uv.Lines(c.lines).Render(); got != want {
+		t.Fatalf("got  %q\nwant %q", got, want)
+	}
+	if again := c.RenderRows(make([]bool, 4)); again != got {
+		t.Fatalf("with no changes: %q, want %q", again, got)
+	}
+	c.Resize(6, 4)
+	got = c.RenderRows(make([]bool, 4))
+	if want := uv.Lines(c.lines).Render(); got != want {
+		t.Fatalf("resized: %q, want %q", got, want)
+	}
+}
+
 func TestMeasure(t *testing.T) {
 	t.Parallel()
 

@@ -217,7 +217,7 @@ func WithClock(now func() time.Time) Option { return func(c *config) { c.now = n
 // onto a node shows the node's tooltip.
 //
 // f also picks the terminal cursor. A cursor given inside a focusable node
-// is shown only while that node is focused (see [TextNode.Cursor]).
+// is shown only while that node is focused (see [TextNode.Cursor] and [DrawableNode.Cursor]).
 //
 // f must keep its address, so make it a field of a model that is used by
 // pointer.
@@ -567,7 +567,7 @@ func (r *Root) View(c Child) tea.View {
 }
 
 // ViewSize lays out and draws c in a w×h frame, and returns a view showing
-// it. The view has the cursor of the [TextNode] that placed one, and the
+// it. The view has the cursor of the node that placed one, and the
 // images of each [Picture] that the terminal draws.
 //
 // The view's OnMouse handler runs the mouse handlers of the nodes under the

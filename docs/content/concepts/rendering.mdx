@@ -29,25 +29,30 @@ Most frames change little, so bloom avoids repeating work:
 - A string is parsed into cells and measured once, and reused for as long as the same string is drawn.
 - A Lip Gloss render is reused while the node's style, content, and size don't change.
 - A frame that would be identical to the last one is laid out, but isn't composited again.
+- In a frame where only some of the rows could have changed, such as one with a clock or a spinner, only those rows
+  are composited again and turned into text.
 
 Strings that change on every frame are parsed on every frame, so for large or fast-changing text, such as a log,
 use a [`Viewport`](/content/viewports), which only parses the lines in sight.
 
-On a 200×60 dashboard, on a recent desktop CPU, an unchanged frame takes roughly 0.02ms, a frame where most of the
-content changed about 0.3ms, and a dialog animating in over a dimmed backdrop about 0.4ms. At 120 frames a second,
+On a 200×60 dashboard, on a recent desktop CPU, an unchanged frame takes roughly 0.02ms, one where a
+single line changed about 0.03ms, one where most of the content changed about 0.3ms, and a dialog animating in over a dimmed backdrop about 0.4ms. At 120 frames a second,
 each frame has 8.3ms. You can run the benchmarks yourself with `go test -bench . ./...` in the repository.
 
 ## Keep frames cheap to compare
 
 To know that a frame is unchanged, bloom compares what it's about to draw with the last frame, including effects,
-which are compared with `==`. Effects that are plain structs, like all of the [`fx`](/reference/effects) effects, compare by
+which are compared with `==`. What differs is drawn again, with everything else in the same rows. Effects that are plain structs, like all of the [`fx`](/reference/effects) effects, compare by
 value. A few things can't be compared, so bloom assumes they change every frame:
 
 - Effects that are functions, such as [`fx.Func`](https://pkg.go.dev/bloomfx.dev/bloom/fx#Func) or [`fx.Ease`](https://pkg.go.dev/bloomfx.dev/bloom/fx#Ease) (which holds an easing function).
 - Effects behind pointers, which could be changed in place.
-- [Drawables](/content/drawables), which could draw different cells from the same value. A frame with one in it is
-  drawn again, which on the dashboard above takes about 0.2ms rather than 0.02ms. A [picture](/content/pictures)
-  is the exception: its frame is kept while its image is the same value.
+- [Drawables](/content/drawables), which could draw different cells from the same value, unless they implement
+  [`Incremental`](https://pkg.go.dev/bloomfx.dev/bloom#Incremental) to [tell what changed](/content/drawables#draw-only-what-changed). A
+  [picture](/content/pictures) is the exception: it's the same while its image is the same value.
+
+A few things can depend on cells in other rows, so while one is on screen, any change draws the whole frame again:
+a node's own effects, such as those of a transition, selected text, an open tooltip, and a picture that the terminal draws.
 
 That only costs anything while they're on screen. Wrapping a node in a transition only while it animates, as in
 `if m.shake.Animating() { ... }`, keeps still frames free.

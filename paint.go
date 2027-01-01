@@ -71,7 +71,7 @@ type op struct {
 }
 
 func (o *op) equal(p *op) bool {
-	if o.kind != p.kind || o.kind == opDraw || o.pic != p.pic || o.src != p.src || o.rect != p.rect ||
+	if o.kind != p.kind || o.pic != p.pic || o.src != p.src || o.rect != p.rect ||
 		o.clip != p.clip || o.viewport != p.viewport || o.sub != p.sub || o.mid != p.mid || o.t != p.t || o.from != p.from || o.sel != p.sel || o.held != p.held || o.rev != p.rev || o.buf != p.buf || len(o.effects) != len(p.effects) {
 		return false
 	}
@@ -79,6 +79,9 @@ func (o *op) equal(p *op) bool {
 		a, _ := o.draw.(Picture)
 		b, _ := p.draw.(Picture)
 		return a.same(b)
+	}
+	if o.kind == opDraw {
+		return o.redrawn(p).Empty()
 	}
 	for i := range o.effects {
 		if !sameEffect(o.effects[i], p.effects[i]) {
@@ -95,6 +98,8 @@ func sameEffect(a, b fx.Effect) bool {
 	switch a := a.(type) {
 	case solid, unsolid, cutout:
 		return a == b
+	case keepCells:
+		return a == b // what it keeps is the same as long as what it's applied to is
 	case reversed:
 		switch a.fg.(type) {
 		case nil, color.RGBA, ansi.BasicColor, ansi.IndexedColor:
@@ -107,7 +112,8 @@ func sameEffect(a, b fx.Effect) bool {
 
 // renderer lays out, paints, and composites trees. It keeps what it can
 // between frames: the engine's arena, parsed strings, and the last frame. An
-// unchanged frame is not composited again.
+// unchanged frame is not composited again, and one with few changes only in the
+// rows that have them (see [renderer.diff]).
 type renderer struct {
 	engine
 
@@ -127,6 +133,8 @@ type renderer struct {
 	mixer    canvas.Mixer
 	parse    bool // false when only the layout is wanted, for example by Solve
 	canvas   *canvas.Canvas
+	changed  []bool // by row of the frame, whether it can differ from the last one; see diff
+	part     op     // scratch for the part of an op in some rows
 	scratch  []*canvas.Canvas
 	targets  []target
 	ops      []op
@@ -244,10 +252,17 @@ func (r *renderer) render(w, h int, c Child) string {
 	// things as in the last frame, so nothing is executed again. The
 	// exception is a cursor inside an effect pass that was placed elsewhere,
 	// because the effects must run again to find whether they hide it.
+	//
+	// When some are, and nothing in the frame looks further than the rows that
+	// it draws on, only the rows with changes are drawn and rendered again.
 	samePlaced := slices.EqualFunc(r.placed, r.prev, func(a, b placedCursor) bool { return a.c.Position == b.c.Position && a.op == b.op })
-	kept := r.drawn == image.Pt(w, h) && r.drawnEnv.Equal(r.env) && r.drawnImages == r.images && r.sameOps() &&
-		(samePlaced || !r.inPass(r.placed) && !r.inPass(r.prev))
-	if kept {
+	var kept, partial bool
+	if r.drawn == image.Pt(w, h) && r.drawnEnv.Equal(r.env) && r.drawnImages == r.images {
+		kept, partial = r.diff(w, h, samePlaced)
+		kept = kept && (samePlaced || !r.inPass(r.placed) && !r.inPass(r.prev))
+	}
+	switch {
+	case kept:
 		for i := range r.ops {
 			r.ops[i].offset = r.prevOps[i].offset
 		}
@@ -257,7 +272,15 @@ func (r *renderer) render(w, h int, c Child) string {
 				r.placed[i].hidden = r.prev[i].hidden
 			}
 		}
-	} else {
+	case partial:
+		for i := range r.placed {
+			// The others are in rows that are drawn again.
+			if p := &r.placed[i]; samePlaced && p.c.Y >= 0 && p.c.Y < h && !r.changed[p.c.Y] {
+				p.hidden = r.prev[i].hidden
+			}
+		}
+		r.executeChanged(w, h)
+	default:
 		r.canvas.Resize(w, h)
 		r.execute(false)
 	}
@@ -269,7 +292,11 @@ func (r *renderer) render(w, h int, c Child) string {
 		r.placePictures()
 		// When the bytes are the same, the old string is kept. Comparing it
 		// with the string of a drawn view then takes no byte comparison.
-		if out := r.canvas.Render(); out != r.out {
+		changed := r.changed
+		if !partial || len(r.topOps) > 0 || r.topRedrawn {
+			changed = nil // also what the top drew on
+		}
+		if out := r.canvas.RenderRows(changed); out != r.out {
 			r.out = out
 		}
 		r.drawn, r.drawnEnv, r.drawnImages = image.Pt(w, h), r.env, r.images
@@ -430,13 +457,15 @@ func (r *renderer) size(root, w, h int) (width, height int) {
 }
 
 // hideUnder marks the cursors that the effects of effect pass i hid. s is
-// the surface of the pass, after its effects were applied.
-func (r *renderer) hideUnder(i int, s *canvas.Surface) {
+// the surface of the pass, or the rows of it that are drawn again, after its
+// effects were applied, and at is where its first cell is in the frame.
+func (r *renderer) hideUnder(i int, s *canvas.Surface, at image.Point) {
 	o := &r.ops[i]
 	for j := range r.placed {
 		if p := &r.placed[j]; o.push < p.op && p.op <= i {
-			at := image.Pt(p.c.X, p.c.Y).Sub(o.rect.Min)
-			p.hidden = p.hidden || !s.Visible(at.X, at.Y)
+			if c := image.Pt(p.c.X, p.c.Y).Sub(at); c.Y >= 0 && c.Y < s.Height() || s.Height() == o.rect.Dy() {
+				p.hidden = p.hidden || !s.Visible(c.X, c.Y)
+			}
 		}
 	}
 }
@@ -454,18 +483,6 @@ func (r *renderer) inPass(placed []placedCursor) bool {
 		}
 	}
 	return false
-}
-
-func (r *renderer) sameOps() bool {
-	if len(r.ops) != len(r.prevOps) {
-		return false
-	}
-	for i := range r.ops {
-		if !r.ops[i].equal(&r.prevOps[i]) {
-			return false
-		}
-	}
-	return true
 }
 
 // styledMemo is a text node as drawn in a box. It is kept between frames
@@ -704,6 +721,9 @@ func (r *renderer) paintBox(i int, clip image.Rectangle, parent int) {
 		}
 	case DrawableNode:
 		r.paintDrawable(i, n.d, vis)
+		if n.cursor != nil {
+			r.placeCursor(n.cursor, b.rect.Min, vis, r.rankCursor(i, parent))
+		}
 	case TooltipSinkNode:
 		r.paintSink(i, vis)
 	case ViewportNode:
@@ -1177,9 +1197,31 @@ type target struct {
 // unchanged.
 func (r *renderer) execute(again bool) {
 	r.topOnCanvas = false
+	r.executeIn(image.Rectangle{}, again)
+	r.findPictures()
+}
+
+// executeIn draws the parts of the frame's ops that are in rows, which spans
+// the frame's width, or all of them if rows is empty.
+func (r *renderer) executeIn(rows image.Rectangle, again bool) {
 	r.targets = append(r.targets[:0], target{c: r.canvas})
+	skip := -1 // the opPush of an effect pass that has nothing in rows
 	for i := range r.ops {
 		o := &r.ops[i]
+		if !rows.Empty() {
+			if skip >= 0 {
+				if o.kind == opPop && o.push == skip {
+					skip = -1
+				}
+				continue
+			}
+			if o = r.cut(o, rows); o == nil {
+				if r.ops[i].kind == opPush {
+					skip = i
+				}
+				continue
+			}
+		}
 		t := r.targets[len(r.targets)-1]
 		switch o.kind {
 		case opBlit:
@@ -1212,7 +1254,7 @@ func (r *renderer) execute(again bool) {
 			parent := r.targets[len(r.targets)-1]
 			// The cells cover the rect of the opPush. For a slot moving with
 			// effects, that includes where it was and is larger than o.rect.
-			node := o.rect.Sub(r.ops[o.push].rect.Min)
+			node := o.rect.Sub(t.origin)
 			s := t.c.TravelLayer(node, o.rect.Sub(parent.origin), o.viewport.Sub(parent.origin), parent.c, r.env, &r.mixer)
 			if !o.from.Empty() {
 				s.From = o.from.Sub(parent.origin)
@@ -1221,13 +1263,16 @@ func (r *renderer) execute(again bool) {
 			if !o.sub.Empty() {
 				applied = s.Sub(o.sub.Sub(o.rect.Min))
 			}
-			applyEffects(applied, o.effects, o.t, true)
+			if rows.Empty() {
+				applyEffects(applied, o.effects, o.t, true)
+			} else {
+				applyRowwise(applied, o.effects, o.rect.Min.Y-r.ops[i].rect.Min.Y)
+			}
 			parent.c.Composite(s, o.clip.Sub(parent.origin))
-			o.offset = s.Offset
+			r.ops[i].offset = s.Offset
 			if !again {
-				r.hideUnder(i, s)
+				r.hideUnder(i, s, o.rect.Min)
 			}
 		}
 	}
-	r.findPictures()
 }

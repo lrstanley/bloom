@@ -30,7 +30,8 @@ type Canvas struct {
 	cells    []uv.Cell
 	lines    []uv.Line // views into cells, one per row
 	method   ansi.Method
-	rendered int    // length of the last Render, to size the next one
+	rendered string // the last Render
+	ends     []int  // where each row ends in rendered, without its newline
 	sgr      []byte // scratch for the escape sequences of a Render
 
 	// The surfaces last returned by Region and Layer, and the layer's mask.
@@ -57,7 +58,7 @@ func (c *Canvas) Resize(w, h int) {
 	c.cells = c.cells[:w*h]
 	if c.w != w || c.h != h || len(c.lines) != h {
 		c.w, c.h = w, h
-		c.lines = c.lines[:0]
+		c.lines, c.ends = c.lines[:0], c.ends[:0]
 		for y := range h {
 			c.lines = append(c.lines, uv.Line(c.cells[y*w:(y+1)*w:(y+1)*w]))
 		}
@@ -102,17 +103,41 @@ func (c *Canvas) WidthMethod() uv.WidthMethod { return c.method }
 
 // Render returns the canvas as a styled string, one line per row, as
 // [uv.Lines.Render] does.
-func (c *Canvas) Render() string {
+func (c *Canvas) Render() string { return c.render(nil) }
+
+// RenderRows is [Canvas.Render] for a canvas that was rendered before, and of
+// which only some rows changed since. changed reports which, by row, or is nil for all
+// of them. The others are copied from the last result, which is far cheaper.
+func (c *Canvas) RenderRows(changed []bool) string {
+	if len(c.ends) != c.h || len(changed) != c.h {
+		return c.render(nil)
+	}
+	return c.render(changed)
+}
+
+// render renders the rows of changed, or all of them if it's empty.
+func (c *Canvas) render(changed []bool) string {
 	var b strings.Builder
-	b.Grow(c.rendered)
+	b.Grow(len(c.rendered))
+	all := len(changed) == 0
+	if all {
+		c.ends = append(c.ends[:0], make([]int, c.h)...)
+	}
+	start := 0 // of the row in the last result
 	for y, l := range c.lines {
 		if y > 0 {
 			b.WriteByte('\n')
 		}
-		renderLine(&b, l, &c.sgr)
+		end := c.ends[y]
+		if all || changed[y] {
+			renderLine(&b, l, &c.sgr)
+		} else {
+			b.WriteString(c.rendered[start:end])
+		}
+		start, c.ends[y] = end+1, b.Len()
 	}
-	c.rendered = b.Len()
-	return b.String()
+	c.rendered = b.String()
+	return c.rendered
 }
 
 // renderLine writes l to b, as [uv.Line.Render] would. The caller sizes b,
@@ -467,7 +492,8 @@ func blankLike(c *uv.Cell) uv.Cell {
 // its area.
 //
 // The screen also has a method Visible() [image.Rectangle], which returns the part of its Bounds
-// that's inside clip. A drawable that's much larger than what's in sight, as in something that
+// that's inside clip. In a frame of bloom's, that's what has to be drawn: what's in sight, and
+// of that maybe only the rows that something changed in. A drawable that's much larger than what's in sight, as in something that
 // scrolls, can look for it with a type assertion, and draw only that.
 func (c *Canvas) Screen(origin, size image.Point, clip image.Rectangle) uv.Screen {
 	return &screen{c: c, origin: origin, size: size, clip: clip.Intersect(c.Bounds())}

@@ -210,7 +210,7 @@ var builders = []builder{
 		Params:  "(c *tea.Cursor)",
 		Body:    "n.cursor = c",
 		Imports: []string{"charm.land/bubbletea/v2"},
-		Only:    []string{"TextNode"},
+		Only:    []string{"TextNode", "DrawableNode"},
 		Doc: "Cursor shows the terminal cursor at c, relative to the {{.Noun}}'s top-left cell, while that cell is on screen " +
 			"and not covered by a later layer.\n\n" +
 			"A terminal has one cursor. With [WithFocus], a cursor inside a focusable node with an ID is shown only while " +

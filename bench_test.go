@@ -742,8 +742,7 @@ func BenchmarkRenderDrawable(b *testing.B) {
 
 // BenchmarkRenderUnchangedDrawable is BenchmarkRenderUnchanged with an extra
 // row holding a small Drawable that doesn't change either. bloom can't tell
-// whether a Drawable would draw the same cells, so the frame is composited
-// again.
+// whether a Drawable would draw the same cells, so its row is drawn again.
 func BenchmarkRenderUnchangedDrawable(b *testing.B) {
 	r := New(WithColors(color.White, color.Black))
 	tree := Column(Fill(benchTree(3, 0, -1)), Fixed(1, Row(Text("load "), Fixed(20, Drawable(benchCellBuffer(20, 1, 0))))))
@@ -752,3 +751,44 @@ func BenchmarkRenderUnchangedDrawable(b *testing.B) {
 		r.ViewSize(benchW, benchH, tree)
 	}
 }
+
+// benchScreen is a screen of cells that knows whether they changed.
+type benchScreen struct{ *uv.Buffer }
+
+func (s benchScreen) Changed(prev uv.Drawable, area uv.Rectangle) uv.Rectangle {
+	if prev == uv.Drawable(s) {
+		return uv.Rectangle{}
+	}
+	return area
+}
+
+// BenchmarkRenderLine draws a screen on which only the last line changes,
+// beneath the dashboard, or beneath a Drawable with cells in colors of their
+// own, which knows that it didn't change or doesn't.
+func BenchmarkRenderLine(b *testing.B) {
+	buf := benchCellBuffer(benchW, benchH-1, 0)
+	for _, tt := range []struct {
+		name string
+		body Child
+	}{
+		{"dashboard", benchTree(3, 0, -1)},
+		{"drawable", Drawable(buf)},
+		{"incremental drawable", Drawable(benchScreen{buf})},
+	} {
+		b.Run(tt.name, func(b *testing.B) {
+			r := New(WithColors(color.White, color.Black))
+			b.ReportAllocs()
+			for i := 0; b.Loop(); i++ {
+				r.ViewSize(benchW, benchH, Column(Fill(tt.body), Text(benchClock[i%len(benchClock)])))
+			}
+		})
+	}
+}
+
+// benchClock holds lines that are all different.
+var benchClock = func() (out [60]string) {
+	for i := range out {
+		out[i] = fmt.Sprintf("12:00:%02d", i)
+	}
+	return out
+}()
