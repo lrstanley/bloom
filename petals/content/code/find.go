@@ -6,17 +6,15 @@ package code
 
 import (
 	"regexp"
-	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
-	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/findbar"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 )
 
 // Query is what the find bar looks for.
@@ -114,20 +112,11 @@ type finder struct {
 
 func newFinder(v *View) finder {
 	fd := finder{keys: key.NewKeys(DefaultFindKeyMap())}
-	km := input.DefaultTextKeyMap()
-	for _, b := range []*key.Binding{&km.Accept, &km.Submit, &km.Clear, &km.Older, &km.Newer} {
-		*b = b.WithDisabled(true) // the bar has its own
-	}
-	field := func(hint string) *input.Text {
-		in := input.NewText().KeyMap(km).Look(input.Inline).Placeholder(hint)
-		in.Blur()
-		return in
-	}
-	fd.text = field("find").OnChange(func(m input.ChangeMsg) tea.Cmd {
+	fd.text = findbar.NewField("find").OnChange(func(m input.ChangeMsg) tea.Cmd {
 		v.find.q.Text = m.Value
 		return v.seek()
 	})
-	fd.with = field("replace with").OnChange(func(input.ChangeMsg) tea.Cmd { return nil })
+	fd.with = findbar.NewField("replace with").OnChange(func(input.ChangeMsg) tea.Cmd { return nil })
 	return fd
 }
 
@@ -315,63 +304,34 @@ func (v *View) findBar(st *Styles) bloom.Child {
 	hs := v.findHandlers()
 	fd.text.Intercept(hs...)
 	fd.with.Intercept(hs...)
-	text := func(s string, look lipgloss.Style) bloom.TextNode { return bloom.Text(s).Style(look).NoWrap() }
-	button := func(id, s, tip string, look lipgloss.Style, fn func() tea.Cmd) bloom.Child {
-		return bloom.Auto(bloom.Box(lipgloss.NewStyle(), text(s, look)).ID(v.id.Sub(id)).On(on.Down(fn)).Tooltip(tip))
-	}
-	toggle := func(id, s, tip string, set *bool) bloom.Child {
-		look := st.FindOption
-		if *set {
-			look = st.FindOptionOn
-		}
-		return button(id, s, tip, look, v.option(set))
-	}
-	field := func(in *input.Text, with bool) bloom.Child {
-		return bloom.Fill(bloom.Box(lipgloss.NewStyle(), in).On(on.Down(func() tea.Cmd {
+	typeIn := func(with bool) func() {
+		return func() {
 			fd.typed, fd.inWith = true, with
 			v.focusFind()
-			return on.Pass
-		})))
+		}
 	}
-
-	count, look := "", st.FindCount
 	at, n := v.Matches()
-	switch {
-	case fd.err != nil:
-		count, look = "invalid", st.FindError
-	case fd.q.Text == "":
-	case n == 0:
-		count, look = "no matches", st.FindError
-	default:
-		total := strconv.Itoa(n)
-		if n >= maxMatches {
-			total += "+"
-		}
-		if count = total; at > 0 {
-			count = strconv.Itoa(at) + " of " + total
-		}
+	bar := findbar.Bar{
+		ID: v.id, Field: fd.text, OnField: typeIn(false),
+		Look: findbar.Look{
+			Sign: st.FindSign, Label: st.FindLabel, Option: st.FindOption, OptionOn: st.FindOptionOn,
+			Count: st.FindCount, Error: st.FindError,
+		},
+		Err: fd.err, At: at, Total: n, Max: maxMatches,
+		Case: &fd.q.Case, Word: &fd.q.Word, Regexp: &fd.q.Regexp, Changed: v.seek,
+		Move: v.toMatch, Close: func() { v.CloseFind() },
 	}
-	row := bloom.Row(
-		bloom.Fixed(1, text(st.FindSign, st.FindLabel)),
-		field(fd.text, false),
-		bloom.Auto(text(count, look)),
-		toggle("case", "Aa", "Match case", &fd.q.Case),
-		toggle("word", "W", "Whole words", &fd.q.Word),
-		toggle("regexp", ".*", "Regular expression", &fd.q.Regexp),
-		button("prev-match", "↑", "Previous match", st.FindOption, func() tea.Cmd { return v.toMatch(false) }),
-		button("next-match", "↓", "Next match", st.FindOption, func() tea.Cmd { return v.toMatch(true) }),
-		button("close-find", "×", "Close", st.FindOption, func() tea.Cmd { v.CloseFind(); return nil }),
-	).Gap(1)
+	row := bar.Row()
 	if !fd.replacing {
 		return bloom.Fixed(1, bloom.Box(st.Find, row))
 	}
 	return bloom.Fixed(2, bloom.Box(st.Find, bloom.Column(
 		bloom.Fixed(1, row),
 		bloom.Fixed(1, bloom.Row(
-			bloom.Fixed(1, text(st.ReplaceSign, st.FindLabel)),
-			field(fd.with, true),
-			button("replace-one", "Replace", "", st.FindOption, func() tea.Cmd { return v.replace(false) }),
-			button("replace-all", "All", "", st.FindOption, func() tea.Cmd { return v.replace(true) }),
+			bloom.Fixed(1, findbar.Label(st.ReplaceSign, st.FindLabel)),
+			findbar.Field(fd.with, typeIn(true)),
+			findbar.Button(v.id, "replace-one", "Replace", "", st.FindOption, func() tea.Cmd { return v.replace(false) }),
+			findbar.Button(v.id, "replace-all", "All", "", st.FindOption, func() tea.Cmd { return v.replace(true) }),
 		).Gap(1)),
 	)))
 }
