@@ -60,6 +60,24 @@
 //
 // [Model.Reverse] puts the query at the bottom, and the best result right above it.
 //
+// # Your own layout
+//
+// A program can also draw the finder entirely its own way, and keep what it does.
+// [Model.Parts] has the query, the rows in sight, the spinner and the preview, for the
+// program's own layout to put where it likes:
+//
+//	func (v view) Layout(ctx bloom.Context) bloom.Child {
+//		p := v.finder.Parts(ctx)
+//		count := bloom.Text(strconv.Itoa(p.Matches) + " files")
+//		return p.Box(v.frame, bloom.Column(
+//			bloom.Fixed(1, bloom.Row(bloom.Fill(p.Query()), bloom.Auto(count))),
+//			bloom.Fill(p.Rows(v.card)),
+//		))
+//	}
+//
+// If the query is typed somewhere else, such as after an "@" in a text editor, use
+// [Model.Detached]. That's how the menu of [bloomfx.dev/petals/input/prompt] works.
+//
 // Text from items and previews is never sent to the terminal as it is: characters that could
 // change it are shown as symbols. Only the styles in the text of a [Preview] are kept.
 //

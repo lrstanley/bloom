@@ -35,6 +35,8 @@ type Item struct {
 	// Detail goes at the right edge of the row, such as a size or a date. The query
 	// doesn't match it.
 	Detail string
+	// Data is the program's own, such as what the item stands for.
+	Data any
 }
 
 func (it *Item) key() string { return cmp.Or(it.Key, it.Text) }
@@ -96,7 +98,9 @@ type Model struct {
 	reverse      bool
 	scores       bool
 	multiple     bool
-	render       func(collection.Row) bloom.Child
+	detached     bool
+	render       func(Row) bloom.Child
+	part         func(Row) bloom.Child // draws the rows of the last [Parts]
 
 	in      *input.Text
 	rows    *collection.Model
@@ -179,7 +183,7 @@ func New(items ...Item) *Model {
 			m.moved, m.picking = true, false
 			return m.follow()
 		}).
-		OnActivate(func(collection.Event) tea.Cmd { return m.pick() })
+		OnActivate(func(collection.Event) tea.Cmd { return m.Pick() })
 	m.split = nav.NewSplit(bloom.LayoutFunc(m.results), bloom.LayoutFunc(m.previewPane)).
 		Start(0.45).Min(leastResults, leastPreview).Collapsible(false, true).
 		StylesFunc(func(style.Scope) nav.SplitStyles { return m.drawn.Split }).
@@ -259,7 +263,7 @@ func (m *Model) Scanning(s string) *Model { m.spinner.Label(s); return m }
 // Index is the item's position among all items, or for a moment after [Model.SetItems],
 // among those before, while the query is matched with many new ones. See [Model.Content] to only put
 // something before the text. Nil goes back to the finder's own.
-func (m *Model) Render(fn func(r collection.Row) bloom.Child) *Model { m.render = fn; return m }
+func (m *Model) Render(fn func(r Row) bloom.Child) *Model { m.render = fn; return m }
 
 // Matcher sets how the query matches the items. The default is [collection.Fuzzy].
 // fn and what it returns run outside the program's Update, and fn can run on several
@@ -286,6 +290,20 @@ func (m *Model) Multiple(on bool) *Model {
 	}
 	return m
 }
+
+// Detached sets whether the query is typed somewhere else, for example in a text editor
+// that suggests names in a menu. The finder then doesn't show a query, and takes no keys and
+// no pasted text. The program calls [Model.SetQuery] as what's typed changes,
+// [Model.Step] to move the cursor, and [Model.Pick]. The mouse works as always.
+func (m *Model) Detached(on bool) *Model {
+	m.detached = on
+	m.focusParts()
+	return m
+}
+
+// PickOnClick sets whether one click picks a result, as in a menu. By default, it takes a
+// double click.
+func (m *Model) PickOnClick(on bool) *Model { m.rows.ActivateOnDoubleClick(!on); return m }
 
 // Look sets how the row under the cursor is marked. The default is
 // [collection.Bar].
@@ -369,6 +387,11 @@ func (m *Model) Focused() bool {
 // model's focus, they always have it, and whether it reaches them depends on the node
 // around them (see [bloom.Context.Focus]).
 func (m *Model) focusParts() {
+	if m.detached { // the keys come from elsewhere
+		m.in.Blur()
+		m.rows.Focus()
+		return
+	}
 	if m.focus != nil || m.focused {
 		m.in.Focus()
 		m.rows.Focus()
@@ -430,6 +453,10 @@ func (m *Model) Len() int { return len(m.items) }
 // background, that's how many the query before it did.
 func (m *Model) Matches() int { return m.rows.Len() }
 
+// Matching reports whether items are being matched in the background. What shows is then for
+// the query before.
+func (m *Model) Matching() bool { return m.stopMatch != nil }
+
 // Cursor returns the item under the cursor. It returns false if there are no results.
 func (m *Model) Cursor() (Item, bool) {
 	r, ok := m.rows.Cursor()
@@ -448,6 +475,10 @@ func (m *Model) SetCursor(k string) bool {
 	m.moved = true
 	return true
 }
+
+// Step moves the cursor by n results, down or if n is negative, up. Return the command it
+// returns from the program's Update.
+func (m *Model) Step(n int) tea.Cmd { return m.rows.Step(n) }
 
 // Marked returns the marked items, in the order they were marked. They can include
 // some that the query doesn't match.
@@ -540,9 +571,9 @@ func emit[M any](msg M, fn func(M) tea.Cmd) tea.Cmd {
 	return func() tea.Msg { return msg }
 }
 
-// pick picks the marked items, or the one under the cursor. If the query is still
-// being matched, that's for what it finds.
-func (m *Model) pick() tea.Cmd {
+// Pick picks the marked items, or the one under the cursor, as the key does. If the query is
+// still being matched, it waits for what that finds.
+func (m *Model) Pick() tea.Cmd {
 	if m.stopMatch != nil {
 		m.picking = true
 		return nil
@@ -651,7 +682,7 @@ func (m *Model) syncInput() {
 		key.Do(km.Mark, func() tea.Cmd { return m.toggle(1) }).When(multiple),
 		key.Do(km.MarkBack, func() tea.Cmd { return m.toggle(-1) }).When(multiple),
 		key.Do(km.MarkAll, m.toggleAll).When(multiple),
-		key.Do(km.Pick, m.pick),
+		key.Do(km.Pick, m.Pick),
 		key.Do(km.Preview, func() tea.Cmd { return m.split.Toggle(nav.SplitSecond) }).When(func() bool { return m.previewer != nil }),
 		key.Do(km.PreviewUp, func() tea.Cmd { return m.scrollPreview(-1) }).When(m.previewScrolls),
 		key.Do(km.PreviewDown, func() tea.Cmd { return m.scrollPreview(1) }).When(m.previewScrolls),
@@ -661,6 +692,9 @@ func (m *Model) syncInput() {
 // handlers returns the bindings of the finder's node, which come after those of the
 // query.
 func (m *Model) handlers() []key.Handler {
+	if m.detached {
+		return nil
+	}
 	return []key.Handler{key.Do(m.km().Cancel, func() tea.Cmd {
 		m.picking = false
 		return emit(CancelMsg{m.id}, m.onCancel)
@@ -671,7 +705,7 @@ func (m *Model) handlers() []key.Handler {
 // used the key. f is the frame on screen. Use it only in a program that routes keys
 // itself, rather than with [bloom.Root.Update].
 func (m *Model) HandleKey(k tea.KeyPressMsg, f *bloom.Frame) (tea.Cmd, bool) {
-	if !m.Focused() {
+	if m.detached || !m.Focused() {
 		return nil, false
 	}
 	hs := m.handlers()
@@ -715,7 +749,7 @@ func (m *Model) update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool) {
 	if cmd, used := m.spinner.Update(msg); used {
 		return cmd, true
 	}
-	if m.Focused() {
+	if !m.detached && m.Focused() {
 		return m.in.Update(msg, f)
 	}
 	return nil, false

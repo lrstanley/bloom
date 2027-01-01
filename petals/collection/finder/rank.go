@@ -230,7 +230,7 @@ func (m *Model) matched(msg rankedMsg) tea.Cmd {
 	m.stopMatch, m.picking = nil, false
 	cmds := []tea.Cmd{m.took(msg.of, msg.hits)}
 	if picking { // enter was pressed for these
-		cmds = append(cmds, m.pick())
+		cmds = append(cmds, m.Pick())
 	}
 	if len(msg.of.items) < len(m.items) {
 		cmds = append(cmds, m.matchNew())

@@ -7,13 +7,14 @@ package finder_test
 import (
 	"context"
 	"fmt"
-	"io/fs"
 	"os"
+	"path"
 	"strings"
 
 	"bloomfx.dev/bloom"
-	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/finder"
+	"bloomfx.dev/petals/walk"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -83,7 +84,7 @@ func ExampleModel_KeepOrder() {
 
 func ExampleModel_Content() {
 	m := finder.New(files()...)
-	m.Render(func(r collection.Row) bloom.Child {
+	m.Render(func(r finder.Row) bloom.Child {
 		icon := "·"
 		if strings.HasSuffix(r.Key, ".md") {
 			icon = "¶"
@@ -100,17 +101,50 @@ func ExampleModel_Content() {
 	//   · internal/layers/restack.go             640 B
 }
 
+// cards draws a finder its own way: the query under the rows, and each row with its directory
+// after its name.
+type cards struct{ *finder.Model }
+
+func (c cards) Layout(ctx bloom.Context) bloom.Child {
+	p := c.Parts(ctx)
+	rows := p.Rows(func(r finder.Row) bloom.Child {
+		dir, name := path.Split(r.Text)
+		return bloom.Text(name + "  " + dir)
+	})
+	return p.Box(lipgloss.NewStyle(), bloom.Column(
+		bloom.Fill(rows),
+		bloom.Fixed(1, bloom.Text(fmt.Sprintf("%d of %d files", p.Matches, p.Items))),
+		bloom.Fixed(1, p.Query()),
+	))
+}
+
+func ExampleModel_Parts() {
+	m := finder.New(files()...)
+	m.SetQuery("stack")
+	fmt.Println(trim(bloom.New().Render(40, 5, cards{m})))
+	// Output:
+	// ▎ stack.go  layer/
+	//   stack_test.go  layer/
+	//   restack.go  internal/layers/
+	// 3 of 5 files
+	// stack                                  ×
+}
+
 // The items show as they come. A program returns the command from its Init or Update, and
 // stops the load when the finder closes early.
 func ExampleModel_Load() {
-	fsys := os.DirFS(".")
 	m := finder.New()
 	_ = m.Load(func(ctx context.Context, send func(...finder.Item)) error {
-		return fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
-			if err == nil && !d.IsDir() {
-				send(finder.Item{Text: path})
+		skip := walk.Options{Skip: walk.Default} // what .gitignore ignores
+		return walk.Walk(ctx, os.DirFS("."), ".", skip, func(found []walk.Entry) error {
+			var items []finder.Item
+			for _, e := range found {
+				if !e.IsDir() {
+					items = append(items, finder.Item{Text: e.Path})
+				}
 			}
-			return ctx.Err()
+			send(items...)
+			return nil
 		})
 	})
 	m.Stop()

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
@@ -45,7 +46,10 @@ func (m *Model) Measure(avail bloom.Size) bloom.Size {
 			lines = m.inline // so that the preview doesn't jump around
 		}
 	}
-	h := m.tall(&st, max(lines, 1)) + 1 + st.Frame.GetVerticalFrameSize()
+	h := m.tall(&st, max(lines, 1)) + st.Frame.GetVerticalFrameSize()
+	if !m.detached {
+		h++ // for the query
+	}
 	if m.err != nil {
 		h++
 	}
@@ -68,7 +72,7 @@ func edged(st *Styles) bool { return st.Frame.GetBorderTop() && st.Frame.GetBord
 
 // Layout implements [bloom.Child].
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
-	m.drawn, m.frame = m.styles.In(ctx), ctx.Frame
+	m.drawn, m.frame, m.part = m.styles.In(ctx), ctx.Frame, nil
 	st := &m.drawn
 	hs := m.handlers() // first, as it brings the keys of the query up to date
 
@@ -107,7 +111,14 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 			node = node.Edge(bloom.Bottom, bloom.End, bloom.Row(pad, bloom.Auto(m.footer), pad))
 		}
 	}
+	return m.node(node, hs)
+}
+
+// node adds what the finder's node needs, to take the focus and the keys.
+func (m *Model) node(node bloom.BoxNode, hs []key.Handler) bloom.BoxNode {
 	switch {
+	case m.detached:
+		return node
 	case m.focus != nil:
 		return node.Keys(hs...).Focusable()
 	case m.focused:
@@ -120,7 +131,10 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 // preview.
 func (m *Model) results(ctx bloom.Context) bloom.Child {
 	st := &m.drawn
-	parts := []bloom.Child{bloom.Fixed(1, m.queryRow())}
+	var parts []bloom.Child
+	if !m.detached {
+		parts = append(parts, bloom.Fixed(1, m.queryRow()))
+	}
 	if m.err != nil {
 		text := "Not everything could be read: " + safe.Reason(m.err)
 		parts = append(parts, bloom.Fixed(1, m.padded(bloom.Text(text).Style(st.Failed).Truncate())))
@@ -207,15 +221,44 @@ func (m *Model) queryRow() bloom.Child {
 	return bloom.Row(append(parts, fit.Sep("  "+count+" ", st.Count).Collapsible(3))...)
 }
 
-// row returns the content of a row of the collection: the mark, and what the program or
-// the finder draws after it.
-func (m *Model) row(r collection.Row) bloom.Child {
-	r.Index = m.shown.index(r.Index)
-	r.Item.Text = safe.Line(r.Item.Text)
+// Row is a result as it's drawn. Its Index is that of the item, among all those of the finder.
+type Row struct {
+	collection.Row
+
+	// Item is the program's item.
+	Item Item
+	// Text is the item's text with nothing in it that could change the terminal. Matches
+	// says where the query matched it. Draw both with [collection.Highlight].
+	Text string
+	// Marked is set if the item is marked.
+	Marked bool
+
+	m *Model
+}
+
+// MarkHandlers returns the handlers for what a program draws as the item's mark. A click on it
+// marks the item, or takes the mark off.
+func (r Row) MarkHandlers() []on.Handler {
+	return []on.Handler{
+		on.Click(func() tea.Cmd { return r.m.clickMark(r.Key) }),
+		on.DoubleClick(func() tea.Cmd { return nil }), // don't let the row pick
+	}
+}
+
+// row returns the content of a row of the collection: what the program draws from the
+// [Parts], or else the mark, and what the program or the finder draws after it.
+func (m *Model) row(cr collection.Row) bloom.Child {
+	cr.Index = m.shown.index(cr.Index)
+	r := Row{Row: cr, Item: m.shown.items[cr.Index], m: m}
+	r.Text = safe.Line(r.Item.Text)
+	_, r.Marked = m.marks[r.Key]
 	if m.match != nil {
-		if _, pos, ok := m.match(r.Item.Text, m.pos[:0]); ok {
+		if _, pos, ok := m.match(r.Text, m.pos[:0]); ok {
 			r.Matches, m.pos = slices.Clone(pos), pos
 		}
+	}
+	if m.part != nil {
+		return m.part(r)
 	}
 	var content bloom.Child
 	if m.render != nil {
@@ -230,7 +273,7 @@ func (m *Model) row(r collection.Row) bloom.Child {
 	st := &m.drawn
 	var glyph string
 	var gs lipgloss.Style
-	if _, marked := m.marks[r.Key]; marked {
+	if r.Marked {
 		glyph, gs = st.Mark, st.MarkStyle
 		if r.Cursor && r.Focused {
 			gs = st.CursorMarkStyle
@@ -242,10 +285,7 @@ func (m *Model) row(r collection.Row) bloom.Child {
 		}
 	}
 	w := max(ansi.StringWidth(st.Mark), ansi.StringWidth(st.Markable)) + 1
-	k := r.Key
-	click := func() tea.Cmd { return m.clickMark(k) }
-	cell := bloom.Box(r.Fill, bloom.Text(glyph).Style(style.Onto(gs, r.Fill)).NoWrap()).
-		On(on.Click(click), on.DoubleClick(func() tea.Cmd { return nil })) // don't let the row pick
+	cell := bloom.Box(r.Fill, bloom.Text(glyph).Style(style.Onto(gs, r.Fill)).NoWrap()).On(r.MarkHandlers()...)
 	return bloom.Row(bloom.Fixed(w, cell), bloom.Fill(content))
 }
 
@@ -254,17 +294,16 @@ func (m *Model) row(r collection.Row) bloom.Child {
 // detail or its score at the right edge. Use it to draw more around that, for example an
 // icon before it:
 //
-//	m.finder.Render(func(r collection.Row) bloom.Child {
-//		return bloom.Row(bloom.Fixed(2, icon(r.Key)), bloom.Fill(m.finder.Content(r)))
+//	m.finder.Render(func(r finder.Row) bloom.Child {
+//		return bloom.Row(bloom.Fixed(2, icon(r.Item)), bloom.Fill(m.finder.Content(r)))
 //	})
 //
 // If the text doesn't fit, the part that matched stays in sight, and the whole text is in
 // a tooltip.
-func (m *Model) Content(r collection.Row) bloom.Child {
-	it := &m.shown.items[r.Index]
-	detail := safe.Line(it.Detail)
+func (m *Model) Content(r Row) bloom.Child {
+	detail := safe.Line(r.Item.Detail)
 	if m.scores && m.match != nil {
-		score, _, _ := m.match(r.Item.Text, m.pos[:0])
+		score, _, _ := m.match(r.Text, m.pos[:0])
 		detail = strconv.Itoa(score)
 	}
 	base := r.TextStyle()
@@ -275,10 +314,10 @@ func (m *Model) Content(r collection.Row) bloom.Child {
 				side = 0
 			}
 		}
-		text, pos := clip(r.Item.Text, r.Matches, w-side)
+		text, pos := clip(r.Text, r.Matches, w-side)
 		node := bloom.Text(collection.Highlight(text, pos, base, r.Ink.Match)).Style(base).NoWrap()
-		if text != r.Item.Text {
-			node = node.Tooltip(r.Item.Text)
+		if text != r.Text {
+			node = node.Tooltip(r.Text)
 		}
 		if side == 0 {
 			return node

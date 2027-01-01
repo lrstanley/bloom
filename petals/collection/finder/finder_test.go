@@ -6,6 +6,7 @@ package finder
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -15,7 +16,6 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
-	"bloomfx.dev/petals/collection"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -355,7 +355,7 @@ func TestInline(t *testing.T) {
 func TestRender(t *testing.T) {
 	t.Parallel()
 	m := New(paths()...)
-	m.Render(func(r collection.Row) bloom.Child {
+	m.Render(func(r Row) bloom.Child {
 		if m.items[r.Index].Text != r.Key {
 			t.Errorf("index %d is for %q, not %q", r.Index, m.items[r.Index].Text, r.Key)
 		}
@@ -364,6 +364,55 @@ func TestRender(t *testing.T) {
 	p := show(60, 12, m)
 	p.typing("stack")
 	p.has(t, "»  layer/stack.go", "8.8 kB")
+}
+
+// The program draws the parts its own way, and they still work.
+func TestParts(t *testing.T) {
+	t.Parallel()
+	m := New(paths()...).Multiple(true)
+	p := show(60, 12, m)
+	p.view = bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		p := m.Parts(ctx)
+		if p.Scanning() != nil || p.Preview() != nil || !p.Focused {
+			t.Errorf("parts: %+v", p)
+		}
+		return p.Box(lipgloss.NewStyle(), bloom.Column(bloom.Fixed(1, p.Query()), bloom.Fill(p.Rows(func(r Row) bloom.Child {
+			mark := "off"
+			if r.Marked {
+				mark = "on "
+			}
+			return bloom.Row(bloom.Auto(bloom.Text(mark).On(r.MarkHandlers()...)), bloom.Fill(bloom.Text(" "+r.Item.Detail+" "+r.Text)))
+		}))))
+	})
+	p.typing("stack")
+	p.has(t, "off 8.8 kB layer/stack.go")
+	p.click(t, "off", 0)
+	p.has(t, "on  8.8 kB layer/stack.go")
+	if got := m.Marked(); len(got) != 1 || got[0].Text != "layer/stack.go" {
+		t.Errorf("marked %v", got)
+	}
+}
+
+// Without a query of its own, the finder is driven by the program.
+func TestDetached(t *testing.T) {
+	t.Parallel()
+	var picked []string
+	m := New(Item{Text: "one", Data: 1}, Item{Text: "two", Data: 2}, Item{Text: "twofold", Data: 3}).Detached(true).PickOnClick(true).
+		OnPick(func(msg PickMsg) tea.Cmd { picked = append(picked, fmt.Sprint(msg.Items[0].Data)); return nil })
+	p := show(20, 3, m)
+	p.typing("x")
+	m.Update(tea.PasteMsg{Content: "x"}, nil)
+	if m.Query() != "" {
+		t.Errorf("it took %q", m.Query())
+	}
+	p.has(t, "one", "twofold")
+	m.SetQuery("tw")
+	m.Step(1)
+	m.Pick()
+	p.click(t, "two", 0)
+	if got := strings.Join(picked, " "); got != "3 2" {
+		t.Errorf("picked %s", got)
+	}
 }
 
 func TestHandleKey(t *testing.T) {

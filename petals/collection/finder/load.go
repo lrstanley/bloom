@@ -106,13 +106,17 @@ func (f *feed) next(ctx context.Context, id bloom.ID, seq int, d time.Duration) 
 // another Load, on [Model.SetItems], and on [Model.Stop]:
 //
 //	cmd := m.finder.Load(func(ctx context.Context, send func(...finder.Item)) error {
-//		return fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
-//			if err == nil && !d.IsDir() {
-//				send(finder.Item{Text: path})
+//		return walk.Walk(ctx, fsys, ".", walk.Options{Skip: walk.Default}, func(found []walk.Entry) error {
+//			for _, e := range found {
+//				if !e.IsDir() {
+//					send(finder.Item{Text: e.Path})
+//				}
 //			}
-//			return ctx.Err()
+//			return nil
 //		})
 //	})
+//
+// For files, [bloomfx.dev/petals/walk] leaves out what .gitignore ignores.
 //
 // Return the command it returns from the program's Update or Init.
 func (m *Model) Load(fn func(ctx context.Context, send func(items ...Item)) error) tea.Cmd {

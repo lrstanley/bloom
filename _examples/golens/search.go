@@ -65,7 +65,7 @@ func localFirst(match collection.MatchFunc, local map[string]bool) collection.Ma
 
 // resultRow returns the content of a result: its icon, its name, and its
 // package path. The letters that the query matched are highlighted in both.
-func (m *model) resultRow(r collection.Row) bloom.Child {
+func (m *model) resultRow(r finder.Row) bloom.Child {
 	f := m.prog.all[r.Index]
 	icon, iconSt := m.st.icon(f)
 	// The matches are indexes into the item's text: the package's name and a

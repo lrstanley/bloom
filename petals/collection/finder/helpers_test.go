@@ -79,6 +79,7 @@ func source(_ context.Context, it Item) (Preview, error) {
 type page struct {
 	ui    *bloom.Root
 	m     *Model
+	view  bloom.Child // what's drawn, if it isn't m itself
 	focus bloom.Focus
 	w, h  int
 	got   []tea.Msg
@@ -106,6 +107,9 @@ func show(w, h int, m *Model) *page { return newPage(terminals()["truecolor"], w
 
 func (p *page) draw() string {
 	p.ui.Update(tea.WindowSizeMsg{Width: p.w, Height: p.h})
+	if p.view != nil {
+		return p.ui.View(p.view).Content
+	}
 	return p.ui.View(p.m).Content
 }
 
