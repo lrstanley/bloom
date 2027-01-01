@@ -1,0 +1,32 @@
+ Orchard › Guide ▾ › First deploy › The plan                                                                  
+                             ╭─ guide.md ────────────────────────────────────────────────────────────── 80% ─╮
+ Pages                       │ ### The plan                                                                  │
+ ▎ ✓ Guide          10 min   │                                                                               │
+     Reference               │ A plan has a line for each change:                                            │
+                             │                                                                               │
+ Contents                    │  Change   What it does                                              Restarts  │
+   Install                   │ ───────────────────────────────────────────────────────────────────────────── │
+   First deploy              │  create   starts a service that isn't there yet                            0  │
+     The file                │  scale    starts more replicas or stops some, one after the other          0  │
+ ▎   The plan                │  replace  starts the new version beside the old one, and then              1  │
+   Roll back                 │           moves the traffic over                                              │
+   Checklist                 │                                                                               │
+   Get help                  │ ▎ ▲ Warning                                                                   │
+                             │ ▎ A replace needs room for both versions at once.                             │
+                             │                                                                               │
+                             │ ## Roll back                                                                  │
+                             │                                                                               ┃
+                             │ Every deploy can be undone:                                                   ┃
+                             │                                                                               ┃
+                             │  go                                                                     copy  ┃
+                             │  func undo(ctx context.Context, c *orchard.Client) error {                    ┃
+                             │      last, err := c.Deploys(ctx, orchard.Limit(2))                            ┃
+                             │      if err != nil {                                                          ┃
+                             │          return fmt.Errorf("read the deploys: %w", err)                       ┃
+                             │      }                                                                        ┃
+                             │      return c.Apply(ctx, last[1]) // the one before                           │
+                             │  }                                                                            │
+                             │                                                                               │
+                             │ ▎ The best rollback is the one you've tried on a quiet day.                   │
+                             ╰───────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · enter open · / filter · t contents · o other page · q quit · tab next                               

@@ -9,6 +9,7 @@ replace (
 	bloomfx.dev/petals/content/code/syntax/crayon => ../petals/content/code/syntax/crayon
 	bloomfx.dev/petals/content/code/syntax/glint => ../petals/content/code/syntax/glint
 	bloomfx.dev/petals/content/data/yaml => ../petals/content/data/yaml
+	bloomfx.dev/petals/content/markdown => ../petals/content/markdown
 )
 
 require (
@@ -18,6 +19,7 @@ require (
 	bloomfx.dev/petals/content/code/syntax/crayon v0.0.0-alpha.20
 	bloomfx.dev/petals/content/code/syntax/glint v0.0.0-alpha.20
 	bloomfx.dev/petals/content/data/yaml v0.0.0-alpha.20
+	bloomfx.dev/petals/content/markdown v0.0.0-alpha.20
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1
@@ -53,6 +55,7 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/rivo/uniseg v0.4.8-0.20261110175422-3a370411ca06 // indirect
 	github.com/xo/terminfo v1.4.0 // indirect
+	github.com/yuin/goldmark v1.8.8 // indirect
 	go.yaml.in/yaml/v4 v4.0.0 // indirect
 	golang.org/x/image v0.49.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect

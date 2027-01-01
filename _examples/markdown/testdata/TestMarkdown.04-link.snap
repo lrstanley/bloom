@@ -1,0 +1,32 @@
+ Orchard › Reference ▾ › Limits                                                                               
+                             ╭─ reference.md ───────────────────────────────────────────────────────── 100% ─╮
+ Pages                       │                                                                               │
+     Guide          10 min   │ Makes the changes, one service after the other.                               │
+ ▎ ✓ Reference               │                                                                               │
+                             │  Flag        What it does                                Default              │
+ Contents                    │ ───────────────────────────────────────────────────────────────────────────── │
+   Commands                  │  --yes       doesn't ask first                             off                │
+     orchard plan            │  --timeout   how long a service can take to get healthy    5m                 │
+     orchard apply           │  --parallel  how many services change at once               1                 │
+     orchard logs            │                                                                               │
+   Settings                  │ ### orchard logs                                                              │
+ ▎ Limits                    │                                                                               ┃
+                             │ Follows the logs of a service. See also roll back.                            ┃
+                             │                                                                               ┃
+                             │ ## Settings                                                                   ┃
+                             │                                                                               ┃
+                             │ • image is what the service runs.                                             ┃
+                             │ • replicas is how many there are of it.                                       ┃
+                             │ • health.path is what's asked whether it's up:                                ┃
+                             │   ◦ any 2xx is                                                                ┃
+                             │   ◦ anything else isn't                                                       ┃
+                             │                                                                               ┃
+                             │ ## Limits                                                                     ┃
+                             │                                                                               ┃
+                             │ A project can have 200 services[1], and each of them 50 replicas.             ┃
+                             │                                                                               ┃
+                             │ ───────────────────────────────────────────────────────────────────────────── ┃
+                             │                                                                               ┃
+                             │ 1. Ask for more if you need them.                                             ┃
+                             ╰───────────────────────────────────────────────────────────────────────────────╯
+↑↓ scroll · }/{ sections · ]/[ links · / find · y copy · t contents · o other page · q quit · tab next        

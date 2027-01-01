@@ -1,0 +1,26 @@
+ Orchard › Guide ▾ › First deploy › The file        ☰ Contents 
+╭─ guide.md ────────────────╭────────────────────────────▲─────╮
+│ ### The file              │ Contents                         │
+│                           │   Install                        │
+│  toml                     │   First deploy                   │
+│  [service.web]            │ ▎   The file                     │
+│  image = "web:1.4.2"      │     The plan                     │
+│  replicas = 3 # one for ea│   Roll back                      │
+│                           │   Checklist                      │
+│  [service.web.health]     │   Get help                       │
+│  path = "/healthz"        │                                  │
+│  every = "10s"            │                                  │
+│                           │                                  │
+│ Each service has a name, a│                                  │
+│ you want.                 ╰──────────────────────────────────╯
+│                                                              ┃
+│ ### The plan                                                 │
+│                                                              │
+│ A plan has a line for each change:                           │
+│                                                              │
+│  Change   What it does                             Restarts  │
+│ ──────────────────────────────────────────────────────────── │
+│  create   starts a service that isn't there yet           0  │
+│  scale    starts more replicas or stops some, one         0  │
+╰──────────────────────────────────────────────────────────────╯
+↑↓ move · enter open · / filter · t contents · o other page · … 

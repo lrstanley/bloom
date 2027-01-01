@@ -1,0 +1,14 @@
+\x1b[34m╭───────────────────────────────────────\x1b[90m 0% \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[m \x1b[90m╭────────────────╮\x1b[m                         \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m \x1b[90m│\x1b[39;1mContents\x1b[m        \x1b[90m│\x1b[m━━━━━━━━━━━━━━━━━━━━━━━━ \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m \x1b[90m│\x1b[34m▎\x1b[39;7m Bloom guide  \x1b[m \x1b[90m│\x1b[m                         \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m│\x1b[m    Install     \x1b[90m│\x1b[mor \x1b[3mterminal\x1b[m programs,    \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m│\x1b[m    Use it      \x1b[90m│\x1b[m. Read the \x1b[36;4m\x1b]8;;https://example.com/tutorialtutorial\x1b[m\x1b]8;;, or  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m│\x1b[m      Layout    \x1b[90m│\x1b[m                         \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m│\x1b[m        Notes   \x1b[90m│\x1b[m                         \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m╰────────────────╯\x1b[mts.                      \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                            \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m## \x1b[34;1mInstall\x1b[m                                 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                            \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m You need \x1b[35mGo 1.24\x1b[m or newer. Then run:       \x1b[34m│\x1b[m
+\x1b[34m╰────────────────────────────────────────────╯\x1b[m

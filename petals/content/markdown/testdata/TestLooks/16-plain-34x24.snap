@@ -1,0 +1,24 @@
+\x1b[34m╭─\x1b[39;1m guide.md \x1b[34;22m────────────────\x1b[90m 0% \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[m \x1b[1;4mBloom\x1b[22m \x1b[1mguide\x1b[m                    \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m                                \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m A \x1b[1mlayout\x1b[m library for \x1b[3mterminal\x1b[m  \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m programs, with \x1b[9mstrings\x1b[m nodes.  \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m Read the \x1b[4m\x1b]8;;https://example.com/tutorialtutorial\x1b[m\x1b]8;;, or go to    \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m \x1b[4minstall\x1b[m.                       \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[2;3;4m▣\x1b[22;23m \x1b[2;3m\x1b]8;;https://example.com/cibuild\x1b[m\x1b]8;; \x1b[1mctrl\x1b[m+\x1b[1mc\x1b[m quits.          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[1;4mInstall\x1b[m                        \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m You need Go 1.24 or newer.     \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m Then run:                      \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m┆\x1b[m \x1b[90msh\x1b[m                      \x1b[2mcopy\x1b[m \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m┆\x1b[m go get                       \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m┆\x1b[m example\x1b[2m.\x1b[mcom\x1b[2m/\x1b[mbloom\x1b[2m@\x1b[mlatest \x1b[2;3m#\x1b[m   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[90m┆\x1b[m \x1b[2;3mthe newest\x1b[m                   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ▎ \x1b[2;3mA quote goes on over more\x1b[m    \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ▎ \x1b[2;3mthan a line, and its bar\x1b[m     \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m ▎ \x1b[2;3mgoes on beside all of it,\x1b[m    \x1b[34m│\x1b[m
+\x1b[34m╰────────────────────────────────╯\x1b[m

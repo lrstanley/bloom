@@ -1,0 +1,16 @@
+\x1b[1mguide.md\x1b[m                                                     \x1b[90m69%\x1b[m
+\x1b[90m### \x1b[35;1mLayout\x1b[m                                                      
+                                                                
+\x1b[90m┆\x1b[m \x1b[90mgo\x1b[m                                                       \x1b[2mcopy\x1b[m 
+\x1b[90m┆\x1b[m \x1b[34mfunc\x1b[m \x1b[2m(\x1b[mm \x1b[2m*\x1b[35;22mmodel\x1b[39;2m)\x1b[m \x1b[36mView\x1b[39;2m()\x1b[m tea\x1b[2m.\x1b[35;22mView\x1b[m \x1b[2m{\x1b[m                             
+\x1b[90m┆\x1b[m     \x1b[2;3m// Keep it short.\x1b[m                                         
+\x1b[90m┆\x1b[m     \x1b[34mreturn\x1b[m m\x1b[2m.\x1b[mui\x1b[2m.\x1b[36;22mView\x1b[39;2m(\x1b[mm\x1b[2m.\x1b[mw\x1b[2m,\x1b[m m\x1b[2m.\x1b[mh\x1b[2m,\x1b[m bloom\x1b[2m.\x1b[36;22mText\x1b[39;2m(\x1b[32;22m"hi"\x1b[39;2m))\x1b[m              
+\x1b[90m┆\x1b[m \x1b[2m}\x1b[m                                                             
+                                                                
+\x1b[90m┆\x1b[m no language here                                         \x1b[2mcopy\x1b[m┃
+                                                               ┃
+ \x1b[1mNode\x1b[m                     \x1b[1mWhat it's for\x1b[m                   \x1b[1mCost\x1b[m ┃
+─────────────────────────────────────────────────────────────── 
+ \x1b[35mRow\x1b[m     puts its children side by side, and shares the      1  
+                        room between them                       
+/ search  t contents                                      y copy

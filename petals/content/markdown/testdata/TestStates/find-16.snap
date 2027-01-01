@@ -1,0 +1,16 @@
+\x1b[34m╭────────────────────────────────────────────────────────\x1b[90m 43% \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[m \x1b[90m## \x1b[34;1mUse it\x1b[m                                                    \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                              \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[34m1.\x1b[m Make a root                                               \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[34m2.\x1b[m Lay out some nodes:                                       \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m    \x1b[34m◦\x1b[m a \x1b[33;1;7mRow\x1b[m                                                   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m    \x1b[34m◦\x1b[m a \x1b[35mColumn\x1b[m, which can be so long that its text wraps onto \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m      the next line                                           \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m      \x1b[34m▪\x1b[m deeper                                                \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[m \x1b[34m3.\x1b[m Draw them                                                 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                              \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[32m☑\x1b[m parse                                                      \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[2m☐\x1b[m render                                                     \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                              \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[34m/\x1b[m row                                   \x1b[2m1 of 2\x1b[m \x1b[90mAa\x1b[m \x1b[90mW\x1b[m \x1b[90m.*\x1b[m \x1b[90m↑\x1b[m \x1b[90m↓\x1b[m \x1b[90m×\x1b[m \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────────────────────────╯\x1b[m

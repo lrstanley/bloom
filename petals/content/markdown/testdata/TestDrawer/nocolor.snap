@@ -1,0 +1,14 @@
+╭───────────────────────────────────────\x1b[2;3m 0% \x1b[m─╮
+│ ╭────────────────╮                         ┃
+│ │\x1b[1mContents\x1b[m        │━━━━━━━━━━━━━━━━━━━━━━━━ ┃
+│ │\x1b[1m▎\x1b[22;7m Bloom guide  \x1b[m │                         │
+│ │    Install     │or \x1b[3mterminal\x1b[m programs,    │
+│ │    Use it      │. Read the \x1b[4m\x1b]8;;https://example.com/tutorialtutorial\x1b[m\x1b]8;;, or  │
+│ │      Layout    │                         │
+│ │        Notes   │                         │
+│ ╰────────────────╯ts.                      │
+│                                            │
+│ \x1b[2;3m## \x1b[22;23;1mInstall\x1b[m                                 │
+│                                            │
+│ You need `Go 1.24` or newer. Then run:     │
+╰────────────────────────────────────────────╯

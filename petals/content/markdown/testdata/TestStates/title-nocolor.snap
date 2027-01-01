@@ -1,0 +1,16 @@
+\x1b[1mguide.md\x1b[m                                                     \x1b[2;3m67%\x1b[m
+\x1b[2;3m### \x1b[22;1mLayout\x1b[m                                                      
+                                                                
+┆ \x1b[2;3mgo\x1b[m                                                       \x1b[2mcopy\x1b[m 
+┆ \x1b[1mfunc\x1b[m (m *model) View() tea.View {                             
+┆     \x1b[2m// Keep it short.\x1b[m                                         
+┆     \x1b[1mreturn\x1b[m m.ui.View(m.w, m.h, bloom.Text("hi"))              
+┆ }                                                             
+                                                               ┃
+┆ no language here                                         \x1b[2mcopy\x1b[m┃
+                                                               ┃
+ \x1b[1mNode\x1b[m                     \x1b[1mWhat it's for\x1b[m                   \x1b[1mCost\x1b[m  
+─────────────────────────────────────────────────────────────── 
+ `Row`   puts its children side by side, and shares the      1  
+                        room between them                       
+/ search  t contents                                      y copy

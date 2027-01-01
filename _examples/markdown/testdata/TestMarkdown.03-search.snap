@@ -1,0 +1,32 @@
+ Orchard › Guide ▾ › Roll back                                                                                
+                             ╭─ guide.md ───────────────────────────────────────────────────────────── 100% ─╮
+ Pages                       │ ▎ A replace needs room for both versions at once.                             │
+ ▎ ✓ Guide          10 min   │                                                                               │
+     Reference               │ ## Roll back                                                                  │
+                             │                                                                               │
+ Contents                    │ Every deploy can be undone:                                                   │
+   Install                   │                                                                               │
+   First deploy              │  go                                                                     copy  │
+     The file                │  func undo(ctx context.Context, c *orchard.Client) error {                    │
+     The plan                │      last, err := c.Deploys(ctx, orchard.Limit(2))                            │
+ ▎ Roll back                 │      if err != nil {                                                          │
+   Checklist                 │          return fmt.Errorf("read the deploys: %w", err)                       │
+   Get help                  │      }                                                                        │
+                             │      return c.Apply(ctx, last[1]) // the one before                           │
+                             │  }                                                                            │
+                             │                                                                               │
+                             │ ▎ The best rollback is the one you've tried on a quiet day.                   │
+                             │                                                                               │
+                             │ ## Checklist                                                                  │
+                             │                                                                               │
+                             │ ☑ Install it                                                                  ┃
+                             │ ☑ Deploy a service                                                            ┃
+                             │ ☐ Try a rollback                                                              ┃
+                             │ ☐ Read about the limits                                                       ┃
+                             │                                                                               ┃
+                             │ ## Get help                                                                   ┃
+                             │                                                                               ┃
+                             │ Ask in the forum, or write to help@example.com.                               ┃
+                             │ / deploy                                                 3 of 6 Aa W .* ↑ ↓ × ┃
+                             ╰───────────────────────────────────────────────────────────────────────────────╯
+down/up matches · enter done · esc close · ctrl+c quit · tab next                                             

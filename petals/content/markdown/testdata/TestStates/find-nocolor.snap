@@ -1,0 +1,16 @@
+╭────────────────────────────────────────────────────────\x1b[2;3m 42% \x1b[m─╮
+│ \x1b[2;3m## \x1b[22;23;1mUse it\x1b[m                                                    │
+│                                                              │
+│ \x1b[1m1.\x1b[m Make a root                                               │
+│ \x1b[1m2.\x1b[m Lay out some nodes:                                       │
+│    \x1b[1m◦\x1b[m a `\x1b[7mRow\x1b[m`                                                 │
+│    \x1b[1m◦\x1b[m a `Column`, which can be so long that its text wraps    ┃
+│      onto the next line                                      ┃
+│      \x1b[1m▪\x1b[m deeper                                                ┃
+│ \x1b[1m3.\x1b[m Draw them                                                 │
+│                                                              │
+│ ☑ parse                                                      │
+│ \x1b[2m☐\x1b[m render                                                     │
+│                                                              │
+│ \x1b[1m/\x1b[m row                                   \x1b[2m1 of 2\x1b[m \x1b[2;3mAa\x1b[m \x1b[2;3mW\x1b[m \x1b[2;3m.*\x1b[m \x1b[2;3m↑\x1b[m \x1b[2;3m↓\x1b[m \x1b[2;3m×\x1b[m │
+╰──────────────────────────────────────────────────────────────╯

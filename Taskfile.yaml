@@ -2,7 +2,7 @@
 version: "3"
 
 vars:
-  PETALS: [petals, petals/content/data/yaml, petals/content/code/syntax/chroma, petals/content/code/syntax/glint, petals/content/code/syntax/crayon]
+  PETALS: [petals, petals/content/data/yaml, petals/content/markdown, petals/content/code/syntax/chroma, petals/content/code/syntax/glint, petals/content/code/syntax/crayon]
   MODULES: { ref: 'concat (list ".") .PETALS (list "_examples")' }
   MODRELEASE: github.com/lrstanley/x/cmd/modrelease@latest
 
@@ -135,6 +135,7 @@ tasks:
       - "../petals/**/*.go"
       - "../petals/go.{mod,sum}"
       - "../petals/content/data/yaml/go.{mod,sum}"
+      - "../petals/content/markdown/go.{mod,sum}"
       - "../petals/content/code/syntax/chroma/go.{mod,sum}"
       - "../petals/content/code/syntax/glint/go.{mod,sum}"
       - "../petals/content/code/syntax/crayon/go.{mod,sum}"

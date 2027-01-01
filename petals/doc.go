@@ -31,6 +31,9 @@
 //     JSON file, as a tree that folds, with a filter for paths and conditions.
 //     [bloomfx.dev/petals/content/data/yaml], a module of its own, reads YAML
 //     for it.
+//   - [bloomfx.dev/petals/content/markdown], a module of its own, shows
+//     Markdown, with a search, links to follow, and its contents to jump
+//     around with, beside the text or anywhere else.
 //   - [bloomfx.dev/petals/content/timeline] shows what happened, as events on a
 //     rail, grouped by day.
 //   - [bloomfx.dev/petals/overlay] holds what goes over the rest of
