@@ -1,0 +1,20 @@
+\x1b[1m6 files\x1b[m                                                                \x1b[32m+8\x1b[m \x1b[31m−5\x1b[m
+\x1b[34m \x1b[39;2m▾\x1b[m \x1b[2mserver/\x1b[22;1mserver.go\x1b[m                                                  \x1b[32m+5\x1b[m \x1b[31m−4\x1b[m ┃
+\x1b[90m ⋯ 3 unchanged lines\x1b[m                                                       ┃
+\x1b[34m▎\x1b[39;2m▾\x1b[m \x1b[36m@@ -4,7 +4,7 @@\x1b[m \x1b[2mfunc (s *Server) Run() err…\x1b[m \x1b[32m[\x1b[1mstaged\x1b[22m]\x1b[m \x1b[32;1m stage \x1b[22ms\x1b[1m \x1b[31m revert \x1b[22mr\x1b[1m \x1b[m┃
+\x1b[90m  4  4 \x1b[m                                                                    ┃
+\x1b[90m  5  5 \x1b[m  \x1b[2;3m// Run serves requests until the server is shut down, which can \x1b[m  ┃
+\x1b[90m       \x1b[m  \x1b[2;3mtake a while.\x1b[m                                                     ┃
+\x1b[90m  6  6 \x1b[m  \x1b[34mfunc\x1b[m \x1b[2m(\x1b[ms \x1b[2m*\x1b[35;22mServer\x1b[39;2m)\x1b[m \x1b[36mRun\x1b[39;2m()\x1b[m \x1b[35merror\x1b[m \x1b[2m{\x1b[m                                    ┃
+\x1b[31m  7    -     log.Printf("\x1b[1;4mlistening\x1b[22;24m on %s", s.addr)                         \x1b[m┃
+\x1b[32m     7 +     log.Printf("\x1b[1;4mserving\x1b[22;24m on %s", s.addr)                           \x1b[m┃
+\x1b[90m  8  8 \x1b[m      \x1b[34mreturn\x1b[m s\x1b[2m.\x1b[mhttp\x1b[2m.\x1b[36;22mListenAndServe\x1b[39;2m()\x1b[m                                 
+\x1b[90m  9  9 \x1b[m  \x1b[2m}\x1b[m                                                                  
+\x1b[90m 10 10 \x1b[m                                                                     
+\x1b[90m ⋯ 4 unchanged lines\x1b[m                                                        
+\x1b[34m \x1b[39;2m▾\x1b[m \x1b[36m@@ -15,10 +15,11 @@\x1b[m \x1b[2mfunc (s *Server) Shutdown() error\x1b[m     stage  revert  
+\x1b[90m 15 15 \x1b[m  \x1b[34mfunc\x1b[m \x1b[36mfive\x1b[39;2m()\x1b[m \x1b[2m{}\x1b[m                                                     
+\x1b[90m 16 16 \x1b[m                                                                     
+\x1b[90m 17 17 \x1b[m  \x1b[2;3m// Shutdown stops the server.\x1b[m                                      
+\x1b[31m 18    - func (s *Server) Shutdown() error {                               \x1b[m 
+\x1b[31m 19    -     ctx := context.Background()                                   \x1b[m 

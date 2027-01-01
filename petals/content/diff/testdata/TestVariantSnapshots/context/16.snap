@@ -1,0 +1,20 @@
+\x1b[1m6 files\x1b[m                                                                \x1b[32m+8\x1b[m \x1b[31m−5\x1b[m
+\x1b[34m \x1b[39;2m▾\x1b[m \x1b[2mserver/\x1b[22;1mserver.go\x1b[m                                                  \x1b[32m+5\x1b[m \x1b[31m−4\x1b[m ┃
+\x1b[90m ▾ 3 unchanged lines\x1b[m                                                       ┃
+\x1b[90m  1  1 \x1b[m  \x1b[34mpackage\x1b[m server                                                    ┃
+\x1b[90m  2  2 \x1b[m                                                                    ┃
+\x1b[90m  3  3 \x1b[m  \x1b[34mimport\x1b[m \x1b[32m"log"\x1b[m                                                      ┃
+\x1b[34m▎\x1b[39;2m▾\x1b[m \x1b[36m@@ -4,7 +4,7 @@\x1b[m \x1b[2mfunc (s *Server) Run() err…\x1b[m \x1b[32m[\x1b[1mstaged\x1b[22m]\x1b[m \x1b[32;1m stage \x1b[22ms\x1b[1m \x1b[31m revert \x1b[22mr\x1b[1m \x1b[m┃
+\x1b[90m  4  4 \x1b[m                                                                    ┃
+\x1b[90m  5  5 \x1b[m  \x1b[2;3m// Run serves requests until the server is shut down, which can t\x1b[m ┃
+\x1b[90m  6  6 \x1b[m  \x1b[34mfunc\x1b[m \x1b[2m(\x1b[ms \x1b[2m*\x1b[35;22mServer\x1b[39;2m)\x1b[m \x1b[36mRun\x1b[39;2m()\x1b[m \x1b[35merror\x1b[m \x1b[2m{\x1b[m                                     
+\x1b[31m  7    -     log.Printf("\x1b[1;4mlistening\x1b[22;24m on %s", s.addr)                         \x1b[m 
+\x1b[32m     7 +     log.Printf("\x1b[1;4mserving\x1b[22;24m on %s", s.addr)                           \x1b[m 
+\x1b[90m  8  8 \x1b[m      \x1b[34mreturn\x1b[m s\x1b[2m.\x1b[mhttp\x1b[2m.\x1b[36;22mListenAndServe\x1b[39;2m()\x1b[m                                 
+\x1b[90m  9  9 \x1b[m  \x1b[2m}\x1b[m                                                                  
+\x1b[90m 10 10 \x1b[m                                                                     
+\x1b[90m ▾ 4 unchanged lines\x1b[m                                                        
+\x1b[90m 11 11 \x1b[m  \x1b[34mfunc\x1b[m \x1b[36mone\x1b[39;2m()\x1b[m \x1b[2m{}\x1b[m                                                      
+\x1b[90m 12 12 \x1b[m  \x1b[34mfunc\x1b[m \x1b[36mtwo\x1b[39;2m()\x1b[m \x1b[2m{}\x1b[m                                                      
+\x1b[90m 13 13 \x1b[m  \x1b[34mfunc\x1b[m \x1b[36mthree\x1b[39;2m()\x1b[m \x1b[2m{}\x1b[m                                                    
+\x1b[90m 14 14 \x1b[m  \x1b[34mfunc\x1b[m \x1b[36mfour\x1b[39;2m()\x1b[m \x1b[2m{}\x1b[m                                                     

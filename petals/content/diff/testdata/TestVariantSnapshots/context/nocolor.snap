@@ -1,0 +1,20 @@
+\x1b[1m6 files\x1b[m                                                                \x1b[2;3m+8 −5\x1b[m
+\x1b[1m \x1b[22;2m▾\x1b[m \x1b[2mserver/\x1b[22;1mserver.go\x1b[m                                                  +5 −4 ┃
+\x1b[2m ▾ 3 unchanged lines\x1b[m                                                       ┃
+\x1b[2m  1  1 \x1b[m  \x1b[1mpackage\x1b[m server                                                    ┃
+\x1b[2m  2  2 \x1b[m                                                                    ┃
+\x1b[2m  3  3 \x1b[m  \x1b[1mimport\x1b[m "log"                                                      ┃
+\x1b[1m▎\x1b[22;2m▾\x1b[m @@ -4,7 +4,7 @@ \x1b[2mfunc (s *Server) Run() err…\x1b[m [\x1b[1mstaged\x1b[m] \x1b[1m stage \x1b[ms\x1b[1m  revert \x1b[mr\x1b[1m \x1b[m┃
+\x1b[2m  4  4 \x1b[m                                                                    ┃
+\x1b[2m  5  5 \x1b[m  \x1b[2m// Run serves requests until the server is shut down, which can t\x1b[m ┃
+\x1b[2m  6  6 \x1b[m  \x1b[1mfunc\x1b[m (s *Server) Run() error {                                     
+  7    -     log.Printf("\x1b[4mlistening\x1b[m on %s", s.addr)                          
+     7 +     log.Printf("\x1b[4mserving\x1b[m on %s", s.addr)                            
+\x1b[2m  8  8 \x1b[m      \x1b[1mreturn\x1b[m s.http.ListenAndServe()                                 
+\x1b[2m  9  9 \x1b[m  }                                                                  
+\x1b[2m 10 10 \x1b[m                                                                     
+\x1b[2m ▾ 4 unchanged lines\x1b[m                                                        
+\x1b[2m 11 11 \x1b[m  \x1b[1mfunc\x1b[m one() {}                                                      
+\x1b[2m 12 12 \x1b[m  \x1b[1mfunc\x1b[m two() {}                                                      
+\x1b[2m 13 13 \x1b[m  \x1b[1mfunc\x1b[m three() {}                                                    
+\x1b[2m 14 14 \x1b[m  \x1b[1mfunc\x1b[m four() {}                                                     

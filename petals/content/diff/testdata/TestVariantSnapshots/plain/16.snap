@@ -1,0 +1,20 @@
+\x1b[90m ⋯ 3 unchanged lines\x1b[m                                                        
+\x1b[90m \x1b[m                                                                           
+\x1b[90m \x1b[m  \x1b[2;3m// Run serves requests until the server is shut down, which can take a w\x1b[m 
+\x1b[90m \x1b[m  \x1b[34mfunc\x1b[m \x1b[2m(\x1b[ms \x1b[2m*\x1b[35;22mServer\x1b[39;2m)\x1b[m \x1b[36mRun\x1b[39;2m()\x1b[m \x1b[35merror\x1b[m \x1b[2m{\x1b[m                                           
+\x1b[31m -     log.Printf("\x1b[1;4mlistening\x1b[22;24m on %s", s.addr)                                \x1b[m
+\x1b[32m +     log.Printf("\x1b[1;4mserving\x1b[22;24m on %s", s.addr)                                  \x1b[m
+\x1b[90m \x1b[m      \x1b[34mreturn\x1b[m s\x1b[2m.\x1b[mhttp\x1b[2m.\x1b[36;22mListenAndServe\x1b[39;2m()\x1b[m                                       
+\x1b[90m \x1b[m  \x1b[2m}\x1b[m                                                                        
+\x1b[90m \x1b[m                                                                           
+\x1b[90m ⋯ 4 unchanged lines\x1b[m                                                        
+\x1b[90m \x1b[m  \x1b[34mfunc\x1b[m \x1b[36mfive\x1b[39;2m()\x1b[m \x1b[2m{}\x1b[m                                                           
+\x1b[90m \x1b[m                                                                           
+\x1b[90m \x1b[m  \x1b[2;3m// Shutdown stops the server.\x1b[m                                            
+\x1b[31m - func (s *Server) Shutdown() error {                                      \x1b[m
+\x1b[31m -     ctx := context.Background()                                          \x1b[m
+\x1b[32m + func (s *Server) Shutdown(\x1b[1;4mctx context.Context\x1b[22;24m) error {                   \x1b[m
+\x1b[32m +     ctx, cancel := context.WithTimeout(ctx, 10*time.Second)              \x1b[m
+\x1b[32m +     defer cancel()                                                       \x1b[m
+\x1b[90m \x1b[m      \x1b[34mif\x1b[m err \x1b[2m:=\x1b[m s\x1b[2m.\x1b[mhttp\x1b[2m.\x1b[36;22mShutdown\x1b[39;2m(\x1b[mctx\x1b[2m);\x1b[m err \x1b[2m!=\x1b[m \x1b[33mnil\x1b[m \x1b[2m{\x1b[m                         
+\x1b[31m -         log.Fatal(err)                                                   \x1b[m

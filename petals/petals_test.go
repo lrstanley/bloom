@@ -27,6 +27,7 @@ import (
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/content/code"
 	"bloomfx.dev/petals/content/data"
+	"bloomfx.dev/petals/content/diff"
 	"bloomfx.dev/petals/content/timeline"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/control/colors"
@@ -605,6 +606,12 @@ func looks() map[string]look {
 			func() bloom.Child { return code.New("one\n\ttwo").Guides(code.AllGuides) },
 			func(sc style.Scope) bloom.Child {
 				return code.New("one\n\ttwo").Guides(code.AllGuides).Styles(code.DefaultStyles(sc))
+			},
+		},
+		"diff": {
+			func() bloom.Child { return diff.New(diff.Compare("a", "a", "one\n", "two\n")).Look(diff.Bars) },
+			func(sc style.Scope) bloom.Child {
+				return diff.New(diff.Compare("a", "a", "one\n", "two\n")).Styles(diff.StylesFor(sc, diff.Bars))
 			},
 		},
 		"editor": {

@@ -1,0 +1,34 @@
+ ╭─ Changes ──────────────────────────────────────────────────────────────────────────────────────────────── 2 of 5 hunks staged ─╮ 
+ │ ▾ server/server.go                                                                                                       +6 −5 ┃ 
+ │ ⋯ 3 unchanged lines                                                                                                            ┃ 
+ │▎▾ @@ -4,7 +4,7 @@ import                                                                        staged   unstage  s  revert  r ┃ 
+ │  4  4   import (                                                                                                               ┃ 
+ │  5  5       "context"                                                                                                          ┃ 
+ │  6  6       "fmt"                                                                                                              ┃ 
+ │  7    -     "log"                                                                                                              ┃ 
+ │     7 +     "log/slog"                                                                                                         ┃ 
+ │  8  8       "net/http"                                                                                                         ┃ 
+ │  9  9       "time"                                                                                                             ┃ 
+ │ 10 10   )                                                                                                                      ┃ 
+ │ ⋯ 16 unchanged lines                                                                                                           ┃ 
+ │ ▾ @@ -27,7 +27,7 @@ func (s *Server) Run() error                                                                 stage  revert ┃ 
+ │ 27 27                                                                                                                          │ 
+ │ 28 28   // Run serves requests. It returns once the server was shut down.                                                      │ 
+ │ 29 29   func (s *Server) Run() error {                                                                                         │ 
+ │ 30    -     log.Printf("listening on %s", s.addr)                                                                              │ 
+ │    30 +     slog.Info("listening", "addr", s.addr)                                                                             │ 
+ │ 31 31       if err := s.http.ListenAndServe(); err != http.ErrServerClosed {                                                   │ 
+ │ 32 32           return fmt.Errorf("serve: %w", err)                                                                            │ 
+ │ 33 33       }                                                                                                                  │ 
+ │ ⋯ 2 unchanged lines                                                                                                            │ 
+ │ ▾ @@ -36,11 +36,12 @@ func (s *Server) Shutdown() error                                               staged   unstage  revert │ 
+ │ 36 36   }                                                                                                                      │ 
+ │ 37 37                                                                                                                          │ 
+ │ 38 38   // Shutdown waits for the requests that are being handled, and stops the server.                                       │ 
+ │ 39    - func (s *Server) Shutdown() error {                                                                                    │ 
+ │    39 + func (s *Server) Shutdown(ctx context.Context) error {                                                                 │ 
+ │ 40 40       defer close(s.done)                                                                                                │ 
+ │ 41    -     ctx := context.Background()                                                                                        │ 
+ │    41 +     ctx, cancel := context.WithTimeout(ctx, 10*time.Second)                                                            │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ↑↓ scroll · n/N hunks · }/{ files · enter fold · e context · v split · w wrap · y copy · s stage · r revert · o bars · ? more      

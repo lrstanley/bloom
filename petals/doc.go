@@ -34,6 +34,9 @@
 //   - [bloomfx.dev/petals/content/markdown], a module of its own, shows
 //     Markdown, with a search, links to follow, and its contents to jump
 //     around with, beside the text or anywhere else.
+//   - [bloomfx.dev/petals/content/diff] shows what changed in files, side by side or
+//     in one column, with the words that differ marked and actions for each hunk. It
+//     compares texts, and reads and writes patches.
 //   - [bloomfx.dev/petals/content/timeline] shows what happened, as events on a
 //     rail, grouped by day.
 //   - [bloomfx.dev/petals/overlay] holds what goes over the rest of

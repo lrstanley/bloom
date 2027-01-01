@@ -1,0 +1,34 @@
+ ╭─ Changes ──────────────────────────────────────────────────────────────────────────────────────────────── 2 of 5 hunks staged ─╮ 
+ │ ▾ server/server.go                                                                                                       +6 −5 │ 
+ │▎▾ @@ -36,11 +36,12 @@ func (s *Server) Shutdown() error                                         staged   unstage  s  revert  r │ 
+ │  36   }                                                        │ 36   }                                                        │ 
+ │  37                                                            │ 37                                                            │ 
+ │  38   // Shutdown waits for the requests that are being handle │ 38   // Shutdown waits for the requests that are being handle │ 
+ │  39 - func (s *Server) Shutdown() error {                      │ 39 + func (s *Server) Shutdown(ctx context.Context) error {   │ 
+ │  40       defer close(s.done)                                  │ 40       defer close(s.done)                                  │ 
+ │  41 -     ctx := context.Background()                          │ 41 +     ctx, cancel := context.WithTimeout(ctx, 10*time.Seco │ 
+ │                                                                │ 42 +     defer cancel()                                       │ 
+ │  42       if err := s.http.Shutdown(ctx); err != nil {         │ 43       if err := s.http.Shutdown(ctx); err != nil {         │ 
+ │  43 -         log.Fatal(err)                                   │ 44 +         return fmt.Errorf("shutdown: %w", err)           │ 
+ │  44       }                                                    │ 45       }                                                    │ 
+ │  45       return nil                                           │ 46       return nil                                           ┃ 
+ │  46   }                                                        │ 47   }                                                        ┃ 
+ │ ▾ 10 unchanged lines                                                                                                           ┃ 
+ │  47                                                            │ 48                                                            ┃ 
+ │  48   // Healthy reports whether the server answers.           │ 49   // Healthy reports whether the server answers.           ┃ 
+ │  49   func (s *Server) Healthy() bool {                        │ 50   func (s *Server) Healthy() bool {                        ┃ 
+ │  50       res, err := http.Get("http://" + s.addr + "/healthz" │ 51       res, err := http.Get("http://" + s.addr + "/healthz" ┃ 
+ │  51       if err != nil {                                      │ 52       if err != nil {                                      ┃ 
+ │  52           return false                                     │ 53           return false                                     ┃ 
+ │  53       }                                                    │ 54       }                                                    ┃ 
+ │  54       defer res.Body.Close()                               │ 55       defer res.Body.Close()                               │ 
+ │  55       return res.StatusCode == http.StatusOK               │ 56       return res.StatusCode == http.StatusOK               │ 
+ │  56   }                                                        │ 57   }                                                        │ 
+ │ ▾ server/retry.go                                                                                                  created +21 │ 
+ │ ▾ @@ -0,0 +1,21 @@                                                                                               stage  revert │ 
+ │                                                                │  1 + package server                                           │ 
+ │                                                                │  2 +                                                          │ 
+ │                                                                │  3 + import (                                                 │ 
+ │                                                                │  4 +     "context"                                            │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ↑↓ scroll · n/N hunks · }/{ files · enter fold · e context · v split · w wrap · y copy · s stage · r revert · o bars · ? more      

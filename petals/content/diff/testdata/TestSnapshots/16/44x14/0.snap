@@ -1,0 +1,14 @@
+\x1b[34m╭─\x1b[39;1m 6 files \x1b[34;22m────────────────────────\x1b[90m \x1b[32m+8\x1b[m \x1b[31m−5\x1b[m \x1b[34m─╮\x1b[m
+\x1b[34m│ \x1b[39;2m▾\x1b[m \x1b[2mserver/\x1b[22;1mserver.go\x1b[m                 \x1b[32m+5\x1b[m \x1b[31m−4\x1b[m \x1b[34m│\x1b[m
+\x1b[34m│▎\x1b[39;2m▾\x1b[m \x1b[36m@@ -15,10 +15,11 @…\x1b[m \x1b[32;1m stage \x1b[22ms\x1b[1m \x1b[31m revert \x1b[22mr\x1b[1m \x1b[34;22m│\x1b[m
+\x1b[34m│\x1b[90m 15 15 \x1b[m  \x1b[34mfunc\x1b[m \x1b[36mfive\x1b[39;2m()\x1b[m \x1b[2m{}\x1b[m                   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[90m 16 16 \x1b[m                                   \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[90m 17 17 \x1b[m  \x1b[2;3m// Shutdown stops the server.\x1b[m    \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[31m 18    - func (s *Server) Shutdown() erro \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[31m 19    -     ctx := context.Background()  \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[32m    18 + func (s *Server) Shutdown(\x1b[1;4mctx co\x1b[22;24m \x1b[34m│\x1b[m
+\x1b[34m│\x1b[32m    19 +     ctx, cancel := context.WithT \x1b[34m│\x1b[m
+\x1b[34m│\x1b[32m    20 +     defer cancel()               \x1b[34m│\x1b[m
+\x1b[34m│\x1b[90m 20 21 \x1b[m      \x1b[34mif\x1b[m err \x1b[2m:=\x1b[m s\x1b[2m.\x1b[mhttp\x1b[2m.\x1b[36;22mShutdown\x1b[39;2m(\x1b[mct \x1b[34m│\x1b[m
+\x1b[34m│\x1b[31m 21    -         log.Fatal(err)           \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────╯\x1b[m

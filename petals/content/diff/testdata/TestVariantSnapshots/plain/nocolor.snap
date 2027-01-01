@@ -1,0 +1,20 @@
+\x1b[2m ⋯ 3 unchanged lines\x1b[m                                                        
+\x1b[2m \x1b[m                                                                           
+\x1b[2m \x1b[m  \x1b[2m// Run serves requests until the server is shut down, which can take a w\x1b[m 
+\x1b[2m \x1b[m  \x1b[1mfunc\x1b[m (s *Server) Run() error {                                           
+ -     log.Printf("\x1b[4mlistening\x1b[m on %s", s.addr)                                
+ +     log.Printf("\x1b[4mserving\x1b[m on %s", s.addr)                                  
+\x1b[2m \x1b[m      \x1b[1mreturn\x1b[m s.http.ListenAndServe()                                       
+\x1b[2m \x1b[m  }                                                                        
+\x1b[2m \x1b[m                                                                           
+\x1b[2m ⋯ 4 unchanged lines\x1b[m                                                        
+\x1b[2m \x1b[m  \x1b[1mfunc\x1b[m five() {}                                                           
+\x1b[2m \x1b[m                                                                           
+\x1b[2m \x1b[m  \x1b[2m// Shutdown stops the server.\x1b[m                                            
+ - \x1b[1mfunc\x1b[m (s *Server) Shutdown() error {                                      
+ -     ctx := context.Background()                                          
+ + \x1b[1mfunc\x1b[m (s *Server) Shutdown(\x1b[4mctx context.Context\x1b[m) error {                   
+ +     ctx, cancel := context.WithTimeout(ctx, 10*time.Second)              
+ +     \x1b[1mdefer\x1b[m cancel()                                                       
+\x1b[2m \x1b[m      \x1b[1mif\x1b[m err := s.http.Shutdown(ctx); err != nil {                         
+ -         log.Fatal(err)                                                   
