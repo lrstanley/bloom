@@ -20,12 +20,12 @@
 │   82   │   │   select {                                      ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Folds                             ━━━● │
 │   83 ▸ │   │   case <-ctx.Done(): ⋯ 1 line                   ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Sticky first lines                ━━━● │
 │   85 ▾ │   │   case user, ok := <-s.users:                   ⢺⣶⠶⠶⠶⠶⠶⠶⠖⠂   │ │ Coverage                          ○─── │
-│   86 ▾ │   │   │   if !ok {                                  ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │                                        │
-│✗  87   │   │   │   │   panic("the user queue closed")        ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │ Minimap ────────────────────────────── │
-│   88   │   │   │   }                                         ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Place            │ off  beside  over │ │
-│   89   │   │   │   s.index.Add(user)                         ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Style   │ braille  half-block  marks │ │
-│   90   │   │   }                                             ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ All of the text                   ━━━● │
-│   91   │   }                                                 ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│   86 ▾ │   │   │   if !ok {                                  ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │ Messages below                    ○─── │
+│✗  87   │   │   │   │   panic("the user queue closed")        ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │                                        │
+│   88   │   │   │   }                                         ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Minimap ────────────────────────────── │
+│   89   │   │   │   s.index.Add(user)                         ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Place            │ off  beside  over │ │
+│   90   │   │   }                                             ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ Style   │ braille  half-block  marks │ │
+│   91   │   }                                                 ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ All of the text                   ━━━● │
 │   92   }                                                     ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │                                        │
 │   93                                                         ⠘⢲⠶⠶⠤⠤⠄     ✗│ │                                        │
 │   94   // listTeams returns a page of teams, newest first.   ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │                                        │

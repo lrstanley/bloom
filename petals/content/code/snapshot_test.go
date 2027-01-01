@@ -71,6 +71,12 @@ func TestVariantSnapshots(t *testing.T) {
 			v.Folding(true).Guides(AllGuides).Diagnostics(problems()...).Fold(7)
 			return v
 		},
+		"below": func(v *View) *View {
+			return v.MessagesBelow(true).Diagnostics(append(problems(), Diagnostic{
+				From: bloom.Pos{Line: 1}, To: bloom.Pos{Line: 1, Col: 3}, Tone: style.Warning, Source: "vet",
+				Message: "this one has more to say, which doesn't all fit beside the code and goes on below",
+			})...)
+		},
 		"caret": func(v *View) *View {
 			at := bloom.Range{Anchor: bloom.Pos{Line: 7, Col: 11}, Head: bloom.Pos{Line: 7, Col: 11}}
 			return v.Caret(&at, nil).Numbers(Relative).Messages(CaretMessages)

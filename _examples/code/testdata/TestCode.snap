@@ -20,12 +20,12 @@
 │   18   │   s.mux.HandleFunc("GET /refunds", s.listRefunds)   ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Folds                             ━━━● │
 │   19   │   s.mux.HandleFunc("POST /refunds", s.createRefund  ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Sticky first lines                ━━━● │
 │   20   │   s.mux.HandleFunc("GET /invoices", s.listInvoices  ⢺⣶⠶⠶⠶⠶⠶⠶⠖⠂   │ │ Coverage                          ○─── │
-│   21   │   s.mux.HandleFunc("POST /invoices", s.createInvoi  ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │                                        │
-│   22   │   s.mux.HandleFunc("GET /products", s.listProducts  ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │ Minimap ────────────────────────────── │
-│   23   │   s.mux.HandleFunc("POST /products", s.createProdu  ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Place            │ off  beside  over │ │
-│   24   │   s.mux.HandleFunc("GET /coupons", s.listCoupons)   ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Style   │ braille  half-block  marks │ │
-│   25   │   s.mux.HandleFunc("POST /coupons", s.createCoupon  ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ All of the text                   ━━━● │
-│   26   │   s.mux.HandleFunc("GET /shipments", s.listShipmen  ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│   21   │   s.mux.HandleFunc("POST /invoices", s.createInvoi  ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │ Messages below                    ○─── │
+│   22   │   s.mux.HandleFunc("GET /products", s.listProducts  ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │                                        │
+│   23   │   s.mux.HandleFunc("POST /products", s.createProdu  ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Minimap ────────────────────────────── │
+│   24   │   s.mux.HandleFunc("GET /coupons", s.listCoupons)   ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Place            │ off  beside  over │ │
+│   25   │   s.mux.HandleFunc("POST /coupons", s.createCoupon  ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ Style   │ braille  half-block  marks │ │
+│   26   │   s.mux.HandleFunc("GET /shipments", s.listShipmen  ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ All of the text                   ━━━● │
 │   27   │   s.mux.HandleFunc("POST /shipments", s.createShip  ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │                                        │
 │   28   │   s.mux.HandleFunc("GET /webhooks", s.listWebhooks  ⠘⢲⠶⠶⠤⠤⠄     ✗│ │                                        │
 │   29   │   s.mux.HandleFunc("POST /webhooks", s.createWebho  ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │                                        │

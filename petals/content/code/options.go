@@ -49,7 +49,7 @@ var whitespaceNames = [...]string{"hidden", "trailing", "all"} //nolint:goconst 
 // String returns the name, such as "trailing".
 func (w Whitespace) String() string { return name(whitespaceNames[:], uint8(w), "whitespace") }
 
-// Messages is which diagnostics have their message after the end of their line.
+// Messages is which diagnostics have their message shown beside the code.
 type Messages uint8
 
 const (

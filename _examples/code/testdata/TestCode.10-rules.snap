@@ -18,12 +18,12 @@
 │  16   │ notify owners                                                     │ │ Folds                             ━━━● │
 │  17   │ color #f7768e                                                     │ │ Sticky first lines                ━━━● │
 │  18   }                                                                   │ │ Coverage                          ○─── │
-│  19                                                                       │ │                                        │
-│  20 ▾ alert queue-stuck {                                                 │ │ Minimap ────────────────────────────── │
-│✗ 21   │ when queue.lenght > 1000  ■ there's no metric queu…               │ │ Place            │ off  beside  over │ │
-│  22   │ for 10m                                                           │ │ Style   │ braille  half-block  marks │ │
-│✗ 23   │ notify opps  ■ opps isn't set with let                            │ │ All of the text                   ━━━● │
-│  24   │ color #7dcfff                                                     │ │                                        │
+│  19                                                                       │ │ Messages below                    ○─── │
+│  20 ▾ alert queue-stuck {                                                 │ │                                        │
+│✗ 21   │ when queue.lenght > 1000  ■ there's no metric queu…               │ │ Minimap ────────────────────────────── │
+│  22   │ for 10m                                                           │ │ Place            │ off  beside  over │ │
+│✗ 23   │ notify opps  ■ opps isn't set with let                            │ │ Style   │ braille  half-block  marks │ │
+│  24   │ color #7dcfff                                                     │ │ All of the text                   ━━━● │
 │  25   }                                                                   │ │                                        │
 │                                                                           │ │                                        │
 │                                                                           │ │                                        │

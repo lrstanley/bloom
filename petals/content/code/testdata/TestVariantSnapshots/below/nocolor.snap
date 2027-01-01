@@ -1,0 +1,12 @@
+  \x1b[2m 1 \x1b[22;1mpackage\x1b[m main                                            ┃
+\x1b[1m! \x1b[22;2m 2 \x1b[m                                                        ┃
+     \x1b[1m└ this one has more to say, which doesn't all fit\x1b[m       ┃
+       \x1b[1mbeside the code and goes on below (vet)\x1b[m               ┃
+\x1b[1m! \x1b[22;2m 3 \x1b[22;1mimport\x1b[m \x1b[4:3m"fmt"\x1b[m                                            ┃
+            \x1b[1m└ "fmt" could be shorter\x1b[m                         ┃
+  \x1b[2m 4 \x1b[m                                                        ┃
+  \x1b[2m 5 /* greet says hello,\x1b[m                                    ┃
+  \x1b[2m 6    unless there's no one there. */\x1b[m                       
+\x1b[2m•  7 \x1b[22;1mfunc\x1b[m greet(\x1b[4:3mi\x1b[m int) error {                                
+                \x1b[2m└ i is short\x1b[m                                  
+  \x1b[2m 8 \x1b[m    \x1b[1mif\x1b[m i == 0 {                                          

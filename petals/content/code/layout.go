@@ -77,7 +77,7 @@ func (v *View) Layout(ctx bloom.Context) bloom.Child {
 	if withMap && !marked && v.minimap == MinimapOver {
 		d.covered = wide
 	}
-	text := v.text(ctx, st, focused)
+	text := bloom.Child(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return v.text(ctx, st, focused) }))
 	if d.covered > 0 {
 		text = bloom.Overlay(text, bloom.Layer(v.overlay).Anchor(bloom.End, bloom.Stretch).Size(wide, 0))
 	}
@@ -197,6 +197,10 @@ func (v *View) text(ctx bloom.Context, st *Styles, focused bool) bloom.Child {
 	}
 
 	vp, gutter, signs := v.gutters(vp, st)
+	if v.under {
+		b := v.messagesBelow(ctx.Width() - gutter - d.covered - 1)
+		vp = vp.Insets(b.insets, func(i int) bloom.Child { return v.showBelow(b, i, gutter) })
+	}
 	var over []bloom.LayerNode
 	if gutter > 0 {
 		// It's a layer of its own, so that a press on it does something at once. On text,
@@ -433,7 +437,7 @@ func (v *View) lineEnd(line, width int) string {
 func (v *View) message(line, width int, under *lipgloss.Style) string {
 	d := &v.drawn
 	st := d.st
-	if v.messages == NoMessages || v.messages == CaretMessages && line != v.sel.Head.Line || width < messageMin {
+	if v.under || v.messages == NoMessages || v.messages == CaretMessages && line != v.sel.Head.Line || width < messageMin {
 		return ""
 	}
 	ds := v.on(line)

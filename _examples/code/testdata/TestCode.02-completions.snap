@@ -20,12 +20,12 @@
 │   23   │   s.mux.HandleFunc("POST /products", s.createProdu  ⢰⣿⣿⣖⣚⠛⠛      │ │ Folds                             ━━━● │
 │   24   │   s.mux.HandleFunc("GET /coupons", s.listCoupons)   ⢼⣭⣭⣭⣭⣭⣭⠭⠍⠉⠉  │ │ Sticky first lines                ━━━● │
 │   25   │   s.mux.HandleFunc("POST /coupons", s.createCoupon  ⢺⣿⣿⣒⣲⣦⣤⣀⡀    │ │ Coverage                          ○─── │
-│   26   │   s.mux.HandleFunc("GET /shipments", s.listShipmen  ⢨⣿⣶⣒⣒⣒⣒⣒⣒⡀   │ │                                        │
-│   27   │   s.                  ST /shipments", s.createShip  ⠉⠳⠶⠶⠤       ✗│ │ Minimap ────────────────────────────── │
-│   28   │   s.  createExport    T /webhooks", s.listWebhooks  ⣹⣿⣿⣛⣛⡛⠛⠉⠉    │ │ Place            │ off  beside  over │ │
-│   29   │   s.  createReport    ST /webhooks", s.createWebho  ⣸⣿⣿⣷⣶⣶⣒⣒⡂   !│ │ Style   │ braille  half-block  marks │ │
-│   30   │   s.  createSession   T /sessions", s.listSessions  ⣸⣿⣛⣛⣒⣒⣒⣒⣒⣒   │ │ All of the text                   ━━━● │
-│   31   │   s.  createWebhook   ST /sessions", s.createSessi  ⢰⣿⣿⣖⣚⠛⠛      │ │                                        │
+│   26   │   s.mux.HandleFunc("GET /shipments", s.listShipmen  ⢨⣿⣶⣒⣒⣒⣒⣒⣒⡀   │ │ Messages below                    ○─── │
+│   27   │   s.                  ST /shipments", s.createShip  ⠉⠳⠶⠶⠤       ✗│ │                                        │
+│   28   │   s.  createExport    T /webhooks", s.listWebhooks  ⣹⣿⣿⣛⣛⡛⠛⠉⠉    │ │ Minimap ────────────────────────────── │
+│   29   │   s.  createReport    ST /webhooks", s.createWebho  ⣸⣿⣿⣷⣶⣶⣒⣒⡂   !│ │ Place            │ off  beside  over │ │
+│   30   │   s.  createSession   T /sessions", s.listSessions  ⣸⣿⣛⣛⣒⣒⣒⣒⣒⣒   │ │ Style   │ braille  half-block  marks │ │
+│   31   │   s.  createWebhook   ST /sessions", s.createSessi  ⢰⣿⣿⣖⣚⠛⠛      │ │ All of the text                   ━━━● │
 │   32   │   s.  createShipment  T /reports", s.listReports)   ⢼⣭⣭⣭⣭⣭⣭⠭⠍⠉⠉  │ │                                        │
 │   33   │   s.  createCoupon    ST /reports", s.createReport  ⠚⢿⣿⣒⣒⣂⡀     ✗│ │                                        │
 │   34   │   s.  createProduct   T /exports", s.listExports)   ⢲⣶⣶⣒⣒⣒⣒⣒⣂⣀   │ │                                        │

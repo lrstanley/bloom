@@ -47,6 +47,8 @@ type View struct {
 	swatches    bool
 	indent      int // how wide a level is
 	messages    Messages
+	under       bool // the messages are below the lines
+	made        int  // how often the diagnostics were set
 	minimap     Minimap
 	noScrollbar bool
 	lines       []Lines
@@ -119,6 +121,7 @@ type drawn struct {
 	scopes   scopes
 	block    block
 	same     same
+	below    below
 	covered  int                 // how many columns of the text's end the minimap is over
 	view     func() *bloom.Frame // returns the frame on screen
 	// code are the styles of the code, made to be read on the background bg.
@@ -365,6 +368,7 @@ func (v *View) Diagnostics(ds ...Diagnostic) *View {
 // compiler and a spell checker. It only replaces what owner said before, which is any name.
 func (v *View) DiagnosticsOf(owner string, ds ...Diagnostic) *View {
 	v.sync()
+	v.made++
 	v.problems = slices.DeleteFunc(v.problems, func(d Diagnostic) bool { return d.owner == owner })
 	for _, d := range ds {
 		d.owner = owner
@@ -381,7 +385,7 @@ func (v *View) DiagnosticsOf(owner string, ds ...Diagnostic) *View {
 func (v *View) Problems() []Diagnostic { v.sync(); return v.problems }
 
 // Messages sets which of the diagnostics have their message after the end of their
-// line. The default is [AllMessages].
+// line, or below it (see [View.MessagesBelow]). The default is [AllMessages].
 func (v *View) Messages(m Messages) *View { v.messages = m; return v }
 
 // Minimap sets whether an overview of the text is shown, and where. It leaves when
@@ -596,6 +600,7 @@ func (v *View) Viewport(f *bloom.Frame) (vp bloom.ViewportView, ok bool) {
 	}
 	v.sync()
 	vp.Pos = v.pos
+	vp = vp.WithInsets(v.messagesBelow(v.drawn.below.of.width).insets)
 	return vp.WithFolds(v.closed), true
 }
 

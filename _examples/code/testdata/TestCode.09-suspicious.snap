@@ -14,12 +14,12 @@
 │12 ▾ #·Trailing·spaces·and·tabs·show·with·s:··→  ·¬                        │ │ Folds                             ━━━● │
 │13   │   echo·done¬                                                        │ │ Sticky first lines                ━━━● │
 │                                                                           │ │ Coverage                          ○─── │
+│                                                                           │ │ Messages below                    ○─── │
 │                                                                           │ │                                        │
 │                                                                           │ │ Minimap ────────────────────────────── │
 │                                                                           │ │ Place            │ off  beside  over │ │
 │                                                                           │ │ Style   │ braille  half-block  marks │ │
 │                                                                           │ │ All of the text                   ━━━● │
-│                                                                           │ │                                        │
 │                                                                           │ │                                        │
 │                                                                           │ │                                        │
 │                                                                           │ │                                        │

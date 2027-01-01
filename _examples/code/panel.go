@@ -76,8 +76,8 @@ type panel struct {
 	look   *control.Choice[minimap.Look]
 	whole  *control.Toggle
 
-	readOnly, follow                                                             *control.Toggle
-	wrap, relative, folds, sticky, same, swatches, whitespace, coverage, wideTab *control.Toggle
+	readOnly, follow                                                                    *control.Toggle
+	wrap, relative, folds, sticky, same, swatches, whitespace, coverage, below, wideTab *control.Toggle
 }
 
 func option[T comparable](label string, v T) control.Option[T] {
@@ -129,6 +129,7 @@ func newPanel(m *model, vimKeys bool) *panel {
 	p.whitespace = toggle("Whitespace", false)
 	p.wideTab = toggle("Tabs of 8", false)
 	p.coverage = toggle("Coverage", false)
+	p.below = toggle("Messages below", false)
 	return p
 }
 
@@ -157,7 +158,7 @@ func (p *panel) apply(m *model) tea.Cmd {
 	look, _ := p.look.Value()
 	guides, _ := p.guides.Value()
 	v.Minimap(over).Guides(guides).Wrap(p.wrap.Checked()).Folding(p.folds.Checked()).
-		HighlightWord(p.same.Checked()).Swatches(p.swatches.Checked()).Sticky(0).TabWidth(4)
+		MessagesBelow(p.below.Checked()).HighlightWord(p.same.Checked()).Swatches(p.swatches.Checked()).Sticky(0).TabWidth(4)
 	perDot := 1
 	if p.whole.Checked() {
 		perDot = 0 // as many as it takes
@@ -296,7 +297,7 @@ func (p *panel) options(sc style.Scope) bloom.Child {
 	if f.hasBlame() {
 		pick("Blame", p.blame)
 	}
-	add(p.relative, p.folds, p.sticky, p.coverage)
+	add(p.relative, p.folds, p.sticky, p.coverage, p.below)
 	section("Minimap")
 	pick("Place", p.over)
 	if over, _ := p.over.Value(); over != code.NoMinimap {

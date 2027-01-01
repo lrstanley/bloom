@@ -59,12 +59,13 @@ type Styles struct {
 
 	// Underlines are drawn under what a [Diagnostic] is about, by tone. Signs are the
 	// glyphs beside its line, SignStyles their styles, and Messages the styles of the
-	// messages after the line. MessageSign goes before a message.
-	Underlines  []lipgloss.Style
-	Signs       []string
-	SignStyles  []lipgloss.Style
-	Messages    []lipgloss.Style
-	MessageSign string
+	// messages. MessageSign goes before one after its line, and MessageBelow before
+	// one below it.
+	Underlines                []lipgloss.Style
+	Signs                     []string
+	SignStyles                []lipgloss.Style
+	Messages                  []lipgloss.Style
+	MessageSign, MessageBelow string
 
 	// FoldOpen and FoldClosed are the signs beside a block, in the styles Fold and
 	// Folded. FoldMore stands for the lines that are folded away.
@@ -111,8 +112,8 @@ func DefaultStyles(sc style.Scope) Styles {
 		Space: "·", Tab: "→", NoBreakSpace: "⍽", LineEnd: "¬", Rule: "│",
 		Blame:       sc.Subtle(),
 		Bars:        []string{"", "┃", "┃", "┃", "┃", "┃", "▔"},
-		MessageSign: "■ ",
-		FoldOpen:    "▾", FoldClosed: "▸", FoldMore: "⋯", Fold: sc.Subtle(), Folded: sc.Muted(),
+		MessageSign: "■ ", MessageBelow: "└ ",
+		FoldOpen: "▾", FoldClosed: "▸", FoldMore: "⋯", Fold: sc.Subtle(), Folded: sc.Muted(),
 		Selection: sc.Tone(style.Primary, style.Soft, style.Idle), Flash: sc.Tone(style.Success, style.Soft, style.Idle),
 		Find: sc.Text(), FindLabel: sc.ToneText(style.Primary), FindSign: "/", ReplaceSign: "→",
 		FindOption: sc.Subtle(), FindOptionOn: sc.Tone(style.Primary, style.Soft, style.Idle).Bold(true),

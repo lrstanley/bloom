@@ -1,40 +1,40 @@
  server.go   alerts.rules   server.log   suspicious.sh                                                                  
 ╭────────────────────────────────────────────────────────────────────── go ─╮ ╭─[Options] Themes ──────────────────────╮
-│   11 ▾ func (s *Server) routes() {                           ⢽⣿⣤⣤⣤⣤⣄⡀     │ │ Editing ────────────────────────────── │
-│   29   │   s.mux.HandleFunc("POST /webhooks", s.createWebho  ⢸⣿⣿⣿⣿⣿⣿⣿⡆    │ │ Keys                 │ modeless  vim │ │
-│   30   │   s.mux.HandleFunc("GET /sessions", s.listSessions  ⢺⣿⣿⣛⣛⣛⣛⣛⣀⡀   ┃ │ Scrolling moves the caret         ━━━● │
-│   31   │   s.mux.HandleFunc("POST /sessions", s.createSessi  ⢺⣶⠶⠶⠶⠶⠶⠶⠖    ┃ │ Read only                         ○─── │
-│   32   │   s.mux.HandleFunc("GET /reports", s.listReports)   ⣸⣿⣿⣛⣛⣒⣒⡒⠒⠒   │ │                                        │
-│   33   │   s.mux.HandleFunc("POST /reports", s.createReport  ⣀⣙⣛⣒⣒⣂⣀⣀    ✗│ │ Text ───────────────────────────────── │
-│   34   │   s.mux.HandleFunc("GET /exports", s.listExports)   ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣂   │ │ Lexer  │ lang  chroma  glint  crayon │ │
-│   35   │   s.mux.HandleFunc("POST /exports", s.createExport  ⢼⣿⣿⣿⣿⣯⣉⠉    !│ │ Guides             │ off  all  block │ │
-│   36   }                                                     ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   │ │ Wrap                              ○─── │
-│   37                                                         ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Uses of the word                  ━━━● │
-│   38   // listUsers returns a page of users, newest first.   ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Colors as they look               ━━━● │
-│   39 ▾ func (s *Server) listUsers(w http.ResponseWriter, r   ⠘⢲⠶⠶⠤⠤      ✗│ │ Whitespace                        ○─── │
-│   40   │   page, err := pageOf(r)                            ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │ Tabs of 8                         ○─── │
-│   41 ▾ │   if err != nil {                                   ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠉   │ │                                        │
-│   42   │   │   s.fail(w, http.StatusBadRequest, err)         ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⣒  │ │ Lines ──────────────────────────────── │
-│   43   │   │   return                                        ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Blame               │ off  line  all │ │
-│   44   │   }                                                 ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ Relative numbers                  ○─── │
-│   45   │   rows, err := s.db.Users(r.Context(), page.After,  ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ Folds                             ━━━● │
-│   46 ▾ │   if err != nil {                                   ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Sticky first lines                ━━━● │
-│   47   │   │   s.fail(w, http.StatusInternalServerError, fm  ⢺⣶⠶⠶⠶⠶⠶⠶⠖⠂   │ │ Coverage                          ○─── │
-│   48   │   │   return                                        ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │                                        │
-│   49   │   }                                                 ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │ Minimap ────────────────────────────── │
-│   50   │   s.reply(w, http.StatusOK, rows)                   ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Place            │ off  beside  over │ │
-│   51   }                                                     ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Style   │ braille  half-block  marks │ │
-│   52                                                         ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ All of the text                   ━━━● │
-│   53   // createUser checks the user in the request, and st  ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
-│   54 ▾ func (s *Server) createUser(w http.ResponseWriter, r  ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │                                        │
-│   55 ▾ │   var in struct {                                   ⠘⢲⠶⠶⠤⠤⠄     ✗│ │                                        │
-│   56   │   │   Name  string            `json:"name"`         ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │                                        │
-│   57   │   │   Owner int64             `json:"owner"`        ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠁   │ │                                        │
-│   58   │   │   Tags  map[string]string `json:"tags,omitempt  ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⡒  │ │                                        │
-│   59   │   }                                                 ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │                                        │
-│   60 ▾ │   if err := json.NewDecoder(r.Body).Decode(&in); e  ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   │ │                                        │
-│   61   │   │   s.fail(w, http.StatusBadRequest, err)         ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
-│   62   │   │   return                                        ⠈⠉           │ │                                        │
-│   63   │   }                                                              │ │                                        │
-╰────────────────────────────────────────────────────────────✗ 4──! 4──30:1─╯ ╰────────────────────────────────────────╯
+│   80 ▾ func (s *Server) syncUsers(ctx context.Context) {     ⢽⣿⣤⣤⣤⣤⣄⡀     │ │ Editing ────────────────────────────── │
+│   92   }                                                     ⢸⣿⣿⣿⣿⣿⣿⣿⡆    │ │ Keys                 │ modeless  vim │ │
+│   93                                       marek, last year  ⢺⣿⣿⣛⣛⣛⣛⣛⣀⡀   │ │ Scrolling moves the caret         ━━━● │
+│   94   // listTeams returns a page of teams, newest first.   ⢺⣶⠶⠶⠶⠶⠶⠶⠖    │ │ Read only                         ○─── │
+│   95 ▸ func (s *Server) listTeams(w http.ResponseWriter, r   ⣸⣿⣿⣛⣛⣒⣒⡒⠒⠒   │ │                                        │
+│  107   }                                                     ⣀⣙⣛⣒⣒⣂⣀⣀    ✗│ │ Text ───────────────────────────────── │
+│  108                                                         ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣂   │ │ Lexer  │ lang  chroma  glint  crayon │ │
+│  109   // deleteTeam removes a team, unless something still  ⢼⣿⣿⣿⣿⣯⣉⠉    !│ │ Guides             │ off  all  block │ │
+│! 110 ▸ func (s *Server) deleteTeam(w http.ResponseWriter, r  ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   ┃ │ Wrap                              ○─── │
+│  122   }                                                     ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  ┃ │ Uses of the word                  ━━━● │
+│  123                                                         ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   ┃ │ Colors as they look               ━━━● │
+│  124   // listOrders returns a page of orders, newest first  ⠘⢲⠶⠶⠤⠤      ✗┃ │ Whitespace                        ○─── │
+│  125 ▸ func (s *Server) listOrders(w http.ResponseWriter, r  ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   ┃ │ Tabs of 8                         ○─── │
+│  137   }                                                     ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠉   ┃ │                                        │
+│  138                                                         ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⣒  ┃ │ Lines ──────────────────────────────── │
+│  139   // createOrder checks the order in the request, and   ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !┃ │ Blame               │ off  line  all │ │
+│  140 ▸ func (s *Server) createOrder(w http.ResponseWriter,   ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   ┃ │ Relative numbers                  ○─── │
+│  164   }                                                     ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  ┃ │ Folds                             ━━━● │
+│  165                                                         ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │ Sticky first lines                ━━━● │
+│  166   // listRefunds returns a page of refunds, newest fir  ⢺⣶⠶⠶⠶⠶⠶⠶⠖⠂   │ │ Coverage                          ○─── │
+│  167 ▸ func (s *Server) listRefunds(w http.ResponseWriter,   ⣸⣿⣿⣛⣛⣒⣒⣒⠒⠒   │ │ Messages below                    ○─── │
+│  179   }                                                     ⣀⣙⣛⣒⣒⣒⣀⣀⣀   ✗│ │                                        │
+│  180                                                         ⣸⣛⣛⣒⣒⣒⣒⣒⣒⣒⣂  │ │ Minimap ────────────────────────────── │
+│✗ 181 ▸ func (s *Server) syncRefunds(ctx context.Context) { … ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │ Place            │ off  beside  over │ │
+│  193   }                                                     ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠤   │ │ Style   │ braille  half-block  marks │ │
+│  194                                                         ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │ All of the text                   ━━━● │
+│  195   // listInvoices returns a page of invoices, newest f  ⢺⣿⣶⣒⣒⣒⣒⣒⣂⣀   │ │                                        │
+│  196 ▸ func (s *Server) listInvoices(w http.ResponseWriter,  ⠘⢲⠶⠶⠤⠤⠄     ✗│ │                                        │
+│  208   }                                                     ⢹⣿⠿⠿⠭⠭⠭⠭⠥⠤   │ │                                        │
+│  209                                                         ⢩⣿⣿⡭⠽⠿⠿⠉⠉⠁   │ │                                        │
+│  210   // createInvoice checks the invoice in the request,   ⣸⣛⣛⣛⣛⣒⣒⣒⣒⣒⡒  │ │                                        │
+│  211 ▸ func (s *Server) createInvoice(w http.ResponseWriter  ⢼⣿⣿⣿⣿⣿⣉⠉⠁   !│ │                                        │
+│  235   }                                                     ⠼⣿⣿⠶⢶⣦⣤⠤⠤⠄   │ │                                        │
+│  236                                                         ⢘⣿⣿⣯⣭⣉⣉⣀⣀⣀⣀  │ │                                        │
+│  237   // deleteInvoice removes a invoice, unless something  ⠈⠉           │ │                                        │
+│! 238 ▸ func (s *Server) deleteInvoice(w http.ResponseWriter               │ │                                        │
+╰────────────────────────────────────────────────────────────✗ 4──! 4──93:1─╯ ╰────────────────────────────────────────╯
  ctrl+f find · ctrl+r replace · f6 options · f7 themes · ctrl+q quit · f10 help                                         

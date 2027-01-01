@@ -13,12 +13,12 @@
 │   19389   14:44:16.156 DEBUG payments: attempt 2 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇      │ │ Folds                             ━━━● │
 │   19390   14:44:16.293 INFO  GET /sessions 200 in 16ms       ⣿⣿⣿⣿⣿⣿⡇      │ │ Sticky first lines                ━━━● │
 │   19391   14:44:16.430 DEBUG payments: attempt 2 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇      │ │ Coverage                          ○─── │
-│   19392   14:44:16.567 INFO  GET /users 200 in 39ms          ⣿⣿⣿⣿⣿⣿⡇     !│ │                                        │
-│   19393   14:44:16.704 DEBUG payments: attempt 2 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇     !│ │ Minimap ────────────────────────────── │
-│   19394   14:44:16.841 DEBUG payments: attempt 3 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇      │ │ Place            │ off  beside  over │ │
-│   19395   14:44:16.978 DEBUG payments: attempt 2 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇      │ │ Style   │ braille  half-block  marks │ │
-│   19396   14:44:17.115 DEBUG payments: attempt 3 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇      │ │ All of the text                   ━━━● │
-│✗  19397   14:44:17.252 ERROR POST /refunds 502 in 913ms: pa  ⣿⣿⣿⣿⣿⣿⡇      │ │                                        │
+│   19392   14:44:16.567 INFO  GET /users 200 in 39ms          ⣿⣿⣿⣿⣿⣿⡇     !│ │ Messages below                    ○─── │
+│   19393   14:44:16.704 DEBUG payments: attempt 2 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇     !│ │                                        │
+│   19394   14:44:16.841 DEBUG payments: attempt 3 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇      │ │ Minimap ────────────────────────────── │
+│   19395   14:44:16.978 DEBUG payments: attempt 2 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇      │ │ Place            │ off  beside  over │ │
+│   19396   14:44:17.115 DEBUG payments: attempt 3 of 3 for o  ⣿⣿⣿⣿⣿⣿⡇      │ │ Style   │ braille  half-block  marks │ │
+│✗  19397   14:44:17.252 ERROR POST /refunds 502 in 913ms: pa  ⣿⣿⣿⣿⣿⣿⡇      │ │ All of the text                   ━━━● │
 │   19398   14:44:17.389 INFO  GET /users 200 in 3ms           ⣿⣿⣿⣿⣿⣿⡧⠤⠤⠤⠤⠤✗│ │                                        │
 │   19399   14:44:17.526 DEBUG payments: attempt 2 of 3 for o  ⣿⣿⣿⣿⣿⣿⣯⣭⣭⣭⣭⣭✗│ │                                        │
 │   19400   14:44:17.663 INFO  GET /refunds 200 in 26ms        ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿✗│ │                                        │
