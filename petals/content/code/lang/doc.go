@@ -11,7 +11,8 @@
 //
 // [For] finds the language of a file by its name, [Find] by the name that it goes by, and
 // [Detect] also by the first line of the text. A file that isn't in any of them is in
-// [Text], which has no colors. The languages that programs ask for the most have a variable,
+// [Text], which has no colors. [Guess] goes by the text alone, such as for a block of code
+// that doesn't say what it's in. The languages that programs ask for the most have a variable,
 // such as [Go], and [All] returns every one.
 //
 // # Add a language
