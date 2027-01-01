@@ -794,3 +794,37 @@ func TestCopyListSelection(t *testing.T) {
 		t.Fatalf("no band half way through the flash: %q", out)
 	}
 }
+
+func TestListEnd(t *testing.T) {
+	t.Parallel()
+
+	// Each item is i%3+1 rows tall.
+	item := func(i int) Child { return Text(strings.TrimSuffix(strings.Repeat("x\n", i%3+1), "\n")) }
+	view := func(n ListNode, h int) ListView {
+		v, _ := Solve(4, h, n.ID("list")).List("list")
+		return v
+	}
+	tests := []struct {
+		name  string
+		list  ListNode
+		h     int
+		first int
+		end   bool
+	}{
+		{"the end", List(10, item).Offset(ListEnd), 5, 8, true},
+		{"as items are added", List(12, item).Offset(ListEnd), 5, 10, true},
+		{"from the first item that shows the last", List(10, item).Offset(8), 5, 8, true},
+		{"the last is out of sight", List(10, item).Offset(7), 5, 7, false},
+		{"the last is cut off", List(9, item).Offset(7), 4, 7, false},
+		{"the last is taller than the list", List(9, item).Offset(ListEnd), 2, 8, true},
+		{"everything fits", List(2, item), 5, 0, true},
+		{"no items", List(0, item), 5, 0, true},
+		{"a kept item comes first", List(10, item).Offset(ListEnd).Keep(3), 5, 3, false},
+		{"with gaps", List(10, item).Gap(1).Offset(ListEnd), 6, 8, true},
+	}
+	for _, tt := range tests {
+		if got := view(tt.list, tt.h); got.First != tt.first || got.AtEnd() != tt.end {
+			t.Errorf("%s: got %+v, at the end %v, want first %d, %v", tt.name, got, got.AtEnd(), tt.first, tt.end)
+		}
+	}
+}

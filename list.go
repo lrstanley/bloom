@@ -7,7 +7,25 @@ package bloom
 import (
 	"fmt"
 	"image"
+	"math"
 )
+
+// ListEnd is the offset of a [List] scrolled to its end, with its last item at
+// the bottom. A list with this offset stays at the end as items are added. To have
+// it stay there while it's scrolled there, as tail -f does, set this offset once
+// what scrolls the list gets to the end:
+//
+//	on.Scroll(func(_, dy int) tea.Cmd {
+//		v, _ := m.ui.Frame().List(paneItems)
+//		m.offset = max(v.First+dy*3, 0)
+//		if m.offset+v.Visible >= v.Count {
+//			m.offset = bloom.ListEnd
+//		}
+//		return nil
+//	})
+//
+// [ListView.AtEnd] reports whether a list is at its end.
+const ListEnd = math.MaxInt
 
 // ListNode shows as many items of a list as fit in the space it is given. It
 // lays out and draws only those items, however many there are. Build one
@@ -54,7 +72,8 @@ func List(count int, item func(i int) Child) ListNode {
 	return ListNode{count: max(count, 0), item: item, keep: -1}
 }
 
-// Offset sets the first item shown.
+// Offset sets the first item shown. An offset past the last item shows the last
+// items, and [ListEnd] stays there as more are added.
 func (n ListNode) Offset(i int) ListNode { n.offset = i; return n }
 
 // Keep scrolls the list so that item i is shown whole, moving it as little
@@ -128,6 +147,11 @@ type ListView struct {
 	// them too, so First+Covered is the first item in full view.
 	Covered int
 }
+
+// AtEnd reports whether the list was scrolled to its end, with its last item in
+// sight. A list that is too short to scroll is at its end. A list whose last
+// item is nil never is, because nothing shows it.
+func (v ListView) AtEnd() bool { return v.First+v.Visible >= v.Count }
 
 // listRec is an item of a list being expanded. box is the item's box, or -1
 // for a nil item, and h is its height.
