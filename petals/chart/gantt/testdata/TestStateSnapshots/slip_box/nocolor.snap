@@ -1,0 +1,26 @@
+                     \x1b[2mMarch 2026\x1b[m                  \x1b[2mApril\x1b[m                         \x1b[2mMay\x1b[m        
+  \x1b[2;3mday\x1b[m \x1b[1mweek\x1b[m \x1b[2;3mmonth\x1b[m          \x1b[2;3m9\x1b[m      \x1b[2;3m16\x1b[m     \x1b[1m23\x1b[m     \x1b[2;3m30\x1b[m     \x1b[2;3m6\x1b[m      \x1b[2;3m13\x1b[m     \x1b[2;3m20\x1b[m     \x1b[2;3m27\x1b[m     \x1b[2;3m4\x1b[m       
+  ──────────────────┬─────────────────────────\x1b[1m▾\x1b[m─────────────────────────────────────────  
+\x1b[1m▎\x1b[m                   │        ╭───────────╮    \x1b[1m┆\x1b[m                                          ┃
+▎ \x1b[1mLater      \x1b[22;2m   40%\x1b[m │ \x1b[2m▁▁▁▁▁▁▁\x1b[m│████▍      │    \x1b[1m┆\x1b[m                                          ┃
+▎                   │        ╰───────────╯    \x1b[1m┆\x1b[m                                          ┃
+  \x1b[1;2ma \x1b[m                │      \x1b[2m┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\x1b[m            ┃
+                    │      ╭────────────────────────╮                                    ┃
+  Longer     \x1b[2m   30%\x1b[m │      │███████▎\x1b[2m▁▁▁▁\x1b[m            │                                    ┃
+                    │      ╰────────────────────────╯                                    ┃
+                    │                         \x1b[1m┆\x1b[m         ╭───╮                            ┃
+  Shorter    \x1b[2m      \x1b[m │                         \x1b[1m┆\x1b[m         │\x1b[2m▁▁▁\x1b[m│\x1b[2m▁▁▁▁▁▁▁▁\x1b[m                    ┃
+                    │                         \x1b[1m┆\x1b[m         ╰───╯                            ┃
+                    │                         \x1b[1m┆\x1b[m               ╭─────╮                    ┃
+  Earlier    \x1b[2m      \x1b[m │                         \x1b[1m┆\x1b[m               │     │   \x1b[2m▁▁▁▁▁▁▁\x1b[m          ┃
+                    │                         \x1b[1m┆\x1b[m               ╰─────╯                    ┃
+                    │                         \x1b[1m┆\x1b[m                       ╭─────╮            ┃
+  On time    \x1b[2m      \x1b[m │                         \x1b[1m┆\x1b[m                       │\x1b[2m▁▁▁▁▁\x1b[m│            ┃
+                    │                         \x1b[1m┆\x1b[m                       ╰─────╯            ┃
+  \x1b[1;2mb \x1b[m                │                         \x1b[1m┆\x1b[m                     \x1b[2m╻\x1b[m                    ┃
+                    │                         \x1b[1m┆\x1b[m                                          ┃
+  Launch     \x1b[2m      \x1b[m │                         \x1b[1m┆\x1b[m              \x1b[2m◇\x1b[m      \x1b[1m◆\x1b[m                    ┃
+                    │                         \x1b[1m┆\x1b[m                                          ┃
+                    │                         \x1b[1m┆\x1b[m                                           
+  Not planned\x1b[2m      \x1b[m │                         \x1b[1m┆\x1b[m                                           
+                     \x1b[1m┆ today \x1b[22;2mMar 29\x1b[m   \x1b[1mLater\x1b[22;2m  Mar 12 → Mar 24 · 13d · 7d late · 40%\x1b[m        

@@ -1,0 +1,12 @@
+  \x1b[1mPlatform v2\x1b[m        \x1b[2mApril 2026\x1b[m             
+  \x1b[1mweek\x1b[m             \x1b[2;3m30\x1b[m     \x1b[2;3m6\x1b[m      \x1b[2;3m13\x1b[m     \x1b[2;3m20\x1b[m  
+  ──────────────┬─\x1b[1m▾\x1b[m───────────────────────  
+                │───────────────────╮       
+  Billing API   │███▊               │       
+                │───────────────────╯      ┃
+\x1b[1m▎\x1b[m               │ \x1b[1m┆\x1b[m     ╭──────────────╮   ┃
+▎ \x1b[1mRate limiter \x1b[m │ \x1b[1m┆\x1b[m  ╭─▸│              │╮   
+▎               │ \x1b[1m┆\x1b[m  │  ╰──────────────╯│   
+  \x1b[1;2mData \x1b[m         │\x1b[2m━━━━━━━━━━━━━━━━━━━━━━━━━\x1b[m  
+                │───╮│                  │   
+  \x1b[1mRate limiter\x1b[22;2m  Apr 4 → Apr 19 · 16d · afte…\x1b[m

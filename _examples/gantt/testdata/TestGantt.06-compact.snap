@@ -1,0 +1,26 @@
+   Platform v2              March 2026                     April                         May                            
+   day week month     23     2      9      16     23     30     6      13     20     27     4      11     18     25     
+   ───────────────┬─────────────────────────────────────▾─────────────────────────────────────────────────────────────  
+ ▎ Platform       │          ▁▁Auth rewrite▁▁▁▁▁   ╮    ┆  ╭─▸▁Rate limiter▁▁▁╮                                         
+ ▎                │                               ▁╰▸▁Billing API▁▁▁▁     ╮   │                                         
+   Data           │                 ▁Schema migration▁▁ ▊  ┴▸▁Backfill…───┼───┼▸▁Load test   ╮                          
+   Launch         │                                     ┆          ▁Docs & examples▁▁▁      ◇╰──▸◆ General availabili…  
+                  │                                     ┆                 ╰───┴─◇────▸◆ Beta launch                     
+                   ┆ today Mar 29   Billing API  Mar 26 → Apr 15 · 21d · 5d late · 20% · after Auth rewrite             
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ ↑↓ move · ←→ time · enter open · t today · +/- zoom · shift+left/shift+right move task · …                             

@@ -1,0 +1,14 @@
+                    \x1b[2mMarch 2026\x1b[m                    \x1b[2mApril\x1b[m                         \x1b[2mMay\x1b[m       
+  \x1b[2;3mday\x1b[m \x1b[1mweek\x1b[m \x1b[2;3mmonth\x1b[m    \x1b[2;3m2\x1b[m      \x1b[2;3m9\x1b[m      \x1b[2;3m16\x1b[m     \x1b[1m23\x1b[m     \x1b[2;3m30\x1b[m     \x1b[2;3m6\x1b[m      \x1b[2;3m13\x1b[m     \x1b[2;3m20\x1b[m     \x1b[2;3m27\x1b[m     \x1b[2;3m4\x1b[m      
+  ─────────────────┬───────────────────────────\x1b[1m▾\x1b[m───────────────────────────────────────── 
+\x1b[1m›\x1b[m \x1b[1mPlatform\x1b[22;2m        \x1b[m │ █\x1b[7mAuth rewrite\x1b[m████████──▸\x1b[1m[\x1b[7mBil\x1b[27mling API\x1b[m░░░░░░░░\x1b[1m]\x1b[m                        
+                   │                           \x1b[1m┆\x1b[m  ╭─▸░Rate limiter░░░╮                    
+  Data    \x1b[2m        \x1b[m │       █\x1b[7mSchema migration\x1b[m████░░╯                  │ ░Load test░░░░░╮   
+  Launch  \x1b[2m        \x1b[m │                           \x1b[1m┆\x1b[m             ░Docs & examples░░░      ╰▸\x1b[1m◆\x1b[m 
+                   │                           \x1b[1m┆\x1b[m                     ╰──────▸\x1b[1m◆\x1b[m \x1b[2mBeta laun…\x1b[m 
+                    \x1b[1m┆ today \x1b[22;2mMar 29\x1b[m   \x1b[1mBilling API\x1b[22;2m  Mar 27 → Apr 16 · 21d · 20% · after Aut…\x1b[m
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          

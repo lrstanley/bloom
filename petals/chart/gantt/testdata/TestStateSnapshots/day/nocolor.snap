@@ -1,0 +1,14 @@
+                                \x1b[2mMarch 2026\x1b[m                  \x1b[2mApril\x1b[m                         
+  \x1b[1mday\x1b[m \x1b[2;3mweek\x1b[m \x1b[2;3mmonth\x1b[m                 \x1b[2;3m23\x1b[m \x1b[2;3m24\x1b[m \x1b[2;3m25\x1b[m \x1b[2;3m26\x1b[m \x1b[2;3m27\x1b[m \x1b[2;3m28\x1b[m \x1b[1m29\x1b[m \x1b[2;3m30\x1b[m \x1b[2;3m31\x1b[m \x1b[2;3m1\x1b[m  \x1b[2;3m2\x1b[m  \x1b[2;3m3\x1b[m  \x1b[2;3m4\x1b[m  \x1b[2;3m5\x1b[m  \x1b[2;3m6\x1b[m  \x1b[2;3m7\x1b[m  \x1b[2;3m8\x1b[m  \x1b[2;3m9\x1b[m  \x1b[2;3m10\x1b[m 
+  ─────────────────────────────┬────────────────────\x1b[1m▾\x1b[m──────────────────────────────────── 
+\x1b[1m›\x1b[m \x1b[1mAuth rewrite        \x1b[22;2m  ✓ 100%\x1b[m │████╮               \x1b[1m┆\x1b[m                                     
+  Billing API         \x1b[2m     20%\x1b[m │    ╰───────▸█████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 
+  Schema migration    \x1b[2m  i  90%\x1b[m │█████████████████████░░░░░░░╮                             
+  Rate limiter        \x1b[2m  i     \x1b[m │                    \x1b[1m┆\x1b[m       ╰───────▸░░░░░░░░░░░░░░░░░░░░ 
+  Docs & examples     \x1b[2m  !     \x1b[m │                    \x1b[1m┆\x1b[m                                   \x1b[2m›\x1b[m 
+  Beta launch         \x1b[2m  !     \x1b[m │                    \x1b[1m┆\x1b[m                                   \x1b[2m›\x1b[m 
+  Load test           \x1b[2m        \x1b[m │                    \x1b[1m┆\x1b[m                                   \x1b[2m›\x1b[m 
+  General availability\x1b[2m  ✗     \x1b[m │                    \x1b[1m┆\x1b[m                                   \x1b[2m›\x1b[m 
+                                \x1b[1m┆ today \x1b[22;2mMar 29\x1b[m   \x1b[1mAuth rewrite\x1b[22;2m  Mar 3 → Mar 23 · 21d · 100%\x1b[m
+                                                                                          
+                                                                                          

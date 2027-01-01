@@ -1,0 +1,20 @@
+  \x1b[1mPlatform v2\x1b[m       \x1b[2mMarch 2026\x1b[m                    \x1b[2mApril\x1b[m                         \x1b[2mMay\x1b[m                         
+  \x1b[2;3mday\x1b[m \x1b[1mweek\x1b[m \x1b[2;3mmonth\x1b[m    \x1b[2;3m2\x1b[m      \x1b[2;3m9\x1b[m      \x1b[2;3m16\x1b[m     \x1b[1m23\x1b[m     \x1b[2;3m30\x1b[m     \x1b[2;3m6\x1b[m      \x1b[2;3m13\x1b[m     \x1b[2;3m20\x1b[m     \x1b[2;3m27\x1b[m     \x1b[2;3m4\x1b[m      \x1b[2;3m11\x1b[m     \x1b[2;3m18\x1b[m     \x1b[2;3m25\x1b[m  
+  ─────────────────┬───────────────────────────\x1b[1m▾\x1b[m─────────────────────────────────────────────────────────── 
+  Platform\x1b[2m        \x1b[m │ █\x1b[7mAuth rewrite\x1b[m████████──▸█\x1b[7mBil\x1b[mling API░░░░░░░░░                                          
+                   │                           \x1b[1m┆\x1b[m  ╭─▸░Rate limiter░░░╮                                      
+  Data    \x1b[2m        \x1b[m │       █\x1b[7mSchema migration\x1b[m████░░╯                  │ ░Load test░░░░░╮                     
+\x1b[1m›\x1b[m \x1b[1mLaunch  \x1b[22;2m        \x1b[m │                           \x1b[1m┆\x1b[m             \x1b[1m[Docs & examples\x1b[m░░\x1b[1m]\x1b[m      ╰▸\x1b[1m◆\x1b[m \x1b[2mGeneral availabi…\x1b[m 
+                   │                           \x1b[1m┆\x1b[m                     ╰──────▸\x1b[1m◆\x1b[m \x1b[2mBeta launch\x1b[m                  
+                    \x1b[1m┆ today \x1b[22;2mMar 29\x1b[m   \x1b[1mDocs & examples\x1b[22;2m  Apr 12 → Apr 30 · 19d\x1b[m                                 
+                                                                                                            
+                                                                                                            
+                                                                                                            
+                                                                                                            
+                                                                                                            
+                                                                                                            
+                                                                                                            
+                                                                                                            
+                                                                                                            
+                                                                                                            
+                                                                                                            

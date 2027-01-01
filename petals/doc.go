@@ -112,6 +112,8 @@
 //     values, or the days of a year as a calendar, with a cursor to open them.
 //   - [bloomfx.dev/petals/chart/barlist] ranks items by a value, with a bar for
 //     each, such as the busiest routes of a server, to open them.
+//   - [bloomfx.dev/petals/chart/gantt] shows tasks as bars over time, such as a
+//     roadmap, with what waits for what, and moves them to other days.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
 //   - [bloomfx.dev/petals/media/glyphs] picks a character or an emoji to insert or

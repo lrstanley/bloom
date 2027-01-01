@@ -1,0 +1,5 @@
+                                \x1b[2mMarch 2026\x1b[m           \x1b[2mApril\x1b[m                         \x1b[2mMay\x1b[m    
+  \x1b[2;3mday\x1b[m \x1b[1mweek\x1b[m \x1b[2;3mmonth\x1b[m                     \x1b[2;3m16\x1b[m     \x1b[1m23\x1b[m     \x1b[2;3m30\x1b[m     \x1b[2;3m6\x1b[m      \x1b[2;3m13\x1b[m     \x1b[2;3m20\x1b[m     \x1b[2;3m27\x1b[m     \x1b[2;3m4\x1b[m   
+\x1b[1m›\x1b[m \x1b[1mAuth rewrite        \x1b[22;2m  ✓ 100%\x1b[m │█████████████╮    \x1b[1m┆\x1b[m                                      ┃
+  Billing API         \x1b[2m     20%\x1b[m │             ╰─▸████░░░░░░░░░░░░░░░░░                     
+  Schema migration    \x1b[2m  i  90%\x1b[m │███████████████████░░╮                                    

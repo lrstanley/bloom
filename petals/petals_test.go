@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/chart"
 	"bloomfx.dev/petals/chart/barlist"
+	"bloomfx.dev/petals/chart/gantt"
 	"bloomfx.dev/petals/chart/heatmap"
 	"bloomfx.dev/petals/chart/treemap"
 	"bloomfx.dev/petals/collection"
@@ -98,6 +99,7 @@ func looks() map[string]look {
 	share := chart.Slice{Label: "a", Value: 3}
 	sizes := treemap.Item{Text: "all", Children: []treemap.Item{{Text: "a", Value: 3}, {Text: "b", Value: 1}}}
 	route := barlist.Item{Text: "/login", Value: 220}
+	plan := gantt.Task{Text: "API", Start: datetime.NewDate(2026, 3, 3), End: datetime.NewDate(2026, 3, 9), Progress: 0.5}
 	icons := glyphs.Set{Glyphs: []glyphs.Glyph{{Text: "✓", Name: "check"}, {Text: "✗", Name: "cross"}}}
 	grid := heatmap.NewMatrix(heatmap.Row{Label: "a", Values: []float64{1, 2, 3}})
 	column := func() table.Column[string] {
@@ -562,6 +564,12 @@ func looks() map[string]look {
 			func() bloom.Child { return barlist.New(route).Look(barlist.Thin).Tone(style.Info) },
 			func(sc style.Scope) bloom.Child {
 				return barlist.New(route).Styles(barlist.StylesFor(sc, barlist.Thin, style.Info))
+			},
+		},
+		"gantt": {
+			func() bloom.Child { return gantt.New(plan).Look(gantt.Outlined).Tone(style.Info) },
+			func(sc style.Scope) bloom.Child {
+				return gantt.New(plan).Styles(gantt.StylesFor(sc, gantt.Outlined, style.Info))
 			},
 		},
 		"treemap": {

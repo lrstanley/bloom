@@ -1,0 +1,14 @@
+                   \x1b[2mMarch 2026\x1b[m                   \x1b[2mApril\x1b[m                         \x1b[2mMay\x1b[m         
+  \x1b[90mday\x1b[m \x1b[1mweek\x1b[m \x1b[90mmonth\x1b[m         \x1b[90m9\x1b[m      \x1b[90m16\x1b[m     \x1b[34;1m23\x1b[m     \x1b[90m30\x1b[m     \x1b[90m6\x1b[m      \x1b[90m13\x1b[m     \x1b[90m20\x1b[m     \x1b[90m27\x1b[m     \x1b[90m4\x1b[m        
+  \x1b[90m────────────────┬──────────────────────────\x1b[34m▾\x1b[90m───────────────────────────────────────────\x1b[m 
+\x1b[34;1m›\x1b[m \x1b[1mDone before    \x1b[m \x1b[90m│\x1b[m \x1b[34m░░░░░░░░░\x1b[31m◂───────────╮\x1b[m   \x1b[34m┆\x1b[m                                            
+  Design          \x1b[90m│\x1b[m       \x1b[34m░░░░░░░░░░░░░░░\x1b[31m┤\x1b[m   \x1b[34m┆\x1b[m                                            
+  Overlaps        \x1b[90m│\x1b[m                 \x1b[34m░░░░░░░░░░░░░░░░\x1b[m                                      
+  Right after     \x1b[90m│\x1b[m                      \x1b[34m░░░░░░░░\x1b[m                                         
+  With a gap      \x1b[90m│\x1b[m                      ├───▸\x1b[34m░░░░░░░░░░░\x1b[m                                 
+  On the last day \x1b[90m│\x1b[m                     \x1b[34;1m◆\x1b[m╯   \x1b[34m┆\x1b[m                                            
+  Not planned     \x1b[90m│\x1b[m                          \x1b[34m┆\x1b[m                                            
+                   \x1b[34m┆ today \x1b[39;2mMar 29\x1b[m   \x1b[1mDone before\x1b[22;2m  Mar 4 → Mar 12 · 9d · after Design\x1b[m       
+                                                                                          
+                                                                                          
+                                                                                          

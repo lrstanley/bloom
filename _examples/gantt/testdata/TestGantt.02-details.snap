@@ -1,0 +1,26 @@
+   Platform v2                  March 2026                     April        │                                           
+   day week month                2      9      16     23     30     6      1│  Billing API                       esc ×  
+   ────────────────────────────┬────────────────────────────▾───────────────│                                           
+   Platform                    │  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│  team     Platform                        
+   Auth rewrite           100% │ ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁   ╮    ┆               │  owner    jonas                           
+ ▎ Billing API             20% │                      ▁╰▸▁▁▁▁▎▁▁▁▁▁▁▁▁▁▁▁   │  start    Thu, Mar 26                     
+   Rate limiter                │                            ┆  ╭─▸▁▁▁▁▁▁▁▁▁▁│  end      Wed, Apr 15  21 days            
+   Data                        │        ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│  done     █████                      20%  
+   Schema migration        90% │        ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁ ▊  ┤            │  was due  Fri, Apr 10                     
+   Backfill old invoices       │                            ┆  ╰▸▁▁▁▁▁▁▁▁  ╮│  after    Auth rewrite                    
+   Load test                   │                            ┆              ╰│                                           
+   Launch                      │                            ┆          ┏━━━━┃                                           
+   Docs & examples         10% │                            ┆          ▁▉▁▁▁┃                                           
+   Beta launch                 │                            ┆               ┃                                           
+   General availability        │                            ┆               │                                           
+                                ┆ today Mar 29   Billing API  Mar 26 → Apr 1│                                           
+                                                                            │                                           
+                                                                            │                                           
+                                                                            │                                           
+                                                                            │                                           
+                                                                            │                                           
+                                                                            │                                           
+                                                                            │                                           
+                                                                            │                                           
+                                                                            │                                           
+ ↑↓ move · ←→ time · enter open · t today · +/- zoom · shift+left/shift+right move task · …                             
