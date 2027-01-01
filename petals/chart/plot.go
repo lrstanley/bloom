@@ -7,6 +7,7 @@ package chart
 import (
 	"slices"
 	"strconv"
+	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/canvas"
@@ -117,9 +118,11 @@ type Plot struct {
 
 	zoom  Zoom
 	views [2]window // of x and y
-	asked *section  // by ZoomTo, since the plot was last drawn
+	cams  [2]lens   // which go to what the views say
+	asked *request  // since the plot was last drawn
 	drag  *drag     // the one that's going on
-	part  Part      // what's under the pointer
+	now   func() time.Time
+	part  Part // what's under the pointer
 
 	aim   aim
 	front int // the series that the keys brought to the front, or -1
@@ -163,6 +166,7 @@ func NewPlot(series ...Series) *Plot {
 		empty:  "No data",
 		front:  -1,
 		over:   -1,
+		now:    time.Now,
 	}
 	m.drawn.lit = -1
 	m.drawn.cells = canvas.New(0, 0, ansi.GraphemeWidth)
@@ -265,7 +269,8 @@ func (m *Plot) Highlight(on bool) *Plot { m.highlight = on; return m }
 
 // Zoom sets which axes the user can zoom into: with the wheel, around the pointer,
 // or with keys. A drag moves the plot, and so does the wheel sideways or with
-// shift. A double click goes back to the start. The default is [NoZoom].
+// shift. Once it's let go, the plot coasts to a stop. A double click goes back to the
+// start. The default is [NoZoom].
 //
 // The wheel is left to the nodes around the plot while there's nothing to zoom
 // out of. If the scale has a [Scale.Last], the user can also go back to older
@@ -314,8 +319,9 @@ func (m *Plot) OnPick(fn func([]Datum) tea.Cmd) *Plot { m.onPick = fn; return m 
 
 // OnZoom sets fn to run when the user zooms or pans, with the part of the axis
 // that the data go along that's now in sight. It can load more of the data, or
-// zoom another plot to the same part with [Plot.ZoomTo]. New data that move the
-// plot on don't run it.
+// zoom another plot along with this one with [Plot.ZoomWith]. New data that move the
+// plot on don't run it. If the plot moves there, or coasts after a drag, fn runs once, as
+// it starts, with where it goes.
 func (m *Plot) OnZoom(fn func(lo, hi float64) tea.Cmd) *Plot { m.onZoom = fn; return m }
 
 // OnHover sets fn to run when another part of the plot comes under the pointer: an

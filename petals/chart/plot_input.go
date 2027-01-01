@@ -149,6 +149,7 @@ func (m *Plot) before(a, b *hit) bool {
 // set. If far is set, it goes to the last or the first. In a plot that's zoomed in,
 // it brings them into sight.
 func (m *Plot) step(back, far bool) tea.Cmd {
+	m.lookAhead()
 	d := &m.drawn
 	var from, to *hit
 	if len(d.found) > 0 && !far {
@@ -177,7 +178,11 @@ func (m *Plot) step(back, far bool) tea.Cmd {
 	}
 	if to != nil {
 		m.aim = aim{by: aimKeys, at: *to}
-		return m.act(m.reveal(to))
+		how := slide
+		if far {
+			how = fly
+		}
+		return m.act(m.reveal(to), how)
 	}
 	return nil
 }
@@ -286,7 +291,7 @@ func (m *Plot) handlers() []key.Handler {
 		key.Do(km.SeriesDown, func() tea.Cmd { return m.stepSeries(1) }).When(m.legendary),
 		key.Do(km.Toggle, func() tea.Cmd { return m.toggle(m.chosen()) }).
 			When(func() bool { return m.legendary() && m.chosen() >= 0 }),
-		key.Do(km.Pick, func() tea.Cmd { return m.pick(m.drawn.found) }).
+		key.Do(km.Pick, func() tea.Cmd { m.lookAhead(); return m.pick(m.drawn.found) }).
 			When(func() bool { return m.onPick != nil && len(m.drawn.found) > 0 }),
 		key.Do(km.Clear, func() tea.Cmd { m.aim, m.front = aim{}, -1; return nil }).
 			When(func() bool { return m.aim.by != aimNone || m.front >= 0 }),

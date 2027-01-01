@@ -10,6 +10,7 @@ import (
 	"image/color"
 	"math"
 	"strings"
+	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/canvas"
@@ -61,10 +62,16 @@ type drawn struct {
 	axes  Axes            // the ones that there was room for
 
 	// Of each axis, sight is the part in sight, home the part without zooming, and
-	// full all that there is, which is zero without data.
-	sight, home, full [2]section
-	order             []int // the series from back to front
-	out               string
+	// full all that there is, which is zero without data. While the plot moves, sight is
+	// where it goes, and shown what was drawn.
+	sight, shown, home, full [2]section
+
+	now     time.Time
+	focused bool
+	ahead   bool // it's drawn as it is once it's there
+
+	order []int // the series from back to front
+	out   string
 
 	behind []color.Color // for over
 }
@@ -327,6 +334,7 @@ func (m *Plot) draw(st *PlotStyles, focused bool, w, h int) {
 	d := &m.drawn
 	a := &d.area
 	a.hits, a.labels, a.styles = a.hits[:0], a.labels[:0], st
+	d.now, d.focused = m.now(), focused
 	d.main, m.bars.sideways = 0, m.sideways()
 	if m.bars.sideways {
 		d.main = 1
@@ -391,7 +399,7 @@ func (m *Plot) fit() {
 	d := &m.drawn
 	main, along := d.main, m.scale(d.main)
 	everything := section{math.Inf(-1), math.Inf(1)}
-	part := along.fixed || along.last > 0 || m.viewOf(main).on || m.asked != nil
+	part := along.fixed || along.last > 0 || m.viewOf(main).on || m.moving(main) || m.asked != nil
 
 	in := everything
 	if part {
@@ -404,10 +412,10 @@ func (m *Plot) fit() {
 	all = all.Fit(es[main])
 	m.show(main, &home, section{min(all.lo, home.lo), max(all.hi, home.hi)})
 	if part {
-		if in = d.sight[main]; m.zoom == ZoomBoth {
+		if in = d.shown[main]; m.zoom == ZoomBoth {
 			// The other axis has a zoom of its own, so it stays as it is, with room for
 			// all that this one can go to.
-			if in = d.home[main]; m.viewOf(main).on {
+			if in = d.home[main]; m.viewOf(main).on || m.moving(main) {
 				in = d.full[main]
 			}
 		}
@@ -427,18 +435,28 @@ func (m *Plot) fit() {
 func (m *Plot) show(axis int, s *Scale, full section) {
 	d := &m.drawn
 	d.home[axis] = section{s.lo, s.hi}
-	d.full[axis], d.sight[axis] = full, d.home[axis]
+	d.full[axis], d.sight[axis], d.shown[axis] = full, d.home[axis], d.home[axis]
 	if s.empty {
 		d.full[axis] = section{}
 		return
 	}
-	if m.asked != nil && axis == d.main {
-		m.look(axis, *m.asked)
-		m.asked = nil
+	var asked *request
+	if axis == d.main {
+		if asked = m.asked; asked != nil {
+			m.look(axis, asked.section)
+			m.asked = nil
+		}
 	}
-	if v := m.viewOf(axis); v.on {
+	v := m.viewOf(axis)
+	if v.on {
 		d.sight[axis] = v.within(m.whole(axis))
-		*s = s.Range(d.sight[axis].lo, d.sight[axis].hi)
+	}
+	m.follow(axis, asked)
+	if moving := m.moving(axis); v.on || moving {
+		if d.shown[axis] = d.sight[axis]; moving {
+			d.shown[axis] = m.seen(axis, m.cams[axis].At(d.now))
+		}
+		*s = s.Range(d.shown[axis].lo, d.shown[axis].hi)
 	}
 }
 
@@ -452,7 +470,7 @@ func (m *Plot) settle(axis int, s *Scale, n, cells, dots int) {
 		}
 		m.show(axis, s, section{s.lo, s.hi})
 	}
-	if !fixed && !m.viewOf(axis).on {
+	if !fixed && !m.viewOf(axis).on && !m.moving(axis) {
 		*s = s.even(cells)
 	}
 }

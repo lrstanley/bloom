@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/internal/camera"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -57,12 +58,21 @@ type window struct {
 	live bool // it stays at the end of the data
 }
 
+// request is a part that the program brings into sight when the plot is next drawn. If it's
+// the one of another plot, lead is how that gets there.
+type request struct {
+	section
+
+	lead *lens
+}
+
 // drag is a drag of the plot, from what was in sight when it started.
 type drag struct {
-	from  [2]section
-	size  [2]int  // of the plot, in cells
-	pans  [2]bool // whether there was more of each axis than what's in sight
-	moved [2]bool // along each axis
+	from   [2]section
+	size   [2]int  // of the plot, in cells
+	pans   [2]bool // whether there was more of each axis than what's in sight
+	moved  [2]bool // along each axis
+	tracks [2]camera.Track
 }
 
 // scale returns the scale of axis 0, x, or 1, y, as the program set it.
@@ -139,22 +149,32 @@ func (m *Plot) look(axis int, to section) bool {
 	return changed
 }
 
-// zoomBy makes what's in sight on an axis so many times as long, around a value
-// that stays where it is.
-func (m *Plot) zoomBy(axis int, times, around float64) bool {
-	s := m.whole(axis)
-	lo, hi, at := s.At(m.drawn.sight[axis].lo), s.At(m.drawn.sight[axis].hi), s.At(around)
-	switch {
-	case times < 1 && !m.crowded(axis):
-		return false
-	case m.scale(axis).last > 0 && axis == m.drawn.main && m.Live():
-		at = hi // new data should stay in sight
-	case math.IsNaN(at):
-		at = (lo + hi) / 2
-	default:
-		at = min(max(at, lo), hi)
+// zoomBy makes what's in sight on an axis so many times as long, around a spot that stays
+// where it is on screen, also if the plot is on its way. If there is set, that's where the spot is
+// once the plot has arrived.
+func (m *Plot) zoomBy(axis int, times, around float64, there bool) (cmd tea.Cmd, changed bool) {
+	d, c := &m.drawn, &m.cams[axis]
+	if d.full[axis].lo >= d.full[axis].hi || times < 1 && !m.crowded(axis) {
+		return nil, false
 	}
-	return m.look(axis, section{s.Value(at - (at-lo)*times), s.Value(at + (hi-at)*times)})
+	now := m.now()
+	zoom, v := c.Zoom, c.At(now)
+	if there {
+		zoom, v = c.ZoomGoal, c.Goal()
+	}
+	cmd = zoom(times, m.anchor(axis, around, v), m.styles.Get().Zoom, now)
+	return cmd, m.look(axis, m.seen(axis, c.Goal()))
+}
+
+// anchor returns the spot of v that stays where it is as v zooms around one.
+func (m *Plot) anchor(axis int, around float64, v camera.View) float64 {
+	switch {
+	case m.scale(axis).last > 0 && axis == m.drawn.main && m.Live():
+		return v.Hi() // new data should stay in sight
+	case math.IsNaN(around):
+		return v.Lo + v.Size/2
+	}
+	return around
 }
 
 // crowded reports whether there are data in different places in sight. Once
@@ -240,21 +260,43 @@ func (m *Plot) ZoomTo(lo, hi float64) *Plot {
 	if !finite(lo) || !finite(hi) || lo == hi {
 		return m
 	}
-	m.asked = &section{lo, hi}
+	m.asked = &request{section: section{lo, hi}}
+	return m
+}
+
+// ZoomWith brings the same part into sight as in o, as [Plot.ZoomTo] does, and moves the way
+// o does, so the two stay in step. Use it in the [Plot.OnZoom] of o, for plots of the same
+// time that are shown together. It doesn't run the OnZoom of m, so each can follow the other.
+//
+// With another kind of scale than o, m is there at once.
+func (m *Plot) ZoomWith(o *Plot) *Plot {
+	main := o.drawn.main
+	in := o.drawn.sight[main]
+	if m == o || in.lo >= in.hi {
+		return m
+	}
+	lead := o.cams[main]
+	m.asked = &request{section: in, lead: &lead}
 	return m
 }
 
 // ResetZoom goes back to what the scales show by themselves.
 func (m *Plot) ResetZoom() *Plot {
+	m.goHome()
+	m.start(jump)
+	return m
+}
+
+func (m *Plot) goHome() {
 	m.asked = nil
 	for axis := range m.views {
 		m.views[axis], m.drawn.sight[axis] = window{}, m.drawn.home[axis]
 	}
-	return m
 }
 
 // Zoomed returns the part of the axis that the data go along that's in sight, as
-// the plot was last drawn. It reports whether the plot is zoomed or panned.
+// the plot was last drawn. While the plot moves, that's the part it goes to. It reports
+// whether the plot is zoomed or panned.
 func (m *Plot) Zoomed() (lo, hi float64, ok bool) {
 	in := m.drawn.sight[m.drawn.main]
 	return in.lo, in.hi, m.viewOf(0).on || m.viewOf(1).on
@@ -266,15 +308,6 @@ func (m *Plot) Zoomed() (lo, hi float64, ok bool) {
 func (m *Plot) Live() bool {
 	v := m.viewOf(m.drawn.main)
 	return !v.on || v.live
-}
-
-// act tells the program that the user changed what's in sight.
-func (m *Plot) act(changed bool) tea.Cmd {
-	if !changed || m.onZoom == nil {
-		return nil
-	}
-	in := m.drawn.sight[m.drawn.main]
-	return m.onZoom(in.lo, in.hi)
 }
 
 // valueAt returns the value of an axis at a cell of the plot with its axes. The
@@ -294,32 +327,40 @@ func (m *Plot) onWheel(e on.Event, dx, dy int) tea.Cmd {
 	if e.Msg.Mouse().Mod.Contains(tea.ModShift) && dx == 0 {
 		dx, dy = dy, 0
 	}
+	var cmds [2]tea.Cmd
 	changed, main := false, m.drawn.main
 	_, _, zoomed := m.Zoomed()
 	if dx != 0 {
 		changed = m.panBy(main, m.drawn.sight[main], float64(dx)*panStep)
 	} else {
-		over := m.axisAt(e.X, e.Y)
+		over, at := m.axisAt(e.X, e.Y), [2]float64{m.spotAt(0, e.X, e.Y), m.spotAt(1, e.X, e.Y)}
+		if dy < 0 {
+			m.lookAhead() // for whether there's something to see any closer
+		}
 		for axis := range 2 {
 			if m.zooms(axis) && (m.zoom != ZoomBoth || over < 0 || over == axis) {
-				changed = m.zoomBy(axis, math.Pow(zoomStep, float64(dy)), m.valueAt(axis, e.X, e.Y)) || changed
+				cmd, ok := m.zoomBy(axis, math.Pow(zoomStep, float64(dy)), at[axis], false)
+				cmds[axis], changed = cmd, changed || ok
 			}
 		}
 	}
 	if !changed && !zoomed {
 		return on.Pass
 	}
-	return m.act(changed)
+	return m.act(changed, slide, cmds[:]...)
 }
 
-// onDrag moves the data with the pointer. It stays there if the drag is canceled.
+// onDrag moves the data with the pointer, and once that lets go, they coast. They stay
+// there if the drag is canceled.
 func (m *Plot) onDrag(e on.Event) tea.Cmd {
 	if e.Canceled {
 		m.drag = nil
 		return nil
 	}
 	d := &m.drawn
+	var held tea.Cmd
 	if m.drag == nil {
+		held = m.hold()
 		m.drag = &drag{
 			from: d.sight,
 			size: [2]int{d.plot.Dx(), d.plot.Dy()},
@@ -327,55 +368,72 @@ func (m *Plot) onDrag(e on.Event) tea.Cmd {
 		}
 	}
 	g, by := m.drag, [2]int{e.Screen.X - e.Start.X, e.Screen.Y - e.Start.Y}
+	for axis := range 2 {
+		g.moved[axis] = g.moved[axis] || by[axis] != 0
+		if !e.Done {
+			g.tracks[axis].Add(by[axis], m.now())
+		}
+	}
 	if e.Done {
 		m.drag = nil
 	}
-	for axis := range 2 {
-		g.moved[axis] = g.moved[axis] || by[axis] != 0
-	}
 	if g.moved == [2]bool{} {
+		if held != nil {
+			return held
+		}
 		return on.Pass // it's a click
 	}
 	if e.Inside {
 		m.aim = aim{by: aimPointer, cell: [2]int{e.X, e.Y}}
 	}
-	changed := false
+	changed, how := false, jump
+	var cmds [2]tea.Cmd
 	for axis := range 2 {
 		// What was in sight at the start can be old by now, so an axis that the drag
 		// doesn't move is left alone. It may be following new data.
 		if !g.pans[axis] || !g.moved[axis] || g.size[axis] == 0 {
 			continue
 		}
-		times := -float64(by[axis]) / float64(g.size[axis])
+		way := -1 / float64(g.size[axis])
 		if axis == 1 && m.y.kind != categoryScale { // which start at the top
-			times = -times
+			way = -way
 		}
-		changed = m.panBy(axis, g.from[axis], times) || changed
+		changed = m.panBy(axis, g.from[axis], way*float64(by[axis])) || changed
+		if e.Done && m.styles.Get().Coast {
+			cmd, ok := m.coast(axis, way*g.tracks[axis].Speed(m.now()))
+			cmds[axis], changed, how = cmd, changed || ok, slide // which leaves those that coast alone
+		}
 	}
-	return m.act(changed)
+	return tea.Batch(held, m.act(changed, how, cmds[:]...))
 }
 
-// zoomKeys zooms around the crosshair, or without one, the middle.
+// zoomKeys zooms around the crosshair, or without one, the middle. If the plot is on its way,
+// such as to the crosshair, it goes on from where that ends.
 func (m *Plot) zoomKeys(times float64) tea.Cmd {
+	m.lookAhead()
 	changed := false
+	var cmds [2]tea.Cmd
 	for axis := range 2 {
-		if m.zooms(axis) {
-			around := math.NaN()
-			if len(m.drawn.found) > 0 {
-				around = m.drawn.found[0].place(axis)
-			}
-			changed = m.zoomBy(axis, times, around) || changed
+		if !m.zooms(axis) {
+			continue
 		}
+		around := math.NaN()
+		if len(m.drawn.found) > 0 {
+			s := m.whole(axis)
+			around = s.spot(m.drawn.found[0].place(axis))
+		}
+		cmd, ok := m.zoomBy(axis, times, around, true)
+		cmds[axis], changed = cmd, changed || ok
 	}
-	return m.act(changed)
+	return m.act(changed, slide, cmds[:]...)
 }
 
 func (m *Plot) panKeys(times float64) tea.Cmd {
 	main := m.drawn.main
-	return m.act(m.panBy(main, m.drawn.sight[main], times))
+	return m.act(m.panBy(main, m.drawn.sight[main], times), slide)
 }
 
-func (m *Plot) reset() tea.Cmd { m.ResetZoom(); return m.act(true) }
+func (m *Plot) reset() tea.Cmd { m.goHome(); return m.act(true, fly) }
 
 // partial reports whether there's more of an axis than what's in sight.
 func (m *Plot) partial(axis int) bool {

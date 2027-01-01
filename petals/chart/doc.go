@@ -62,10 +62,16 @@
 // # Zooming
 //
 // [Plot.Zoom] lets the user zoom into the data: with the wheel, around the pointer.
-// A drag moves what's in sight, and so does the wheel sideways or with shift. A
-// double click goes back to the start. With [ZoomAlong], that's along the data, and
-// the other axis fits what's in sight. [ZoomBoth] zooms into both axes, for points.
-// [Plot.ZoomTo] does it from the program, and [Plot.OnZoom] says what the user did.
+// A drag moves what's in sight, and so does the wheel sideways or with shift. Once
+// it's let go, the plot coasts to a stop. A double click goes back to the start. With
+// [ZoomAlong], that's along the data, and the other axis fits what's in sight.
+// [ZoomBoth] zooms into both axes, for points. [Plot.ZoomTo] does it from the program,
+// and [Plot.OnZoom] says what the user did.
+//
+// Plots of the same time can zoom together: each follows the other with [Plot.ZoomWith].
+//
+// What the user does glides into place, and what the program does is there at once. With
+// reduced motion, all of it is (see [PlotStyles]).
 //
 // # Bars
 //

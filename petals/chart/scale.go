@@ -286,19 +286,31 @@ func (s *Scale) at(v float64) float64 {
 // Value returns the value at a place along the scale. It's the opposite of
 // [Scale.At].
 func (s Scale) Value(at float64) float64 {
-	if s.kind == logScale {
-		lo := math.Log10(s.lo)
-		return math.Pow(10, lo+at*(math.Log10(s.hi)-lo))
-	}
 	if s.flip {
 		at = 1 - at
 	}
-	lo := s.length(s.lo)
-	v := lo + at*(s.length(s.hi)-lo)
-	if v < 0 && s.times > 0 {
-		v /= s.times
+	lo := s.spot(s.lo)
+	return s.valueOf(lo + at*(s.spot(s.hi)-lo))
+}
+
+// spot returns where v is along the scale, in units that take as much room everywhere, and
+// that stay the same as the ends of the scale move.
+func (s *Scale) spot(v float64) float64 {
+	if s.kind == logScale {
+		return math.Log10(v)
 	}
-	return v
+	return s.length(v)
+}
+
+// valueOf returns the value at a spot.
+func (s *Scale) valueOf(spot float64) float64 {
+	switch {
+	case s.kind == logScale:
+		return math.Pow(10, spot)
+	case spot < 0 && s.times > 0:
+		return spot / s.times
+	}
+	return spot
 }
 
 // length returns how much room there is from zero to v, as a value above zero. That's

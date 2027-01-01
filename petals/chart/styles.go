@@ -6,6 +6,7 @@ package chart
 
 import (
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/camera"
 	"charm.land/lipgloss/v2"
 )
 
@@ -57,6 +58,12 @@ type PlotStyles struct {
 
 	// Empty draws the text of a plot without data.
 	Empty lipgloss.Style
+
+	// Zoom is how the plot zooms and scrolls, and Fly how it goes to what can be far
+	// away, such as back to the start. Coast is whether a drag goes on for a bit once it's
+	// let go (see [Plot.Zoom]). With reduced motion, all of it happens at once.
+	Zoom, Fly style.Transition
+	Coast     bool
 }
 
 // DefaultPlotStyles returns the styles of a plot in [Braille], for drawing on
@@ -75,6 +82,7 @@ func PlotStylesFor(sc style.Scope, marker Marker) PlotStyles {
 		faded = nil
 	}
 	tip := sc.On(style.Overlay)
+	zoom, fly, coast := camera.Motions(sc.Theme())
 	return PlotStyles{
 		Marker:       marker,
 		Series:       SeriesPens(sc),
@@ -99,6 +107,9 @@ func PlotStylesFor(sc style.Scope, marker Marker) PlotStyles {
 		TipName:      tip.Text(),
 		TipValue:     tip.Text().Bold(true),
 		Empty:        sc.Subtle(),
+		Zoom:         zoom,
+		Fly:          fly,
+		Coast:        coast,
 	}
 }
 

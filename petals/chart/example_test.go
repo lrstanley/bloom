@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/chart"
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -193,6 +194,20 @@ func ExamplePlot_Stacked() {
 	//  search ┤██████████████████████████████████▍██ 560
 	//         └┬────────────┬────────────┬────────────┬─
 	//          0           200          400          600
+}
+
+// Two plots of the same time, which zoom and move together.
+func ExamplePlot_ZoomWith() {
+	cpu := chart.NewPlot(chart.NewSeries("cpu", chart.NewLine(20, 35, 90, 40))).Zoom(chart.ZoomAlong)
+	mem := chart.NewPlot(chart.NewSeries("mem", chart.NewLine(51, 52, 60, 58))).Zoom(chart.ZoomAlong)
+	cpu.OnZoom(func(_, _ float64) tea.Cmd { mem.ZoomWith(cpu); return nil })
+	mem.OnZoom(func(_, _ float64) tea.Cmd { cpu.ZoomWith(mem); return nil })
+
+	// It can start out together too.
+	show(cpu.ZoomTo(1, 2), 40, 10)
+	show(mem.ZoomWith(cpu), 40, 10)
+	fmt.Println(mem.Zoomed())
+	// Output: 1 2 true
 }
 
 // The dots of a canvas are smaller than a cell, for shapes of any kind.

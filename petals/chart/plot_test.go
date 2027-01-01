@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
@@ -24,11 +25,15 @@ type screen struct {
 	p     *Plot
 	w, h  int
 	out   string
+	clock time.Time
+	step  time.Duration // how long it takes from one message to the next frame
 }
 
 // newScreen puts p on a screen of w×h, with the focus.
 func newScreen(p *Plot, w, h int) *screen {
-	s := &screen{p: p, w: w, h: h}
+	// What moves is there by the next frame, unless a test takes smaller steps.
+	s := &screen{p: p, w: w, h: h, clock: time.Date(2026, time.March, 1, 12, 0, 0, 0, time.UTC), step: time.Minute}
+	p.now = func() time.Time { return s.clock }
 	s.ui = bloom.New(bloom.WithFocus(&s.focus))
 	p.FocusFrom(&s.focus)
 	s.focus.Set(p.ID())
@@ -42,9 +47,8 @@ func (s *screen) draw() {
 
 func (s *screen) send(msgs ...tea.Msg) *screen {
 	for _, msg := range msgs {
-		if cmd := s.ui.Update(msg); cmd != nil {
-			cmd()
-		}
+		s.ui.Update(msg) // which returns what draws the frames of what moves, as s does itself
+		s.clock = s.clock.Add(s.step)
 		s.draw()
 	}
 	return s
