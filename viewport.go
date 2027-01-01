@@ -1231,6 +1231,12 @@ func (r *renderer) paintLines(i int, n ViewportNode, vis image.Rectangle) {
 	lineSGR, marks, markLine := "", r.vpMarks[:0], -1
 	for k, row := range rows {
 		y := content.Min.Y + k
+		if y < vis.Min.Y {
+			continue // a scroll around a tall viewport has most of it out of sight
+		}
+		if y >= vis.Max.Y {
+			break
+		}
 		if row.Inset > 0 {
 			if n.style != "" {
 				area := image.Rect(r.boxes[i].rect.Min.X, y, content.Max.X, y+1)
