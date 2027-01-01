@@ -9,6 +9,8 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
+	"bloomfx.dev/petals/media/terminal"
+	"bloomfx.dev/petals/nav/menu"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -32,9 +34,6 @@ type Window struct {
 	// three steps. The step changes with each window opened, so that windows
 	// with the same Rect don't cover each other.
 	Cascade bool
-	// Scroll is the ID of a viewport in Content, to draw a scrollbar for on
-	// the window's right edge. It is empty for no scrollbar.
-	Scroll bloom.ID
 
 	id    bloom.ID
 	seq   int // the order the window opened in, from 0
@@ -45,10 +44,51 @@ type Window struct {
 }
 
 // Content is what a window shows. It is a component that lays itself out and
-// takes messages, for example a [theme.ChangeMsg] with new styles.
+// takes messages, for example a [theme.ChangeMsg] with new styles. f is the
+// frame on screen.
 type Content interface {
 	bloom.Child
-	Update(msg tea.Msg) tea.Cmd
+	Update(msg tea.Msg, f *bloom.Frame) tea.Cmd
+}
+
+// Initer is a [Content] with something to start as its window opens.
+type Initer interface{ Init() tea.Cmd }
+
+// Menuer is a [Content] that adds items to the menu of its window.
+type Menuer interface{ Menu() []menu.Item }
+
+// Status is what the program in a window says about itself.
+type Status struct {
+	Title    string            // replaces the window's own, unless it's empty
+	Progress terminal.Progress // how far the program is, if it works on something
+	Alert    bool              // whether it wants to be looked at
+}
+
+// Reporter is a [Content] that has a status. It shows on the window's title
+// bar and on its taskbar button.
+type Reporter interface{ Status() Status }
+
+// Status returns what the window's content says about itself, with the
+// window's own title if it says none.
+func (w *Window) Status() Status {
+	var st Status
+	if r, ok := w.Content.(Reporter); ok {
+		st = r.Status()
+	}
+	if st.Title == "" {
+		st.Title = w.Title
+	}
+	return st
+}
+
+// Closer is a [Content] that has to be told when its window is gone.
+type Closer interface{ Close() }
+
+// release tells the window's content that the window is gone.
+func (w *Window) release() {
+	if c, ok := w.Content.(Closer); ok {
+		c.Close()
+	}
 }
 
 // ID returns the ID of the window's layer. The window keeps it while moving
@@ -84,16 +124,3 @@ const (
 	snapLeft       // the left half of the desktop
 	snapRight      // the right half of the desktop
 )
-
-func (s snap) String() string {
-	switch s {
-	case snapMax:
-		return "the whole desktop"
-	case snapLeft:
-		return "the left half"
-	case snapRight:
-		return "the right half"
-	case snapNone:
-	}
-	return "nothing"
-}

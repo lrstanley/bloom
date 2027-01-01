@@ -10,6 +10,8 @@
 package theme
 
 import (
+	"sync/atomic"
+
 	shared "bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
@@ -51,15 +53,14 @@ type Styles struct {
 	CtlShut lipgloss.Style
 	Corner  lipgloss.Style
 
+	// The part of a title bar's line that shows how far the program in the
+	// window is, and the same after an error, and while it waits.
+	Progress     lipgloss.Style
+	ProgressBad  lipgloss.Style
+	ProgressWait lipgloss.Style
+
 	// The outline of where a dragged window would snap to.
 	Outline lipgloss.Style
-
-	// The contents of the apps' windows: text, and rows to pick from.
-	Body     lipgloss.Style
-	Faint    lipgloss.Style
-	Row      lipgloss.Style
-	RowHover lipgloss.Style
-	RowOn    lipgloss.Style
 
 	// The calculator's display and keys.
 	Display    lipgloss.Style
@@ -77,8 +78,9 @@ type Styles struct {
 	Banner     lipgloss.Style
 	BannerText lipgloss.Style
 
-	// The taskbar: the start button, a button for each window, the status,
-	// and the clock.
+	// The taskbar: the start button, a button for each window, and the
+	// clock. TaskBell is the button of a window that wants to be
+	// looked at.
 	Bar      lipgloss.Style
 	Start    lipgloss.Style
 	StartOn  lipgloss.Style
@@ -86,7 +88,7 @@ type Styles struct {
 	TaskOn   lipgloss.Style
 	TaskMin  lipgloss.Style
 	TaskOver lipgloss.Style
-	Status   lipgloss.Style
+	TaskBell lipgloss.Style
 	Clock    lipgloss.Style
 
 	// The splash: the logo, the progress bar under it, which is a thin line,
@@ -140,15 +142,13 @@ func NewStyles(t *tint.Tint) Styles {
 		CtlShut: win.Tone(style.Danger, style.Solid, style.Hover),
 		Corner:  win.ToneText(style.Primary),
 
+		Progress:     win.ToneText(style.Success),
+		ProgressBad:  win.ToneText(style.Danger),
+		ProgressWait: win.ToneText(style.Warning),
+
 		// The outline variant sets the line's color, and Border sets how the
 		// line is drawn.
 		Outline: th.Tone(style.Primary, style.Outline, style.Idle).Border(lipgloss.DoubleBorder()),
-
-		Body:     win.Fill(),
-		Faint:    win.Muted(),
-		Row:      win.Fill(),
-		RowHover: style.Onto(win.Text(), win.Row(style.Hover)),
-		RowOn:    rowOn,
 
 		Display:    th.On(style.Inset).Fill().Bold(true).Padding(0, 1),
 		Key:        button,
@@ -170,7 +170,7 @@ func NewStyles(t *tint.Tint) Styles {
 		TaskOn:   rowOn,
 		TaskMin:  win.Muted(),
 		TaskOver: style.Onto(key.Text(), key.Row(style.Hover)),
-		Status:   win.Muted(),
+		TaskBell: th.Tone(style.Warning, style.Solid, style.Idle),
 		Clock:    button,
 
 		SplashLogo: line.Inherit(th.ToneText(style.Primary)).Bold(true),
@@ -198,12 +198,22 @@ const SplashWidth = 24
 // The model takes it first, and then gives it to each of its components,
 // which pass it on to theirs. Each of them copies the styles. Every component
 // checks every message for a ChangeMsg, so it holds a pointer to stay small.
-type ChangeMsg struct{ Styles *Styles }
+//
+// N is greater in a change that was asked for later. Commands can finish in
+// another order than they were started in, so the model leaves out a message
+// that is older than one it took.
+type ChangeMsg struct {
+	Styles *Styles
+	N      int64
+}
+
+var changes atomic.Int64 // how many changes were asked for
 
 // Change returns the command that changes the theme to tint t.
 func Change(t *tint.Tint) tea.Cmd {
+	n := changes.Add(1)
 	return func() tea.Msg {
 		st := NewStyles(t)
-		return ChangeMsg{Styles: &st}
+		return ChangeMsg{Styles: &st, N: n}
 	}
 }

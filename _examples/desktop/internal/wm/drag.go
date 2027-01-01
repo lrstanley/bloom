@@ -5,7 +5,6 @@
 package wm
 
 import (
-	"fmt"
 	"image"
 
 	"bloomfx.dev/bloom/on"
@@ -20,6 +19,7 @@ type grab struct {
 	rect  image.Rectangle // the window's Rect and snap then, to put back if the drag is canceled
 	snap  snap
 	moved bool // whether the pointer has moved since then
+	sizes bool // whether the corner is held, and not the title bar
 	zone  snap // where the window snaps to if dropped now
 }
 
@@ -64,9 +64,8 @@ func (m *Manager) mover(w *Window) on.Handler {
 		w.Rect = g.from.Add(e.Screen.Sub(e.Start))
 		if e.Done {
 			g.zone = m.zoneAt(e.Screen)
-			return m.drop(false)
+			return m.drop()
 		}
-		m.status(fmt.Sprintf("moving %s: %d,%d", w.Title, w.Rect.Min.X, w.Rect.Min.Y))
 		return m.aim(m.zoneAt(e.Screen))
 	})
 }
@@ -85,10 +84,10 @@ func (m *Manager) resizer(w *Window) on.Handler {
 		r := g.from
 		r.Max = r.Max.Add(e.Screen.Sub(e.Start))
 		w.Rect, w.snap = w.fit(r), snapNone
+		g.sizes = true
 		if e.Done {
-			return m.drop(true)
+			return m.drop()
 		}
-		m.status(fmt.Sprintf("resizing %s: %d×%d", w.Title, w.Rect.Dx(), w.Rect.Dy()))
 		return nil
 	})
 }
@@ -132,7 +131,6 @@ func (m *Manager) putBack(w *Window) tea.Cmd {
 	m.grab = nil
 	if g.moved {
 		w.Rect, w.snap = g.rect, g.snap
-		m.status("put back " + w.Title)
 	}
 	return m.preview.Hide()
 }
@@ -154,19 +152,13 @@ func (m *Manager) aim(z snap) tea.Cmd {
 // drop ends the grab of a window that was moved or resized. The window stays
 // where it was let go. A window that was moved snaps instead if it was
 // dropped against an edge.
-func (m *Manager) drop(resize bool) tea.Cmd {
+func (m *Manager) drop() tea.Cmd {
 	g := m.grab
 	m.grab = nil
 	w := g.win
 	w.Rect = m.clamp(w.Rect)
-	switch {
-	case resize:
-		m.status(fmt.Sprintf("resized %s to %d×%d", w.Title, w.Rect.Dx(), w.Rect.Dy()))
-	case g.zone != snapNone:
+	if g.zone != snapNone {
 		w.snap = g.zone
-		m.status(fmt.Sprintf("snapped %s to %s", w.Title, g.zone))
-	default:
-		m.status(fmt.Sprintf("dropped %s at %d,%d", w.Title, w.Rect.Min.X, w.Rect.Min.Y))
 	}
 	return m.preview.Hide()
 }

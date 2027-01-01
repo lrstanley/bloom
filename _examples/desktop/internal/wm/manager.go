@@ -26,13 +26,17 @@
 // animation continues from where the window is. A window let go against an
 // edge therefore glides into its half of the desktop.
 //
+// A right click on a title bar opens the window's menu, in menu.go, and so does
+// one on its button on the taskbar. While a window is resized, its size shows
+// on its bottom edge.
+//
 // The keys, in keys.go, work on the window in front. Tab brings the next
 // window to the front, the arrows move the window, and shift with the arrows
-// resizes it. f maximizes it, m minimizes it, and w closes it.
+// resizes it. f maximizes it, m minimizes it, w closes it, and shift+f10 opens
+// its menu.
 package wm
 
 import (
-	"fmt"
 	"image"
 	"slices"
 	"time"
@@ -49,10 +53,9 @@ const reach = 10
 
 // Manager is the window manager. Make one with [New].
 type Manager struct {
-	st     theme.Styles
-	keys   Keys
-	frame  func() *bloom.Frame // returns the frame on screen, which says where windows were drawn
-	status func(string)        // reports what was done, for the taskbar to show
+	st    theme.Styles
+	keys  Keys
+	frame func() *bloom.Frame // returns the frame on screen, which says where windows were drawn
 
 	// Active, if set, reports whether the window manager's keys work. The
 	// desktop uses it to turn them off while it shuts down.
@@ -67,13 +70,11 @@ type Manager struct {
 }
 
 // New returns a window manager with no windows. frame returns the frame on
-// screen, for example [bloom.Root.Frame]. The manager calls status with what
-// it did, for example "minimized Files".
-func New(frame func() *bloom.Frame, status func(string)) *Manager {
+// screen, for example [bloom.Root.Frame].
+func New(frame func() *bloom.Frame) *Manager {
 	return &Manager{
 		keys:    DefaultKeys(),
 		frame:   frame,
-		status:  status,
 		preview: anim.NewPresence(anim.Duration(120 * time.Millisecond)),
 	}
 }
@@ -100,13 +101,27 @@ func (m *Manager) Update(msg tea.Msg) tea.Cmd {
 	var cmds []tea.Cmd
 	for _, w := range m.windows {
 		anims = append(anims, &w.pres)
-		if cmd := w.Content.Update(msg); cmd != nil {
+		if cmd := w.Content.Update(msg, m.frame()); cmd != nil {
 			cmds = append(cmds, cmd)
 		}
 	}
 	cmd := tea.Batch(append(cmds, anim.Update(msg, anims...))...)
-	m.windows = slices.DeleteFunc(m.windows, func(w *Window) bool { return w.shut && !w.pres.Visible() })
+	m.windows = slices.DeleteFunc(m.windows, func(w *Window) bool {
+		gone := w.shut && !w.pres.Visible()
+		if gone {
+			w.release()
+		}
+		return gone
+	})
 	return cmd
+}
+
+// Release tells the contents of all windows that they're gone, for when the
+// desktop ends.
+func (m *Manager) Release() {
+	for _, w := range m.windows {
+		w.release()
+	}
 }
 
 // Windows returns the windows, bottom to top.
@@ -148,7 +163,9 @@ func (m *Manager) Open(w *Window) tea.Cmd {
 		w.Rect = w.Rect.Add(image.Pt(3, 1).Mul(m.nextSeq % 4))
 	}
 	m.windows = append(m.windows, w)
-	m.status("opened " + w.Title)
+	if c, ok := w.Content.(Initer); ok {
+		return tea.Batch(w.pres.Show(), c.Init())
+	}
 	return w.pres.Show()
 }
 
@@ -165,7 +182,6 @@ func (m *Manager) Cycle() tea.Cmd {
 	for _, w := range m.windows {
 		if w.pres.Shown() && w != m.Top() {
 			m.Raise(w)
-			m.status(w.Title + " is in front")
 			break
 		}
 	}
@@ -179,33 +195,31 @@ func (m *Manager) Restore(w *Window) tea.Cmd {
 	if w.pres.Shown() {
 		return nil
 	}
-	m.status("restored " + w.Title)
 	return w.pres.Show()
 }
 
 // Minimize hides w, and leaves its button on the taskbar.
 func (m *Manager) Minimize(w *Window) tea.Cmd {
 	w.slide = true
-	m.status("minimized " + w.Title)
 	return w.pres.Hide()
 }
 
 // Close fades w out. Update removes the window once it has faded.
 func (m *Manager) Close(w *Window) tea.Cmd {
 	w.shut, w.slide = true, false
-	m.status("closed " + w.Title)
 	return w.pres.Hide()
 }
+
+// Maximize makes w fill the desktop.
+func (m *Manager) Maximize(w *Window) { w.snap = snapMax }
 
 // ToggleMax maximizes w, or puts it back where it was.
 func (m *Manager) ToggleMax(w *Window) {
 	if w.snap != snapNone {
 		w.snap = snapNone
-		m.status("restored the size of " + w.Title)
 		return
 	}
 	w.snap = snapMax
-	m.status("maximized " + w.Title)
 }
 
 // Task handles a click on the taskbar button of w. It minimizes the window in
@@ -258,9 +272,7 @@ func (m *Manager) nudge(w *Window, d image.Point, resize bool) {
 	if resize {
 		r.Max = r.Max.Add(d)
 		w.Rect = m.clamp(w.fit(r))
-		m.status(fmt.Sprintf("resized %s to %d×%d", w.Title, w.Rect.Dx(), w.Rect.Dy()))
 		return
 	}
 	w.Rect = m.clamp(r.Add(d))
-	m.status(fmt.Sprintf("moved %s to %d,%d", w.Title, w.Rect.Min.X, w.Rect.Min.Y))
 }

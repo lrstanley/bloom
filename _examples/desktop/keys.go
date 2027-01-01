@@ -10,19 +10,27 @@ import "bloomfx.dev/bloom/key"
 // window manager's bindings go on the window in front.
 type keys struct {
 	Quit, Logout key.Binding
+	// Leave takes the keys from what's in the window in front, such as an
+	// editor, so that they work the desktop. Enter gives them back. A terminal
+	// has the same keys of its own.
+	Leave, Enter key.Binding
 	// Launch holds the bindings that open the apps, in the order of apps.All.
-	Launch [4]key.Binding
+	Launch [6]key.Binding
 }
 
 func defaultKeys() keys {
 	return keys{
 		Quit:   key.New("app.quit", "quit", "ctrl+c"),
 		Logout: key.New("app.logout", "log out", "q"),
-		Launch: [4]key.Binding{
+		Leave:  key.New("app.leave", "keys to the desktop", "ctrl+\\"),
+		Enter:  key.New("app.enter", "keys to the window", "enter"),
+		Launch: [6]key.Binding{
 			key.New("app.files", "files", "1"),
 			key.New("app.notes", "notes", "2"),
 			key.New("app.calc", "calculator", "3"),
 			key.New("app.settings", "settings", "4"),
+			key.New("app.terminal", "terminal", "5"),
+			key.New("app.examples", "examples", "6"),
 		},
 	}
 }

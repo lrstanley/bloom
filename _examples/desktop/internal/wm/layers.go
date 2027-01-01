@@ -5,10 +5,15 @@
 package wm
 
 import (
+	"fmt"
+
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/_examples/desktop/internal/popup"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/media/terminal"
+	"bloomfx.dev/petals/nav/menu"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -46,14 +51,19 @@ func (m *Manager) window(w *Window, focused bool) bloom.LayerNode {
 	if w.snap != snapNone {
 		glyph = "❐"
 	}
+	status := w.Status()
 	// The title bar is the title and the border beside it. Dragging it moves
 	// the window, and a double click maximizes the window. It is a single
 	// edge child because a cell between two edge children would belong to the
 	// box, and wouldn't take the drag.
 	bar := bloom.Row(
-		bloom.Auto(bloom.Text(" "+w.Glyph+" "+w.Title+" ").Style(ti).Truncate()),
-		bloom.Fill(bloom.Rule(lipgloss.NormalBorder()).Style(gr)),
-	).On(m.mover(w), on.DoubleClick(func() tea.Cmd { m.ToggleMax(w); return nil }))
+		bloom.Auto(bloom.Text(" "+w.Glyph+" "+status.Title+" ").Style(ti).Truncate()),
+		bloom.Fill(m.rule(status.Progress, gr)),
+	).On(
+		m.mover(w),
+		on.DoubleClick(func() tea.Cmd { m.ToggleMax(w); return nil }),
+		popup.On(func() []menu.Item { return m.Menu(w) }),
+	)
 
 	box := bloom.Box(st, w.Content).
 		Edge(bloom.Top, bloom.End, m.button("×", m.st.CtlShut, func() tea.Cmd { return m.Close(w) })).
@@ -61,9 +71,9 @@ func (m *Manager) window(w *Window, focused bool) bloom.LayerNode {
 		Edge(bloom.Top, bloom.End, m.button("−", m.st.CtlOver, func() tea.Cmd { return m.Minimize(w) })).
 		Edge(bloom.Top, bloom.Stretch, bar).
 		EdgeAt(bloom.Bottom, -1, bloom.Text("◢").Style(gr).HoverStyle(m.st.Corner).On(m.resizer(w)))
-	if !w.Scroll.IsZero() {
-		box = box.Edge(bloom.Right, bloom.Stretch, bloom.ScrollbarOf(w.Scroll).
-			Style(bloom.ScrollbarStyle{ThumbStyle: gr, TrackStyle: gr}))
+	if g := m.grab; g != nil && g.win == w && g.sizes {
+		size := fmt.Sprintf(" %d × %d ", r.Dx(), r.Dy())
+		box = box.Edge(bloom.Bottom, bloom.Center, bloom.Text(size).Style(gr))
 	}
 
 	layer := bloom.Layer(box).ID(w.id).Place(r).
@@ -85,6 +95,28 @@ func (m *Manager) window(w *Window, focused bool) bloom.LayerNode {
 		return layer.Presence(w.pres, fx.Slide{From: bloom.Bottom}, fx.Fade{})
 	}
 	return layer.Presence(w.pres, fx.Fade{})
+}
+
+// rule returns the line beside a title, in style gr. While the program in the
+// window works on something, as much of the line is heavy as is done.
+func (m *Manager) rule(p terminal.Progress, gr lipgloss.Style) bloom.Child {
+	line := bloom.Rule(lipgloss.NormalBorder()).Style(gr)
+	st := m.st.Progress
+	switch p.State {
+	case terminal.ProgressNone:
+		return line
+	case terminal.ProgressError:
+		st = m.st.ProgressBad
+	case terminal.ProgressWarning:
+		st = m.st.ProgressWait
+	case terminal.ProgressBusy:
+		p.Percent = 100
+	case terminal.ProgressNormal:
+	}
+	return bloom.Row(
+		bloom.Percent(p.Percent, bloom.Rule(lipgloss.ThickBorder()).Style(st)),
+		bloom.Fill(line),
+	)
 }
 
 // button returns a control for a title bar, which calls fn when clicked.

@@ -66,6 +66,9 @@ func (s *Splash) Shutdown() tea.Cmd { return s.power.To(0) }
 // also true before [Splash.Start] is called.
 func (s *Splash) Off() bool { return s.power.Target() == 0 }
 
+// On reports whether the desktop has finished starting up.
+func (s *Splash) On() bool { return s.power.Float() >= on }
+
 // Done reports whether the desktop has finished shutting down, so that the
 // program can quit.
 func (s *Splash) Done() bool { return s.Off() && s.power.Float() <= 0 }

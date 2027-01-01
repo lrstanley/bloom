@@ -3,17 +3,21 @@
 // the LICENSE file.
 
 // Package taskbar is the bar along the bottom of the desktop. It shows the
-// start button, a button for each window, the status, and a clock.
+// start button, a button for each window, and a clock.
 package taskbar
 
 import (
 	"slices"
+	"strconv"
 	"time"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/_examples/desktop/internal/popup"
 	"bloomfx.dev/bloom/_examples/desktop/internal/theme"
 	"bloomfx.dev/bloom/_examples/desktop/internal/wm"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/media/terminal"
+	"bloomfx.dev/petals/nav/menu"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -21,14 +25,14 @@ import (
 type clockMsg struct{}
 
 // Taskbar is the taskbar. A click on a window's button calls
-// [wm.Manager.Task].
+// [wm.Manager.Task], and a right click opens the window's menu.
 type Taskbar struct {
 	st    theme.Styles
 	wm    *wm.Manager
 	start bloom.Child // the start button
 
-	Status string           // a message about what was done last
-	Now    func() time.Time // returns the time the clock shows
+	Menu func() []menu.Item // returns the items of the menu of its empty part
+	Now  func() time.Time   // returns the time the clock shows
 }
 
 // New returns a taskbar for the windows of mgr, with start as its start
@@ -72,18 +76,28 @@ func (t *Taskbar) Layout(bloom.Context) bloom.Child {
 		if w.Closing() {
 			continue
 		}
-		st := t.st.Task
+		st, status := t.st.Task, w.Status()
 		switch {
+		case status.Alert:
+			st = t.st.TaskBell
 		case w == top:
 			st = t.st.TaskOn
 		case !w.Shown():
 			st = t.st.TaskMin
 		}
-		items = append(items, bloom.Text(" "+w.Glyph+" "+w.Title+" ").Style(st).HoverStyle(t.st.TaskOver).
-			On(on.Click(func() tea.Cmd { return t.wm.Task(w) })))
+		label := " " + w.Glyph + " " + status.Title + " "
+		if p := status.Progress; p.State == terminal.ProgressNormal {
+			label += strconv.Itoa(p.Percent) + "% "
+		}
+		// A program can have any title, so there's a limit to its length.
+		items = append(items, bloom.Auto(bloom.Text(label).Style(st).HoverStyle(t.st.TaskOver).Truncate().
+			On(
+				on.Click(func() tea.Cmd { return t.wm.Task(w) }),
+				popup.On(func() []menu.Item { return t.wm.Menu(w) }),
+			)).Max(24))
 	}
 	items = append(items,
-		bloom.Fill(bloom.Text(t.Status).Style(t.st.Status).Truncate()),
+		bloom.Fill(bloom.Box(t.st.Bar, bloom.Space()).On(popup.On(t.Menu))),
 		bloom.Text(" "+t.Now().Format(time.Kitchen)+" ").Style(t.st.Clock),
 	)
 	return bloom.Box(t.st.Bar, bloom.Row(items...).Gap(1))

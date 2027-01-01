@@ -44,7 +44,7 @@ func (c *Calc) SetStyles(st theme.Styles) *Calc {
 }
 
 // Update takes the styles of a new theme.
-func (c *Calc) Update(msg tea.Msg) tea.Cmd {
+func (c *Calc) Update(msg tea.Msg, _ *bloom.Frame) tea.Cmd {
 	if msg, ok := msg.(theme.ChangeMsg); ok {
 		c.st = *msg.Styles
 	}

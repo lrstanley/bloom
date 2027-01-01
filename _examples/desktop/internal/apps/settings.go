@@ -7,42 +7,57 @@ package apps
 import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/_examples/desktop/internal/theme"
-	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/collection/list"
 	tea "charm.land/bubbletea/v2"
+	tint "github.com/lrstanley/bubbletint/v2"
 )
 
-// SettingsPanel is the settings app. A click on a theme changes the desktop's
-// colors to it.
-type SettingsPanel struct{ st theme.Styles }
+// SettingsPanel is the settings app. It lists the themes, and the desktop takes
+// on the colors of the one under the cursor.
+type SettingsPanel struct {
+	list *list.Model
+	want *tint.Tint // the theme that was asked for, until the desktop has it
+}
 
-// NewSettings returns the settings app.
-func NewSettings() *SettingsPanel { return &SettingsPanel{} }
-
-// SetStyles sets the styles the settings app is drawn with. The app keeps its
-// own copy, which a [theme.ChangeMsg] in Update replaces.
-func (s *SettingsPanel) SetStyles(st theme.Styles) *SettingsPanel {
-	s.st = st
+// NewSettings returns the settings app, with the cursor on the theme of tint
+// t. Its list has the focus of f while its window is in front.
+func NewSettings(t *tint.Tint, f *bloom.Focus) *SettingsPanel {
+	items := list.Items{list.Heading("Theme")}
+	for _, t := range theme.Tints {
+		items = append(items, list.Item{Key: t.ID, Title: t.DisplayName})
+	}
+	s := &SettingsPanel{}
+	s.list = list.New(items).NoMatch("no such theme").FocusFrom(f).
+		OnMove(func(e list.Event) tea.Cmd {
+			for _, t := range theme.Tints {
+				if t.ID == e.Key {
+					s.want = t
+					return theme.Change(t)
+				}
+			}
+			return nil
+		}).
+		OnActivate(func(list.Event) tea.Cmd { return nil })
+	s.list.SetCursor(t.ID)
 	return s
 }
 
-// Update takes the styles of a new theme.
-func (s *SettingsPanel) Update(msg tea.Msg) tea.Cmd {
+// ID returns the ID of the list.
+func (s *SettingsPanel) ID() bloom.ID { return s.list.ID() }
+
+// Update passes messages on to the list. When the theme was changed somewhere
+// else, the cursor goes to the new one. While it moves quickly, the desktop is a
+// few themes behind, and the cursor doesn't go back to those.
+func (s *SettingsPanel) Update(msg tea.Msg, f *bloom.Frame) tea.Cmd {
 	if msg, ok := msg.(theme.ChangeMsg); ok {
-		s.st = *msg.Styles
+		if t := msg.Styles.Tint; t == s.want {
+			s.want = nil
+		} else if s.want == nil {
+			s.list.SetCursor(t.ID)
+		}
 	}
-	return nil
+	cmd, _ := s.list.Update(msg, f)
+	return cmd
 }
 
-func (s *SettingsPanel) Layout(bloom.Context) bloom.Child {
-	rows := make([]bloom.Child, 0, len(theme.Tints)+2)
-	rows = append(rows, bloom.Text("Theme").Style(s.st.Faint))
-	for _, t := range theme.Tints {
-		st, mark := s.st.Row, "  "
-		if t == s.st.Tint {
-			st, mark = s.st.RowOn, "✓ "
-		}
-		rows = append(rows, bloom.Text(mark+t.DisplayName).Style(st).HoverStyle(s.st.RowHover).Truncate().
-			On(on.Click(func() tea.Cmd { return theme.Change(t) })))
-	}
-	return bloom.Column(append(rows, bloom.Space())...)
-}
+func (s *SettingsPanel) Layout(ctx bloom.Context) bloom.Child { return onWindow(ctx, s.list) }

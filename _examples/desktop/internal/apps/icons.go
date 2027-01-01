@@ -6,13 +6,16 @@ package apps
 
 import (
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/_examples/desktop/internal/popup"
 	"bloomfx.dev/bloom/_examples/desktop/internal/theme"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/nav/menu"
 	tea "charm.land/bubbletea/v2"
 )
 
 // Icons shows the desktop's icons, one for each app. A click selects an icon,
-// and a double click launches its app.
+// a double click launches its app, and a right click
+// opens its menu.
 type Icons struct {
 	st       theme.Styles
 	selected App // the app whose icon is selected, or -1 for none
@@ -51,6 +54,13 @@ func (ic *Icons) Layout(bloom.Context) bloom.Child {
 		items[i] = bloom.Text(a.Glyph()+"\n"+a.Name()).Style(st).HoverStyle(ic.st.IconHover).On(
 			on.Click(func() tea.Cmd { ic.selected = a; return nil }),
 			on.DoubleClick(on.Msg(LaunchMsg{App: a})),
+			popup.On(func() []menu.Item {
+				ic.selected = a
+				return []menu.Item{
+					{Label: openLabel, Run: on.Msg(LaunchMsg{App: a})},
+					{Label: "Open maximized", Run: on.Msg(LaunchMsg{App: a, Max: true})},
+				}
+			}),
 		)
 	}
 	return bloom.Column(items...).Gap(1)

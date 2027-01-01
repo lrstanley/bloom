@@ -7,6 +7,7 @@ package wm
 import (
 	"image"
 
+	"bloomfx.dev/bloom/_examples/desktop/internal/popup"
 	"bloomfx.dev/bloom/key"
 	tea "charm.land/bubbletea/v2"
 )
@@ -17,12 +18,13 @@ type Keys struct {
 	Left, Right, Up, Down        key.Binding
 	Narrow, Widen, Shorten, Grow key.Binding
 	Maximize, Minimize, Close    key.Binding
+	Menu                         key.Binding
 }
 
 // DefaultKeys returns the window manager's default bindings. Tab brings the
 // next window to the front. The others act on the window in front: the arrows
 // move it, shift with the arrows resizes it, f maximizes it, m minimizes it,
-// and w closes it.
+// w closes it, and shift+f10 or the menu key opens its menu.
 func DefaultKeys() Keys {
 	return Keys{
 		Cycle:    key.New("wm.cycle", "next window", "tab"),
@@ -37,6 +39,7 @@ func DefaultKeys() Keys {
 		Maximize: key.New("wm.maximize", "maximize", "f"),
 		Minimize: key.New("wm.minimize", "minimize", "m"),
 		Close:    key.New("wm.close", "close", "w"),
+		Menu:     key.New("wm.menu", "menu", "shift+f10", "menu"),
 	}
 }
 
@@ -75,5 +78,9 @@ func (m *Manager) handlers(w *Window) []key.Handler {
 		on(k.Maximize, func(w *Window) tea.Cmd { m.ToggleMax(w); return nil }),
 		on(k.Minimize, m.Minimize),
 		on(k.Close, m.Close),
+		on(k.Menu, func(w *Window) tea.Cmd {
+			// Under the title, as if the title bar was clicked there.
+			return popup.Open(m.place(w).Min.Add(image.Pt(1, 1)), m.Menu(w))
+		}),
 	}
 }
