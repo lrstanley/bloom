@@ -1,0 +1,12 @@
+\x1b[34m╭─\x1b[39;1m ~/src/bloom \x1b[34;22m────────────────────────────────────────────╮\x1b[m
+\x1b[34m│\x1b[32m$\x1b[m git status --short                                      \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[31mM\x1b[39;7m petals/do\x1b[mc.go                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[33m??\x1b[39;7m petals/me\x1b[mdia/terminal/                                 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[32m$\x1b[m \x1b[7mgo test ./\x1b[m...                                           \x1b[34m│\x1b[m
+\x1b[34m│\x1b[38;5;39mok\x1b[39;7m      bloo\x1b[mmfx.dev/bloom        1.204s                   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[38;2;255;120;60;1mFAIL\x1b[m    bloomfx.dev/bloom/anim   \x1b[7m0.311s\x1b[m                   \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;58;5;1;4:3mwide: 你好\x1b[44;59;24m on blue \x1b[m                                       \x1b[34m│\x1b[m
+\x1b[34m│\x1b[32m$\x1b[m                                                         \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                          \x1b[34m│\x1b[m
+\x1b[34m╰────────────────────────────────────────\x1b[90m ctrl+\ to leave \x1b[34m─╯\x1b[m

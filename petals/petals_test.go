@@ -57,6 +57,8 @@ import (
 	"bloomfx.dev/petals/media/minimap"
 	"bloomfx.dev/petals/media/picture"
 	"bloomfx.dev/petals/media/qr"
+	"bloomfx.dev/petals/media/terminal"
+	"bloomfx.dev/petals/media/terminal/ghostty"
 	"bloomfx.dev/petals/nav"
 	"bloomfx.dev/petals/nav/accordion"
 	"bloomfx.dev/petals/nav/menu"
@@ -674,6 +676,15 @@ func looks() map[string]look {
 			func() bloom.Child { return hex.New([]byte("one\x00\ttwo\xff")).Look(hex.Colored) },
 			func(sc style.Scope) bloom.Child {
 				return hex.New([]byte("one\x00\ttwo\xff")).Styles(hex.StylesFor(sc, hex.Colored))
+			},
+		},
+		"terminal": {
+			func() bloom.Child {
+				return terminal.New(ghostty.New, terminal.Shell()).Title("sh").Look(terminal.Bordered)
+			},
+			func(sc style.Scope) bloom.Child {
+				return terminal.New(ghostty.New, terminal.Shell()).Title("sh").
+					Styles(terminal.StylesFor(sc, terminal.Bordered))
 			},
 		},
 		"editor": {

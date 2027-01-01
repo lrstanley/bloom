@@ -30,6 +30,7 @@ export const NESTED_GO_MODULES: GoModule[] = [
     { path: "bloomfx.dev/petals/content/code/syntax/chroma", dir: "petals/content/code/syntax/chroma" },
     { path: "bloomfx.dev/petals/content/code/syntax/glint", dir: "petals/content/code/syntax/glint" },
     { path: "bloomfx.dev/petals/content/code/syntax/crayon", dir: "petals/content/code/syntax/crayon" },
+    { path: "bloomfx.dev/petals/media/terminal/cvt", dir: "petals/media/terminal/cvt" },
 ];
 
 /** The go-import and go-source meta tags of a module. */

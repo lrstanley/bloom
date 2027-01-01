@@ -124,6 +124,10 @@
 //     thumbnails, or in a viewer to zoom into, and reads them from files.
 //   - [bloomfx.dev/petals/media/qr] shows text as a QR code to scan, such as a
 //     link to open on a phone.
+//   - [bloomfx.dev/petals/media/terminal] runs a program in a terminal of its own, such as the
+//     user's shell, any other process, or a Bubble Tea program inside this one.
+//     [bloomfx.dev/petals/media/terminal/ghostty] is its emulator, as is
+//     bloomfx.dev/petals/media/terminal/cvt, a module of its own, or one that you bring.
 //   - [bloomfx.dev/petals/help] shows the keys that work now.
 //
 // Every petal is drawn from [bloomfx.dev/bloom/style] roles, never from

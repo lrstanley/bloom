@@ -1,0 +1,12 @@
+\x1b[38;2;158;206;106m$\x1b[m git status --short                                        
+ \x1b[38;2;247;118;142mM\x1b[m petals/doc.go                                            
+\x1b[38;2;224;175;104m??\x1b[m petals/media/terminal/                                   
+\x1b[38;2;158;206;106m$\x1b[m go test ./...                                             
+\x1b[38;5;39mok\x1b[m      bloomfx.dev/bloom        1.204s                     
+\x1b[38;2;255;120;60;1mFAIL\x1b[m    bloomfx.dev/bloom/anim   \x1b[7m0.311s\x1b[m                     
+\x1b[58;2;247;118;142;4:3mwide: 你好\x1b[48;2;122;162;247;59;24m on blue \x1b[m                                         
+\x1b[38;2;158;206;106m$\x1b[m                                                           
+                                                            
+                                                            
+                                                            
+\x1b[38;2;247;118;142;48;2;59;42;54;1m exit code 2\x1b[39;22m                                 \x1b[38;2;122;162;247;48;2;44;51;74;1m enter restart \x1b[m
