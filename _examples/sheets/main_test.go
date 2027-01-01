@@ -64,7 +64,7 @@ func TestSheets(t *testing.T) {
 	h.MouseDrag(vt.MouseLeft, 43, 12, 2, 12, reel.Delay(20*time.Millisecond)).WaitNot("by alice").WaitSettle()
 	beat(600)
 
-	// Styles of the program's own.
+	// The other looks.
 	h.Key("down").Wait("starting cron v1.12").Key("alt+0").WaitSettle() // and the logs at their first size
 	for _, name := range []string{"spacious", "floating", "accent"} {
 		h.Key("v").Wait("sheets: " + name).WaitSettle()

@@ -21,4 +21,4 @@
   12:04:16 WARN  charge: upstream timeout, retry 3 of 5                                   
   12:04:38 ERROR GET /readyz: timed out after 30s                                         
   12:04:39 ERROR stopped with exit code 1                                                 
-  ↑↓ move · enter open · / filter · l logs · s side · v style · q quit · tab next         
+  ↑↓ move · enter open · / filter · l logs · s side · v look · q quit · tab next          

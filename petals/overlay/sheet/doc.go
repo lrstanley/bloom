@@ -31,6 +31,13 @@
 // To keep something in sight that the sheet would cover, such as a line of key hints, leave
 // that out of what the sheet is attached to.
 //
+// # Looks
+//
+// [Sheet.Look] sets what sets the sheet apart from the page. A [Panel] is a fill with a line
+// beside the page, and [Accent] the same with a heavy line in the sheet's tone. [Boxed] has a
+// border, and [Floating] also some of the page around that. [Spacious] has more space
+// around the content, and no line where the fill sets it apart.
+//
 // # Content
 //
 // The sheet gives its content all of its room, so a list, a table or a viewport fills it

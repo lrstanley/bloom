@@ -536,7 +536,7 @@ func TestHandleKey(t *testing.T) {
 func TestStrings(t *testing.T) {
 	t.Parallel()
 
-	if got := fmt.Sprintf("%v %v", Looks(), Look(9)); got != "[panel boxed] look(9)" {
+	if got := fmt.Sprintf("%v %v", Looks(), Look(9)); got != "[panel boxed spacious floating accent] look(9)" {
 		t.Errorf("got %s", got)
 	}
 }

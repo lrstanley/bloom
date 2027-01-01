@@ -24,9 +24,17 @@ const (
 	Panel Look = iota
 	// Boxed is a border all around, with the title on it.
 	Boxed
+	// Spacious is a fill without a line, and with more space around the content. Only the
+	// grip shows where to drag it. Where the fill doesn't set it apart from the page, such as
+	// without colors, it has the line of a Panel.
+	Spacious
+	// Floating is a Boxed sheet with some of the page around it.
+	Floating
+	// Accent is a Panel whose line is heavy, and in the tone of the sheet.
+	Accent
 )
 
-var lookNames = [...]string{"panel", "boxed"}
+var lookNames = [...]string{"panel", "boxed", "spacious", "floating", "accent"}
 
 // String returns the look's name, such as "panel".
 func (l Look) String() string {
@@ -36,8 +44,8 @@ func (l Look) String() string {
 	return "look(" + strconv.Itoa(int(l)) + ")"
 }
 
-// Looks returns every look, from [Panel] to [Boxed].
-func Looks() []Look { return []Look{Panel, Boxed} }
+// Looks returns every look, from [Panel] to [Accent].
+func Looks() []Look { return []Look{Panel, Boxed, Spacious, Floating, Accent} }
 
 // Styles is how a [Sheet] looks, and how it appears and goes. Make them with [StylesFor],
 // from a [Look] and a tone.
@@ -88,7 +96,8 @@ type Styles struct {
 func DefaultStyles(sc style.Scope) Styles { return StylesFor(sc, Panel, style.Primary) }
 
 // StylesFor returns the styles of look for drawing over sc, with the title in tone t, and
-// the edge while it's held. The sheet is on the [style.Raised] layer of the theme.
+// the edge while it's held, or until then with [Accent]. The sheet is on the [style.Raised]
+// layer of the theme.
 func StylesFor(sc style.Scope, look Look, t style.Tone) Styles {
 	th := sc.Theme()
 	sc = th.On(style.Raised)
@@ -114,11 +123,40 @@ func StylesFor(sc style.Scope, look Look, t style.Tone) Styles {
 		// It goes back to where it came from, so that it's clear where that is.
 		Hide: th.Motion(style.MotionMenu),
 	}
-	if look == Boxed {
+	switch look {
+	case Boxed, Floating:
 		s.Box = sc.Frame(style.Neutral, style.Idle).Padding(1, 2)
 		b := s.Box.GetBorderStyle()
 		s.Edge.Beside.Line, s.Edge.Stacked.Line = b.Left, b.Top
 		s.Edge.Idle.Line = lipgloss.NewStyle().Foreground(s.Box.GetBorderLeftForeground())
+		if look == Floating {
+			s.Margin = 1
+		}
+	case Spacious:
+		s.Box = s.Box.Padding(2, 5)
+		if sc.Shaded() {
+			s.Edge.Beside.Line, s.Edge.Stacked.Line = " ", " "
+		}
+	case Accent:
+		s.Edge = accentEdge(sc, t)
+	case Panel:
 	}
 	return s
+}
+
+// accentEdge returns the edge of [Accent]. Its line has the color of t at rest, so it's the
+// color of text while it's held, or in reverse where that's no different.
+func accentEdge(sc style.Scope, t style.Tone) nav.SplitStyles {
+	e := nav.SplitStylesFor(sc, nav.SplitThick, t)
+	line, held := sc.ToneText(t), sc.Text()
+	if t == style.Neutral {
+		line = sc.LineStrong()
+	}
+	if depth := sc.Theme().Depth(); depth == style.DepthNone || depth == style.Depth16 && t == style.Neutral {
+		held = line.Reverse(true)
+	}
+	e.GripLen = 3
+	e.Idle.Line, e.Hover.Line = line, line
+	e.Active = nav.SplitDivider{Line: held, Grip: held}
+	return e
 }

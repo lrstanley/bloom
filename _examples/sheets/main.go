@@ -15,9 +15,8 @@
 // edge goes back to the size that the sheet started with.
 //
 // Keys: esc closes a sheet, as does its ×. Ctrl with an arrow moves its edge, and alt+0 puts
-// that back. s moves the details to the other side, v changes the style of the sheets, and q
-// quits. Two of the styles are looks of the petal, and the others change those: one has more
-// space and no lines, one floats off the edges of the screen, and one has a thick edge.
+// that back. s moves the details to the other side, v changes the look of the sheets, and q
+// quits.
 package main
 
 import (
@@ -36,7 +35,6 @@ import (
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/help"
-	"bloomfx.dev/petals/nav"
 	"bloomfx.dev/petals/overlay/sheet"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -47,40 +45,11 @@ import (
 var (
 	tail  = key.Register(key.New("app.logs", "logs", "l"))
 	side  = key.Register(key.New("app.side", "side", "s"))
-	look  = key.Register(key.New("app.style", "style", "v"))
+	look  = key.Register(key.New("app.look", "look", "v"))
 	retry = key.Register(key.New("app.retry", "retry", "r"))
 	show  = key.Register(key.New("app.commit", "commit", "o"))
 	quit  = key.Register(key.New("app.quit", "quit", "q", "ctrl+c"))
 )
-
-// looks are the styles of the sheets. v cycles through them.
-var looks = []struct {
-	name   string
-	styles func(sc style.Scope) sheet.Styles
-}{
-	{"panel", sheet.DefaultStyles},
-	{"boxed", boxed},
-	{"spacious", func(sc style.Scope) sheet.Styles {
-		st := sheet.DefaultStyles(sc)
-		st.Box = st.Box.Padding(2, 5)
-		// Only the grip shows where to drag it, and a line while it's held.
-		st.Edge.Beside.Line, st.Edge.Stacked.Line = " ", " "
-		return st
-	}},
-	{"floating", func(sc style.Scope) sheet.Styles {
-		st := boxed(sc)
-		st.Margin = 1
-		return st
-	}},
-	{"accent", func(sc style.Scope) sheet.Styles {
-		st := sheet.DefaultStyles(sc)
-		st.Edge = nav.SplitStylesFor(sc.On(style.Raised), nav.SplitThick, style.Primary)
-		st.Edge.Idle = st.Edge.Active
-		return st
-	}},
-}
-
-func boxed(sc style.Scope) sheet.Styles { return sheet.StylesFor(sc, sheet.Boxed, style.Primary) }
 
 // deployment is a row of the table.
 type deployment struct {
@@ -117,7 +86,7 @@ type model struct {
 	show  *control.Button
 
 	details, commit, logs *sheet.Sheet
-	look                  int
+	look                  sheet.Look
 	left                  bool
 }
 
@@ -188,7 +157,7 @@ func (m *model) layout() bloom.Child {
 	list := bloom.Box(sc.Fill().Padding(1, 2), bloom.Column(
 		bloom.Fixed(2, bloom.Row(
 			bloom.Fill(bloom.Text("Deployments").Style(sc.Heading())),
-			bloom.Auto(bloom.Text("sheets: "+looks[m.look].name).Style(sc.Muted())),
+			bloom.Auto(bloom.Text("sheets: "+m.look.String()).Style(sc.Muted())),
 		)),
 		bloom.Fill(m.table),
 	))
@@ -209,9 +178,9 @@ func (m *model) layout() bloom.Child {
 			return nil
 		}),
 		key.Do(look, func() tea.Cmd {
-			m.look = (m.look + 1) % len(looks)
+			m.look = (m.look + 1) % sheet.Look(len(sheet.Looks())) //nolint:gosec // There are few.
 			for _, s := range []*sheet.Sheet{m.logs, m.details, m.commit} {
-				s.StylesFunc(looks[m.look].styles)
+				s.Look(m.look)
 			}
 			return nil
 		}),

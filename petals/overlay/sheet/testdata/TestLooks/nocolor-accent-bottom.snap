@@ -7,8 +7,6 @@
                                                             
                                                             
                                                             
-     \x1b[1mLogs\x1b[m                    \x1b[2;3m━━━\x1b[m                  \x1b[1mesc\x1b[m ×     
-                                                            
-     \x1b[1;3m? failed\x1b[m                                               
-     Health check timed out after 30s on /readyz.           
-                                                            
+\x1b[1m━\x1b[m \x1b[1mLogs\x1b[m \x1b[1m━━━━━━━━━━━━━━━━━━━━━━\x1b[22;2;3m━━━\x1b[22;23;1m━━━━━━━━━━━━━━━━━━━━\x1b[m \x1b[1mesc\x1b[m × \x1b[1m━\x1b[m
+  \x1b[1;3m? failed\x1b[m                                                  
+  Health check timed out after 30s on /readyz.              

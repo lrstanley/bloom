@@ -73,8 +73,9 @@ func TestLooks(t *testing.T) {
 					case "held":
 						s.Open()
 						ui.Render(60, h, layout())
-						ui.Update(down(28, 2))
-						ui.Update(move(27, 2))
+						at, _ := ui.Frame().Rect(s.ID().Sub("edge"))
+						ui.Update(down(at.Min.X, 2))
+						ui.Update(move(at.Min.X-1, 2))
 					case "stack":
 						below := New("billing v1.13").Look(look)
 						below.Open()
@@ -93,35 +94,38 @@ func TestLooks(t *testing.T) {
 	}
 }
 
-// Styles that a program could make, without a line and with more space, or with some of the
-// page around the sheet.
-func TestCustom(t *testing.T) {
+// The edge of every look shows that it's held, in every tone.
+func TestHeldShows(t *testing.T) {
 	t.Parallel()
 
-	spacious := func(sc style.Scope) Styles {
-		st := DefaultStyles(sc)
-		st.Box = st.Box.Padding(2, 5)
-		st.Edge.Beside.Line, st.Edge.Stacked.Line = " ", " "
-		return st
-	}
-	floating := func(sc style.Scope) Styles {
-		st := StylesFor(sc, Boxed, style.Primary)
-		st.Margin = 1
-		return st
-	}
 	for depth, theme := range depths() {
-		for name, s := range map[string]*Sheet{
-			"spacious-right":  New("billing v1.13").Start(36).StylesFunc(spacious),
-			"spacious-bottom": New("Logs").Side(bloom.Bottom).Modal(false).StylesFunc(spacious),
-			"floating-right":  New("billing v1.13").Start(32).StylesFunc(floating),
-			"floating-bottom": New("Logs").Side(bloom.Bottom).Modal(false).StylesFunc(floating),
-		} {
-			t.Run(depth+"-"+name, func(t *testing.T) {
-				t.Parallel()
-				s.Open()
+		for _, look := range Looks() {
+			for _, tone := range []style.Tone{style.Neutral, style.Primary, style.Warning} {
 				ui := bloom.New(bloom.WithTheme(theme))
-				snapshot.RequireEqual(t, ui.Render(60, 14, s.Attach(bloom.LayoutFunc(page), bloom.LayoutFunc(details))))
-			})
+				s := New("Logs").Look(look).Tone(tone)
+				s.Open()
+				draw := func() string { return ui.Render(60, 12, s.Attach(bloom.LayoutFunc(page), bloom.LayoutFunc(details))) }
+				draw()
+				at, _ := ui.Frame().Rect(s.ID().Sub("edge"))
+				ui.Update(move(at.Min.X, 6))
+				hovered := draw()
+				ui.Update(down(at.Min.X, 6))
+				if draw() == hovered {
+					t.Errorf("%s, %s in tone %v: it's the same as under the pointer", depth, look, tone)
+				}
+			}
 		}
+	}
+}
+
+// On a theme whose layers have the same color, a spacious sheet has a line.
+func TestFlat(t *testing.T) {
+	t.Parallel()
+
+	flat := style.New(style.Derive(style.Colors{
+		Bg: lipgloss.Color("#1a1b26"), Fg: lipgloss.Color("#c0caf5"), Paint: true, Flat: true,
+	}, style.DepthTrue))
+	if line := StylesFor(flat.Scope, Spacious, style.Primary).Edge.Beside.Line; line == " " {
+		t.Error("it has no line")
 	}
 }

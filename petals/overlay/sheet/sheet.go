@@ -155,8 +155,8 @@ func (s *Sheet) Over(below *Sheet) *Sheet {
 // Look sets what sets the sheet apart from the page. The default is [Panel].
 func (s *Sheet) Look(l Look) *Sheet { s.look = l; s.styles.Reset(); return s }
 
-// Tone sets the tone of the title, and of the edge while it's held. The default is
-// [style.Primary].
+// Tone sets the tone of the title, and of the edge while it's held, or until then with
+// [Accent]. The default is [style.Primary].
 func (s *Sheet) Tone(t style.Tone) *Sheet { s.tone = t; s.styles.Reset(); return s }
 
 // Styles sets how the sheet looks, whatever the theme. It replaces the styles that
