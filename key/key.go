@@ -311,7 +311,7 @@ func validStroke(s string) error {
 		}
 		return nil
 	}
-	if rest == spaceKey || knownNames()[rest] {
+	if _, ok := codes()[rest]; ok || rest == spaceKey {
 		return nil
 	}
 	if last < 0 && isGrapheme(rest) {
@@ -389,12 +389,14 @@ var names = sync.OnceValue(func() map[rune]string {
 	return out
 })
 
-// knownNames is the set of names in [names]. It is used to check keys that
-// are written by name.
-var knownNames = sync.OnceValue(func() map[string]bool {
-	out := map[string]bool{}
-	for _, n := range names() {
-		out[n] = true
+// codes maps the names in [names] to key codes. A key of the main part of the keyboard goes
+// before one of the keypad, and a left one before a right one, where both have the name.
+var codes = sync.OnceValue(func() map[string]rune {
+	out := map[string]rune{}
+	for c, n := range names() {
+		if was, ok := out[n]; !ok || c < was {
+			out[n] = c
+		}
 	}
 	return out
 })

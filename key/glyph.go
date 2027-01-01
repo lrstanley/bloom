@@ -50,12 +50,6 @@ func (s Stroke) Msg() tea.KeyPressMsg {
 		}
 		return k
 	}
-	for c, name := range names() {
-		if name == s.Key {
-			k.Code = c
-			return k
-		}
-	}
 	r, n := utf8.DecodeRuneInString(s.Key)
 	switch {
 	case n == len(s.Key) && n > 0:
@@ -63,6 +57,8 @@ func (s Stroke) Msg() tea.KeyPressMsg {
 		if text && unicode.IsPrint(r) {
 			k.Text = s.Key
 		}
+	case codes()[s.Key] != 0:
+		k.Code = codes()[s.Key]
 	case n > 0:
 		k.Code, k.Text = tea.KeyExtended, s.Key
 	}

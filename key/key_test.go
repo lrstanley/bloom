@@ -261,6 +261,30 @@ func TestStrokeMsg(t *testing.T) {
 	}
 }
 
+// TestStrokeMsgKey checks that a stroke is a press of the key that types it, and not one of
+// the keypad's with the same name.
+func TestStrokeMsgKey(t *testing.T) {
+	t.Parallel()
+	for k, want := range map[string]tea.Key{
+		"0":      {Code: '0', Text: "0"},
+		"+":      {Code: '+', Text: "+"},
+		"/":      {Code: '/', Text: "/"},
+		"alt+1":  {Code: '1', Mod: tea.ModAlt},
+		"enter":  {Code: tea.KeyEnter},
+		"up":     {Code: tea.KeyUp},
+		"pgdown": {Code: tea.KeyPgDown},
+		"delete": {Code: tea.KeyDelete},
+	} {
+		st, err := Parse(k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := tea.Key(st[0].Msg()); got != want {
+			t.Errorf("%q is %#v, want %#v", k, got, want)
+		}
+	}
+}
+
 // TestSetGlyphs isn't parallel because it changes the program's glyphs. The
 // parallel tests only read them after it is done.
 func TestSetGlyphs(t *testing.T) {
