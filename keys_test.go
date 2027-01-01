@@ -1197,6 +1197,30 @@ func TestKeyCaptureAllOverText(t *testing.T) {
 	}
 }
 
+// TestKeyCaptureAllOnTop checks that of two nodes that capture every key, the
+// one on top takes it first, also if the other has the focus. What it doesn't
+// use goes on to the other.
+func TestKeyCaptureAllOnTop(t *testing.T) {
+	t.Parallel()
+	h := newKeyHarness(t)
+	open := false
+	h.layout = func() Child {
+		terminal := Text("terminal").ID("terminal").Focusable().Keys(key.Captures(key.CaptureAll), h.log.typed("terminal"))
+		var layers []LayerNode
+		if open {
+			layers = append(layers, Layer(Text("menu")).ID("menu").Keys(key.Captures(key.CaptureAll), h.log.do(kbQuit, "menu.quit")))
+		}
+		return Overlay(terminal, layers...).ID("app").Keys(h.log.do(kbQuit, "quit"))
+	}
+	h.focus.Set("terminal")
+	h.key("q")
+	h.want("terminal:q")
+
+	open = true
+	h.key("q", "x")
+	h.want("menu.quit", "terminal:x")
+}
+
 // TestKeyRunMatchesRoot checks that key.Run gives a key to the handlers of
 // one node as Root.Key does. It covers priority bindings with and without a
 // capture, passed keys, inactive and shown bindings, and the commands of raw

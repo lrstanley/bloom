@@ -118,7 +118,8 @@ func (c Capture) String() string {
 // Captures makes the node capture keys as c says. If several nodes on the
 // path that keys take do this, one that captures every key goes before one
 // that captures text, such as an open menu over the text input with the focus.
-// Of several that capture the same, the first one decides.
+// Of several that capture every key, the one on top goes first. Of several that
+// capture text, the innermost does.
 func Captures(c Capture) Handler { return Handler{kind: kindCapture, capture: c} }
 
 // When makes h work only while fn reports true. For example, "delete" might

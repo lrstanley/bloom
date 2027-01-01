@@ -193,7 +193,8 @@ type keyHintMsg struct {
 // Along the path, a key is offered in this order:
 //
 //  1. A node that captures every key ([key.CaptureAll]), such as an open
-//     dropdown, and the nodes inside it, take the key first.
+//     dropdown, and the nodes inside it, take the key first. Of several, that
+//     is the one on top, so a menu goes before the embedded terminal under it.
 //  2. Bindings with [key.Binding.Priority] come next, on any node of the
 //     path, even past a modal layer. A node that captures text
 //     ([key.CaptureText]) takes text before these bindings, but not chords.
@@ -635,7 +636,7 @@ type keyRoute struct {
 	// stop is how many entries of path ordinary bindings reach. It ends
 	// after the first modal layer, whose own bindings are reached too.
 	stop int
-	// all is the index in path of the innermost node that captures every key,
+	// all is the index in path of the topmost node that captures every key,
 	// or -1. text is that of the innermost one that captures text.
 	all, text int
 	// typing is path in the order it's offered text while a node captures text.
@@ -773,7 +774,10 @@ func (r *Root) keyRoute(f *Frame) keyRoute {
 			}
 		}
 		switch {
-		case level == key.CaptureAll && kr.all < 0:
+		case level == key.CaptureAll && (kr.all < 0 || i > kr.path[kr.all]):
+			// Entries are in the order they're drawn, and a node comes after
+			// those around it. So this is the innermost one too, if one is
+			// inside the other.
 			kr.all = n
 		case level == key.CaptureText && kr.text < 0:
 			kr.text = n
