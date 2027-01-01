@@ -67,10 +67,17 @@ func (m *Model[T]) Layout(ctx bloom.Context) bloom.Child {
 	return m.node(m.sh.Layout(ctx, &sst, &k, m.handlers(ctx.Frame), around), ctx.Frame)
 }
 
+// endless is more lines than any screen has. A table at its natural height is
+// given more than that, and has no room under its rows to fill.
+const endless = 1 << 16
+
 // filler returns the lines between columns for the empty room under the
 // rows.
 func (m *Model[T]) filler(st *Styles) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		if ctx.Height() > endless {
+			return nil
+		}
 		line := m.line(nil, m.separator(st, lipgloss.NewStyle()), func(int) bloom.Child { return nil })
 		lines := make([]bloom.Child, ctx.Height())
 		for y := range lines {

@@ -579,6 +579,18 @@ func TestMarks(t *testing.T) {
 	}
 }
 
+// A table with lines between its columns can be drawn at its natural height, where there
+// is no end to the room under its rows.
+func TestNaturalHeight(t *testing.T) {
+	t.Parallel()
+	st := DefaultStyles(style.Default().Scope)
+	st.Separator = "│"
+	m := New(columns()...).SetRows(svcs()).Styles(st).HideScrollbar(true)
+	if got := bloom.Measure(80, 0, m).H; got != len(svcs())+4 {
+		t.Errorf("it's %d lines tall", got)
+	}
+}
+
 func TestLoading(t *testing.T) {
 	t.Parallel()
 
