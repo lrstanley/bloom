@@ -169,6 +169,24 @@ func TestKeepsBackgroundOfWideGlyphs(t *testing.T) {
 	scr.SetCell(4, 0, uv.NewCell(method, "x"))
 }
 
+func TestScreenVisible(t *testing.T) {
+	t.Parallel()
+	c := New(10, 5, ansi.GraphemeWidth)
+	tests := map[string]struct{ clip, want image.Rectangle }{
+		"all":     {image.Rect(0, 0, 10, 5), image.Rect(0, 2, 6, 7)}, // the canvas is lower than it
+		"a part":  {image.Rect(3, 1, 5, 4), image.Rect(1, 3, 3, 6)},
+		"nothing": {image.Rect(9, 0, 10, 5), image.Rectangle{}},
+	}
+	for name, tt := range tests {
+		// Scrolled by two lines, and two cells from the left.
+		scr := c.Screen(image.Pt(2, -2), image.Pt(6, 20), tt.clip)
+		got := scr.(interface{ Visible() image.Rectangle }).Visible()
+		if got != tt.want {
+			t.Errorf("%s: %v is visible, want %v", name, got, tt.want)
+		}
+	}
+}
+
 func TestScreenClips(t *testing.T) {
 	t.Parallel()
 

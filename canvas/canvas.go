@@ -465,6 +465,10 @@ func blankLike(c *uv.Cell) uv.Cell {
 // at origin, and writes only inside clip. A glyph that would cross the edge
 // of clip is drawn as blanks, so a [uv.Drawable] cannot write outside
 // its area.
+//
+// The screen also has a method Visible() [image.Rectangle], which returns the part of its Bounds
+// that's inside clip. A drawable that's much larger than what's in sight, as in something that
+// scrolls, can look for it with a type assertion, and draw only that.
 func (c *Canvas) Screen(origin, size image.Point, clip image.Rectangle) uv.Screen {
 	return &screen{c: c, origin: origin, size: size, clip: clip.Intersect(c.Bounds())}
 }
@@ -477,6 +481,7 @@ type screen struct {
 }
 
 func (s *screen) Bounds() image.Rectangle     { return image.Rectangle{Max: s.size} }
+func (s *screen) Visible() image.Rectangle    { return s.clip.Sub(s.origin).Intersect(s.Bounds()) }
 func (s *screen) WidthMethod() uv.WidthMethod { return s.c.method }
 
 func (s *screen) CellAt(x, y int) *uv.Cell {
