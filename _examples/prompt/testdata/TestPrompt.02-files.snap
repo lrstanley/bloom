@@ -1,20 +1,18 @@
                                                                                             
-  ~/code/bloom · alt+h hidden on · alt+i ignored off · alt+g generated on      alt+s boxed  
-                                                                                            
-    Hi! What should we work on?                                                             
                                                                                             
                                                                                             
                                                                                             
+                     ??????    ??          ????      ????    ??      ??                     
+                     ??    ??  ??        ??    ??  ??    ??  ????  ????                     
+                     ??????    ??        ??    ??  ??    ??  ??  ??  ??                     
+                     ??    ??  ??        ??    ??  ??    ??  ??      ??                     
+                     ??????    ????????    ????      ????    ??      ??                     
                                                                                             
+                   A made-up agent. Ask it anything, or try one of these:                   
                                                                                             
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                           files                                                            
-                         ▎ ▸ layer/                                                         
-                           ◆ layer/layer.go                                                 
+                   › Test  files                    hy?   tools and a diff                  
+                   › How ▎ ▸ layer/                       a picture                         
+                   › /res  ◆ layer/layer.go               a million lines                   
                            ◆ layer/stack.go                                                 
                            ◆ layer/layer_test.go                                            
                            ◆ layer/type_string.go                                           
@@ -22,3 +20,5 @@
   ╭─ ▸ plan  edit  auto ─────────────────────────────────────────────── opus-5.6 · high ─╮  
   │ Keep dialogs on top in @layer                                                        │  
   ╰─ shift+enter newline · up history · shift+tab mode ───────── ~8 tokens ─ send enter ─╯  
+                                                                                            
+ ~/code/bloom │ ⎇ main            ctrl+o show all · ctrl+f find · ctrl+s settings · f1 help 

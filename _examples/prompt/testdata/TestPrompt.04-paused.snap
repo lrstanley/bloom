@@ -1,13 +1,11 @@
                                                                                             
-  ~/code/bloom · alt+h hidden on · alt+i ignored off · alt+g generated off     alt+s boxed  
-                                                                                            
-    Hi! What should we work on?                                                             
-                                                                                            
+  ▌ you                                                                                     
   ▌ Keep dialogs on top in @layer/stack.go and $benchmark it                                
+  ▌                                                                                         
   ▌ ▣ stack.go                                                                              
                                                                                             
-    Stopped.                                                                                
-                                                                                            
+  ▌ claude                                                                                  
+  │ ! Stopped ─────────────────────────────────────────────────────────────────────────     
                                                                                             
                                                                                             
                                                                                             
@@ -22,3 +20,5 @@
   ╭─ ▸ plan  edit  auto ─────────────────────────────────────────────── opus-5.6 · high ─╮  
   │ Ask for a change, or type / for commands, $ for skills and @ for files               │  
   ╰─ shift+enter newline · up edit queued · shift+tab mode ──────────── send next enter ─╯  
+                                                                                            
+ ~/code/bloom │ ⎇ main │ generated files off  ctrl+o show all · ctrl+s settings · f1 more   

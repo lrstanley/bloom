@@ -1,0 +1,36 @@
+                                                                                                    
+   ❯ How fast is Top now?                                                                  copy     
+        │ goarch: amd64                                                                             
+        │ pkg: example.com/layer                                                                    
+        │ BenchmarkTop/10-32          28193210        42.1 ns/op                                    
+        │ BenchmarkTop/100-32          5210442       231.0 ns/op                                    
+        │ BenchmarkTop/1000-32          662510      1803.0 ns/op                                    
+        │ PASS                                                                                      
+                                                                                                    
+      ✓ Read top.png                                                                        copy    
+         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                     
+         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                     
+         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                     
+         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                     
+         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                     
+         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                     
+         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                     
+         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                     
+                                                                                                    
+      Top is a good deal faster with many layers, and no slower with a few:                         
+                                                                                                    
+       layers  before   after                                                                    ┃  
+      ────────────────────────────────────────────────────────────────────────────────────────── ┃  
+           10   41 ns   42 ns                                                                    ┃  
+          100  604 ns  231 ns                                                                    ┃  
+        1,000  6.3 µs  1.8 µs                                                                    ┃  
+                                                                                                 ┃  
+      ▎ ℹ Note                                                                                   ┃  
+      ▎ Nothing is allocated in either.                                                          ┃  
+                                                                                                    
+                                                                                        sonnet-5.5  
+    > Ask for a change, or type / for commands, $ for skills and @ for files                        
+                                                                                                    
+  ? plan  shift+enter newline · up history · shift+tab mode                             send enter  
+                                                                                                    
+ ~/code/bloom │ ⎇ main │ look dotted      ctrl+o show all · ctrl+f find · ctrl+s settings · f1 help 

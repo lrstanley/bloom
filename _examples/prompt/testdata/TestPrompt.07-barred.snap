@@ -1,13 +1,11 @@
                                                                                             
-  ~/code/bloom · alt+h hidden on · alt+i ignored off · alt+g generated off    alt+s barred  
+  you                                                                                       
+  Keep dialogs on top in @layer/stack.go and $benchmark it                                  
                                                                                             
-    Hi! What should we work on?                                                             
+  ▣ stack.go                                                                                
                                                                                             
-  ┃ Keep dialogs on top in @layer/stack.go and $benchmark it                                
-  ┃ ▣ stack.go                                                                              
-                                                                                            
-    Stopped.                                                                                
-                                                                                            
+  claude                                                                                    
+  ! Stopped ───────────────────────────────────────────────────────────────────────────     
                                                                                             
                                                                                             
                                                                                             
@@ -22,3 +20,5 @@
   ┃  edit                                                                opus-5.6 · high    
   ┃                                                                                         
      shift+enter newline · up history · shift+tab mode             ~9 tokens  send enter    
+                                                                                            
+ ~/code/bloom │ ⎇ main │ look barred  ctrl+o show all · ctrl+s settings · f1 more           

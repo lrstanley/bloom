@@ -1,12 +1,10 @@
                                                                                             
-  ~/code/bloom · alt+h hidden on · alt+i ignored off · alt+g generated off    alt+s dotted  
+  ::: Keep dialogs on top in @layer/stack.go and $benchmark it                              
+  :::                                                                                       
+  ::: ▣ stack.go                                                                            
                                                                                             
-    Hi! What should we work on?                                                             
+    ✦ ! Stopped ───────────────────────────────────────────────────────────────────────     
                                                                                             
-  : Keep dialogs on top in @layer/stack.go and $benchmark it                                
-  : ▣ stack.go                                                                              
-                                                                                            
-    Stopped.                                                                                
                                                                                             
                                                                                             
                                                                                             
@@ -22,3 +20,5 @@
   ::: and test it                                                                           
                                                                                             
   ? edit  shift+enter newline · up history · shift+tab mode                     send enter  
+                                                                                            
+ ~/code/bloom │ ⎇ main │ look dotted  ctrl+o show all · ctrl+s settings · f1 more           

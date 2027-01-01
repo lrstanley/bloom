@@ -1,19 +1,17 @@
                                                                                             
-  ~/code/bloom · alt+h hidden on · alt+i ignored off · alt+g generated off     alt+s boxed  
-                                                                                            
-    Hi! What should we work on?                                                             
                                                                                             
                                                                                             
+                     ??????    ??          ????      ????    ??      ??                     
+                     ??    ??  ??        ??    ??  ??    ??  ????  ????                     
+                     ??????    ??        ??    ??  ??    ??  ??  ??  ??                     
+                     ??    ??  ??        ??    ??  ??    ??  ??      ??                     
+                     ??????    ????????    ????      ????    ??      ??                     
                                                                                             
+                   A made-up agent. Ask it anything, or try one of these:                   
                                                                                             
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
+                   › TestClose fails now and then. Why?   tools and a diff                  
+                   › How fast is Top now?                 a picture                         
+                   › /resume                              a million lines                   
                                                                                             
                                                  skills                                     
                                                ▎ $benchmark  measure before and after       
@@ -22,3 +20,5 @@
   │  ▣ stack.go ×                                                                        │  
   │ Keep dialogs on top in  @layer/stack.go  and $ben                                    │  
   ╰─ shift+enter newline · up history · shift+tab mode ──────── ~12 tokens ─ send enter ─╯  
+                                                                                            
+ ~/code/bloom │ ⎇ main │ generated files off  ctrl+o show all · ctrl+s settings · f1 more   

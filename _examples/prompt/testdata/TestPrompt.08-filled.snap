@@ -1,15 +1,13 @@
                                                                                             
-  ~/code/bloom · alt+h hidden on · alt+i ignored off · alt+g generated off    alt+s filled  
+  ▌                                                                                         
+  ▌ you                                                                                     
+  ▌ Keep dialogs on top in @layer/stack.go and $benchmark it                                
+  ▌                                                                                         
+  ▌ ▣ stack.go                                                                              
+  ▌                                                                                         
                                                                                             
-    Hi! What should we work on?                                                             
-                                                                                            
-  › Keep dialogs on top in @layer/stack.go and $benchmark it                                
-    ▣ stack.go                                                                              
-                                                                                            
-    Stopped.                                                                                
-                                                                                            
-                                                                                            
-                                                                                            
+    claude                                                                                  
+    ! Stopped ─────────────────────────────────────────────────────────────────────────     
                                                                                             
                                                                                             
                                                                                             
@@ -22,3 +20,5 @@
      and test it                                                                            
                                                                                             
    edit                                            ~9 tokens  opus-5.6 · high  send enter   
+                                                                                            
+ ~/code/bloom │ ⎇ main │ look filled  ctrl+o show all · ctrl+s settings · f1 more           

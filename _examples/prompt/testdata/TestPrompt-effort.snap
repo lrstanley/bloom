@@ -1,20 +1,18 @@
                                                                                             
-  ~/code/bloom · alt+h hidden on · alt+i ignored off · alt+g generated on      alt+s boxed  
-                                                                                            
-    Hi! What should we work on?                                                             
                                                                                             
                                                                                             
                                                                                             
+                     ??????    ??          ????      ????    ??      ??                     
+                     ??    ??  ??        ??    ??  ??    ??  ????  ????                     
+                     ??????    ??        ??    ??  ??    ??  ??  ??  ??                     
+                     ??    ??  ??        ??    ??  ??    ??  ??      ??                     
+                     ??????    ????????    ????      ????    ??      ??                     
                                                                                             
+                   A made-up agent. Ask it anything, or try one of these:                   
                                                                                             
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                    [effort]                                                                
-                  ▎ low                                                                     
+                   › TestClose fails now and then. Why?   tools and a diff                  
+                    [effort]                              a picture                         
+                  ▎ low                                   a million lines                   
                     medium                                                                  
                     high                                                                    
                     max                                                                     
@@ -22,3 +20,5 @@
   ╭─ ▸ plan  edit  auto ──────────────────────────────────────────────────── sonnet-5.5 ─╮  
   │ /model opus-5.6                                                                      │  
   ╰─ shift+enter newline · up history · shift+tab mode ───────── ~4 tokens ─ send enter ─╯  
+                                                                                            
+ ~/code/bloom │ ⎇ main            ctrl+o show all · ctrl+f find · ctrl+s settings · f1 help 

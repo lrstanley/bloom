@@ -1,0 +1,36 @@
+                                                            │                                       
+   ❯ TestClose fails now and then. Why?                     │  Settings                      esc ×  
+  │     8    - // Close takes all layers out.               │                                       
+  │        8 + // Close takes all layers out.               │  Tools ─────────────────────────────  
+  │            [Stack.Wait] returns once the last one       │        Detail  ‹ preview ›            
+  │            has left.                                    │      Commands  ‹   brief   ›          
+  │     9  9   func (s *Stack) Close() {                    │       Lookups  ‹ as others ›          
+  │    10 10       s.mu.Lock()                              │       Changes  ‹ preview ›            
+  │    11    -     defer s.mu.Unlock()                      │      Thinking ▎‹  brief  ›            
+  │    12    -     s.layers = nil                        ┃  │       Preview  ━━━━?───────────── 10  
+  │       11 +     layers := slices.Clone(s.layers)      ┃  │       …of the  ‹  best end   ›        
+  │    13 12       s.closed = true                       ┃  │         Group  ‹ lookups  ›           
+  │       13 +     s.mu.Unlock()                         ┃  │     Two sides  ‹  auto  ›             
+  │       14 +     for _, l := range layers {            ┃  │                                       
+  │       15 +         s.leaving.Go(l.leave)             ┃  │  Looks ─────────────────────────────  
+  │       16 +     }                                     ┃  │         Theme  ‹  tokyo   ›           
+  │    14 17   }                                         ┃  ┃          Look  ‹ boxed  ›             
+  │                                                      ┃  ┃        Motion  ‹ lively ›             
+  │ ▾ ✓ Bash for i in 1 2 3; do    150 runs              ┃  ┃    Fade edges  ━━━?                   
+  │              go test -race -count=50 ./layer         ┃  │  Pin question  ━━━?                   
+  │          || exit 1                                   ┃  │      Pictures  ━━━━━━━━?───────── 14  
+  │          done                                        ┃  │  Line numbers  ━━━?                   
+  │   │ ok      example.com/layer   4.81s                ┃  │         Times  ○───                   
+  │   │ ok      example.com/layer   4.79s                   │     Scrollbar  ━━━?                   
+  │   │ ok      example.com/layer   4.80s                   │    Full width  ○───                   
+  │                                                         │                                       
+  │ All 42 tests pass now, 150 times in a row. What was     │  Files after @ ─────────────────────  
+  │ wrong:                                                  │        Hidden  ━━━?                   
+  │                                                         │       Ignored  ○───                   
+  │ 1. Close set the slice to nil while a fram ▼ latest     │     Generated  ━━━?                   
+                                                            │                                       
+  ╭─ ▸ plan  edit  auto ──────────────────── sonnet-5.5 ─╮  │             Undo esc   Keep  ctrl+s   
+  │ Ask for a change, or type / for commands, $ for ski… │  │                                       
+  ╰─ shift+enter newline · up history ────── send enter ─╯  │                                       
+                                                            │                                       
+ ~/code/bloom │ ⎇ main │ tools preview  left/right choose · up/down move · f1 more                  

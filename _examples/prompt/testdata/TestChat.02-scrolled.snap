@@ -1,0 +1,36 @@
+                                                                                                    
+  ▌ you                                                                                          ┃  
+  ▌ TestClose fails now and then. Why?                                                           ┃  
+                                                                                                 ┃  
+  ▌ claude                                                                                       ┃  
+  │ ▸ Thought                                                                                    ┃  
+  │ ▸ ✓ Searched once, read 2 files func (s *Stack) +2                                           ┃  
+  │                                                                                              ┃  
+  │ ▾ ✗ Bash go test -race -count=50 ./layer  3 failed                                           ┃  
+  │   │ … 44 earlier lines                                                                       ┃  
+  │   │ === RUN   TestClose#42                                                                   ┃  
+  │   │ --- FAIL: TestClose (0.01s)                                                              ┃  
+  │   │     stack_test.go:20: 1 layers are left                                                  ┃  
+  │   │ === RUN   TestClose#44                                                                   ┃  
+  │   │ === RUN   TestClose#45                                                                   ┃  
+  │   │ === RUN   TestClose#46                                                                      
+  │   │ === RUN   TestClose#47                                                                      
+  │   │ === RUN   TestClose#48                                                                      
+  │   │ === RUN   TestClose#49                                                                      
+  │   │ FAIL    example.com/layer   4.92s                                                           
+  │                                                                                                 
+  │ Close drops the layers before the last one has left, so what draws them can find nothing        
+  │ there. It should wait, and hold the lock for less:                                              
+  │                                                                                                 
+  │ ▾ ✓ Edit layer/stack.go  +6 −3                                                                  
+  │    ⋯ 4 unchanged lines                                                                          
+  │     5  5       s.layers = slices.DeleteFunc(s.layers, func(o *Layer) bool { return o == l })    
+  │     6  6   }                                                                                    
+  │     7  7                                                                                        
+  │     8    - // Close takes all layers out.                                          ▼ latest     
+                                                                                                    
+  ╭─ ▸ plan  edit  auto ──────────────────────────────────────────────────────────── sonnet-5.5 ─╮  
+  │ Ask for a change, or type / for commands, $ for skills and @ for files                       │  
+  ╰─ shift+enter newline · up history · shift+tab mode ───────────────────────────── send enter ─╯  
+                                                                                                    
+ ~/code/bloom │ ⎇ main                    ctrl+o show all · ctrl+f find · ctrl+s settings · f1 help 

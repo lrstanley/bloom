@@ -1,0 +1,36 @@
+                                                                                                    
+   ❯ TestClose fails now and then. Why?                                                             
+  │       11 +     layers := slices.Clone(s.layers)                                                 
+  │    13 12       s.closed = true                                                                  
+  │       13 +     s.mu.Unlock()                                                                    
+  │       14 +     for _, l := range layers {                                                       
+  │       15 +         s.leaving.Go(l.leave)                                                        
+  │       16 +     }                                                                                
+  │    14 17   }                                                                                    
+  │                                                                                                 
+  │ ▾ ✓ Bash for i in 1 2 3; do    150 runs                                                         
+  │              go test -race -count=50 ./layer || exit 1                                          
+  │          done                                                                                   
+  │   │ ok      example.com/layer   4.81s                                                           
+  │   │ ok      example.com/layer   4.79s                                                           
+  │   │ ok      example.com/layer   4.80s                                                           
+  │                                                                                                 
+  │ All 42 tests pass now, 150 times in a row. What was wrong:                                      
+  │                                                                                                 
+  │ 1. Close set the slice to nil while a frame was being drawn.                                    
+  │ 2. The test closed the stack right after it took a layer out, which made that likely.           
+  │                                                                                                 
+  │ Code that closes a stack doesn't have to change, but it can wait for the end now:            ┃  
+  │                                                                                              ┃  
+  │  func (m *model) quit() tea.Cmd {                                                      copy  ┃  
+  │      m.stack.Close()                                                                         ┃  
+  │      return func() tea.Msg { m.stack.Wait(); return tea.QuitMsg{} }                          ┃  
+  │  }                                                                                           ┃  
+  │                                                                                              ┃  
+  │ See the guide for more about layers.                                                         ┃  
+                                                                                                    
+  ╭─ ▸ plan  edit  auto ──────────────────────────────────────────────────────────── sonnet-5.5 ─╮  
+  │ Ask for a change, or type / for commands, $ for skills and @ for files                       │  
+  ╰─ shift+enter newline · up history · shift+tab mode ───────────────────────────── send enter ─╯  
+                                                                                                    
+ ~/code/bloom │ ⎇ main │ tools full       ctrl+o show all · ctrl+f find · ctrl+s settings · f1 help 

@@ -1,0 +1,36 @@
+                                                                                                    
+   ❯ Task 1: make the layers of package 001 wait for each other, as those of the last one do.    ┃  
+  │   │ ok      example.com/layer/pkg115    0.805s                                                  
+  │   │ ok      example.com/layer/pkg116    0.812s                                                  
+  │   │ ok      example.com/layer/pkg117    0.819s                                                  
+  │   │ ok      example.com/layer/pkg118    0.826s                                                  
+  │   │ ok      example.com/layer/pkg119    0.833s                                                  
+  │   │ ok      example.com/layer/pkg120    0.840s                                                  
+  │   │ ok      example.com/layer/pkg121    0.847s                                                  
+  │   │ ok      example.com/layer/pkg122    0.854s                                                  
+  │   │ ok      example.com/layer/pkg123    0.861s                                                  
+  │   │ ok      example.com/layer/pkg124    0.868s                                                  
+  │   │ ok      example.com/layer/pkg125    0.875s                                                  
+  │   │ ok      example.com/layer/pkg126    0.882s                                                  
+  │   │ ok      example.com/layer/pkg127    0.889s                                                  
+  │   │ ok      example.com/layer/pkg128    0.896s                                                  
+  │   │ ok      example.com/layer/pkg129    0.903s                                                  
+  │   │ ok      example.com/layer/pkg130    0.910s                                                  
+  │   │ ok      example.com/layer/pkg131    0.917s                                                  
+  │   │ ok      example.com/layer/pkg132    0.924s                                                  
+  │   │ ok      example.com/layer/pkg133    0.931s                                                  
+  │   │ ok      example.com/layer/pkg134    0.938s                                                  
+  │   │ ok      example.com/layer/pkg135    0.945s                                                  
+  │   │ ok      example.com/layer/pkg136    0.952s                                                  
+  │   │ ok      example.com/layer/pkg137    0.959s                                                  
+  │   │ ok      example.com/layer/pkg138    0.966s                                                  
+  │   │ ok      example.com/layer/pkg139    0.973s                                                  
+  │   │ ok      example.com/layer/pkg140    0.980s                                                  
+  │   │ ok      example.com/layer/pkg141    0.987s                                     ▼ latest     
+  / pkg123                                                                 1 of 2089 Aa W .* ↑ ↓ ×  
+                                                                                                    
+  ╭─ ▸ plan  edit  auto ──────────────────────────────────────────────────────────── sonnet-5.5 ─╮  
+  │ Ask for a change, or type / for commands, $ for skills and @ for files                       │  
+  ╰─ shift+enter newline · up history · shift+tab mode ───────────────────────────── send enter ─╯  
+                                                                                                    
+ ~/code/bloom │ ⎇ main │ look boxed  ↑↓ scroll · G latest · ctrl+s settings · f1 more               
