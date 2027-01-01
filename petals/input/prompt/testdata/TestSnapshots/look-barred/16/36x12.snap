@@ -1,0 +1,12 @@
+                                    
+\x1b[36m┃\x1b[m                                   
+\x1b[36m┃\x1b[m   ▣ serve.go \x1b[2m× \x1b[m  ▨ trace.png \x1b[2m× \x1b[m   
+\x1b[36m┃\x1b[m  \x1b[34;1m/review\x1b[m Rewrite the route        
+\x1b[36m┃\x1b[m  matcher in internal/router so    
+\x1b[36m┃\x1b[m  that wildcards match last,       
+\x1b[36m┃\x1b[m  then add a benchmark for         
+\x1b[36m┃\x1b[m  1,000 routes.                    
+\x1b[36m┃\x1b[m                                   
+\x1b[36m┃\x1b[m  \x1b[36;1mplan\x1b[m                 \x1b[2msonnet-5.5\x1b[m  
+\x1b[36m┃\x1b[m                                   
+             \x1b[31mstop esc\x1b[m  \x1b[32mqueue enter\x1b[m  

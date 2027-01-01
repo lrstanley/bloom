@@ -1,0 +1,12 @@
+                                    
+\x1b[90m╭─\x1b[m \x1b[2mqueued · 1\x1b[m \x1b[90m─────────────────────╮\x1b[m
+\x1b[90m│\x1b[m \x1b[90m1\x1b[m \x1b[2malso run go vet ./...\x1b[m       \x1b[2m ×\x1b[m \x1b[90m│\x1b[m
+\x1b[90m╰──────────────────────────────────╯\x1b[m
+\x1b[36;7m \x1b[1m▸ plan\x1b[22m \x1b[m \x1b[2medit\x1b[m  \x1b[2mauto\x1b[m      \x1b[2msonnet-5.5\x1b[m 
+ ▣ serve.go \x1b[2m× \x1b[m  ▨ trace.png \x1b[2m× \x1b[m      
+\x1b[34;1m/review\x1b[m Rewrite the route matcher   
+in internal/router so that          
+wildcards match last, then add a    
+benchmark for 1,000 routes.         
+\x1b[90m~31 tokens\x1b[m  \x1b[31;1mstop esc\x1b[m  \x1b[32;7m \x1b[1mqueue enter\x1b[22m \x1b[m 
+\x1b[34m────────────────────────────────────\x1b[m

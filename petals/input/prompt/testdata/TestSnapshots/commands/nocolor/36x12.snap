@@ -1,0 +1,12 @@
+                                    
+                                    
+                                    
+╭─\x1b[1;2m commands \x1b[m───────────────────────╮
+│\x1b[1m▎\x1b[22;7m /compact\x1b[2m [focus]\x1b[22m  \x1b[2msummarize an…\x1b[22m \x1b[m│
+│  /clear            \x1b[2mstart a new …\x1b[m │
+│  /model\x1b[2m <name>\x1b[m     \x1b[2mswitch model\x1b[m  │
+│  /review           \x1b[2mreview the p…\x1b[m │
+╰───────── \x1b[2mtab\x1b[3m accept · \x1b[23mesc\x1b[3m close\x1b[m ─╯
+╭─\x1b[7m \x1b[1m▸ plan\x1b[22m \x1b[m──────────── \x1b[2msonnet-5.5\x1b[m ─╮
+│ \x1b[1m/\x1b[m                                │
+╰────────── \x1b[2;3m~1 token\x1b[m ─\x1b[7m \x1b[1msend enter\x1b[22m \x1b[m─╯

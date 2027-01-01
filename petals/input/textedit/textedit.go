@@ -26,6 +26,10 @@
 // breaks into one space. It drops line breaks at either end, so pasting a
 // line that ends in a newline puts in only the line.
 //
+// Characters that can't be seen stay, such as zero-width spaces and those that
+// change the direction of the text, since a file can have them on purpose.
+// [Model.DropHidden] drops them too.
+//
 // [Model.Restrict] then drops the characters it doesn't allow, and
 // [Model.Limit] cuts what doesn't fit. [Model.Accept] rejects an edit that
 // would leave a value it doesn't accept.
@@ -101,6 +105,9 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+	"unicode/utf8"
+
+	"bloomfx.dev/petals/internal/safe"
 
 	"bloomfx.dev/bloom"
 	tea "charm.land/bubbletea/v2"
@@ -148,7 +155,9 @@ type Model struct {
 	foldChars int          // and so does one of more characters than this
 	sel       Range        // the caret is its Head
 	multiline bool
-	limit     int // the most graphemes the text can hold, or 0 for no limit
+	visible   bool // characters that can't be seen are dropped
+	hidden    int  // how many were
+	limit     int  // the most graphemes the text can hold, or 0 for no limit
 	allow     func(r rune) bool
 	accept    func(value string) bool
 	keys      KeyMap
@@ -213,6 +222,20 @@ func (m *Model) MaxLen() int { return m.limit }
 // typed or pasted, so pasting "1-800" puts in "1800". Nil, the default,
 // allows every character.
 func (m *Model) Restrict(fn func(r rune) bool) *Model { m.allow = fn; return m }
+
+// DropHidden sets whether text put in loses the characters that can't be seen, for
+// text that's sent to someone or something that reads them, such as a language model.
+// Pasted text can hide instructions in them from the person who pastes it. Those
+// that change the direction of the text are dropped too, since they can show it in
+// another order than it's in. The joiners that emoji need stay, as do those of scripts
+// such as Persian and Hindi. It's off by default.
+//
+// It doesn't change the text that's already in the model.
+func (m *Model) DropHidden(on bool) *Model { m.visible = on; return m }
+
+// Hidden returns how many characters [Model.DropHidden] has dropped so far. Compare it
+// before and after a paste, for example to tell the user.
+func (m *Model) Hidden() int { return m.hidden }
 
 // Accept rejects any edit that would leave a value fn doesn't accept, as
 // though the key hadn't been pressed. Values set by the program aren't
@@ -308,7 +331,7 @@ func (m *Model) Reset(s string) *Model {
 func (m *Model) set(s string) {
 	// Set each line separately. SetContent treats a newline at the end as the
 	// end of the last line, as in a log, and wouldn't start another line.
-	m.buf.SetLines(strings.Split(m.capped(clean(s, m.multiline), 0), "\n")...)
+	m.buf.SetLines(strings.Split(m.capped(m.clean(s, 0), 0), "\n")...)
 	m.chips = nil
 	end := m.buf.End()
 	m.sel = Range{Anchor: end, Head: end}
@@ -428,7 +451,7 @@ func (m *Model) Insert(s string) bool {
 // fitting returns what of s can go in place of the selection: s cleaned,
 // restricted, and cut to the limit.
 func (m *Model) fitting(s string) string {
-	s = m.restrict(clean(s, m.multiline))
+	s = m.restrict(m.clean(s, m.before(m.sel.From())))
 	if s == "" || m.limit == 0 { // counting walks the whole text, so do it only with a limit
 		return s
 	}
@@ -447,7 +470,7 @@ func (m *Model) Replace(from, to Pos, s string) {
 	}
 	from, to = m.whole(from, to)
 	sel := m.wholeRange(m.sel)
-	c := m.swap(from, to, clean(s, m.multiline), nil)
+	c := m.swap(from, to, m.clean(s, m.before(from)), nil)
 	m.sel = c.MapRange(sel)
 	m.goal = -1
 	m.changed()
@@ -598,6 +621,27 @@ func (m *Model) save(kind edit) {
 	}
 	m.redo = m.redo[:0]
 	m.last = kind
+}
+
+// clean returns s as it can be put in after the character prev, or 0 for none.
+func (m *Model) clean(s string, prev rune) string {
+	s = clean(s, m.multiline)
+	if !m.visible {
+		return s
+	}
+	s, n := safe.Visible(s, prev)
+	m.hidden += n
+	return s
+}
+
+// before returns the character before p in its line, or 0 if there's none.
+func (m *Model) before(p Pos) rune {
+	p = m.buf.Clamp(p)
+	if p.Col == 0 {
+		return 0
+	}
+	r, _ := utf8.DecodeLastRuneInString(m.Line(p.Line)[:p.Col])
+	return r
 }
 
 // clean drops escape sequences and control characters from s. If multiline is

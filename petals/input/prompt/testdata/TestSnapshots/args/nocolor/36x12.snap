@@ -1,0 +1,12 @@
+                                    
+                                    
+                                    
+                                    
+╭─\x1b[1;2m [effort] \x1b[m────────────────╮       
+│\x1b[1m▎\x1b[22;7m low                      \x1b[m│       
+│  medium                   │       
+│  high    \x1b[2mslow\x1b[m             │       
+╰── \x1b[2mtab\x1b[3m accept · \x1b[23mesc\x1b[3m close\x1b[m ─╯       
+╭──────────────────────────────────╮
+│ \x1b[1m/model\x1b[m opus-5.6                  │
+╰─ \x1b[2malt+enter\x1b[3m newline\x1b[m ─\x1b[7m \x1b[1msend enter\x1b[22m \x1b[m─╯

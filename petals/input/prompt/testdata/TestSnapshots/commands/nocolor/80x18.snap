@@ -1,0 +1,18 @@
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+╭─\x1b[1;2m commands \x1b[m────────────────────────────────────╮                               
+│\x1b[1m▎\x1b[22;7m /compact\x1b[2m [focus]\x1b[22m  \x1b[2msummarize and free context\x1b[22m \x1b[m│                               
+│  /clear            \x1b[2mstart a new conversation\x1b[m   │                               
+│  /model\x1b[2m <name>\x1b[m     \x1b[2mswitch model\x1b[m               │                               
+│  /review           \x1b[2mreview the pending diff\x1b[m    │                               
+╰────────────────────── \x1b[2mtab\x1b[3m accept · \x1b[23mesc\x1b[3m close\x1b[m ─╯                               
+╭─\x1b[7m \x1b[1m▸ plan\x1b[22m \x1b[m \x1b[2medit\x1b[m  \x1b[2mauto\x1b[m ──────────────────────────────────────────── \x1b[2msonnet-5.5\x1b[m ─╮
+│ \x1b[1m/\x1b[m                                                                            │
+╰─ \x1b[2malt+enter\x1b[3m newline · \x1b[23mup\x1b[3m history · \x1b[23mshift+tab\x1b[3m mode\x1b[m ──── \x1b[2;3m~1 token\x1b[m ─\x1b[7m \x1b[1msend enter\x1b[22m \x1b[m─╯

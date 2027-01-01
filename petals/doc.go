@@ -68,6 +68,8 @@
 //     in a process of its own or in the program.
 //   - [bloomfx.dev/petals/input/query] is a search field whose filters, such as
 //     status:open, become chips, with suggestions, a history and saved searches.
+//   - [bloomfx.dev/petals/input/prompt] is where messages to an agent are written,
+//     with commands, mentions of files, attachments, modes and a queue.
 //   - [bloomfx.dev/petals/control] is for choices and actions: buttons,
 //     radio buttons, checkboxes, switches, sliders and ratings.
 //   - [bloomfx.dev/petals/control/dropdown] holds fields that open a menu of

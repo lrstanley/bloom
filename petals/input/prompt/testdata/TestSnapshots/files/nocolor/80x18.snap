@@ -1,0 +1,18 @@
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+╭─\x1b[1;2m files \x1b[m───────────────────────╮                                               
+│\x1b[1m▎\x1b[22;7m ○ docs/\x1b[1;4mrout\x1b[22;24ming.md            \x1b[m│                                               
+│  \x1b[1m▸ internal/router/\x1b[m           │                                               
+│  ◆ internal/\x1b[1mrout\x1b[mer/match.go   │                                               
+│  \x1b[3m◇ \x1b[minternal/\x1b[1mrout\x1b[mer/routes.png │                                               
+╰────── \x1b[2mtab\x1b[3m accept · \x1b[23mesc\x1b[3m close\x1b[m ─╯                                               
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ \x1b[1m@rout\x1b[m                                                                        │
+╰─ \x1b[2malt+enter\x1b[3m newline\x1b[m ─────────────────────────────────────────────\x1b[7m \x1b[1msend enter\x1b[22m \x1b[m─╯

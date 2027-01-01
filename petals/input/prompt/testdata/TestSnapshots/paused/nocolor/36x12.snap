@@ -1,0 +1,12 @@
+                                    
+                                    
+                                    
+                                    
+                                    
+╭─ \x1b[2mqueued · 2\x1b[22;1m · paused\x1b[m ────────────╮
+│ \x1b[2;3m1\x1b[m \x1b[2malso run go vet ./...\x1b[m       \x1b[2m ×\x1b[m │
+│ \x1b[2;3m2\x1b[m \x1b[2mthen open a PR as draft\x1b[m     \x1b[2m ×\x1b[m │
+╰──────────────────────────────────╯
+╭─\x1b[7m \x1b[1m▸ plan\x1b[22m \x1b[m──────────── \x1b[2msonnet-5.5\x1b[m ─╮
+│ \x1b[2;3mAsk for a change, or type / for…\x1b[m │
+╰────────────────\x1b[7m \x1b[1msend next enter\x1b[22m \x1b[m─╯

@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 
+	"bloomfx.dev/petals/internal/safe"
+
 	"bloomfx.dev/bloom"
 	"charm.land/lipgloss/v2"
 )
@@ -108,7 +110,10 @@ func (m *Model) folds() bool { return m.multiline && (m.foldLines > 0 || m.foldC
 // To replace a part of the text with a chip, for example "@mar" with the
 // mention it was completed to, select it first with [Model.Select].
 func (m *Model) InsertChip(c Chip) bool {
-	c.Label, c.Text = clean(c.Label, false), clean(c.Text, m.multiline)
+	c.Label, c.Text = clean(c.Label, false), m.clean(c.Text, 0)
+	if m.visible {
+		c.Label, _ = safe.Visible(c.Label, 0)
+	}
 	if m.limit > 0 && m.Count()-graphemes(m.SelectedText())+graphemes(c.Text) > m.limit {
 		return false
 	}

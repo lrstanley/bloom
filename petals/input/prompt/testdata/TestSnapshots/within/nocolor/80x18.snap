@@ -1,0 +1,18 @@
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+╭─\x1b[1;2m commands \x1b[m────────────────────────────────────╮                               
+│\x1b[1m▎\x1b[22;7m /\x1b[1;4mre\x1b[22;24mview           \x1b[2mreview the pending diff\x1b[22m    \x1b[m│                               
+╰────────────────────── \x1b[2mtab\x1b[3m accept · \x1b[23mesc\x1b[3m close\x1b[m ─╯                               
+╭─\x1b[7m \x1b[1m▸ plan\x1b[22m \x1b[m \x1b[2medit\x1b[m  \x1b[2mauto\x1b[m ──────────────────────────────────────────── \x1b[2msonnet-5.5\x1b[m ─╮
+│ fix the matcher, \x1b[1m/compact\x1b[m it, then \x1b[1m/re\x1b[m                                       │
+╰─ \x1b[2malt+enter\x1b[3m newline · \x1b[23mup\x1b[3m history · \x1b[23mshift+tab\x1b[3m mode\x1b[m ── \x1b[2;3m~10 tokens\x1b[m ─\x1b[7m \x1b[1msend enter\x1b[22m \x1b[m─╯

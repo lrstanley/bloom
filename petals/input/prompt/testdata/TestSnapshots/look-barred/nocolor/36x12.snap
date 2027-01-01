@@ -1,0 +1,12 @@
+                                    
+┃                                   
+┃   ▣ serve.go \x1b[2m× \x1b[m  ▨ trace.png \x1b[2m× \x1b[m   
+┃  \x1b[1m/review\x1b[m Rewrite the route        
+┃  matcher in internal/router so    
+┃  that wildcards match last,       
+┃  then add a benchmark for         
+┃  1,000 routes.                    
+┃                                   
+┃  \x1b[1mplan\x1b[m                 \x1b[2msonnet-5.5\x1b[m  
+┃                                   
+             \x1b[1;3mstop esc\x1b[m  queue enter  

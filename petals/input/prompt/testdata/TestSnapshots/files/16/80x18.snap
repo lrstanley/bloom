@@ -1,0 +1,18 @@
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+\x1b[90m╭─\x1b[39;1;2m files \x1b[90;22m───────────────────────╮\x1b[m                                               
+\x1b[90m│\x1b[34m▎\x1b[39;7m ○ docs/\x1b[1;4mrout\x1b[22;24ming.md            \x1b[90;27m│\x1b[m                                               
+\x1b[90m│\x1b[m  \x1b[34;1m▸ \x1b[39minternal/\x1b[34mrout\x1b[39mer/\x1b[m           \x1b[90m│\x1b[m                                               
+\x1b[90m│\x1b[m  \x1b[36m◆ \x1b[minternal/\x1b[34;1mrout\x1b[mer/match.go   \x1b[90m│\x1b[m                                               
+\x1b[90m│\x1b[m  \x1b[35m◇ \x1b[minternal/\x1b[34;1mrout\x1b[mer/routes.png \x1b[90m│\x1b[m                                               
+\x1b[90m╰──────\x1b[m \x1b[2mtab\x1b[90;22m accept · \x1b[39;2mesc\x1b[90;22m close\x1b[m \x1b[90m─╯\x1b[m                                               
+\x1b[34m╭──────────────────────────────────────────────────────────────────────────────╮\x1b[m
+\x1b[34m│\x1b[m \x1b[34;1m@rout\x1b[m                                                                        \x1b[34m│\x1b[m
+\x1b[34m╰─\x1b[m \x1b[2malt+enter\x1b[90;22m newline\x1b[m \x1b[34m─────────────────────────────────────────────\x1b[32;7m \x1b[1msend enter\x1b[22m \x1b[34;27m─╯\x1b[m

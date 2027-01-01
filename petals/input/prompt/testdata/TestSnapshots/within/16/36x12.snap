@@ -1,0 +1,12 @@
+                                    
+                                    
+                                    
+                                    
+                                    
+\x1b[90m╭─\x1b[39;1;2m commands \x1b[90;22m───────────────────────╮\x1b[m
+\x1b[90m│\x1b[34m▎\x1b[39;7m /\x1b[1;4mre\x1b[22;24mview           \x1b[2mreview the p…\x1b[22m \x1b[90;27m│\x1b[m
+\x1b[90m╰─────────\x1b[m \x1b[2mtab\x1b[90;22m accept · \x1b[39;2mesc\x1b[90;22m close\x1b[m \x1b[90m─╯\x1b[m
+\x1b[34m╭─\x1b[36;7m \x1b[1m▸ plan\x1b[22m \x1b[34;27m────────────\x1b[m \x1b[2msonnet-5.5\x1b[m \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[m fix the matcher, \x1b[34;1m/compact\x1b[m it,    \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m then \x1b[34;1m/re\x1b[m                         \x1b[34m│\x1b[m
+\x1b[34m╰────────\x1b[m \x1b[90m~10 tokens\x1b[m \x1b[34m─\x1b[32;7m \x1b[1msend enter\x1b[22m \x1b[34;27m─╯\x1b[m

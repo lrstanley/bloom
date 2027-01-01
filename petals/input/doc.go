@@ -12,7 +12,8 @@
 //
 // A field for tags, with a menu that suggests them, is in
 // [bloomfx.dev/petals/control/dropdown], and one for searches, which takes filters
-// such as status:open, is in [bloomfx.dev/petals/input/query].
+// such as status:open, is in [bloomfx.dev/petals/input/query]. One for messages to an
+// agent or in a chat is in [bloomfx.dev/petals/input/prompt].
 //
 //	port := input.NewText().Label("Port").Restrict(unicode.IsDigit).Limit(5).Counter(true).
 //		Validate(checkPort).FocusFrom(&m.focus)

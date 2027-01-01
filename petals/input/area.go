@@ -136,6 +136,10 @@ func (m *Area) InsertChip(c textedit.Chip, f *bloom.Frame) (tea.Cmd, bool) {
 	return m.after(func() *bloom.Frame { return f })(true), true
 }
 
+// ShowCaret scrolls the text to have the caret in sight. Use it after moving the
+// caret or editing with [Area.Editor], which doesn't scroll. f is the frame on screen.
+func (m *Area) ShowCaret(f *bloom.Frame) { m.scroll(f) }
+
 // Marks sets fn to draw parts of the text in styles of their own, for example the
 // mentions in a message or what's wrong in an expression. fn returns the function
 // that gives the marks of a line, as for [bloom.ViewportNode.Marks]. It makes their

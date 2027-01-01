@@ -1,0 +1,18 @@
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+\x1b[90m╭─\x1b[m \x1b[2mqueued · 1\x1b[m \x1b[90m─────────────────────────────────────────────────────────────────╮\x1b[m
+\x1b[90m│\x1b[m \x1b[90m1\x1b[m \x1b[2malso run go vet ./...\x1b[m                                                      \x1b[90m│\x1b[m
+\x1b[90m╰──────────────────────────────────────────────────────────────────────────────╯\x1b[m
+\x1b[90m╭─\x1b[m \x1b[2m▸ plan\x1b[m  \x1b[2medit\x1b[m  \x1b[2mauto\x1b[m \x1b[90m────────────────────────────────────────────\x1b[m \x1b[2msonnet-5.5\x1b[m \x1b[90m─╮\x1b[m
+\x1b[90m│\x1b[m \x1b[90m ▣ serve.go \x1b[m \x1b[90m ▨ trace.png \x1b[m                                                   \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[90mRewrite the route matcher in internal/router so that wildcards match last,  \x1b[m \x1b[90m│\x1b[m
+\x1b[90m│\x1b[m \x1b[90mthen add a benchmark for 1,000 routes.                                      \x1b[m \x1b[90m│\x1b[m
+\x1b[90m╰──────────────────────────────────────────────────────────────────────────────╯\x1b[m

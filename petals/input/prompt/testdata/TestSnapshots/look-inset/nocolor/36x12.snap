@@ -1,0 +1,12 @@
+                                    
+╭─ \x1b[2mqueued · 1\x1b[m ─────────────────────╮
+│ \x1b[2;3m1\x1b[m \x1b[2malso run go vet ./...\x1b[m        × │
+╰──────────────────────────────────╯
+\x1b[7m  \x1b[1m▸ plan\x1b[22m  edit  auto   sonnet-5.5   \x1b[m
+\x1b[7m \x1b[4m ▣ serve.go × \x1b[24m \x1b[4m ▨ trace.png × \x1b[24m     \x1b[m
+\x1b[7m \x1b[1;3m/review\x1b[22m Rewrite the route        \x1b[23m  \x1b[m
+\x1b[7m \x1b[3mmatcher in internal/router so    \x1b[23m  \x1b[m
+\x1b[7m \x1b[3mthat wildcards match last, then  \x1b[23m  \x1b[m
+\x1b[7m \x1b[3madd a benchmark for 1,000        \x1b[23m  \x1b[m
+\x1b[7m \x1b[3mroutes.                          \x1b[23m  \x1b[m
+\x1b[7m            \x1b[1mstop esc\x1b[22m   \x1b[1mqueue enter\x1b[22m  \x1b[m

@@ -351,3 +351,29 @@ func TestValueRoundTrips(t *testing.T) {
 		}
 	}
 }
+
+func TestDropHidden(t *testing.T) {
+	m := New().Multiline(true).DropHidden(true).FoldPastes(2, 0)
+	paste := func(s string) { m.Update(tea.PasteMsg{Content: s}) }
+	paste("fix\u200b it\U000e0041\U000e0042 \U0001f468\u200d\U0001f469")
+	if got, want := m.Value(), "fix it \U0001f468\u200d\U0001f469"; got != want || m.Hidden() != 3 {
+		t.Fatalf("got %q without %d, want %q without 3", got, m.Hidden(), want)
+	}
+	// In a chip, they'd be hidden twice.
+	m.Reset("")
+	paste("a\u202e\nb\u2066\nc")
+	if got, want := m.Value(), "a\nb\nc"; got != want || m.Hidden() != 5 {
+		t.Fatalf("got %q without %d, want %q without 5", got, m.Hidden(), want)
+	}
+	// A joiner that's typed goes by the letter before it.
+	m.Reset("\u0645\u06cc")
+	m.Insert("\u200c")
+	m.Insert("\u200c")
+	if got, want := m.Value(), "\u0645\u06cc\u200c"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+	// A file can have them on purpose, so they stay unless they're dropped.
+	if got := New().Reset("a\u200bb").Value(); got != "a\u200bb" {
+		t.Fatalf("dropped from %q without being asked to", got)
+	}
+}

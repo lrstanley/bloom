@@ -46,6 +46,7 @@ import (
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/input/editor"
+	"bloomfx.dev/petals/input/prompt"
 	"bloomfx.dev/petals/input/query"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/fig"
@@ -156,6 +157,15 @@ func looks() map[string]look {
 			},
 			func(sc style.Scope) bloom.Child {
 				return query.New(query.Field{Name: "a"}).SetText("a:b c").Count(1, 2).Styles(query.StylesFor(sc, query.Boxed))
+			},
+		},
+		"prompt": {
+			func() bloom.Child {
+				return prompt.New().SetText("a b").Look(prompt.Inset).Badge("c").Attach(prompt.Attachment{Name: "d"})
+			},
+			func(sc style.Scope) bloom.Child {
+				return prompt.New().SetText("a b").Styles(prompt.StylesFor(sc, prompt.Inset)).Badge("c").
+					Attach(prompt.Attachment{Name: "d"})
 			},
 		},
 		"saved searches": {
