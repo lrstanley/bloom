@@ -43,6 +43,8 @@
 //   - [bloomfx.dev/petals/content/diff] shows what changed in files, side by side or
 //     in one column, with the words that differ marked and actions for each hunk. It
 //     compares texts, and reads and writes patches.
+//   - [bloomfx.dev/petals/content/hex] shows bytes as numbers and as characters, with
+//     a search, parts that stand out, and an inspector of the bytes at the cursor.
 //   - [bloomfx.dev/petals/content/timeline] shows what happened, as events on a
 //     rail, grouped by day.
 //   - [bloomfx.dev/petals/overlay] holds what goes over the rest of

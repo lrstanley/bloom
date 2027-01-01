@@ -37,10 +37,10 @@ type Bar struct {
 	// that was gone to, from 1, or 0, of the Total there are, and at Max there can be more.
 	Err            error
 	At, Total, Max int
-	// Case, Word and Regexp are the options of the query. Changed runs when one is
-	// switched.
-	Case, Word, Regexp *bool
-	Changed            func() tea.Cmd
+	// Case, Word, Regexp and Bytes are the options of the query. One that's nil has no
+	// button. Changed runs when one is switched.
+	Case, Word, Regexp, Bytes *bool
+	Changed                   func() tea.Cmd
 	// Move goes to the next match or the one before.
 	Move  func(next bool) tea.Cmd
 	Close func()
@@ -78,24 +78,30 @@ func Field(in *input.Text, fn func()) bloom.Child {
 // Row returns the bar.
 func (b *Bar) Row() bloom.Child {
 	look := &b.Look
-	toggle := func(id, s, tip string, set *bool) bloom.Child {
+	row := []bloom.Child{
+		bloom.Fixed(1, Label(look.Sign, look.Label)),
+		Field(b.Field, b.OnField),
+		bloom.Auto(b.count()),
+	}
+	toggle := func(id, s, tip string, set *bool) {
+		if set == nil {
+			return
+		}
 		st := look.Option
 		if *set {
 			st = look.OptionOn
 		}
-		return Button(b.ID, id, s, tip, st, func() tea.Cmd { *set = !*set; return b.Changed() })
+		row = append(row, Button(b.ID, id, s, tip, st, func() tea.Cmd { *set = !*set; return b.Changed() }))
 	}
-	return bloom.Row(
-		bloom.Fixed(1, Label(look.Sign, look.Label)),
-		Field(b.Field, b.OnField),
-		bloom.Auto(b.count()),
-		toggle("case", "Aa", "Match case", b.Case),
-		toggle("word", "W", "Whole words", b.Word),
-		toggle("regexp", ".*", "Regular expression", b.Regexp),
+	toggle("case", "Aa", "Match case", b.Case)
+	toggle("word", "W", "Whole words", b.Word)
+	toggle("regexp", ".*", "Regular expression", b.Regexp)
+	toggle("bytes", "0x", "Bytes, in hexadecimal", b.Bytes)
+	return bloom.Row(append(row,
 		Button(b.ID, "prev-match", "↑", "Previous match", look.Option, func() tea.Cmd { return b.Move(false) }),
 		Button(b.ID, "next-match", "↓", "Next match", look.Option, func() tea.Cmd { return b.Move(true) }),
 		Button(b.ID, "close-find", "×", "Close", look.Option, func() tea.Cmd { b.Close(); return nil }),
-	).Gap(1)
+	)...).Gap(1)
 }
 
 // count returns how many matches there are, or why there are none.

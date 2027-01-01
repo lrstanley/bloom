@@ -1,0 +1,9 @@
+\x1b[1ma.out\x1b[m                               \x1b[2;3m0x12\x1b[m
+          \x1b[2m00\x1b[m \x1b[2m01\x1b[m \x1b[1m02\x1b[m \x1b[2m03\x1b[m   \x1b[2m01\x1b[22;1m2\x1b[22;2m3\x1b[m┃           
+\x1b[2m00000000\x1b[m  \x1b[3;4m7f\x1b[23m 45 4c 46\x1b[m │ \x1b[3;4m·\x1b[23mELF\x1b[m            
+\x1b[2m00000004\x1b[m  \x1b[3;4m02\x1b[23m \x1b[3m01\x1b[23m \x1b[3m01\x1b[23m \x1b[2m00\x1b[m │ \x1b[3;4m···\x1b[23;2m·\x1b[m            
+\x1b[2m00000008\x1b[m  \x1b[2;4m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[m │ \x1b[2;4m····\x1b[m            
+\x1b[2m0000000c\x1b[m  \x1b[2;4m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[m │ \x1b[2;4m····\x1b[m            
+\x1b[1m00000010\x1b[m  \x1b[3m03\x1b[m \x1b[2m00\x1b[m \x1b[1;4;7m3e\x1b[m \x1b[2m00\x1b[m │ \x1b[3m·\x1b[23;2m·\x1b[22;1;4m>\x1b[22;24;2m·\x1b[m            
+\x1b[2m00000014\x1b[m  \x1b[3m01\x1b[m \x1b[2m00\x1b[m \x1b[2m00\x1b[m \x1b[2m00\x1b[m │ \x1b[3m·\x1b[23;2m···\x1b[m            
+\x1b[2m00000018\x1b[m  \x1b[4m40 \x1b[3m10\x1b[23m \x1b[2m00\x1b[22m \x1b[2m00\x1b[m │ \x1b[4m@\x1b[3m·\x1b[23;2m··\x1b[m            

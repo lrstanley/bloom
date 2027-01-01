@@ -1,0 +1,9 @@
+\x1b[34m╭─\x1b[39;1m a.out \x1b[34;22m───────────────────────\x1b[90m 0x12 \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[m          \x1b[90m00\x1b[m \x1b[90m01\x1b[m 02 \x1b[90m03\x1b[m   \x1b[90m01\x1b[m2\x1b[90m3\x1b[m          \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[90m00000000\x1b[m  \x1b[36;4m7f 45 4c 46\x1b[m \x1b[90m│\x1b[m \x1b[36;4m·ELF\x1b[m          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[90m00000004\x1b[m  \x1b[2;4m02 01 01 \x1b[90m00\x1b[m \x1b[90m│\x1b[m \x1b[90;2;4m····\x1b[m          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[90m00000008\x1b[m  \x1b[90;2;4m00\x1b[39m \x1b[90m00\x1b[39m \x1b[90m00\x1b[39m \x1b[90m00\x1b[m \x1b[90m│\x1b[m \x1b[90;2;4m····\x1b[m          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[90m0000000c\x1b[m  \x1b[90;2;4m00\x1b[39m \x1b[90m00\x1b[39m \x1b[90m00\x1b[39m \x1b[90m00\x1b[m \x1b[90m│\x1b[m \x1b[90;2;4m····\x1b[m          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m00000010  03 \x1b[90m00\x1b[m \x1b[34;1;4;7m3e\x1b[m \x1b[90m00\x1b[m \x1b[90m│\x1b[m \x1b[90m··\x1b[34;1;4m>\x1b[90;22;24m·\x1b[m          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[90m00000014\x1b[m  01 \x1b[90m00\x1b[m \x1b[90m00\x1b[m \x1b[90m00\x1b[m \x1b[90m│\x1b[m \x1b[90m····\x1b[m          \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────╯\x1b[m

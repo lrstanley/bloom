@@ -1,0 +1,18 @@
+\x1b[1ma.out\x1b[m                                                                       \x1b[2;3m0x12\x1b[m
+          \x1b[2m00\x1b[m \x1b[2m01\x1b[m \x1b[1m02\x1b[m \x1b[2m03\x1b[m \x1b[2m04\x1b[m \x1b[2m05\x1b[m \x1b[2m06\x1b[m \x1b[2m07\x1b[m   \x1b[2m01\x1b[22;1m2\x1b[22;2m34567\x1b[m┃ │ \x1b[1mInspector\x1b[m          \x1b[2mlittle endian\x1b[m
+\x1b[2m00000000\x1b[m  \x1b[3;4m7f\x1b[23m 45 4c 46\x1b[m \x1b[3;4m02\x1b[23m \x1b[3m01\x1b[23m \x1b[3m01\x1b[23m \x1b[2m00\x1b[m │ \x1b[3;4m·\x1b[23mELF\x1b[3m···\x1b[23;2m·\x1b[m┃ │ \x1b[2moffset\x1b[m  0x12                    
+\x1b[2m00000008\x1b[m  \x1b[2;4m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[m │ \x1b[2;4m········\x1b[m┃ │ \x1b[2mu8\x1b[m      62                      
+\x1b[1m00000010\x1b[m  \x1b[3m03\x1b[m \x1b[2m00\x1b[m \x1b[1;4;7m3e\x1b[m \x1b[2m00\x1b[m \x1b[3m01\x1b[m \x1b[2m00\x1b[m \x1b[2m00\x1b[m \x1b[2m00\x1b[m │ \x1b[3m·\x1b[23;2m·\x1b[22;1;4m>\x1b[22;24;2m·\x1b[22;3m·\x1b[23;2m···\x1b[m┃ │ \x1b[2mi8\x1b[m      62                      
+\x1b[2m00000018\x1b[m  \x1b[4m40 \x1b[3m10\x1b[23m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[22m \x1b[2m00\x1b[m │ \x1b[4m@\x1b[3m·\x1b[23;2m······\x1b[m┃ │ \x1b[2mu16\x1b[m     62                      
+\x1b[2m00000020\x1b[m  68 65 6c 6c 6f 2c 20 62 │ hello, b┃ │ \x1b[2mi16\x1b[m     62                      
+\x1b[2m00000028\x1b[m  6c 6f 6f 6d 21 \x1b[2m00\x1b[m 09 0d │ loom!\x1b[2m·\x1b[m··┃ │ \x1b[2mu32\x1b[m     65598                   
+\x1b[2m00000030\x1b[m  0a 20 63 61 66 \x1b[1mc3\x1b[m \x1b[1ma9\x1b[m 20 │ · caf\x1b[1m··\x1b[m ┃ │ \x1b[2mi32\x1b[m     65598                   
+\x1b[2m00000038\x1b[m  \x1b[1mff\x1b[m \x1b[1mfe\x1b[m 20 48 65 6c 6c 6f │ \x1b[1m··\x1b[m Hello┃ │ \x1b[2mu64\x1b[m     1170935903116394558     
+\x1b[2m00000040\x1b[m  20 61 67 61 69 6e \x1b[2m00\x1b[m \x1b[2m00\x1b[m │  again\x1b[2m··\x1b[m  │ \x1b[2mi64\x1b[m     1170935903116394558     
+\x1b[2m00000048\x1b[m  \x1b[3m07\x1b[m \x1b[3m0e\x1b[m \x1b[3m15\x1b[m \x1b[3m1c\x1b[m 23 2a 31 38 │ \x1b[3m····\x1b[m#*18  │ \x1b[2mf32\x1b[m     9.1922e-41              
+\x1b[2m00000050\x1b[m  3f 46 4d 54 5b 62 69 70 │ ?FMT[bip  │ \x1b[2mf64\x1b[m     2.061167606301105e-230  
+\x1b[2m00000058\x1b[m  77 7e \x1b[1m85\x1b[m \x1b[1m8c\x1b[m \x1b[1m93\x1b[m \x1b[1m9a\x1b[m \x1b[1ma1\x1b[m \x1b[1ma8\x1b[m │ w~\x1b[1m······\x1b[m  │ \x1b[2mchar\x1b[m    '>'                     
+\x1b[2m00000060\x1b[m  \x1b[1maf\x1b[m \x1b[1mb6\x1b[m \x1b[1mbd\x1b[m \x1b[1mc4\x1b[m \x1b[1mcb\x1b[m \x1b[1md2\x1b[m \x1b[1md9\x1b[m \x1b[1me0\x1b[m │ \x1b[1m········\x1b[m  │ \x1b[2mbits\x1b[m    0011 1110               
+\x1b[2m00000068\x1b[m  \x1b[1me7\x1b[m \x1b[1mee\x1b[m \x1b[1mf5\x1b[m \x1b[1mfc\x1b[m \x1b[3m03\x1b[m 0a \x1b[3m11\x1b[m \x1b[3m18\x1b[m │ \x1b[1m····\x1b[22;3m·\x1b[m·\x1b[3m··\x1b[m  │                                 
+\x1b[2m00000070\x1b[m  \x1b[3m1f\x1b[m 26 2d 34 3b 42 49 50 │ \x1b[3m·\x1b[m&-4;BIP  │                                 
+\x1b[2m00000078\x1b[m  57 5e 65 6c 73 7a \x1b[1m81\x1b[m \x1b[1m88\x1b[m │ W^elsz\x1b[1m··\x1b[m  │                                 

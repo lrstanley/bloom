@@ -30,6 +30,7 @@ import (
 	"bloomfx.dev/petals/content/code"
 	"bloomfx.dev/petals/content/data"
 	"bloomfx.dev/petals/content/diff"
+	"bloomfx.dev/petals/content/hex"
 	"bloomfx.dev/petals/content/timeline"
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/control/colors"
@@ -646,6 +647,12 @@ func looks() map[string]look {
 			func() bloom.Child { return diff.New(diff.Compare("a", "a", "one\n", "two\n")).Look(diff.Bars) },
 			func(sc style.Scope) bloom.Child {
 				return diff.New(diff.Compare("a", "a", "one\n", "two\n")).Styles(diff.StylesFor(sc, diff.Bars))
+			},
+		},
+		"hex": {
+			func() bloom.Child { return hex.New([]byte("one\x00\ttwo\xff")).Look(hex.Colored) },
+			func(sc style.Scope) bloom.Child {
+				return hex.New([]byte("one\x00\ttwo\xff")).Styles(hex.StylesFor(sc, hex.Colored))
 			},
 		},
 		"editor": {
