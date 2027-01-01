@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/internal/shell"
+	"bloomfx.dev/petals/internal/tones"
 	"charm.land/lipgloss/v2"
 )
 
@@ -126,7 +127,7 @@ func StylesFor(sc style.Scope, look Look) Styles {
 	t := sc.Theme()
 	card, hover, sel := sc, sc.Row(style.Hover), sc.Row(style.Selected|style.Focus)
 	if look == Filled {
-		card = above(sc)
+		card = tones.Above(sc)
 		hover, sel = card.Row(style.Hover), card.Fill()
 	}
 
@@ -210,18 +211,6 @@ func StylesFor(sc style.Scope, look Look) Styles {
 		s.Gap, s.LineGap = 2, 1
 	}
 	return s
-}
-
-// above returns the scope for drawing on a fill that shows on sc.
-func above(sc style.Scope) style.Scope {
-	switch sc.Layer() {
-	case style.Surface:
-		return sc.On(style.Raised)
-	case style.Raised:
-		return sc.On(style.Overlay)
-	case style.Background, style.Overlay, style.Inset, style.SelectedRow:
-	}
-	return sc.On(style.Surface)
 }
 
 // shaded reports whether fill is a color, rather than reverse video or an

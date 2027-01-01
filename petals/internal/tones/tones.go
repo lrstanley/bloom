@@ -2,7 +2,7 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-// Package tones holds what petals draw the same way for each tone.
+// Package tones holds what petals draw the same way for each tone, and on each layer.
 package tones
 
 import "bloomfx.dev/bloom/style"
@@ -26,4 +26,16 @@ func Glyph(t style.Tone) string {
 	case style.Neutral:
 	}
 	return "•"
+}
+
+// Above returns the scope for drawing on a fill that shows on sc.
+func Above(sc style.Scope) style.Scope {
+	switch sc.Layer() {
+	case style.Surface:
+		return sc.On(style.Raised)
+	case style.Raised:
+		return sc.On(style.Overlay)
+	case style.Background, style.Overlay, style.Inset, style.SelectedRow:
+	}
+	return sc.On(style.Surface)
 }
