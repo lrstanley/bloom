@@ -151,6 +151,19 @@ func TestAnswers(t *testing.T) {
 	}
 }
 
+// A request that's given up before the server is ready doesn't touch what the server can
+// do, which isn't known yet. The race detector finds it if one does.
+func TestGivenUpBeforeReady(t *testing.T) {
+	t.Parallel()
+	s, _ := start(t, all, map[string]string{})
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, _ = s.Open("/src/a.go", "go").Assist().Hover(ctx, docOf(bloom.NewBuffer("a"), bloom.Pos{}))
+	if err := s.wait(soon(t)); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestSignatures(t *testing.T) {
 	t.Parallel()
 	for raw, want := range map[string]editor.Signatures{

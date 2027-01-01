@@ -265,10 +265,12 @@ func (a *abilities) difference(old, next lines) (where span, text string) {
 
 // at has the server know the text, and returns the caret as the parameters of a request.
 func (f *File) at(ctx context.Context, d editor.Doc) (map[string]any, error) {
-	err := f.sync(ctx, d)
+	if err := f.sync(ctx, d); err != nil {
+		return nil, err // what the server can do may not be known yet
+	}
 	return map[string]any{
 		"textDocument": map[string]string{"uri": f.uri}, "position": f.server.can.to(d.Text, d.At),
-	}, err
+	}, nil
 }
 
 // asked returns why a server is asked: for a key, or for a character that was typed.
