@@ -20,6 +20,8 @@
 //     or as a tree, previews files, and picks them.
 //   - [bloomfx.dev/petals/collection/finder] finds one of many things, such as a
 //     file, by a few letters of its name, and shows a preview of it.
+//   - [bloomfx.dev/petals/walk] lists the files for those two, and for any program. It can
+//     leave out what .gitignore ignores, and what a program generated.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
 //     as the details of something. Values can be copied, and secrets revealed.
 //   - [bloomfx.dev/petals/content/code] shows source code or any other file,
