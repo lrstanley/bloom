@@ -176,10 +176,13 @@ func (r *Root) input(msg tea.Msg) tea.Cmd {
 		s.routed = nil
 		return r.route(r.r.frame, msg)
 	case tea.BlurMsg:
+		// The button may come up in another window, which the terminal
+		// doesn't always report.
+		cmd, _ := r.CancelDrag()
 		// The pointer may be anywhere now, so nothing is hovered until it
 		// moves again.
 		s.atOK = false
-		return tea.Batch(r.hover(nil, r.r.frame, nil, nil)...)
+		return tea.Batch(r.hover([]tea.Cmd{cmd}, r.r.frame, nil, nil)...)
 	}
 	f := r.r.frame
 	if f == nil || f == s.checked {
@@ -226,7 +229,7 @@ func (r *Root) route(f *Frame, msg tea.MouseMsg) tea.Cmd {
 		if m.Button == tea.MouseLeft {
 			// A drag that is still going missed its release, for example
 			// because it was outside the window.
-			cmds = r.endDrag(cmds, f, msg, p, chain)
+			cmds = r.endDrag(cmds, f, nil, p, chain, dragCanceled)
 		}
 		if r.r.focus != nil {
 			r.r.focus.click(f, chain)
@@ -244,7 +247,7 @@ func (r *Root) route(f *Frame, msg tea.MouseMsg) tea.Cmd {
 	case tea.MouseReleaseMsg:
 		defer r.r.focus.clicking()()
 		if m.Button == tea.MouseLeft || m.Button == tea.MouseNone {
-			cmds = r.endDrag(cmds, f, msg, p, chain)
+			cmds = r.endDrag(cmds, f, msg, p, chain, dragDone)
 			if r.sel.dragging {
 				r.moveSelect(f, p)
 				if r.sel.moved {
@@ -266,10 +269,10 @@ func (r *Root) route(f *Frame, msg tea.MouseMsg) tea.Cmd {
 			// No button is down, so a press that is still pending missed
 			// its release.
 			s.press = press{}
-			cmds = r.endDrag(cmds, f, msg, p, chain)
+			cmds = r.endDrag(cmds, f, nil, p, chain, dragCanceled)
 			cmds = append(cmds, r.endSelect())
 		} else {
-			cmds = r.dragEvent(cmds, f, msg, p, chain, false)
+			cmds = r.dragEvent(cmds, f, msg, p, chain, dragGoes)
 			cmds = append(cmds, r.moveSelect(f, p))
 		}
 	}
@@ -303,7 +306,7 @@ func (r *Root) pressLeft(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Poi
 		cmds = r.settleHeld(cmds, nodeKey{}, p)
 		t := f.target(i)
 		s.drag, s.dragStart = &t, p
-		return r.dragEvent(cmds, f, msg, p, chain, false)
+		return r.dragEvent(cmds, f, msg, p, chain, dragGoes)
 	}
 	var k nodeKey
 	if i >= 0 {
@@ -508,10 +511,19 @@ func (f *Frame) down(cmds []tea.Cmd, msg tea.MouseMsg, p image.Point, chain []in
 	return cmds
 }
 
+// dragEnd is whether a drag ends with an event, and how.
+type dragEnd uint8
+
+const (
+	dragGoes     dragEnd = iota // the drag goes on
+	dragDone                    // the button came up
+	dragCanceled                // it ends some other way
+)
+
 // dragEvent runs the drag handlers of the node being dragged, if any, for an
-// event at p. chain holds the entries under the pointer. done is whether the
+// event at p. chain holds the entries under the pointer. end is whether the
 // drag ends with this event.
-func (r *Root) dragEvent(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Point, chain []int, done bool) []tea.Cmd {
+func (r *Root) dragEvent(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Point, chain []int, end dragEnd) []tea.Cmd {
 	s := &r.mouse
 	if s.drag == nil {
 		return cmds
@@ -524,22 +536,47 @@ func (r *Root) dragEvent(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Poi
 		s.press.ok, s.press.doubleOK = false, false
 	}
 	e := s.drag.event(msg, p, f.from(chain, s.drag.key) != nil)
-	e.Start, e.Done = s.dragStart, done
+	e.Start, e.Done, e.Canceled = s.dragStart, end != dragGoes, end == dragCanceled
 	cmds, took := runTook(cmds, s.drag.handlers, kindsOf(on.KindDrag), e)
-	if done && took && s.press.button == tea.MouseLeft {
+	if e.Done && took && s.press.button == tea.MouseLeft {
 		s.press.drag = s.drag.key
 	}
 	return cmds
 }
 
-// endDrag ends the drag that is going on, if any.
-func (r *Root) endDrag(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Point, chain []int) []tea.Cmd {
-	cmds = r.dragEvent(cmds, f, msg, p, chain, true)
+// endDrag ends the drag that is going on, if any. msg is nil for one that is
+// canceled, so that a press isn't taken for the start of a drag.
+func (r *Root) endDrag(cmds []tea.Cmd, f *Frame, msg tea.MouseMsg, p image.Point, chain []int, end dragEnd) []tea.Cmd {
+	cmds = r.dragEvent(cmds, f, msg, p, chain, end)
 	r.mouse.drag = nil
 	return cmds
 }
 
-// checkDrag updates the node being dragged from frame f. It ends the drag
+// CancelDrag cancels the drag in progress, as esc does: its [on.Drag] handler
+// runs once more, with Canceled set. It returns the handler's command, and
+// reports whether there was a drag. The button is still down, but moving or
+// releasing it does nothing more to the node, and the release isn't a click.
+//
+// [Root.Key] cancels a drag with the keys of [DragKeyMap]. Call CancelDrag for
+// a program that doesn't give its keys to the Root, or to end a drag for a
+// reason of the program's own. Selecting text isn't a drag in this sense.
+func (r *Root) CancelDrag() (tea.Cmd, bool) {
+	s, f := &r.mouse, r.r.frame
+	if s.drag == nil || f == nil {
+		return nil, false
+	}
+	// A dialog that was just drawn over the node has ended the drag already.
+	cmds := r.checkDrag(nil, f)
+	if s.drag == nil || !has(s.drag.handlers, kindsOf(on.KindDrag)) {
+		return tea.Batch(cmds...), false
+	}
+	if s.press.button == tea.MouseLeft {
+		s.press.ok, s.press.doubleOK = false, false
+	}
+	return tea.Batch(r.endDrag(cmds, f, nil, s.at, nil, dragCanceled)...), true
+}
+
+// checkDrag updates the node being dragged from frame f. It cancels the drag
 // when the node is gone, is animating out, or is covered by a modal layer.
 func (r *Root) checkDrag(cmds []tea.Cmd, f *Frame) []tea.Cmd {
 	s := &r.mouse
@@ -553,7 +590,7 @@ func (r *Root) checkDrag(cmds []tea.Cmd, f *Frame) []tea.Cmd {
 		*s.drag = f.target(i)
 	}
 	if i < 0 || f.entries[i].leaving || covered(f.entries, i, false) {
-		return r.endDrag(cmds, f, nil, s.at, nil)
+		return r.endDrag(cmds, f, nil, s.at, nil, dragCanceled)
 	}
 	return cmds
 }

@@ -75,6 +75,7 @@ type model struct {
 	grab     image.Point
 	size     image.Point
 	at       image.Point
+	before   []bloom.ID // the order when it was picked up
 
 	wave anim.Value // the panes' entrance, played again for each tint
 

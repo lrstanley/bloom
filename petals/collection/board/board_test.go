@@ -443,6 +443,26 @@ func TestDragUndone(t *testing.T) {
 	r.has(plain)
 }
 
+// However a drag is cut off, the card goes back to its column.
+func TestDragCanceled(t *testing.T) {
+	t.Parallel()
+	for name, cut := range map[string]func(r *rig, at image.Point){
+		"blur":         func(r *rig, _ image.Point) { r.send(tea.BlurMsg{}) },
+		"lost release": func(r *rig, at image.Point) { r.send(tea.MouseMotionMsg{X: at.X, Y: at.Y}) },
+		"other press":  func(r *rig, _ image.Point) { r.send(down(r.on("cache"))) },
+	} {
+		r := rigged(t, sample(), 110, 30)
+		from, to := r.on("login"), r.on("tls")
+		r.send(down(from), move(to))
+		cut(r, to)
+		r.has(plain)
+		r.send(up(to))
+		if r.m.Dragging() || slices.ContainsFunc(r.msgs, func(m tea.Msg) bool { _, ok := m.(DropMsg); return ok }) {
+			t.Errorf("%s: sent %+v", name, r.msgs)
+		}
+	}
+}
+
 // Off the board, a card goes back.
 func TestDragOutside(t *testing.T) {
 	t.Parallel()

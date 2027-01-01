@@ -325,6 +325,30 @@ func TestDragBack(t *testing.T) {
 	r.wantSize(s, 20)
 }
 
+// Esc during a drag gives the sheet its size back, and doesn't close it.
+func TestDragCanceled(t *testing.T) {
+	t.Parallel()
+
+	s := New("Details").SetID("s").Start(20).Limits(16, 0)
+	r := newRig(t, s)
+	r.run(s.Open())
+	for _, to := range []int{30, 58} { // larger, and off the screen
+		r.sent = nil
+		r.send(down(40, 8), move(to, 8), press(tea.KeyEscape, 0), up(to, 8))
+		r.wantSize(s, 20)
+		if !s.IsOpen() || s.Size() != 0 {
+			t.Errorf("dragged to %d: open: %t, with size %d", to, s.IsOpen(), s.Size())
+		}
+		if len(r.sent) != 2 || r.sent[1] != "size 0 true" {
+			t.Errorf("dragged to %d: sent %q", to, r.sent)
+		}
+	}
+	r.send(press(tea.KeyEscape, 0))
+	if s.IsOpen() {
+		t.Error("esc after the drag didn't close it")
+	}
+}
+
 func TestResizeKeys(t *testing.T) {
 	t.Parallel()
 

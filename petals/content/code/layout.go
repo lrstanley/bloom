@@ -235,7 +235,7 @@ func (v *View) onGutter(e on.Event, signs int) tea.Cmd {
 	}
 	line, ok := v.lineAt(e)
 	switch {
-	case !ok || e.Msg == nil:
+	case !ok || e.Canceled:
 	case first && e.X >= signs:
 		v.ToggleFold(line)
 	case first:

@@ -28,8 +28,6 @@ type KeyMap struct {
 	// Collapse collapses or expands the column under the cursor. Fold folds or
 	// unfolds the lane, and is bound only on a board with lanes.
 	Collapse, Fold key.Binding
-	// Cancel puts a card that's being dragged back. It's bound only during a drag.
-	Cancel key.Binding
 }
 
 // DefaultKeyMap returns the default keys:
@@ -39,7 +37,6 @@ type KeyMap struct {
 //   - shift with an arrow, and H, J, K and L, move the card under the cursor
 //   - enter activates the card
 //   - c collapses the column, and f folds the lane
-//   - esc cancels a drag
 func DefaultKeyMap() KeyMap {
 	return KeyMap{
 		Up:        key.New("board.up", "up", "up", "k").WithHelp("↑/k").WithGroup("move").WithOrder(-2),
@@ -57,7 +54,6 @@ func DefaultKeyMap() KeyMap {
 		MoveDown:  key.New("board.move-down", "move card down", "shift+down", "J").WithSecondary(),
 		Collapse:  key.New("board.collapse", "collapse column", "c"),
 		Fold:      key.New("board.fold", "fold lane", "f"),
-		Cancel:    key.New("board.cancel", "cancel", "esc"),
 	}
 }
 
@@ -90,7 +86,7 @@ func (m *Model) handlers() []key.Handler {
 			do(km.MoveRight, m.movable, by(m.carryBeside, 1)),
 			do(km.MoveUp, m.movable, by(m.carryBelow, -1)),
 			do(km.MoveDown, m.movable, by(m.carryBelow, 1)),
-			key.Do(km.Cancel, m.cancel).When(m.Dragging),
+			key.Show(bloom.DefaultDragKeyMap().Cancel).When(m.Dragging), // the root handles it
 		)
 	}
 	hs = append(hs, do(km.Collapse, some, func() tea.Cmd { return m.toggleColumn(m.columns[m.cur.col].key()) }))

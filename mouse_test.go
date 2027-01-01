@@ -15,6 +15,7 @@ import (
 
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/fx"
+	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -506,10 +507,16 @@ func TestDrag(t *testing.T) {
 func TestDragEnds(t *testing.T) {
 	t.Parallel()
 
-	var done int
+	var done, canceled int
 	handle := on.Drag(func(e on.Event) tea.Cmd {
 		if e.Done {
 			done++
+		}
+		if e.Canceled {
+			canceled++
+			if e.Msg != nil {
+				t.Errorf("a canceled drag has a %T", e.Msg)
+			}
 		}
 		return nil
 	})
@@ -533,14 +540,159 @@ func TestDragEnds(t *testing.T) {
 		{"a dialog opens over it", func() { r.Render(20, 3, tree(true, true)); r.Update(dragTo(2, 0)) }},
 		{"the release is lost", func() { r.Update(move(2, 0)) }},
 		{"another press comes", func() { r.Update(down(10, 2)) }},
+		{"the terminal loses focus", func() { r.Update(tea.BlurMsg{}) }},
+		{"esc is pressed", func() { r.Update(keyPress("esc")) }},
+		{"the program cancels it", func() { r.CancelDrag() }},
+		{"the button comes up", func() {}},
 	} {
-		done = 0
+		done, canceled = 0, 0
 		r.Render(20, 3, tree(true, false))
 		r.Update(down(0, 0))
 		tt.end()
 		r.Update(release(0, 0))
 		if done != 1 {
 			t.Fatalf("%s: drag ended %d times", tt.name, done)
+		}
+		if want := tt.name != "the button comes up"; (canceled == 1) != want {
+			t.Fatalf("%s: canceled %d times, want it canceled: %v", tt.name, canceled, want)
+		}
+	}
+}
+
+// TestCancelDrag checks that esc cancels a drag and reaches no key handler, and
+// that nothing is dragged or clicked after it.
+func TestCancelDrag(t *testing.T) {
+	t.Parallel()
+
+	var l log
+	h := newKeyHarness(t)
+	bar := Text("bar").On(
+		on.Drag(func(e on.Event) tea.Cmd {
+			switch {
+			case e.Canceled:
+				l.add("canceled")()
+			case e.Done:
+				l.add("done")()
+			default:
+				l.add("drag")()
+			}
+			return nil
+		}),
+		on.Click(l.add("click")), on.DoubleClick(l.add("double")),
+	)
+	h.layout = func() Child {
+		return Column(bar, Text("text").Selectable()).ID("dialog").Keys(
+			key.Do(key.New("test.close", "close", "esc", "x").WithPriority(), l.add("close")),
+			key.Do(key.New("test.seq", "sequence", "g g"), l.add("sequence")),
+		)
+	}
+	h.draw()
+
+	// Before the pointer moves, and after.
+	for _, moves := range [][]tea.Msg{nil, {dragTo(2, 0)}} {
+		h.r.Update(down(0, 0))
+		want := []string{"drag"}
+		for _, m := range moves {
+			h.r.Update(m)
+			want = append(want, "drag")
+		}
+		if !h.key("esc") {
+			t.Fatal("the drag left esc to others")
+		}
+		expect(t, &l, append(want, "canceled")...)
+		h.r.Update(dragTo(1, 0))
+		h.r.Update(release(0, 0))
+		expect(t, &l)
+	}
+
+	// Other keys still work during a drag, and esc does after it.
+	h.r.Update(down(0, 0))
+	h.key("x")
+	expect(t, &l, "drag", "close")
+	h.r.Update(release(0, 0))
+	h.key("esc")
+	expect(t, &l, "done", "click", "close")
+
+	// It leaves a sequence waiting, which the next esc ends.
+	h.r.Update(down(0, 0))
+	h.key("g", "esc")
+	expect(t, &l, "drag", "canceled")
+	if h.r.Pending() != "g" {
+		t.Fatalf("pending %q, want g", h.r.Pending())
+	}
+	h.key("esc")
+	h.r.Update(release(0, 0))
+	expect(t, &l)
+
+	// Selecting text isn't a drag.
+	h.r.Update(down(0, 1))
+	h.r.Update(dragTo(2, 1))
+	h.key("esc")
+	expect(t, &l, "close")
+	h.r.Update(release(2, 1))
+	if _, ok := h.r.CancelDrag(); ok {
+		t.Fatal("canceled a drag when there was none")
+	}
+}
+
+// TestCancelDragCovered checks that esc goes to a dialog that was drawn over the
+// node since the last mouse event, because that has ended the drag.
+func TestCancelDragCovered(t *testing.T) {
+	t.Parallel()
+
+	var l log
+	h := newKeyHarness(t)
+	open := false
+	h.layout = func() Child {
+		bar := Text("bar").On(on.Drag(func(e on.Event) tea.Cmd {
+			if e.Canceled {
+				l.add("canceled")()
+			}
+			return nil
+		}))
+		if !open {
+			return Overlay(bar)
+		}
+		return Overlay(bar, Layer(Text("dialog").Keys(key.Do(key.New("test.close", "close", "esc"), l.add("close")))).Modal())
+	}
+	h.draw()
+	h.r.Update(down(0, 0))
+	open = true
+	h.key("esc")
+	expect(t, &l, "canceled", "close")
+}
+
+func TestDragKeys(t *testing.T) {
+	t.Parallel()
+
+	var canceled int
+	keymap, err := key.NewMap(map[string][]string{"drag.cancel": {"ctrl+g"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, tt := range map[string]struct {
+		opt  Option
+		key  string
+		want int
+	}{
+		"rebound":     {WithKeymap(keymap), "ctrl+g", 1},
+		"rebound esc": {WithKeymap(keymap), "esc", 0},
+		"off":         {WithDragKeys(DragKeyMap{}), "esc", 0},
+	} {
+		canceled = 0
+		h := newKeyHarness(t, tt.opt)
+		h.layout = func() Child {
+			return Text("bar").On(on.Drag(func(e on.Event) tea.Cmd {
+				if e.Canceled {
+					canceled++
+				}
+				return nil
+			}))
+		}
+		h.draw()
+		h.r.Update(down(0, 0))
+		if used := h.key(tt.key); canceled != tt.want || used != (tt.want > 0) {
+			t.Errorf("%s: canceled %d times, want %d; used: %v", name, canceled, tt.want, used)
 		}
 	}
 }

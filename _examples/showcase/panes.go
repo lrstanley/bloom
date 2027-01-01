@@ -122,9 +122,13 @@ func (m *model) pane(id bloom.ID) bloom.Child {
 // drag handles a drag of pane id's title. It lifts the pane out of the row,
 // to float under the pointer, and moves the pane's slot in the row to where
 // the pointer is. The other panes fly out of the way. When the pane is
-// dropped, it glides into its slot.
+// dropped, it glides into its slot. If the drag is canceled, that's the slot it
+// came from.
 func (m *model) drag(id bloom.ID, e on.Event) tea.Cmd {
 	if e.Done {
+		if e.Canceled && !m.dragging.IsZero() {
+			m.order = m.before
+		}
 		m.dragging = ""
 		return nil
 	}
@@ -135,6 +139,7 @@ func (m *model) drag(id bloom.ID, e on.Event) tea.Cmd {
 			return nil
 		}
 		m.dragging, m.grab, m.size, m.zooming = id, e.Start.Sub(r.Min), r.Size(), false
+		m.before = m.order
 	}
 	m.at = e.Screen
 

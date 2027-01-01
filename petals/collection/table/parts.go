@@ -203,8 +203,24 @@ func (h Header[T]) Handlers() []on.Handler {
 func (h Header[T]) EdgeHandlers() []on.Handler {
 	m, c := h.m, h.Column
 	return m.edges[c].Mouse(handle.Edge{
-		Size:  func() int { return m.widthOf(c) },
-		Drag:  func(size int, _ bool) tea.Cmd { m.SetWidth(c, max(size, 1)); return nil },
+		Size: func() int { return m.widthOf(c) },
+		Drag: func(size int, done bool) tea.Cmd {
+			if !m.pull.on {
+				m.pull.was = m.widths[c]
+			}
+			m.pull.on = !done
+			m.SetWidth(c, max(size, 1))
+			return nil
+		},
+		Cancel: func() tea.Cmd {
+			// A column that got so wide that its edge is out of sight ends the drag too.
+			// It stays that wide.
+			if s := m.laid.find(c); m.pull.on && s != nil && s.x+s.w <= m.laid.width {
+				m.SetWidth(c, m.pull.was)
+			}
+			m.pull = pull{}
+			return nil
+		},
 		Reset: func() tea.Cmd { m.SetWidth(c, 0); return nil },
 	})
 }

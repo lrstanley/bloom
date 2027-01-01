@@ -102,7 +102,7 @@ func (b *Button) Layout(ctx bloom.Context) bloom.Child {
 // drag handles the mouse button going down on the button, moving, and coming
 // up. The button is drawn pressed while the mouse button is down over it,
 // and pressed when it comes up over it. A hold button is held instead, while
-// the mouse button is down over it.
+// the mouse button is down over it. A drag that's canceled presses nothing.
 func (b *Button) drag(e on.Event) tea.Cmd {
 	holds := b.holdFor > 0 && b.runs()
 	if !b.active() || holds && (e.Done || !e.Inside) {
@@ -127,7 +127,7 @@ func (b *Button) drag(e on.Event) tea.Cmd {
 		return nil
 	}
 	b.down = false
-	if !e.Inside {
+	if !e.Inside || e.Canceled {
 		return nil
 	}
 	return b.Press()

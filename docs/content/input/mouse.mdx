@@ -258,11 +258,43 @@ divider := bloom.Fixed(1, bloom.Text("│")).On(on.Drag(func(e on.Event) tea.Cmd
 `e.Screen` is where the pointer is on screen, `e.Start` is where the drag started, and `e.X` and `e.Y` are relative
 to the node, outside it when the pointer is.
 
-A drag also ends, with `Done` set, when the node leaves the frame or a modal layer opens over it, and when the
-release gets lost, such as outside the window. bloom follows the dragged node from frame to frame by its ID, or
+bloom follows the dragged node from frame to frame by its ID, or
 without one, by where it is in the nearest node with an ID around it, or in the whole tree when there's none. Give a
 node that moves around in the tree while it's dragged an ID, or put it in one that has one: the title bar of a
 window whose layer has an ID stays the same node as the window is brought to the front.
+
+### Cancel a drag
+
+`esc` cancels the drag in progress. The handler runs once more with both `Done` and `Canceled` set, and puts back what
+the drag changed:
+
+```go
+divider := bloom.Fixed(1, bloom.Text("│")).On(on.Drag(func(e on.Event) tea.Cmd {
+	if e.Canceled {
+		m.split = m.before
+		return nil
+	}
+	if _, pressed := e.Msg.(tea.MouseClickMsg); pressed {
+		m.before = m.split
+	}
+	m.split = e.Screen.X
+	return nil
+}))
+```
+
+Nothing else gets that `esc`, so a dialog around the divider stays open. A drag is also canceled when:
+
+- the node leaves the frame, or a modal layer opens over it
+- the terminal loses focus, which needs `v.ReportFocus = true`
+- the release gets lost, such as outside the window, which bloom notices with the next mouse event
+
+`Done` without `Canceled` therefore means that the button came up at `e.Screen`. A handler that only checks `Done`
+treats a canceled drag as a finished one, which is fine for one that scrolls and has nothing to put back.
+
+The binding's ID is `drag.cancel`, to change it with `bloom.WithKeymap`, which help follows too, or with
+`bloom.WithDragKeys`. A program that
+doesn't pass its keys to the root calls `m.ui.CancelDrag()`. Selecting text isn't a drag in this sense, and `esc`
+goes to your bindings during it.
 
 ### Drag something that can be clicked
 

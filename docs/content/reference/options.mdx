@@ -217,6 +217,7 @@ A scrollbar has a `HoverStyle` of its own, which takes a `ScrollbarStyle`.
 | `ui.Frame()` | the geometry of the last frame drawn |
 | `ui.Click(id)`, `ui.ClickAt(x, y)` | run the handlers for a click, for tests |
 | `ui.Selection()`, `ui.SelectAll(id)`, `ui.ClearSelection()` | read, select all of a node, or clear the [text selected with the mouse](/input/selection) |
+| `ui.CancelDrag()` | [cancel](/input/mouse#cancel-a-drag) the drag in progress, as <kbd>esc</kbd> does; reports whether there was one |
 | `ui.CopySelection()` | copy the selection with OSC 52 and `WithClipboard`; `nil` when nothing is selected |
 | `ui.SetTooltips(t)`, `ui.EnableTooltips(on)` | replace the [tooltip](/input/tooltips) configuration, or turn tooltips on and off |
 | `ui.Tooltip()` | the text of the tooltip of the pointer or the focus showing, for drawing it yourself |
@@ -232,6 +233,7 @@ A scrollbar has a `HoverStyle` of its own, which takes a `ScrollbarStyle`.
 | [`WithWidthMethod(m)`](https://pkg.go.dev/bloomfx.dev/bloom#WithWidthMethod) | `ansi.GraphemeWidth` | how character widths are measured; must match the terminal |
 | [`WithClock(now)`](https://pkg.go.dev/bloomfx.dev/bloom#WithClock) | `time.Now` | the clock for layout animation and double clicks, for tests |
 | [`WithFocus(&m.focus)`](https://pkg.go.dev/bloomfx.dev/bloom#WithFocus) | none | the focus that <kbd>tab</kbd> and clicks move, and that decides which key handlers run |
+| [`WithDragKeys(keys)`](https://pkg.go.dev/bloomfx.dev/bloom#WithDragKeys) | <kbd>esc</kbd> | the key that [cancels a drag](/input/mouse#cancel-a-drag) |
 | [`WithSelectionStyle(style)`](https://pkg.go.dev/bloomfx.dev/bloom#WithSelectionStyle) | a tinted background | how text selected with the mouse is drawn |
 | [`WithWordChars(chars)`](https://pkg.go.dev/bloomfx.dev/bloom#WithWordChars) | `@-./_~?&=%+#` | the characters a double click takes into a word, besides letters and digits |
 | [`WithClipboard(write)`](https://pkg.go.dev/bloomfx.dev/bloom#WithClipboard) | none | a system clipboard `CopySelection` writes to, besides OSC 52 |
@@ -300,7 +302,7 @@ From [`bloomfx.dev/bloom/on`](https://pkg.go.dev/bloomfx.dev/bloom/on), for `On(
 | `on.Scroll(fn)` | the wheel, as `dx, dy` |
 | `on.ScrollAt(fn)` | the wheel, with an `on.Event` holding where, and `dx, dy` |
 | `on.Hover(fn)` | the pointer moving onto or off the node |
-| `on.Drag(fn)` | a left-button drag that starts on the node, until the button comes up |
+| `on.Drag(fn)` | a left-button drag that starts on the node, until the button comes up or the drag is [canceled](/input/mouse#cancel-a-drag) |
 | `on.ClickOutside(fn)` | a button going down anywhere else; a modal layer's backdrop |
 | `on.Down(fn)` | a button going down on the node or anything in it, before any click |
 | `on.Mouse(fn)` | every mouse event over the node |

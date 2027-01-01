@@ -192,6 +192,43 @@ func TestSplitDrag(t *testing.T) {
 	}
 }
 
+func TestSplitDragCanceled(t *testing.T) {
+	t.Parallel()
+
+	h := newSplitHarness(t, newSplit().Min(10, 5).Collapsible(true, false))
+	h.send(press(20, 1), motion(26, 1), esc)
+	h.want(20, 20)
+	h.wantSent("0.65 none false", "0.5 none true")
+	h.send(motion(30, 1), release(30, 1))
+	h.want(20, 20)
+	h.wantSent()
+
+	// Nothing was chosen, so Start still sets it.
+	h.s.Start(0.25)
+	h.draw()
+	h.want(10, 30)
+	h.s.Start(0.5)
+	h.draw()
+
+	// A pane that was collapsed comes back, and one that came back is collapsed again.
+	h.send(press(20, 1), motion(2, 1))
+	h.want(0, 40)
+	h.send(esc)
+	h.want(20, 20)
+	h.s.SetCollapsed(SplitFirst)
+	h.draw()
+	h.send(press(0, 1), motion(25, 1), esc)
+	h.want(0, 40)
+	h.sent = nil
+
+	// Without a move there's nothing to put back.
+	h.send(press(0, 1), esc, release(0, 1))
+	h.wantSent()
+	if h.s.Collapsed() != SplitFirst {
+		t.Fatal("a canceled press brought the pane back")
+	}
+}
+
 func TestSplitDoubleClick(t *testing.T) {
 	t.Parallel()
 

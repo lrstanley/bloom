@@ -366,8 +366,13 @@ func (g geometry) at(cell image.Point) point {
 	}
 }
 
-// onDrag moves the image with the pointer. It runs for each press too.
+// onDrag moves the image with the pointer. It runs for each press too. The image
+// stays where it is if the drag is canceled.
 func (v *Viewer) onDrag(e on.Event) tea.Cmd {
+	if e.Canceled {
+		v.grab = nil
+		return nil
+	}
 	v.pressed = image.Pt(e.X, e.Y)
 	if v.focus == nil {
 		v.focused = true

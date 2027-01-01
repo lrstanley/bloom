@@ -119,6 +119,7 @@ type Model[T any] struct {
 	edit    *editing
 	foot    footCache[T]
 	edges   []handle.Handle // each column's right edge
+	pull    pull
 	shimmer anim.Ticker
 
 	onMove, onActivate func(Event[T]) tea.Cmd
@@ -189,6 +190,13 @@ func (m *Model[T]) SetID(id bloom.ID) *Model[T] {
 // [bloom.Frame.List].
 func (m *Model[T]) ListID() bloom.ID { return m.rows.ListID() }
 
+// pull is a drag of a column's edge. was is the width set for the column before
+// it, or 0 for none.
+type pull struct {
+	on  bool
+	was int
+}
+
 // Columns replaces the table's columns. It clears the widths set by dragging
 // or [Model.SetWidth]. If the table was sorted by a column index that no
 // longer exists, it stops sorting.
@@ -202,6 +210,7 @@ func (m *Model[T]) Columns(cols ...Column[T]) *Model[T] {
 	}
 	m.col = min(m.col, max(len(cols)-1, 0))
 	clear(m.widths)
+	m.pull = pull{}
 	return m.Refresh()
 }
 

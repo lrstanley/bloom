@@ -165,6 +165,7 @@ type config struct {
 	focusKeys    *FocusKeyMap
 	wheel        int
 	seqKeys      *SequenceKeyMap
+	dragKeys     *DragKeyMap
 }
 
 // WithWidthMethod sets how the width of graphemes is measured. It must match
@@ -242,13 +243,16 @@ func New(opts ...Option) *Root {
 		clickDelay: !c.noClickDelay,
 		clipboard:  c.clipboard,
 		after:      tea.Tick,
-		keys:       keyState{lookup: c.keymap, timeout: c.keyTimeout, focus: DefaultFocusKeyMap(), seqKeys: DefaultSequenceKeyMap(), hintDelay: -1},
+		keys:       keyState{lookup: c.keymap, timeout: c.keyTimeout, focus: DefaultFocusKeyMap(), seqKeys: DefaultSequenceKeyMap(), drag: DefaultDragKeyMap(), hintDelay: -1},
 	}
 	if c.focusKeys != nil {
 		r.keys.focus = *c.focusKeys
 	}
 	if c.seqKeys != nil {
 		r.keys.seqKeys = *c.seqKeys
+	}
+	if c.dragKeys != nil {
+		r.keys.drag = *c.dragKeys
 	}
 	r.r.motion = motion.New(c.now)
 	r.r.presence = newLayerPresences(c.now, c.method)
@@ -358,6 +362,8 @@ func (r *Root) SetColors(fg, bg color.Color) {
 //     other way. It returns the handlers' commands.
 //   - It runs [on.Hover] handlers when nodes move under the pointer or the
 //     window loses focus.
+//   - It cancels a drag when its node leaves the frame or is covered, or the
+//     window loses focus (see [on.Drag]).
 //   - It ends the wait for the next key of a sequence (see [Root.Key]).
 //   - It runs the bindings that [Root.RunNext] asked for.
 func (r *Root) Update(msg tea.Msg) tea.Cmd {

@@ -100,7 +100,8 @@
 //	board.move-down   shift+↓ J    move it down, and on into the lane below
 //	board.collapse    c            collapse or expand the column
 //	board.fold        f            fold or unfold the lane, on a board with lanes
-//	board.cancel      esc          put back the card that's dragged
+//
+// During a drag, esc puts the card back where it was (see [bloom.DragKeyMap]).
 //
 // The bindings are on the board's node, and [bloom.Root.Update] routes keys to them while
 // the board has focus. Give it the model's focus with [Model.FocusFrom]. A program that

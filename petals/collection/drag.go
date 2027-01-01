@@ -55,8 +55,17 @@ type moveState struct {
 // along. While the pointer is over the rows, their hover handlers move the
 // cursor. Past the top or the bottom, dragged moves it a line at a time,
 // which scrolls the rows. A heading kept at the top counts as past the top.
+//
+// A drag that's canceled moves no items. The cursor and the rows marked stay as
+// they are.
 func (m *Model) dragged(ctx bloom.Context, e on.Event, cols columns, st *Styles) tea.Cmd {
 	switch {
+	case e.Canceled:
+		if m.held.move != nil {
+			m.loose = false
+		}
+		m.held = dragState{}
+		return nil
 	case e.Done:
 		var cmd tea.Cmd
 		if m.held.move != nil {

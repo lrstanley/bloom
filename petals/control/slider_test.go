@@ -237,14 +237,32 @@ func TestSliderDrag(t *testing.T) {
 	h.draw()
 	h.send(up(5, 0))
 	h.want()
-	// A move with no button down means that the release was missed.
+	// A move with no button down means that the release was missed, which cancels it.
 	h.send(down(5, 0), moved(6, 0), tea.MouseMotionMsg{X: 9})
-	h.want("60…", "60")
+	h.want("60…", "54")
 
 	h.s.Disabled(true)
 	h.draw()
 	h.send(down(1, 0), up(1, 0))
 	h.want()
+}
+
+func TestSliderDragCanceled(t *testing.T) {
+	t.Parallel()
+
+	esc := tea.KeyPressMsg{Code: tea.KeyEscape}
+	h := newSliderHarness(t, NewSlider().SetValue(53), 11, 1)
+	// The press moves the thumb, and esc puts it back.
+	h.send(down(3, 0), moved(8, 0), esc, moved(9, 0), up(9, 0))
+	h.want("30…", "80…", "53")
+	h.send(down(5, 0), esc, up(5, 0))
+	h.want()
+	h.send(down(3, 0), tea.BlurMsg{}, up(3, 0))
+	h.want("30…", "53")
+
+	h = newSliderHarness(t, NewRange().SetRange(20, 70), 11, 1)
+	h.send(down(2, 0), moved(5, 0), esc)
+	h.want("50-70…", "20-70")
 }
 
 func TestSliderDragDown(t *testing.T) {

@@ -248,6 +248,10 @@ func (m *model) worldNode() bloom.Child {
 	at := func(e on.Event) image.Point { return image.Pt(e.X, 2*e.Y) }
 	return bloom.Drawable(view).ID(worldID).On(
 		on.Drag(func(e on.Event) tea.Cmd {
+			if e.Canceled { // wherever the pointer is now, nothing was poured up to there
+				m.pouring.held = false
+				return nil
+			}
 			p := at(e)
 			m.pour(m.pouring.to(p), p, tools[m.tool].m)
 			m.pouring.held = !e.Done

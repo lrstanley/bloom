@@ -36,7 +36,8 @@ type ResizeMsg struct {
 	Size int
 	// Done is false while the edge is being dragged. When the drag ends, one more message
 	// has Done set, as every other change has. Wait for it before doing something slow,
-	// such as writing a file.
+	// such as writing a file. A drag that's canceled, such as with esc, ends with the
+	// size from before it.
 	Done bool
 }
 
@@ -251,6 +252,7 @@ func (s *Sheet) edge() handle.Edge {
 		Before: s.side == bloom.Right || s.side == bloom.Bottom,
 		Size:   func() int { n, _, _ := s.shown(); return n },
 		Drag:   s.drag,
+		Cancel: s.cancelDrag,
 		Reset:  s.Reset,
 		Step:   s.step,
 	}
@@ -308,6 +310,24 @@ func (s *Sheet) drag(n int, done bool) tea.Cmd {
 		cmds = append(cmds, s.dismiss(overlay.DraggedShut))
 	}
 	if s.open && end.size < least {
+		cmds = append(cmds, s.glideFrom(end.size))
+	}
+	return tea.Batch(cmds...)
+}
+
+// cancelDrag gives the sheet the size it had before the drag.
+func (s *Sheet) cancelDrag() tea.Cmd {
+	end := s.pull
+	s.pull = pull{}
+	if !end.on {
+		return nil
+	}
+	s.at = end.was
+	var cmds []tea.Cmd
+	if end.sent {
+		cmds = append(cmds, s.resized(true))
+	}
+	if _, total, ok := s.shown(); ok && s.open && end.size != s.target(total) {
 		cmds = append(cmds, s.glideFrom(end.size))
 	}
 	return tea.Batch(cmds...)

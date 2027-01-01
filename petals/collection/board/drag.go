@@ -41,11 +41,13 @@ func (m *Model) Dragging() bool { return m.held.phase == dragLifted }
 func (m *Model) dragged(e on.Event) tea.Cmd {
 	m.sync()
 	h := &m.held
+	if e.Canceled {
+		m.cancel()
+		m.held = drag{}
+		return nil
+	}
 	if _, down := e.Msg.(tea.MouseClickMsg); down {
-		m.cancel() // a press also ends a drag whose button was never seen to come up
-		if m.held = (drag{}); !e.Done {
-			m.grab(e.Screen)
-		}
+		m.grab(e.Screen)
 		return nil
 	}
 	if e.Done {
@@ -107,13 +109,12 @@ func (m *Model) release(e on.Event, h drag) tea.Cmd {
 }
 
 // cancel puts the card that's dragged back where it was, and ends the drag.
-func (m *Model) cancel() tea.Cmd {
+func (m *Model) cancel() {
 	if m.Dragging() {
 		m.lift(m.held.from)
 		m.held = drag{phase: dragOver}
 		m.loose, m.aside = false, false
 	}
-	return nil
 }
 
 // follow puts the card that's dragged where the pointer is, or back where it was while

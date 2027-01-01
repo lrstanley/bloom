@@ -52,6 +52,9 @@ type Edge struct {
 	// limited, and can be negative. done is set once the button comes up, unless the
 	// pointer never moved along the edge's axis.
 	Drag func(size int, done bool) tea.Cmd
+	// Cancel puts back what Drag changed. It runs when a drag that moved is canceled, in
+	// place of the Drag with done set.
+	Cancel func() tea.Cmd
 	// Reset goes back to the size it started with.
 	Reset func() tea.Cmd
 
@@ -71,23 +74,28 @@ func (h *Handle) Mouse(e Edge) []on.Handler {
 }
 
 func (h *Handle) drag(e Edge, ev on.Event) tea.Cmd {
+	if ev.Canceled {
+		moved := h.held && h.moved
+		h.held = false
+		if !moved {
+			return nil
+		}
+		return e.Cancel()
+	}
 	if !h.held {
 		size := e.Size()
 		h.held, h.moved, h.from, h.size = true, false, size, size
 	}
-	// The drag can end where the pointer didn't take it, for example when a dialog opens.
-	if _, up := ev.Msg.(tea.MouseReleaseMsg); up || !ev.Done {
-		by := ev.Screen.Sub(ev.Start)
-		size := h.from + e.sign()*by.X
-		if e.Down {
-			size = h.from + e.sign()*by.Y
-		}
-		if size == h.size && !ev.Done {
-			return nil
-		}
-		h.moved = h.moved || size != h.size
-		h.size = size
+	by := ev.Screen.Sub(ev.Start)
+	size := h.from + e.sign()*by.X
+	if e.Down {
+		size = h.from + e.sign()*by.Y
 	}
+	if size == h.size && !ev.Done {
+		return nil
+	}
+	h.moved = h.moved || size != h.size
+	h.size = size
 	h.held = !ev.Done
 	if !h.moved {
 		return nil // a click

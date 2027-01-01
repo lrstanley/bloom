@@ -44,7 +44,8 @@ import (
 type Event struct {
 	// Msg is the Bubble Tea event, in screen coordinates. It is nil when no
 	// mouse event caused the handler to run. That happens, for example, when
-	// a dialog covers a hovered node, or when a key runs a [Press] handler.
+	// a dialog covers a hovered node, when a drag is canceled, or when a key
+	// runs a [Press] handler.
 	Msg tea.MouseMsg
 	// Screen is where the pointer is on screen.
 	Screen image.Point
@@ -60,9 +61,13 @@ type Event struct {
 	// Start is where a drag started, on screen.
 	Start image.Point
 	// Done is set on the last event of a drag. The drag ends when the button
-	// comes up, or when the node leaves the frame or is covered by a modal
-	// layer.
+	// comes up, or when it is canceled.
 	Done bool
+	// Canceled is set together with Done when a drag ends any other way than
+	// by the button coming up, as described at [Drag]. What was dragged then
+	// goes back to where it was. Msg is nil, and the pointer's position says
+	// nothing about where to drop it.
+	Canceled bool
 }
 
 // Kind is a kind of event that a [Handler] takes.
@@ -259,6 +264,21 @@ func Hover(fn func(over bool) tea.Cmd) Handler {
 // the pointer moves while the button is held, wherever the pointer is. When
 // the button comes up, fn runs once more with Done set.
 //
+// A drag can also be canceled. fn then runs once more with both Done and
+// Canceled set, and should undo what the drag did. A drag is canceled when:
+//
+//   - esc is pressed, which no key handler then sees (see [bloom.DragKeyMap])
+//   - the node leaves the frame, or a modal layer covers it
+//   - the terminal loses focus, which it reports only with
+//     [tea.View.ReportFocus] set
+//   - the button came up without the terminal saying so, for example outside
+//     the window, which is noticed with the next mouse event
+//
+// A handler that only checks Done takes a canceled drag for a finished one.
+// For a drag that has nothing to put back, such as one that scrolls, that is
+// fine. Nothing is clicked after a drag is canceled with esc or because the
+// terminal lost focus.
+//
 // A drag takes the press it starts with. When the button comes up without the
 // pointer having moved, that is a click on the node and the nodes inside it,
 // but not on the nodes around it, so a slider can be in a row that can be
@@ -270,6 +290,8 @@ func Hover(fn func(over bool) tea.Cmd) Handler {
 // ID around it, or in the tree when there is none. A node that moves within
 // the tree while it is dragged therefore needs an ID, or a node around it
 // that has an ID and moves with it.
+//
+// [bloom.DragKeyMap]: https://pkg.go.dev/bloomfx.dev/bloom#DragKeyMap
 func Drag(fn func(e Event) tea.Cmd) Handler { return Handler{kind: KindDrag, fn: fn} }
 
 // ClickOutside runs fn when a mouse button goes down anywhere but on the

@@ -29,7 +29,8 @@ type ResizeMsg struct {
 	Rail bool
 	// Done is false while the edge is being dragged. When the drag ends, one more message
 	// has Done set, as every other change has. Wait for it before doing something slow,
-	// such as writing a file.
+	// such as writing a file. A drag that's canceled, such as with esc, ends with the
+	// width from before it.
 	Done bool
 }
 
@@ -243,8 +244,8 @@ func (s *Sidebar[T]) sendSize(done bool) tea.Cmd {
 // edge returns what the edge resizes.
 func (s *Sidebar[T]) edge() handle.Edge {
 	return handle.Edge{
-		Size:  func() int { total, _ := s.total(); return s.drawn(total) },
-		Drag:  s.drag,
+		Size: func() int { total, _ := s.total(); return s.drawn(total) },
+		Drag: s.drag, Cancel: s.cancelDrag,
 		Reset: s.Reset,
 		Step:  s.step,
 	}
@@ -308,4 +309,19 @@ func (s *Sidebar[T]) drag(n int, done bool) tea.Cmd {
 		return nil
 	}
 	return s.sendSize(true)
+}
+
+// cancelDrag moves the edge back to where it was before the drag.
+func (s *Sidebar[T]) cancelDrag() tea.Cmd {
+	d := s.size.dragged
+	s.size.dragged = hold{}
+	switch {
+	case !d.on:
+		return nil
+	case s.size.at != d.was:
+		return s.glideTo(d.was)
+	case d.sent: // the pointer had taken it back there already
+		return s.sendSize(true)
+	}
+	return nil
 }

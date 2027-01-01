@@ -93,6 +93,25 @@ func (hs *numberHarness) wantChanges(want ...float64) {
 	hs.changes = nil
 }
 
+func TestNumberDragCanceled(t *testing.T) {
+	hs := newNumberHarness(t, NewNumber().Min(0).Max(25).SetValue(3), 40)
+	hs.send(tea.MouseClickMsg{X: 4, Button: tea.MouseLeft}, tea.MouseMotionMsg{X: 9, Button: tea.MouseLeft})
+	hs.wantChanges(8)
+	hs.send(esc, tea.MouseReleaseMsg{X: 9, Button: tea.MouseLeft})
+	hs.wantChanges(3)
+	hs.want(" −  3   +") // it's no click either, which would edit
+
+	hs = newNumberHarness(t, NewNumber().Min(0).Max(20).Track(21).SetValue(3), 60)
+	r, ok := hs.r.Frame().Rect(hs.in.id.Sub("track"))
+	if !ok {
+		t.Fatalf("no track:\n%s", hs.out)
+	}
+	hs.send(tea.MouseClickMsg{X: r.Min.X + 10, Y: r.Min.Y, Button: tea.MouseLeft})
+	hs.wantChanges(10)
+	hs.send(tea.BlurMsg{})
+	hs.wantChanges(3)
+}
+
 func TestNumberSteps(t *testing.T) {
 	hs := newNumberHarness(t, NewNumber().Min(0).Max(25).SetValue(3), 40)
 	hs.want(" −  3   +")

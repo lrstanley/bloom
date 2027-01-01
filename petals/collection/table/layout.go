@@ -151,12 +151,13 @@ func (m *Model[T]) title(st *Styles, i int) bloom.Child {
 	}
 	// The first column that scrolls has the mark for more columns before it,
 	// and the last column shown has the mark for more after it. A click on
-	// either mark scrolls that way.
+	// either mark scrolls that way. An edge that's dragged stays, because the
+	// drag would end without it.
 	var lead, tail bloom.Child
 	if p.left && !s.pinned && (i == 0 || p.cols[i-1].pinned) {
 		lead = m.more(st, st.MoreLeft, -1)
 	}
-	if p.right && i == len(p.cols)-1 && p.width-(s.x+s.w) < ansi.StringWidth(st.MoreRight) {
+	if p.right && i == len(p.cols)-1 && !m.edges[s.c].Held() && p.width-(s.x+s.w) < ansi.StringWidth(st.MoreRight) {
 		tail = m.more(st, st.MoreRight, 1)
 	} else {
 		// A wider column can scroll the others, and the drag stays on this one by its ID.

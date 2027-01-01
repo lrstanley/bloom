@@ -312,8 +312,12 @@ func (m *Plot) onWheel(e on.Event, dx, dy int) tea.Cmd {
 	return m.act(changed)
 }
 
-// onDrag moves the data with the pointer.
+// onDrag moves the data with the pointer. It stays there if the drag is canceled.
 func (m *Plot) onDrag(e on.Event) tea.Cmd {
+	if e.Canceled {
+		m.drag = nil
+		return nil
+	}
 	d := &m.drawn
 	if m.drag == nil {
 		m.drag = &drag{

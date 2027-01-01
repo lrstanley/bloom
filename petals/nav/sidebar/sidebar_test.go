@@ -707,3 +707,26 @@ func TestNames(t *testing.T) {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }
+
+func TestDragCanceled(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, New(sections()...))
+	r, _ := h.r.Frame().Rect(h.s.id.Sub("edge"))
+	at := r.Min.X
+	for _, to := range []int{at + 6, 2} { // wider, and folded
+		h.sent = nil
+		h.send(
+			tea.MouseClickMsg{X: at, Y: 1, Button: tea.MouseLeft},
+			tea.MouseMotionMsg{X: to, Y: 1, Button: tea.MouseLeft},
+		)
+		if len(h.sent) != 1 {
+			t.Fatalf("sent %q as the drag went to %d", h.sent, to)
+		}
+		h.send(tea.KeyPressMsg{Code: tea.KeyEscape}, tea.MouseReleaseMsg{X: to, Y: 1, Button: tea.MouseLeft})
+		h.wantEdge(at)
+		if want := fmt.Sprintf("%d false true", h.s.Width()); len(h.sent) != 2 || h.sent[1] != want {
+			t.Fatalf("sent %q, want %q last", h.sent, want)
+		}
+	}
+}

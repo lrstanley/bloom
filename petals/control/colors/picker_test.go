@@ -43,6 +43,37 @@ func TestSquareMouse(t *testing.T) {
 	}
 }
 
+func TestDragCanceled(t *testing.T) {
+	t.Parallel()
+
+	p := NewPicker().SetValue(pink)
+	r := newRig(t, p)
+	r.send(down(2, 2), move(9, 5)).keys("esc")
+	if n := len(r.sent); n != 3 || r.sent[1].Done || !r.sent[2].Done || r.sent[2].Color != pink || p.Value() != pink {
+		t.Errorf("sent %v, and it's %v", r.sent, p.Value())
+	}
+	r.sent = nil
+	r.send(up(9, 5)).want(pink)
+
+	// The hue of a gray goes back too, though the color never changed.
+	p.SetValue(RGB{128, 128, 128})
+	r.draw()
+	was := p.at
+	strip, ok := r.ui.Frame().Rect(p.id.Sub("hue"))
+	if !ok {
+		t.Fatal("no hue strip")
+	}
+	y := strip.Min.Y - rigY
+	r.send(down(0, y), move(9, y))
+	if p.at == was {
+		t.Fatal("the drag left the hue")
+	}
+	r.keys("esc")
+	if p.at != was {
+		t.Errorf("the hue is %v, want %v", p.at, was)
+	}
+}
+
 func TestSquareKeys(t *testing.T) {
 	t.Parallel()
 

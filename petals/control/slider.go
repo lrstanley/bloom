@@ -38,7 +38,8 @@ type SliderMsg struct {
 	// Done is false while a thumb is being dragged. When the drag ends, one
 	// more message has the same values and Done set. Every other change has
 	// it set. For work that is too slow to do for each value along the way,
-	// wait for Done.
+	// wait for Done. A drag that's canceled, such as with esc, ends with the
+	// values from before it.
 	Done bool
 }
 
@@ -563,7 +564,19 @@ func (m *Slider) nearest(x, n int) int {
 // onDrag moves a thumb with the pointer. A press on the track moves the
 // nearest thumb there. A press on a thumb doesn't move it, because the
 // thumb's value is seldom the one its cell stands for.
+//
+// A drag that's canceled puts the thumb back.
 func (m *Slider) onDrag(e on.Event) tea.Cmd {
+	if e.Canceled {
+		g := m.grab
+		m.grab = grab{}
+		if !g.moved {
+			return nil
+		}
+		m.at[g.thumb] = g.was[g.thumb]
+		m.glide[g.thumb].Set(m.at[g.thumb])
+		return m.send(true)
+	}
 	x, n := e.X, e.W
 	if m.vertical {
 		x, n = e.H-1-e.Y, e.H
@@ -581,12 +594,9 @@ func (m *Slider) onDrag(e on.Event) tea.Cmd {
 			g.thumb = thumbTo
 		}
 	}
-	// The drag can end where the pointer didn't take it, for example when
-	// a dialog opens, or when the button came up outside the window.
-	_, up := e.Msg.(tea.MouseReleaseMsg)
 	changed := false
 	// While the pointer stays in a cell, leave the value to the program.
-	if g.thumb >= 0 && x != g.x && (up || !e.Done) {
+	if g.thumb >= 0 && x != g.x {
 		v := m.lo + float64(x)/float64(max(n-1, 1))*(m.hi-m.lo)
 		if x == g.at && m.cell(g.was[g.thumb], n) == x {
 			v = g.was[g.thumb]

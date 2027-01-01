@@ -276,7 +276,7 @@ func (v *View) inRow(y, i int) int {
 
 // onDrag moves the cursor to what's pressed, and selects up to where the pointer goes.
 func (v *View) onDrag(e on.Event) tea.Cmd {
-	if e.Msg == nil || v.drawn.cols == 0 || len(v.data) == 0 {
+	if e.Canceled || v.drawn.cols == 0 || len(v.data) == 0 {
 		return nil
 	}
 	if v.focus == nil {

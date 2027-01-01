@@ -305,6 +305,9 @@ func (r *renderer) scrollbarDrag(n ScrollbarNode, length, start, end int) on.Han
 	fn, horizontal, size := n.onScroll, n.horizontal, end-start
 	total, visible, offset := n.total, n.visible, n.offset
 	return on.Drag(func(e on.Event) tea.Cmd {
+		if e.Canceled {
+			return nil // the scroll stays where it got to
+		}
 		at := e.Y
 		if horizontal {
 			at = e.X
@@ -320,8 +323,6 @@ func (r *renderer) scrollbarDrag(n ScrollbarNode, length, start, end int) on.Han
 				next = sb.offsetAt(at-size/2, size, length)
 			}
 			r.drag = scrollbarDrag{at: at, offset: next}
-		case nil:
-			return nil // the scrollbar left the frame
 		default:
 			next = sb.moved(r.drag.offset, at-r.drag.at, size, length)
 		}

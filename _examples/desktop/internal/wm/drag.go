@@ -16,10 +16,11 @@ import (
 // its corner.
 type grab struct {
 	win   *Window
-	from  image.Rectangle // where the window was when the button went down
-	at    image.Point     // where the pointer was last seen
-	moved bool            // whether the pointer has moved since then
-	zone  snap            // where the window snaps to if dropped now
+	from  image.Rectangle // where the window was drawn when the button went down
+	rect  image.Rectangle // the window's Rect and snap then, to put back if the drag is canceled
+	snap  snap
+	moved bool // whether the pointer has moved since then
+	zone  snap // where the window snaps to if dropped now
 }
 
 // zoneAt returns where a window snaps to if it is dropped with the pointer at
@@ -43,7 +44,10 @@ func (m *Manager) zoneAt(p image.Point) snap {
 // by as much as the pointer has moved since the button went down.
 func (m *Manager) mover(w *Window) on.Handler {
 	return on.Drag(func(e on.Event) tea.Cmd {
-		g := m.grabbed(w, &e)
+		if e.Canceled {
+			return m.putBack(w)
+		}
+		g := m.grabbed(w, e)
 		if g == nil {
 			return nil
 		}
@@ -71,7 +75,10 @@ func (m *Manager) mover(w *Window) on.Handler {
 // window.
 func (m *Manager) resizer(w *Window) on.Handler {
 	return on.Drag(func(e on.Event) tea.Cmd {
-		g := m.grabbed(w, &e)
+		if e.Canceled {
+			return m.putBack(w)
+		}
+		g := m.grabbed(w, e)
 		if g == nil {
 			return nil
 		}
@@ -92,10 +99,7 @@ func (m *Manager) resizer(w *Window) on.Handler {
 // It returns nil while the window should not follow the pointer, which is
 // until the pointer has moved. A click or a double click on a title bar
 // therefore leaves the window where it is.
-//
-// If a drag ends because its release was lost, grabbed changes e to end where
-// the pointer was last seen.
-func (m *Manager) grabbed(w *Window, e *on.Event) *grab {
+func (m *Manager) grabbed(w *Window, e on.Event) *grab {
 	g := m.grab
 	if g == nil || g.win != w {
 		if !e.Done {
@@ -104,14 +108,11 @@ func (m *Manager) grabbed(w *Window, e *on.Event) *grab {
 			// final place. The window then moves by exactly as much as the
 			// pointer does.
 			from, _ := m.frame().Rect(w.id)
-			m.grab = &grab{win: w, from: from, at: e.Start}
+			m.grab = &grab{win: w, from: from, rect: w.Rect, snap: w.snap}
 		}
 		return nil
 	}
-	if _, up := e.Msg.(tea.MouseReleaseMsg); e.Done && !up {
-		e.Screen = g.at
-	}
-	g.at, g.moved = e.Screen, g.moved || e.Screen != e.Start
+	g.moved = g.moved || e.Screen != e.Start
 	if !g.moved {
 		if e.Done {
 			m.grab = nil
@@ -119,6 +120,21 @@ func (m *Manager) grabbed(w *Window, e *on.Event) *grab {
 		return nil
 	}
 	return g
+}
+
+// putBack ends the grab of w when its drag is canceled. The window goes back to
+// where it was, at the size it had.
+func (m *Manager) putBack(w *Window) tea.Cmd {
+	g := m.grab
+	if g == nil || g.win != w {
+		return nil
+	}
+	m.grab = nil
+	if g.moved {
+		w.Rect, w.snap = g.rect, g.snap
+		m.status("put back " + w.Title)
+	}
+	return m.preview.Hide()
 }
 
 // aim shows a preview of where a dragged window would snap to if dropped in

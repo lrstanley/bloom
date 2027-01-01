@@ -234,6 +234,32 @@ func TestMouseDragCanceled(t *testing.T) {
 	}
 }
 
+// Esc and the like take back what the drag did, whichever end of the range it moved.
+func TestMouseDragUndone(t *testing.T) {
+	t.Parallel()
+
+	for name, cancel := range map[string]tea.Msg{"esc": tea.KeyPressMsg{Code: tea.KeyEscape}, "blur": tea.BlurMsg{}} {
+		for _, half := range []bool{false, true} {
+			b := newBoard(t, NewRangeCalendar().Clock(clock).SetRange(NewRange(nov(2), nov(3))))
+			if half {
+				x, y := b.at("17", 0)
+				b.click(x, y, 0)
+			}
+			anchor, cursor := b.m.anchor, b.m.Cursor()
+			x, y := b.at("10", 0)
+			b.send(left(0, x, y))
+			b.send(left(1, x+6, y))
+			if b.m.Cursor() == cursor {
+				t.Fatalf("%s: the drag didn't start", name)
+			}
+			sent := append(b.send(cancel), b.send(left(2, x+6, y))...)
+			if len(sent) > 0 || b.m.anchor != anchor || b.m.Cursor() != cursor || b.m.Range() != NewRange(nov(2), nov(3)) {
+				t.Errorf("%s, half picked: %v: sent %v, from %v to %v, picked %v", name, half, sent, b.m.anchor, b.m.Cursor(), b.m.Range())
+			}
+		}
+	}
+}
+
 // A drag that's going on while the popover closes picks nothing.
 func TestMouseDragPickerCloses(t *testing.T) {
 	t.Parallel()

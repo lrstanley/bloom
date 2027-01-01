@@ -6,6 +6,7 @@ package colors
 
 import (
 	"errors"
+	"image"
 	"slices"
 	"strings"
 	"testing"
@@ -109,6 +110,38 @@ func TestFieldEmpty(t *testing.T) {
 	f.SetValue(pink).Clear()
 	if f.was != (RGB{}) || f.wasOK {
 		t.Error("not cleared")
+	}
+}
+
+// TestFieldDragCanceled checks that what was typed comes back, which the picker has
+// no color for.
+func TestFieldDragCanceled(t *testing.T) {
+	t.Parallel()
+
+	for _, typed := range []string{"", "#12"} {
+		f := NewField(nil)
+		r := newRig(t, f)
+		f.Input().SetValue(typed)
+		was := f.Input().Value()
+		f.Focus()
+		r.draw()
+		r.keys("space")
+		sq, ok := r.ui.Frame().Rect(f.picker.id.Sub("square"))
+		if !ok {
+			t.Fatal("the popover has no square")
+		}
+		at := sq.Min.Sub(image.Pt(rigX, rigY))
+		r.send(down(at.X+2, at.Y+2), move(at.X+6, at.Y+3))
+		if _, ok = f.Value(); !ok {
+			t.Fatal("the drag changed nothing")
+		}
+		r.keys("esc")
+		if got := f.Input().Value(); got != was || !f.IsOpen() {
+			t.Errorf("the field has %q, want %q; open: %v", got, was, f.IsOpen())
+		}
+		if last := r.sent[len(r.sent)-1]; last.OK || !last.Done {
+			t.Errorf("sent %v", r.sent)
+		}
 	}
 }
 

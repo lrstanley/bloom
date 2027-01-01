@@ -337,6 +337,19 @@ func TestDragEnds(t *testing.T) {
 		t.Errorf("after esc, it's at %s", got)
 	}
 
+	for name, cut := range map[string]func(p *page, x, y int){
+		"blur":         func(p *page, _, _ int) { p.ui.Update(tea.BlurMsg{}) },
+		"lost release": func(p *page, x, y int) { p.mouse(x+9, y, moveTo) },
+		"other press":  func(p *page, x, y int) { p.mouse(x+9, y, press) },
+	} {
+		p, x, y = start()
+		cut(p, x, y)
+		p.mouse(x+9, y, release)
+		if got := p.dates(t, "billing"); got != "03-27 04-16" || len(p.rescheduled) != 0 || p.m.Dragging() {
+			t.Errorf("%s: it's at %s", name, got)
+		}
+	}
+
 	p, x, y = start()
 	last := p.m.last
 	p.mouse(x+40, y, haul)

@@ -53,7 +53,8 @@ type SplitMsg struct {
 	Collapsed SplitPane
 	// Done is false while the divider is being dragged. When the drag ends, one more
 	// message has Done set, as every other change has. Wait for it before doing
-	// something slow, such as writing a file.
+	// something slow, such as writing a file. A drag that's canceled, such as with esc,
+	// ends with the sizes from before it.
 	Done bool
 }
 
@@ -379,9 +380,9 @@ func (s *Split) drawn(room int) int {
 // edge returns what the divider resizes, which is the first pane.
 func (s *Split) edge() handle.Edge {
 	return handle.Edge{
-		Down:  s.stacked,
-		Size:  func() int { room, _ := s.room(); return s.drawn(room) },
-		Drag:  s.drag,
+		Down: s.stacked,
+		Size: func() int { room, _ := s.room(); return s.drawn(room) },
+		Drag: s.drag, Cancel: s.cancelDrag,
 		Reset: s.Reset,
 		Step:  s.step,
 	}
@@ -415,6 +416,7 @@ func (s *Split) step(by int) func() tea.Cmd {
 type splitDrag struct {
 	on, sent bool
 	was      splitAt // before it began
+	chosen   bool    // before it began
 	// tugged is the pane that was collapsed as it began, until the pointer reaches the
 	// divider of the pane that it brought back.
 	tugged SplitPane
@@ -426,7 +428,7 @@ type splitDrag struct {
 func (s *Split) drag(n int, done bool) tea.Cmd {
 	d := &s.dragged
 	if !d.on {
-		*d = splitDrag{on: true, was: s.at, tugged: s.at.collapsed}
+		*d = splitDrag{on: true, was: s.at, chosen: s.chosen, tugged: s.at.collapsed}
 		s.glide.Stop()
 	}
 	if room, ok := s.room(); ok {
@@ -434,6 +436,11 @@ func (s *Split) drag(n int, done bool) tea.Cmd {
 		if at != s.at {
 			s.change(at)
 			d.sent = true
+			if !s.divides(room) {
+				// The pane that it brought back needs all of the room, so there's no
+				// divider left to drag.
+				done = true
+			}
 			if !done {
 				return s.send(false)
 			}
@@ -448,6 +455,24 @@ func (s *Split) drag(n int, done bool) tea.Cmd {
 		return nil
 	}
 	return s.send(true)
+}
+
+// cancelDrag moves the divider back to where it was before the drag.
+func (s *Split) cancelDrag() tea.Cmd {
+	d := s.dragged
+	s.dragged = splitDrag{}
+	if !d.on {
+		return nil
+	}
+	var cmd tea.Cmd
+	switch {
+	case s.at != d.was:
+		cmd = s.glideTo(d.was)
+	case d.sent: // the pointer had taken it back there already
+		cmd = s.send(true)
+	}
+	s.chosen = d.chosen
+	return cmd
 }
 
 func (s *Split) dragTo(n, room int) splitAt {

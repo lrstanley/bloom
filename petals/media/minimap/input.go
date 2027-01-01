@@ -51,10 +51,8 @@ func (m *Map) scrollTo(v bloom.ViewportView, row int) (cmd tea.Cmd, moved bool) 
 // first, and one on the glyph of a mark goes to the mark.
 func (m *Map) onDrag(e on.Event, f *bloom.Frame) tea.Cmd {
 	v, ok := m.view(f)
-	// Anything but a release that ends the drag comes after a release that was missed,
-	// and can be anywhere.
-	_, released := e.Msg.(tea.MouseReleaseMsg)
-	if e.Msg == nil || e.Done && !released || !ok || m.buf.Len() == 0 {
+	// A drag that's canceled leaves the text where it got to.
+	if e.Canceled || !ok || m.buf.Len() == 0 {
 		m.drag = drag{}
 		return nil
 	}

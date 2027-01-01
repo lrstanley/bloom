@@ -7,6 +7,7 @@ package gantt
 import (
 	"slices"
 
+	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/petals/control/datetime"
@@ -232,8 +233,12 @@ func (m *Model) hidden(r int) (before, after int) {
 // onDrag handles a drag that starts on a row, or with -1, on the axis.
 func (m *Model) onDrag(r int) func(on.Event) tea.Cmd {
 	return func(e on.Event) tea.Cmd {
-		if _, pressed := e.Msg.(tea.MouseClickMsg); pressed && !e.Done {
-			m.cancel() // a press also ends a drag whose button was never seen to come up
+		if e.Canceled {
+			m.cancel()
+			m.held = drag{}
+			return nil
+		}
+		if _, pressed := e.Msg.(tea.MouseClickMsg); pressed {
 			m.held = drag{phase: dragPressed, at: m.paint.off + e.X}
 			m.held.task, m.held.part, _ = m.hit(r, e.X, e.Y)
 			return nil
@@ -475,6 +480,6 @@ func (m *Model) handlers() []key.Handler {
 		zoom(km.ZoomIn, 1, Day), zoom(km.ZoomOut, -1, Month),
 		nudge(km.Earlier, -1, -1, movable), nudge(km.Later, 1, 1, movable),
 		nudge(km.Shorten, 0, -1, sized), nudge(km.Lengthen, 0, 1, sized),
-		do(km.Cancel, m.cancel).When(m.Dragging),
+		key.Show(bloom.DefaultDragKeyMap().Cancel).When(m.Dragging), // the root handles it
 	}
 }

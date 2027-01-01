@@ -21,8 +21,6 @@ type KeyMap struct {
 	// Earlier and Later move the task under the cursor by a day, and Shorten and Lengthen
 	// move its end. They're bound only if the task can be moved (see [Model.Movable]).
 	Earlier, Later, Shorten, Lengthen key.Binding
-	// Cancel puts a task that's dragged back. It's bound only during a drag.
-	Cancel key.Binding
 }
 
 // DefaultKeyMap returns the arrows or h and l to go through time, < and > to do so by half a
@@ -41,7 +39,6 @@ func DefaultKeyMap() KeyMap {
 		Later:     key.New("gantt.later", "move later", "shift+right", "L").WithGroup("move task"),
 		Shorten:   key.New("gantt.shorten", "shorten", "alt+left").WithGroup("resize task"),
 		Lengthen:  key.New("gantt.lengthen", "lengthen", "alt+right").WithGroup("resize task"),
-		Cancel:    key.New("gantt.cancel", "cancel", "esc"),
 	}
 }
 

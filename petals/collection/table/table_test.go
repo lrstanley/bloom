@@ -662,3 +662,60 @@ func TestResizeScrolls(t *testing.T) {
 		}
 	}
 }
+
+// TestResizeWide checks that a column's edge can be dragged to where the mark for
+// more columns goes, and still be canceled. Past the table's own edge, which ends
+// the drag, the column stays as wide as it got.
+func TestResizeWide(t *testing.T) {
+	t.Parallel()
+
+	for c := range 3 {
+		for _, end := range []int{58, 75} {
+			u := newUI(t, newTable(), 60, 10)
+			s := *u.m.laid.find(c)
+			x, was := s.x+s.w-1, 0
+			u.root.Update(tea.MouseClickMsg{X: x, Button: tea.MouseLeft})
+			u.draw()
+			for x++; x <= end; x++ {
+				u.root.Update(tea.MouseMotionMsg{X: x, Button: tea.MouseLeft})
+				u.draw()
+				if got := u.m.Width(c); got < was {
+					t.Fatalf("column %d went from %d to %d wide with the pointer at %d", c, was, got, x)
+				}
+				was = u.m.Width(c)
+			}
+			if end > 60 {
+				continue
+			}
+			if !u.m.edges[c].Held() {
+				t.Errorf("the drag of column %d is over", c)
+			}
+			u.root.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+			if got := u.m.Width(c); got != 0 {
+				t.Errorf("canceled, column %d is set to %d", c, got)
+			}
+		}
+	}
+}
+
+func TestResizeCanceled(t *testing.T) {
+	t.Parallel()
+
+	for _, was := range []int{0, 9} {
+		u := newUI(t, newTable().SetWidth(1, was), 60, 10)
+		s := *u.m.laid.find(1)
+		x := s.x + s.w - 1
+		u.root.Update(tea.MouseClickMsg{X: x, Button: tea.MouseLeft})
+		u.draw()
+		u.root.Update(tea.MouseMotionMsg{X: x + 3, Button: tea.MouseLeft})
+		u.draw()
+		if got := u.m.Width(1); got <= was {
+			t.Fatalf("the drag left the width at %d", got)
+		}
+		u.root.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+		u.draw()
+		if got := u.m.Width(1); got != was || u.m.edges[1].Held() {
+			t.Errorf("canceled, the width is %d, want %d; held: %v", got, was, u.m.edges[1].Held())
+		}
+	}
+}

@@ -30,8 +30,9 @@ type Field struct {
 	picker *Picker
 	pop    *overlay.Float
 
-	was   RGB // the color last set or sent, and whether there was one
-	wasOK bool
+	was      RGB // the color last set or sent, and whether there was one
+	wasOK    bool
+	typedWas string // what was typed before the drag in the picker
 	// The picker's color when the popover opened, to go back to, and whether the
 	// field had it too.
 	before   RGB
@@ -66,6 +67,9 @@ func NewField(p *Picker) *Field {
 	p.Disabled(false).
 		StylesFunc(func(style.Scope) PickerStyles { return m.drawn.Picker }).
 		OnChange(func(msg ChangeMsg) tea.Cmd {
+			if !msg.Done && !p.drag.moved { // a drag's first change
+				m.typedWas = m.in.Value()
+			}
 			m.in.SetValue(msg.Color.String())
 			return m.report(msg.Done)
 		}).
@@ -76,6 +80,11 @@ func NewField(p *Picker) *Field {
 			}
 			return tea.Batch(m.Close(), m.changed())
 		})
+	// The field can have been empty, or typed in part, which no color stands for.
+	p.canceled = func() tea.Cmd {
+		m.in.SetValue(m.typedWas)
+		return m.report(true)
+	}
 	// Cancel closes the popover, in place of the popover's own key.
 	m.pop = overlay.New(nil, "").KeyMap(overlay.KeyMap{}).
 		StylesFunc(func(style.Scope) overlay.Styles { return m.drawn.Float })

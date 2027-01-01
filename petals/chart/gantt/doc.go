@@ -75,8 +75,9 @@
 // # Moving tasks
 //
 // With [Model.Movable], the user can drag a bar to other days, or one of its ends to make it
-// longer or shorter. Esc puts it back during the drag. The task then has its new dates, and the
-// chart sends a [RescheduleMsg], or runs [Model.OnReschedule], for the program to save them:
+// longer or shorter. Esc puts it back during the drag (see [bloom.DragKeyMap]). Once it's
+// dropped, the task has its new dates, and the chart sends a [RescheduleMsg], or runs
+// [Model.OnReschedule], for the program to save them:
 //
 //	m.plan.Movable(true).OnReschedule(func(e gantt.RescheduleMsg) tea.Cmd {
 //		return m.save(e.Key, e.Start, e.End)
@@ -106,7 +107,6 @@
 //	gantt.later       shift+right  move it a day later (also L)
 //	gantt.shorten     alt+left     end it a day earlier
 //	gantt.lengthen    alt+right    end it a day later
-//	gantt.cancel      esc          put back the task that's dragged
 //
 // With several tasks in a row, left and right first go from one to the next. The keys that move
 // a task work only with [Model.Movable].

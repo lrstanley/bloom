@@ -464,6 +464,26 @@ func TestButtonHoldMouse(t *testing.T) {
 	h.pressed(b.ID())
 }
 
+// A press whose release is never seen, or that esc cancels, doesn't press the button.
+func TestButtonCanceled(t *testing.T) {
+	t.Parallel()
+
+	b := NewButton("Delete")
+	h := newButtonHarness(t, b)
+	for name, msg := range map[string]tea.Msg{
+		"esc":  tea.KeyPressMsg{Code: tea.KeyEscape},
+		"blur": tea.BlurMsg{},
+		"move": tea.MouseMotionMsg{X: 3},
+	} {
+		h.send(down(2, 0), msg)
+		if b.down {
+			t.Errorf("%s: it's still drawn pressed", name)
+		}
+		h.send(up(2, 0))
+		h.pressed()
+	}
+}
+
 func TestButtonHoldKey(t *testing.T) {
 	t.Parallel()
 

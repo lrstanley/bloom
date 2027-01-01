@@ -93,6 +93,7 @@ type Number struct {
 
 	scrubAt float64 // the value a drag across the number is at, which can be past the bounds
 	scrubX  int
+	dragWas float64 // the number before a drag across it or the track
 }
 
 // NewNumber returns an input for a whole number, with the default styles and
@@ -638,10 +639,14 @@ func (m *Number) held(msg holdMsg) tea.Cmd {
 }
 
 // scrub steps the number as the pointer is dragged across it, once for each
-// cell.
+// cell. If the drag is canceled, it's the number it was.
 func (m *Number) scrub(e on.Event) tea.Cmd {
+	if e.Canceled {
+		return m.set(m.dragWas)
+	}
 	if _, ok := e.Msg.(tea.MouseClickMsg); ok { // the drag starts here
-		m.scrubAt, m.scrubX = m.Value(), e.Screen.X
+		m.dragWas = m.Value()
+		m.scrubAt, m.scrubX = m.dragWas, e.Screen.X
 	}
 	dx := e.Screen.X - m.scrubX
 	m.scrubX = e.Screen.X
@@ -654,10 +659,16 @@ func (m *Number) scrub(e on.Event) tea.Cmd {
 }
 
 // slide sets the number to where the pointer is on the track, on the nearest
-// step from the smallest number.
+// step from the smallest number. If the drag is canceled, it's the number it was.
 func (m *Number) slide(e on.Event) tea.Cmd {
-	if e.Done {
+	switch {
+	case e.Canceled:
+		return m.set(m.dragWas)
+	case e.Done:
 		return nil
+	}
+	if _, ok := e.Msg.(tea.MouseClickMsg); ok {
+		m.dragWas = m.Value()
 	}
 	m.clicked()
 	at := float64(min(max(e.X, 0), e.W-1)) / float64(max(e.W-1, 1))

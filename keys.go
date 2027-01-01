@@ -76,6 +76,30 @@ var _ = key.Register(DefaultSequenceKeyMap())
 // [DefaultSequenceKeyMap]. To turn one off, set its Disabled field.
 func WithSequenceKeys(km SequenceKeyMap) Option { return func(c *config) { c.seqKeys = &km } }
 
+// DragKeyMap holds the keys that work while the user drags a node that has an
+// [on.Drag] handler, for [Root.Key]. Rebind them by ID with [WithKeymap].
+//
+// They take a key before everything else, so a dialog around the node doesn't
+// close. [Root.Bindings] lists them only where a component shows them with
+// [key.Show], as [DefaultDragKeyMap] with the keymap applied. To have that list
+// follow another key, rebind it with [WithKeymap] rather than [WithDragKeys].
+type DragKeyMap struct {
+	// Cancel ends the drag, and puts back what it moved (see [on.Drag]).
+	Cancel key.Binding
+}
+
+// DefaultDragKeyMap returns the default drag keys: esc cancels the drag.
+func DefaultDragKeyMap() DragKeyMap {
+	return DragKeyMap{Cancel: key.New("drag.cancel", "cancel drag", "esc")}
+}
+
+// Registered so that a [key.Map] knows the IDs of the drag keys.
+var _ = key.Register(DefaultDragKeyMap())
+
+// WithDragKeys sets the keys that work during a drag, replacing
+// [DefaultDragKeyMap]. To turn one off, set its Disabled field.
+func WithDragKeys(km DragKeyMap) Option { return func(c *config) { c.dragKeys = &km } }
+
 // WithKeymap looks up every binding that [Root.Key] routes and
 // [Root.Bindings] lists in lk, such as a [key.Map] of the user's keys. A
 // binding rebound by ID is then rebound wherever it is used, and so are the
@@ -102,6 +126,7 @@ type keyState struct {
 	timeout time.Duration
 	focus   FocusKeyMap
 	seqKeys SequenceKeyMap
+	drag    DragKeyMap
 
 	// hintDelay is how long a sequence waits before its hints show. It is
 	// negative while hints are off. hinting is whether the hints show now.
@@ -179,6 +204,9 @@ type keyHintMsg struct {
 //     open filter gets the letters that a button beside it is bound to.
 //  4. The focus keys that move the focus come last, as in [Focus.HandleKey].
 //
+// While the user drags a node, esc cancels the drag, and nothing else gets
+// that key (see [DragKeyMap]).
+//
 // A handler can leave a key to the next handler. One made by [key.Do] does
 // so by returning [on.Pass], and one made by [key.Func] by reporting that it
 // didn't use the key.
@@ -211,6 +239,20 @@ func (r *Root) pressKey(k tea.KeyPressMsg) (tea.Cmd, bool) {
 	if r.r.focus != nil {
 		r.r.focus.sawKey()
 	}
+	var canceled tea.Cmd
+	if r.mouse.drag != nil && r.DragKeys().Cancel.Matches(k) {
+		var ok bool
+		if canceled, ok = r.CancelDrag(); ok {
+			return canceled, true
+		}
+	}
+	cmd, used := r.pressKeys(k)
+	return tea.Batch(canceled, cmd), used
+}
+
+// pressKeys gives k to the key handlers, along with the keys of the sequence
+// that is waiting, if any.
+func (r *Root) pressKeys(k tea.KeyPressMsg) (tea.Cmd, bool) {
 	if len(r.keys.pending) == 0 {
 		return r.press([]tea.KeyPressMsg{k})
 	}
@@ -316,6 +358,12 @@ func (r *Root) SetPending(seq string) tea.Cmd {
 func (r *Root) SequenceKeys() SequenceKeyMap {
 	sk := r.keys.seqKeys
 	return SequenceKeyMap{Cancel: r.resolve(sk.Cancel), Back: r.resolve(sk.Back), Hint: r.resolve(sk.Hint)}
+}
+
+// DragKeys returns the keys that work during a drag, after applying the keymap
+// (see [WithDragKeys] and [WithKeymap]). Use it to show them in a hint.
+func (r *Root) DragKeys() DragKeyMap {
+	return DragKeyMap{Cancel: r.resolve(r.keys.drag.Cancel)}
 }
 
 // KeyScope lists the bindings of one node on the path that keys take.

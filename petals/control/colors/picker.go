@@ -37,7 +37,8 @@ type ChangeMsg struct {
 	OK    bool
 	// Done is false while the color is being dragged. When the drag ends, one more
 	// message has the same color and Done set. Every other change has it set. For
-	// work that is too slow to do for each color along the way, wait for Done.
+	// work that is too slow to do for each color along the way, wait for Done. A drag
+	// that's canceled, such as with esc, ends with the color from before it.
 	Done bool
 }
 
@@ -84,6 +85,7 @@ type Picker struct {
 
 	onChange func(ChangeMsg) tea.Cmd
 	onPick   func(PickMsg) tea.Cmd
+	canceled func() tea.Cmd // set by a [Field], for a canceled drag, in place of onChange
 }
 
 // drag is a drag in the square or a strip.
@@ -91,6 +93,7 @@ type drag struct {
 	on    bool
 	x, y  int  // the cell the pointer is in
 	moved bool // it changed the color
+	was   hsv  // the color before it
 }
 
 // NewPicker returns a picker of the [Square] look with every [Part], and the
@@ -638,20 +641,33 @@ func (m *Picker) clicked(i int) tea.Cmd {
 // onDrag returns the handler that has to run when the pointer is dragged to another
 // cell. to returns the color of a cell. at returns the cell of the picker's color,
 // which isn't changed by a press on it, because it's seldom the exact color of
-// the cell.
+// the cell. A drag that's canceled brings back the color from before it.
 func (m *Picker) onDrag(at func(w, h int) (x, y int), to func(e on.Event) hsv) on.Handler {
 	return on.Drag(func(e on.Event) tea.Cmd {
+		d := &m.drag
+		if e.Canceled {
+			if !d.on { // it was disabled meanwhile
+				return nil
+			}
+			moved := d.moved
+			m.at = d.was // also if only the hue of a gray moved
+			*d = drag{}
+			m.sync()
+			switch {
+			case !moved:
+				return nil
+			case m.canceled != nil:
+				return m.canceled()
+			}
+			return m.changed(true)
+		}
 		e.X, e.Y = min(max(e.X, 0), e.W-1), min(max(e.Y, 0), e.H-1)
 		var cmd tea.Cmd
-		d := &m.drag
 		if !d.on {
 			x, y := at(e.W, e.H)
-			*d = drag{on: true, x: x, y: y}
+			*d = drag{on: true, x: x, y: y, was: m.at}
 		}
-		// The drag can end where the pointer didn't take it, for example when a
-		// dialog opens.
-		_, up := e.Msg.(tea.MouseReleaseMsg)
-		if (e.X != d.x || e.Y != d.y) && (up || !e.Done) {
+		if e.X != d.x || e.Y != d.y {
 			d.x, d.y = e.X, e.Y
 			was := m.Value()
 			cmd = m.move(to(e), false)

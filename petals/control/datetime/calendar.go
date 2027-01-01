@@ -57,9 +57,13 @@ type Calendar struct {
 	drawn  int  // how many months the last layout showed
 	top    int  // how many weeks of each month it had out of sight above
 
-	hover    Date // the day under the pointer, in a calendar of ranges
-	pressed  Date // the day that the mouse button went down on
-	dragging bool // the pointer has moved to another day since
+	hover    Date     // the day under the pointer, in a calendar of ranges
+	pressed  Date     // the day that the mouse button went down on
+	dragging bool     // the pointer has moved to another day since
+	undo     struct { // what was so as it went down, for a drag that's canceled
+		anchor, cursor, view Date
+		goal                 int
+	}
 
 	styles styled.Styles[CalendarStyles]
 	keys   key.Keys[CalendarKeyMap]
@@ -552,14 +556,22 @@ func (m *Calendar) clicked() {
 // drag handles the left button in a calendar of ranges, with d the day under the
 // pointer, if any. A press and a release on one day pick it. A move to another
 // day in between picks the range that the pointer is dragged across, or moves the
-// other end of a range that has one.
+// other end of a range that has one. A drag that's canceled undoes that.
 func (m *Calendar) drag(e on.Event, d Date) tea.Cmd {
-	if _, ok := e.Msg.(tea.MouseClickMsg); ok {
-		m.pressed, m.dragging = d, false
+	u := &m.undo
+	if e.Canceled {
+		if m.dragging && !m.anchor.IsZero() {
+			m.anchor, m.cursor, m.view, m.goal = u.anchor, u.cursor, u.view, u.goal
+		}
+		m.pressed, m.dragging = Date{}, false
 		return nil
 	}
-	if e.Msg == nil || m.dragging && m.anchor.IsZero() {
-		// The calendar left the screen, or the range was canceled or replaced.
+	if _, ok := e.Msg.(tea.MouseClickMsg); ok {
+		m.pressed, m.dragging = d, false
+		u.anchor, u.cursor, u.view, u.goal = m.anchor, m.cursor, m.view, m.goal
+		return nil
+	}
+	if m.dragging && m.anchor.IsZero() { // the range was replaced, or canceled with a key
 		m.pressed, m.dragging = Date{}, false
 	}
 	if m.pressed.IsZero() {

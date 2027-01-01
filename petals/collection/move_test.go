@@ -292,6 +292,34 @@ func (h held) release(p tea.Mouse) (DropMsg, bool) {
 	return find[DropMsg](msgs(cmd))
 }
 
+// A drag that's canceled over a place to drop moves nothing, and clicks nothing.
+func TestMouseMoveCanceled(t *testing.T) {
+	t.Parallel()
+
+	for name, cancel := range map[string]tea.Msg{
+		"esc":          tea.KeyPressMsg{Code: tea.KeyEscape},
+		"blur":         tea.BlurMsg{},
+		"lost release": tea.MouseMotionMsg{X: 4, Y: 1},
+	} {
+		h := hold(t, New(tree()).Movable(true))
+		to := h.at("docs", 0)
+		h.drag(h.at("go.mod", 0), to)
+		if h.a.list.held.move == nil {
+			t.Fatalf("%s: the drag didn't start", name)
+		}
+		_, cmd := h.a.Update(cancel)
+		if msg, ok := find[DropMsg](msgs(cmd)); ok {
+			t.Errorf("%s: dropped %+v", name, msg)
+		}
+		if strings.Contains(ansi.Strip(h.a.View().Content), "──") {
+			t.Errorf("%s: the line that shows where it would go is still there", name)
+		}
+		if msg, ok := h.release(to); ok {
+			t.Errorf("%s: the release dropped %+v", name, msg)
+		}
+	}
+}
+
 // A tree can have branches without arrows. Items can still be dropped into
 // them, on their text.
 func TestMouseMoveNoArrows(t *testing.T) {
