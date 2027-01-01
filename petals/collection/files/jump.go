@@ -12,58 +12,55 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/finder"
+	"bloomfx.dev/petals/walk"
 	tea "charm.land/bubbletea/v2"
 )
 
-// jumpMost is how many paths a jump finds.
-const jumpMost = 50_000
+// jumpMost is how many paths a jump finds, so that the root of a disk doesn't fill
+// the memory.
+const jumpMost = 1_000_000
 
-// walk finds the paths under a directory, those nearest to it first. It doesn't
+// search finds the paths under a directory, those nearest to it first. It doesn't
 // follow links, which can lead in circles or far away.
-type walk struct {
-	fsys   fs.FS
-	from   string
-	hidden bool
-	dirs   bool // find only directories
-	shows  func(name string) bool
+type search struct {
+	fsys  fs.FS
+	from  string
+	skip  walk.Skip
+	dirs  bool // find only directories
+	shows func(name string) bool
+	most  int
 }
 
-// run sends the paths it finds, until there are jumpMost of them or ctx ends.
-// Directories that can't be read are passed over.
-func (w *walk) run(ctx context.Context, send func(...finder.Item)) error {
+// run sends the paths it finds, until there are as many as it may find or ctx
+// ends. Directories that can't be read are passed over.
+func (w *search) run(ctx context.Context, send func(...finder.Item)) error {
 	n := 0
-	for queue := []string{w.from}; len(queue) > 0 && n < jumpMost; {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		dir := queue[0]
-		queue = queue[1:]
-		des, _ := fs.ReadDir(w.fsys, dir)
-		out := make([]finder.Item, 0, len(des))
-		for _, de := range des {
-			e := Entry{Path: join(dir, de.Name()), Name: de.Name(), Mode: de.Type()}
-			if !fs.ValidPath(e.Path) || !w.hidden && e.Hidden() {
+	err := walk.Walk(ctx, w.fsys, w.from, walk.Options{Skip: w.skip}, func(found []walk.Entry) error {
+		out := make([]finder.Item, 0, len(found))
+		for i := range found {
+			e := &found[i]
+			if !e.IsDir() && (w.dirs || !w.shows(e.Name())) {
 				continue
 			}
-			if e.IsDir() {
-				queue = append(queue, e.Path)
-			} else if w.dirs || !w.shows(e.Name) {
-				continue
-			}
-			out = append(out, finder.Item{Key: e.Path, Text: w.label(&e)})
+			out = append(out, finder.Item{Key: e.Path, Text: w.label(e)})
 			n++
-			if n == jumpMost {
-				break
+			if n == w.most {
+				send(out...)
+				return fs.SkipAll
 			}
 		}
 		send(out...)
+		return nil
+	})
+	if ctx.Err() == nil {
+		return nil //nolint:nilerr // the browser says why the directory can't be read
 	}
-	return nil
+	return err
 }
 
 // label returns the path of e from where the walk started, with a slash after a
 // directory.
-func (w *walk) label(e *Entry) string {
+func (w *search) label(e *walk.Entry) string {
 	label := e.Path
 	if w.from != "." {
 		label = label[len(w.from)+1:]
@@ -81,7 +78,7 @@ func (m *Model) Jump() tea.Cmd {
 	if m.jump != nil {
 		return nil
 	}
-	w := &walk{fsys: m.fsys, from: m.dir, hidden: m.hidden, dirs: m.picks == Dirs, shows: m.globs.shows}
+	w := &search{fsys: m.fsys, from: m.dir, skip: m.skip, dirs: m.picks == Dirs, shows: m.globs.shows, most: m.most}
 	// It keeps the ID it's made with, so that what an earlier jump still sends
 	// doesn't reach this one.
 	m.jump = finder.New().

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"bloomfx.dev/bloom/_examples/internal/demo"
+	"bloomfx.dev/bloom/_examples/internal/project"
 	"getsteep.dev/steep"
 	"getsteep.dev/steep/reel"
 	"getsteep.dev/steep/reel/effects"
@@ -19,7 +20,7 @@ import (
 func TestFiles(t *testing.T) {
 	t.Parallel()
 
-	m := newModel(project(), "~", "code/bloom", true)
+	m := newModel(project.Home(), "~", "code/bloom", true)
 	h := steep.NewHarness(t, m, demo.Options("files", 116, 26, effects.Mouse())...)
 	demo.ResizeInBand(t, h)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
@@ -52,7 +53,7 @@ func TestFiles(t *testing.T) {
 	h.Wait("bloom/").WaitNot("› layer")
 	h.Key("z").Wait("steep/harness.go")
 	beat(500)
-	h.Type("blread").Wait("1/17")
+	h.Type("blread").Wait("1/19")
 	beat(700)
 	h.Key("enter").Wait("Bloom lays out")
 	beat(900)
@@ -64,6 +65,15 @@ func TestFiles(t *testing.T) {
 	h.Key("v").Wait("BLOOM_TOKEN")
 	beat(700)
 	h.Key(".").WaitNot(".env")
+
+	// Neither do files that .gitignore ignores, nor with I those that a program wrote.
+	h.Key("i").Wait("dist/").Wait("ignored on")
+	beat(900)
+	h.Key("i").WaitNot("dist/")
+	h.Key("I").WaitNot("go.sum").Wait("generated off")
+	beat(900)
+	h.Key("I").Wait("go.sum")
+	beat(500)
 
 	// The tree expands in place.
 	h.Key("t").Key("home").WaitNot("steep/")

@@ -329,7 +329,7 @@ func TestConfined(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	entries, err := readDir(root.FS(), ".", ByName)
+	entries, err := readDir(root.FS(), ".", ByName, usual)
 	if err != nil {
 		t.Fatal(err)
 	}

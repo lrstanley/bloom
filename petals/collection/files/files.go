@@ -23,6 +23,7 @@ import (
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/nav"
 	"bloomfx.dev/petals/nav/menu"
+	"bloomfx.dev/petals/walk"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -113,7 +114,8 @@ type Model struct {
 	// on is the path under the cursor, as of the last [MoveMsg].
 	on string
 
-	hidden bool
+	skip   walk.Skip
+	reveal string // a path to stop leaving out the likes of, once it has been read
 	globs  globs
 	reject func(e Entry) string
 	icons  func(e Entry) (string, style.Tone)
@@ -141,6 +143,7 @@ type Model struct {
 	menu                *menu.Model
 	bookmarks           []Bookmark
 	jump                *finder.Model // while it's open
+	most                int           // how many paths it finds
 
 	onPick     func(PickMsg) tea.Cmd
 	onGo       func(GoMsg) tea.Cmd
@@ -174,6 +177,8 @@ func New(fsys fs.FS) *Model {
 		marks:   map[string]Entry{},
 		inside:  map[string]int{},
 		order:   ByName,
+		skip:    usual,
+		most:    jumpMost,
 		conceal: Sensitive,
 		limits:  DefaultLimits(),
 		slots:   make(chan struct{}, previewsAtOnce),
@@ -281,9 +286,30 @@ func (m *Model) Look(l Look) *Model {
 // while the browser has the focus.
 func (m *Model) Boxed(enabled bool) *Model { m.boxed = enabled; m.styles.Refresh(); return m }
 
-// ShowHidden sets whether files whose names start with a dot show, as . does.
-// They don't by default.
-func (m *Model) ShowHidden(show bool) *Model { m.hidden = show; m.show(); return m }
+// Skip sets which files and directories are left out, also of a jump. By default,
+// they're [walk.Hidden] and [walk.Ignored]: those whose names start with a dot,
+// and what a .gitignore file ignores. The user can change it with the keys. A directory that they go into shows what's in it,
+// even if the directory itself would be left out.
+func (m *Model) Skip(s walk.Skip) *Model { m.skip = s; m.show(); return m }
+
+// Skips returns which files are left out.
+func (m *Model) Skips() walk.Skip { return m.skip }
+
+// usual is what a browser leaves out by default.
+const usual = walk.Hidden | walk.Ignored
+
+// generated is what the key for generated files leaves out.
+const generated = walk.Attributes | walk.Generated
+
+// toggle leaves out what s says, or if it does already, shows it.
+func (m *Model) toggle(s walk.Skip) tea.Cmd {
+	if m.skip.Has(s) {
+		m.Skip(m.skip &^ s)
+	} else {
+		m.Skip(m.skip | s)
+	}
+	return nil
+}
 
 // Glob shows only the files whose names match one of patterns, such as "*.go",
 // ignoring case. [path.Match] has the syntax. All directories show. No patterns
@@ -502,15 +528,12 @@ func (m *Model) Cursor() (Entry, bool) {
 // it goes to the directory that leads back.
 func (m *Model) Go(dir string) tea.Cmd { return m.goTo(rooted(dir), "") }
 
-// Reveal goes to the directory that p is in, and puts the cursor on p. If p is
-// hidden, hidden files show from then on.
+// Reveal goes to the directory that p is in, and puts the cursor on p. If p would
+// be left out, for example because it's hidden, such files show from then on.
 func (m *Model) Reveal(p string) tea.Cmd {
 	p = rooted(p)
 	if p == "." {
 		return m.Go(p)
-	}
-	if strings.HasPrefix(path.Base(p), ".") {
-		m.hidden = true
 	}
 	return m.goTo(path.Dir(p), p)
 }
@@ -544,6 +567,7 @@ func (m *Model) goTo(dir, want string) tea.Cmd {
 		m.dropPreview()
 	}
 	m.dir = dir
+	m.reveal = want
 	m.want, m.fresh = cmp.Or(want, m.at[dir]), moved || want != ""
 	m.prune(from)
 	m.show()
@@ -834,6 +858,9 @@ func (m *Model) settle(f *bloom.Frame) tea.Cmd {
 	if e, ok := m.Cursor(); ok && e.Path != m.on {
 		m.on = e.Path
 		cmd = emit(MoveMsg{ID: m.id, Entry: e}, m.onMove)
+	}
+	if l := m.dirs[m.dir]; l != nil && l.read && !l.loading && !l.check.Has(m.skip) {
+		cmd = tea.Batch(cmd, m.Refresh()) // it isn't known yet what to leave out
 	}
 	if above := path.Dir(m.dir); m.look == Miller && m.dir != "." && m.dirs[m.dir] != nil && m.dirs[above] == nil {
 		cmd = tea.Batch(cmd, m.read(above)) // the look wasn't Miller before

@@ -1,28 +1,28 @@
 ╭─ Find file ────────────────────────────────────────────────────────────────────────────────────────────────╮
-│❯ lyrst                             ×  32/1,263 │ layer/stack.go  469 B                                     │
-│▎   layer/stack.go                       469 B ┃│  1 package layer                                          │
-│    layer/stack_test.go                  278 B ┃│  2                                                        │
-│    layout/restack.go                    268 B ┃│  3 // Stack holds the layers that are open, with the last │
-│    layer/list.go                        254 B ┃│  4 type Stack struct {                                    │
-│    layer/restack.go                     266 B ┃│  5     layers []Layer                                     │
-│    layer/testdata/start/doc.go          250 B ┃│  6 }                                                      │
-│    layer/testdata/start/cell.go         254 B ┃│  7                                                        │
-│    layer/testdata/start/clip.go         254 B ┃│  8 // Push opens l over the rest.                         │
-│    layer/testdata/start/grid.go         254 B ┃│  9 func (s *Stack) Push(l Layer) {                        │
-│    layer/testdata/start/list.go         254 B ┃│ 10     l.Z, l.Open = len(s.layers), true                  │
-│    layer/testdata/start/rows.go         254 B ┃│ 11     s.layers = append(s.layers, l)                     │
-│    layer/testdata/start/size.go         254 B ┃┃ 12 }                                                      │
-│    layer/testdata/start/span.go         254 B ┃┃ 13                                                        │
-│    layer/testdata/start/bench.go        258 B ┃┃ 14 // Pop closes the layer on top.                        │
-│    layer/testdata/start/color.go        258 B ┃│ 15 func (s *Stack) Pop() (Layer, bool) {                  │
-│    layer/testdata/start/event.go        258 B ┃│ 16     if len(s.layers) == 0 {                            │
-│    layer/testdata/start/focus.go        258 B ┃│ 17         return Layer{}, false                          │
-│    layer/testdata/start/frame.go        258 B ┃│ 18     }                                                  │
-│    layer/testdata/start/hover.go        258 B ┃│ 19     top := s.layers[len(s.layers)-1]                   │
-│    layer/testdata/start/table.go        258 B ┃│ 20     s.layers = s.layers[:len(s.layers)-1]              │
-│    layer/testdata/start/button.go       262 B  │ 21     return top, true                                   │
-│    layer/testdata/start/cursor.go       262 B  │ 22 }                                                      │
-│    layer/testdata/start/logger.go       262 B  │                                                           │
-│    layer/testdata/start/scroll.go       262 B  │                                                           │
-│    layer/testdata/start/tokens.go       262 B  │                                                           │
-╰─────────────────────────↑↓ move · tab mark · enter open · ctrl+o preview · esc clear · ctrl+r turn around──╯
+│❯ lyrst                             ×  32/1,268 │ layer/stack.go  469 B                                     │
+│▎   layer/stack.go                             ┃│  1 package layer                                          │
+│    layer/stack_test.go                        ┃│  2                                                        │
+│    layout/restack.go                          ┃│  3 // Stack holds the layers that are open, with the last │
+│    layer/list.go                              ┃│  4 type Stack struct {                                    │
+│    layer/restack.go                           ┃│  5     layers []Layer                                     │
+│    layer/testdata/start/doc.go                ┃│  6 }                                                      │
+│    layer/testdata/start/cell.go               ┃│  7                                                        │
+│    layer/testdata/start/clip.go               ┃│  8 // Push opens l over the rest.                         │
+│    layer/testdata/start/grid.go               ┃│  9 func (s *Stack) Push(l Layer) {                        │
+│    layer/testdata/start/list.go               ┃│ 10     l.Z, l.Open = len(s.layers), true                  │
+│    layer/testdata/start/rows.go               ┃│ 11     s.layers = append(s.layers, l)                     │
+│    layer/testdata/start/size.go               ┃┃ 12 }                                                      │
+│    layer/testdata/start/span.go               ┃┃ 13                                                        │
+│    layer/testdata/start/bench.go              ┃┃ 14 // Pop closes the layer on top.                        │
+│    layer/testdata/start/color.go              ┃│ 15 func (s *Stack) Pop() (Layer, bool) {                  │
+│    layer/testdata/start/event.go              ┃│ 16     if len(s.layers) == 0 {                            │
+│    layer/testdata/start/focus.go              ┃│ 17         return Layer{}, false                          │
+│    layer/testdata/start/frame.go              ┃│ 18     }                                                  │
+│    layer/testdata/start/hover.go              ┃│ 19     top := s.layers[len(s.layers)-1]                   │
+│    layer/testdata/start/table.go              ┃│ 20     s.layers = s.layers[:len(s.layers)-1]              │
+│    layer/testdata/start/button.go              │ 21     return top, true                                   │
+│    layer/testdata/start/cursor.go              │ 22 }                                                      │
+│    layer/testdata/start/logger.go              │                                                           │
+│    layer/testdata/start/scroll.go              │                                                           │
+│    layer/testdata/start/tokens.go              │                                                           │
+╰────────────↑↓ move · tab mark · enter open · ctrl+o preview · esc clear · alt+i ignored · alt+g generated──╯

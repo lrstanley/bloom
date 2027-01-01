@@ -1,16 +1,16 @@
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ~ › code › bloom                                                              ★ bookmarks  z jump  . hidden off  │
+│ ~ › code › bloom                               ★ bookmarks  z jump  . hidden off  i ignored off  I generated on  │
 │  ▸   󰉋 assets/  1 marked                          │ 1 package layer                                             ┃│
 │  ▸   󰉋 fx/                                        │ 2                                                           ┃│
 │  ▾   󰉋 layer/                                     │ 3 import "slices"                                           ┃│
 │▎ ├── ■  layer.go                          541 B  │ 4                                                           ┃│
 │  ├──    layer_test.go                      63 B  │ 5 // Layer is one sheet of cells, drawn over those below it.┃│
-│  └──    stack.go                          469 B  │ 6 type Layer struct {                                       ┃│
-│       go.mod                               34 B  │ 7     Name string                                           ┃│
-│      󰂺 README.md                           162 B  │ 8     Z    int                                              ┃│
-│       release.sh                           48 B  │ 9     Open bool                                             ┃│
-│                                                   │10 }                                                         ┃│
-│                                                   │11                                                           ┃│
+│  ├──    stack.go                          469 B  │ 6 type Layer struct {                                       ┃│
+│  └──    type_string.go                    305 B  │ 7     Name string                                           ┃│
+│       go.mod                               34 B  │ 8     Z    int                                              ┃│
+│       go.sum                               78 B  │ 9     Open bool                                             ┃│
+│      󰂺 README.md                           162 B  │10 }                                                         ┃│
+│       release.sh                           48 B  │11                                                           ┃│
 │                                                   │12 // Above reports whether l is drawn over o.               ┃│
 │                                                   │13 func (l Layer) Above(o Layer) bool { return l.Z > o.Z }   ┃│
 │                                                   │14                                                           ┃│

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"bloomfx.dev/petals/internal/safe"
+	"bloomfx.dev/petals/walk"
 )
 
 // Entry is a file or a directory of the filesystem.
@@ -36,6 +37,9 @@ type Entry struct {
 	// Err is why the entry can't be used, for example because it's a link that
 	// leads nowhere. It is empty for an entry that can.
 	Err string
+	// Skip is why the entry may not show (see [Model.Skip]). [walk.Attributes] and
+	// [walk.Generated] are only looked for once the browser leaves such files out.
+	Skip walk.Skip
 }
 
 // IsDir reports whether the entry is a directory, or a link to one.
@@ -119,13 +123,15 @@ func lower(c byte) byte {
 }
 
 // readDir reads the directory dir. It follows the links in it one step, to say
-// what they lead to, but opens no file. If some of the entries could be read
-// before it failed, it returns them with the error.
-func readDir(fsys fs.FS, dir string, order func(a, b Entry) int) ([]Entry, error) {
-	des, err := fs.ReadDir(fsys, dir)
+// what they lead to, and looks for the reasons in check to leave them out. Of
+// those, only [walk.Generated] opens the files. If some of the entries could be
+// read before it failed, it returns them with the error.
+func readDir(fsys fs.FS, dir string, order func(a, b Entry) int, check walk.Skip) ([]Entry, error) {
+	des, err := walk.ReadDir(fsys, dir, check)
 	out := make([]Entry, 0, len(des))
 	for _, de := range des {
-		if e, ok := readEntry(fsys, dir, de); ok {
+		if e, ok := readEntry(fsys, dir, de.DirEntry); ok {
+			e.Skip = de.Skip
 			out = append(out, e)
 		}
 	}

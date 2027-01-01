@@ -1,0 +1,28 @@
+╭─ Find file · with ignored ─────────────────────────────────────────────────────────────────────────────────╮
+│❯ stack.js                           ×  8/1,302 │ web/node_modules/vite/stack.js  8 B                       │
+│▎   web/node_modules/vite/stack.js              │ 1 // vite                                                 │
+│    web/node_modules/nanoid/stack.js            │                                                           │
+│    web/node_modules/rollup/stack.js            │                                                           │
+│    web/node_modules/esbuild/stack.js           │                                                           │
+│    web/node_modules/postcss/stack.js           │                                                           │
+│    web/node_modules/picocolors/stack.js        │                                                           │
+│    web/node_modules/postcss/package.json       │                                                           │
+│    web/node_modules/vite/package.json          │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                ┃                                                           │
+│                                                ┃                                                           │
+│                                                ┃                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+╰────────────↑↓ move · tab mark · enter open · ctrl+o preview · esc clear · alt+i ignored · alt+g generated──╯

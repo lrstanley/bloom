@@ -7,14 +7,17 @@ package files
 import (
 	"errors"
 	"path"
+	"slices"
 	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/filekind"
 	"bloomfx.dev/petals/internal/safe"
 	"bloomfx.dev/petals/nav"
+	"bloomfx.dev/petals/walk"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -30,8 +33,9 @@ type listing struct {
 	loading bool
 	slow    bool // whether to say that it's loading
 	seq     int
-	again   bool // whether to read it again after this time
-	opened  bool // whether it was expanded in a tree, whose rows then have its own
+	check   walk.Skip // which reasons to leave an entry out were looked for
+	again   bool      // whether to read it again after this time
+	opened  bool      // whether it was expanded in a tree, whose rows then have its own
 }
 
 type (
@@ -40,6 +44,7 @@ type (
 		dir     string
 		seq     int
 		entries []Entry
+		check   walk.Skip
 		orders  int // the order that entries are in
 		err     error
 	}
@@ -63,9 +68,10 @@ func (m *Model) read(dir string) tea.Cmd {
 	m.seq++
 	l.loading, l.seq = true, m.seq
 	id, seq, fsys, order, orders := m.id, m.seq, m.fsys, m.order, m.orders
+	check := m.skip | usual // those cost little, and are ready once a key asks for them
 	cmd := func() tea.Msg {
-		entries, err := readDir(fsys, dir, order)
-		return dirMsg{id, dir, seq, entries, orders, err}
+		entries, err := readDir(fsys, dir, order, check)
+		return dirMsg{id, dir, seq, entries, check, orders, err}
 	}
 	if l.read {
 		return cmd
@@ -109,7 +115,7 @@ func (m *Model) received(msg dirMsg) tea.Cmd {
 		return nil
 	}
 	again := l.again
-	*l = listing{entries: msg.entries, read: true, seq: msg.seq, opened: l.opened}
+	*l = listing{entries: msg.entries, read: true, check: msg.check, seq: msg.seq, opened: l.opened}
 	if msg.err != nil {
 		l.err = safe.Reason(msg.err)
 	}
@@ -158,6 +164,9 @@ func (m *Model) received(msg dirMsg) tea.Cmd {
 	}
 	if msg.dir == m.dir && !again {
 		m.want = "" // if it isn't there now, it isn't anywhere
+		if msg.check.Has(m.skip) {
+			m.reveal = ""
+		}
 	}
 	var cmd tea.Cmd
 	if again {
@@ -186,6 +195,11 @@ func (m *Model) show() {
 	want := m.want // moving the cursor forgets it
 	var items tree.Items
 	if l := m.dirs[m.dir]; l != nil {
+		i := slices.IndexFunc(l.entries, func(e Entry) bool { return e.Path == m.reveal })
+		if i >= 0 && l.check.Has(m.skip) {
+			m.skip &^= l.entries[i].Skip
+			m.reveal = ""
+		}
 		items = m.items(l, m.look == Tree, func(e *Entry) { m.shown[e.Path] = *e })
 	}
 	m.rows.SetSource(items)
@@ -251,14 +265,12 @@ func (m *Model) nothing(l *listing) (text, hint string) {
 	case len(l.entries) == 0:
 		return "Empty directory", ""
 	}
-	dots := 0
-	for i := range l.entries {
-		if l.entries[i].Hidden() {
-			dots++
+	for _, t := range m.toggles() {
+		if t.key.Enabled() && slices.ContainsFunc(l.entries, func(e Entry) bool {
+			return e.Skip&m.skip&t.skip != 0
+		}) {
+			return "Only " + t.name + " files", t.key.HelpKey() + " shows them"
 		}
-	}
-	if b := m.keys.Get().Hidden; dots > 0 && !m.hidden && b.Enabled() {
-		return "Only hidden files", b.HelpKey() + " shows them"
 	}
 	return "No files match", ""
 }
@@ -280,7 +292,7 @@ func (m *Model) path() []nav.Crumb[string] {
 
 // shows reports whether e shows, with the options as they are.
 func (m *Model) shows(e *Entry) bool {
-	return (m.hidden || !e.Hidden()) && (e.IsDir() || m.globs.shows(e.Name))
+	return e.Skip&m.skip == 0 && (e.IsDir() || m.globs.shows(e.Name))
 }
 
 // items returns the rows of l. In a tree, the directories that were expanded have
@@ -330,19 +342,13 @@ func PlainIcons(e Entry) (glyph string, tone style.Tone) {
 	case e.Err != "":
 		return "✗", style.Danger
 	case e.IsDir():
-		return "▸", style.Primary
+		return filekind.Dir, filekind.DirTone
 	case !e.Mode.IsRegular():
 		return "○", style.Warning
 	}
-	switch kindOf(e.Name) {
-	case code:
-		return "◆", style.Info
-	case media:
-		return "◇", style.Secondary
-	case other:
-	}
-	if e.Mode&0o111 != 0 {
+	glyph, tone = filekind.Icon(e.Name)
+	if tone == style.Neutral && e.Mode&0o111 != 0 {
 		return "◆", style.Success
 	}
-	return "○", style.Neutral
+	return glyph, tone
 }

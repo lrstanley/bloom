@@ -57,7 +57,7 @@ func Example() {
 	m := files.New(site).At("site")
 	fmt.Println(show(m, m.Init(), 90, 6))
 	// Output:
-	//  / › site                                              ★ bookmarks  z jump  . hidden off
+	//  / › site                               ★ bookmarks  z jump  . hidden off  i ignored off
 	// ▎ ▸ site/          │▎ ▸ img/                        │  ◇ logo.svg                     7 B
 	//   ○ notes.txt  5 B │  ▸ posts/                      │
 	//                    │  ◆ index.html            15 B  │

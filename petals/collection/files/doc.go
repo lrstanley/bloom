@@ -56,11 +56,15 @@
 //
 // # What shows, and what can be picked
 //
-// [Model.ShowHidden], [Model.Glob] and [Model.Sort] decide which files show, in
-// which order. The user narrows them down with a filter, which takes letters of
-// a name, or patterns such as "*.go *.mod". A jump opens a
-// [bloomfx.dev/petals/collection/finder] of the paths below the current
-// directory, up to a limit of 50,000. It takes the same letters and patterns.
+// [Model.Skip], [Model.Glob] and [Model.Sort] decide which files show, in which
+// order. By default, hidden files don't, nor those that a .gitignore file
+// ignores. Files that a program generated can be left out too, as a
+// .gitattributes file or the comment at their top says. The user has a key for
+// each. See [bloomfx.dev/petals/walk] for the rules. The user narrows them down
+// with a filter, which takes letters of a name, or patterns such as "*.go
+// *.mod". A jump opens a [bloomfx.dev/petals/collection/finder] of the paths
+// below the current directory that show, up to a million. It takes the same
+// letters and patterns.
 //
 // [Model.Picks] sets whether files or directories are picked, and
 // [Model.Multiple] lets several be marked, in any number of directories.
@@ -113,6 +117,8 @@
 //	files.pick-here      O                   pick the current directory
 //	files.clear-marks    esc                 take off every mark
 //	files.hidden         .                   show or hide hidden files
+//	files.ignored        i                   show or hide what .gitignore ignores
+//	files.generated      I                   show or hide generated files
 //	files.jump           z                   find a path below here
 //	files.jump-go        enter               go to the path (while finding)
 //	files.jump-close     esc                 stop finding (while finding)

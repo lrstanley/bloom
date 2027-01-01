@@ -18,11 +18,11 @@
 │                                                                                                           ││
 │                                                                                                           ││
 │                                                                                                           ││
-│▎   cmd/serve/testdata/start/logger.go                                                              262 B  ││
-│    cmd/serve/internal/logger.go                                                                    262 B  ││
-│    cmd/serve/logger.go                                                                             262 B  ││
-│    server/testdata/start/logger.go                                                                 264 B  ││
-│    server/internal/logger.go                                                                       264 B  ││
-│  ◆ server/logger.go                                                                                264 B  ││
-│❯ serve logger                                                                                  ×  6/1,263 ││
-╰─────────────────────────↑↓ move · tab mark · enter open · ctrl+o preview · esc clear · ctrl+r turn around──╯
+│▎   cmd/serve/testdata/start/logger.go                                                                     ││
+│    cmd/serve/internal/logger.go                                                                           ││
+│    cmd/serve/logger.go                                                                                    ││
+│    server/testdata/start/logger.go                                                                        ││
+│    server/internal/logger.go                                                                              ││
+│  ◆ server/logger.go                                                                                       ││
+│❯ serve logger                                                                                  ×  6/1,268 ││
+╰────────────↑↓ move · tab mark · enter open · ctrl+o preview · esc clear · alt+i ignored · alt+g generated──╯

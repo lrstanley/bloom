@@ -1,10 +1,10 @@
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ~ › code › bloom                                                              ★ bookmarks  z jump  . hidden off  │
+│ ~ › code › bloom                               ★ bookmarks  z jump  . hidden off  i ignored off  I generated on  │
 │▎ 󰉋 bloom/               │    󰉋 assets/  1 marked                  │1 module bloomfx.dev/bloom                    │
 │  󰉋 steep/               │    󰉋 fx/                                │2                                             │
 │                         ╭─ Attach an image ────────────────────────────────────────────╮                         │
 │                         │                                                              │                         │
-│                         │   ~ › code › bloom › assets           ★ bookmarks  z jump    │                         │
+│                         │   ~ › … › assets        ★ bookmarks  z jump  . hidden off    │                         │
 │                         │  ▎  icon.png                                       369 B    │                         │
 │                         │     sunset.png                                     703 B    │                         │
 │                         │                                                              │                         │
@@ -15,12 +15,12 @@
 │                         │                                                              │                         │
 │                         │                                                              │                         │
 │                         │                                                              │                         │
-│                         │   icon.png · 369 B · 2026-03-02 14:06 · -rw-r--r-- · png     │                         │
+│                         │   icon.png · 369 B · 2026-03-02 07:06 · -rw-r--r-- · png     │                         │
 │                         │                                                              │                         │
 │                         │                                      Cancel  esc    Attach   │                         │
 │                         │                                                              │                         │
 │                         ╰──────────────────────────────────────────────────────────────╯                         │
 │                         │                                         │                                              │
-│ 2 selected · 1.2 kB  go.mod · 34 B · 2026-03-01 10:06 · -rw-r--r-- · mod                                         │
+│ 2 selected · 1.2 kB  go.mod · 34 B · 2026-02-27 23:06 · -rw-r--r-- · mod                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
  picked sunset.png, layer.go · ↑↓ move · ←/h parent directory · enter open · / filter · o pick · . hidden files · … 

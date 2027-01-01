@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"bloomfx.dev/bloom/_examples/internal/demo"
+	"bloomfx.dev/bloom/_examples/internal/project"
 	"getsteep.dev/steep"
 	"getsteep.dev/steep/reel"
 	"getsteep.dev/steep/reel/effects"
@@ -19,7 +20,7 @@ import (
 func TestFinder(t *testing.T) {
 	t.Parallel()
 
-	m := newModel(project(), false, false)
+	m := newModel(project.Large(), false, false)
 	h := steep.NewHarness(t, m, demo.Options("finder", 110, 28, effects.Mouse())...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	typing := func(s string) { h.Type(s, reel.Delay(130*time.Millisecond)) }
@@ -35,6 +36,19 @@ func TestFinder(t *testing.T) {
 	h.Wait("layer/stack.go").WaitNot("scanning").Wait("return top, true")
 	shot("found")
 	beat(1200)
+
+	// What .gitignore ignores isn't found, unless it's asked for.
+	h.Key("esc")
+	typing("stack.js")
+	h.Wait("No matches")
+	beat(700)
+	h.Key("alt+i").Wait("Find file · with ignored").Wait("node_modules/vite/stack.js").WaitNot("scanning")
+	shot("ignored")
+	beat(1200)
+	h.Key("alt+i").WaitNot("with ignored").WaitNot("scanning")
+	h.Key("esc")
+	typing("lyrst")
+	h.Wait("return top, true")
 
 	// Marks stay while another query finds more.
 	h.Key("tab").Wait("1 marked")
@@ -71,7 +85,7 @@ func TestFinder(t *testing.T) {
 func TestInline(t *testing.T) {
 	t.Parallel()
 
-	m := newModel(project(), true, false)
+	m := newModel(project.Large(), true, false)
 	h := steep.NewHarness(t, m, demo.Options("finder-inline", 72, 12)...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 	h.Wait("scanning").WaitNot("scanning")

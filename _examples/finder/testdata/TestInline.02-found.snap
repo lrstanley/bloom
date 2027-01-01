@@ -1,11 +1,11 @@
-❯ apcol                                                     ×  12/1,263 
-▎   api/color.go                                                 254 B ┃
-    web/api/color.go                                             254 B ┃
-    api/internal/color.go                                        254 B ┃
-    web/api/internal/color.go                                    254 B  
-    api/testdata/start/color.go                                  254 B  
-    web/api/testdata/start/color.go                              254 B  
-                                                                        
+Find file                                                               
+❯ apcol                                                     ×  12/1,268 
+▎   api/color.go                                                       ┃
+    web/api/color.go                                                   ┃
+    api/internal/color.go                                              ┃
+    web/api/internal/color.go                                           
+    api/testdata/start/color.go                                         
+    web/api/testdata/start/color.go                                     
                                                                         
                                                                         
                                                                         

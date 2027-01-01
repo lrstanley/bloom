@@ -10,10 +10,12 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/walk"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -156,12 +158,28 @@ func (m *Model) note(st *Styles, text, hint string) bloom.Child {
 	return bloom.Centered(bloom.Column(lines...))
 }
 
-// header returns the breadcrumbs, and as many of the chips as half of w cells
-// has room for.
+// toggle is a kind of files that the user can show or hide.
+type toggle struct {
+	skip walk.Skip
+	name string
+	key  key.Binding
+}
+
+func (m *Model) toggles() []toggle {
+	k := m.keys.Get()
+	return []toggle{
+		{walk.Hidden, "hidden", k.Hidden},
+		{walk.Ignored, "ignored", k.Ignored},
+		{generated, "generated", k.Generated},
+	}
+}
+
+// header returns the breadcrumbs, and as many of the chips as two thirds of w
+// cells have room for.
 func (m *Model) header(st *Styles, w int) bloom.Child {
 	k := m.keys.Get()
 	row := []bloom.Child{bloom.Fill(m.crumbs)}
-	room := w / 2
+	room := w * 2 / 3
 	anchored := false
 	add := func(label string, lit bool, press func() tea.Cmd) {
 		cw := ansi.StringWidth(label) + 2
@@ -192,12 +210,15 @@ func (m *Model) header(st *Styles, w int) bloom.Child {
 	if len(m.globs) > 0 {
 		add(strings.Join(m.globs, " "), true, nil)
 	}
-	if b := k.Hidden; b.Enabled() {
-		state := "off"
-		if m.hidden {
+	for _, t := range m.toggles() {
+		if !t.key.Enabled() {
+			continue
+		}
+		state, shows := "off", !m.skip.Has(t.skip)
+		if shows {
 			state = "on"
 		}
-		add(b.HelpKey()+" hidden "+state, m.hidden, func() tea.Cmd { m.ShowHidden(!m.hidden); return nil })
+		add(t.key.HelpKey()+" "+t.name+" "+state, shows == usual.Has(t.skip), func() tea.Cmd { return m.toggle(t.skip) })
 	}
 	if !anchored {
 		return m.menu.Attach(bloom.Row(row...))
@@ -208,7 +229,7 @@ func (m *Model) header(st *Styles, w int) bloom.Child {
 // status returns the line under the panes.
 func (m *Model) status(st *Styles) bloom.Child {
 	if m.jump != nil {
-		if m.jump.Len() < jumpMost {
+		if m.jump.Len() < m.most {
 			return nil // the finder says how many there are
 		}
 		return bloom.Text("There are more paths than it can list").Style(st.Status).Truncate()

@@ -11,6 +11,8 @@
 //     file that may hold a secret shows only after v.
 //   - Space marks files, in as many directories as you like. z finds a path
 //     anywhere below, / filters, and b lists the bookmarks.
+//   - Hidden files, and those that .gitignore ignores, don't show. The keys . and i
+//     change that, and I hides what a program generated.
 //   - t switches between columns and a tree, and a opens a picker in a dialog,
 //     which takes only images.
 //
@@ -36,6 +38,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/_examples/internal/highlight"
+	"bloomfx.dev/bloom/_examples/internal/project"
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
@@ -178,7 +181,7 @@ func run() error {
 	var m *model
 	switch dir := flag.Arg(0); {
 	case dir == "":
-		m = newModel(project(), "~", "code/bloom", nerd)
+		m = newModel(project.Home(), "~", "code/bloom", nerd)
 	case *confine:
 		root, err := os.OpenRoot(dir)
 		if err != nil {

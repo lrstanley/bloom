@@ -68,7 +68,7 @@ func (o odd) ReadDir(name string) ([]fs.DirEntry, error) {
 
 func TestOddNames(t *testing.T) {
 	t.Parallel()
-	es, err := readDir(odd{broken{MapFS: project()}}, ".", ByName)
+	es, err := readDir(odd{broken{MapFS: project()}}, ".", ByName, usual)
 	if err != nil {
 		t.Fatal(err)
 	}

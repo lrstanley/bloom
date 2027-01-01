@@ -1,11 +1,11 @@
-❯ Find a file                                                     1,263 
-▎   README.md                                                    162 B ┃
-    anim/bench.go                                                256 B  
-    anim/button.go                                               260 B  
-    anim/cell.go                                                 252 B  
-    anim/clip.go                                                 252 B  
-    anim/color.go                                                256 B  
-                                                                        
+Find file                                                               
+❯ Find a file                                                     1,268 
+▎   .gitattributes                                                     ┃
+    .gitignore                                                          
+    README.md                                                           
+    anim/bench.go                                                       
+    anim/button.go                                                      
+    anim/cell.go                                                        
                                                                         
                                                                         
                                                                         

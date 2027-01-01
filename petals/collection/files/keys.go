@@ -6,6 +6,7 @@ package files
 
 import (
 	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/petals/walk"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -24,8 +25,11 @@ type KeyMap struct {
 	// ClearMarks takes all marks off, in every directory.
 	ClearMarks key.Binding
 
-	// Hidden shows or hides the files whose names start with a dot.
-	Hidden key.Binding
+	// Hidden shows or hides the files whose names start with a dot, and Ignored
+	// those that a .gitignore file ignores. Generated hides or shows those that a
+	// program wrote, which it tells by a .gitattributes file or the comment at
+	// their top.
+	Hidden, Ignored, Generated key.Binding
 	// Jump opens the search for a path below the current directory. While it's
 	// open, JumpGo goes to the path under the cursor, and JumpClose closes it.
 	Jump, JumpGo, JumpClose key.Binding
@@ -51,6 +55,8 @@ func DefaultKeyMap() KeyMap {
 		ClearMarks: key.New("files.clear-marks", "clear marks", "esc").WithSecondary(),
 
 		Hidden:    key.New("files.hidden", "hidden files", "."),
+		Ignored:   key.New("files.ignored", "ignored files", "i").WithSecondary(),
+		Generated: key.New("files.generated", "generated files", "I").WithSecondary(),
 		Jump:      key.New("files.jump", "jump to a path", "z"),
 		JumpGo:    key.New("files.jump-go", "go there", "enter"),
 		JumpClose: key.New("files.jump-close", "close", "esc"),
@@ -82,7 +88,9 @@ func (m *Model) handlers() []key.Handler {
 		key.Do(k.Pick, m.Pick).When(browsing(func() bool { e, ok := m.Cursor(); return len(m.marks) > 0 || ok && m.pickable(&e) })),
 		key.Do(k.PickHere, m.pickHere).When(browsing(func() bool { return m.picks != Files })),
 		key.Do(k.ClearMarks, m.ClearMarks).When(browsing(func() bool { return len(m.marks) > 0 })),
-		key.Do(k.Hidden, do(func() { m.ShowHidden(!m.hidden) })).When(browsing(nil)),
+		key.Do(k.Hidden, func() tea.Cmd { return m.toggle(walk.Hidden) }).When(browsing(nil)),
+		key.Do(k.Ignored, func() tea.Cmd { return m.toggle(walk.Ignored) }).When(browsing(nil)),
+		key.Do(k.Generated, func() tea.Cmd { return m.toggle(generated) }).When(browsing(nil)),
 		key.Do(k.Jump, m.Jump).When(browsing(nil)),
 		key.Do(k.Bookmarks, m.openBookmarks).When(browsing(nil)),
 		key.Do(k.Bookmark, m.toggleBookmark).When(browsing(nil)),
