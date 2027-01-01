@@ -129,22 +129,19 @@ func (s *Sidebar[T]) line(st *Styles, folded bool) bloom.Child {
 // side returns edge as the right side of the box around the sidebar, with its corners and
 // its fill.
 func (s *Styles) side(edge handle.Line) bloom.Child {
-	b := s.Box.GetBorderStyle()
-	line := lipgloss.NewStyle().Foreground(s.Box.GetBorderRightForeground())
-	var top, bottom bloom.Child
-	if s.Box.GetBorderRightSize() > 0 {
+	if b := s.Box.GetBorderStyle(); s.Box.GetBorderRightSize() > 0 {
 		if s.Box.GetBorderTopSize() > 0 {
-			top = bloom.Fixed(1, bloom.Text(b.TopRight).Style(line))
+			edge.Corners[0] = b.TopRight
 		}
 		if s.Box.GetBorderBottomSize() > 0 {
-			bottom = bloom.Fixed(1, bloom.Text(b.BottomRight).Style(line))
+			edge.Corners[1] = b.BottomRight
 		}
 	}
 	var fill lipgloss.Style
 	if bg := s.Box.GetBackground(); style.HasColor(bg) {
 		fill = fill.Background(bg)
 	}
-	return bloom.Box(fill, bloom.Column(top, bloom.Fill(edge), bottom))
+	return bloom.Box(fill, edge)
 }
 
 // boxed returns the sidebar, as the rail or not, in the box around it. beside leaves out

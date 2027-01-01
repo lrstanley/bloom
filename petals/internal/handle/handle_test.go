@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // rig is a panel of size cells with an edge in the middle of the screen. sent is what
@@ -166,6 +167,32 @@ func TestKeys(t *testing.T) {
 			_, used := key.Run(tt.press, r.e.Keys(keys)...)
 			if r.size != tt.want || used == tt.unused {
 				t.Errorf("size %d, used %t; want %d", r.size, used, tt.want)
+			}
+		})
+	}
+}
+
+func TestLine(t *testing.T) {
+	t.Parallel()
+
+	line := Line{Down: true, Line: "-", Grip: "=", GripLen: 3}
+	titled := line
+	titled.Start, titled.End, titled.Corners = bloom.Text("logs"), bloom.Text("x"), [2]string{"/", "%"}
+	for name, tc := range map[string]struct {
+		line Line
+		w, h int
+		want string
+	}{
+		"plain":   {line, 9, 1, "---===---"},
+		"short":   {line, 4, 1, "----"},
+		"titled":  {titled, 16, 1, "/-logs-===---x-%"},
+		"corners": {Line{Down: true, Line: "-", Grip: "=", GripLen: 3, Corners: [2]string{"/", "%"}}, 6, 1, "/----%"},
+		"upright": {Line{Line: "|", Grip: "#", GripLen: 1, Corners: [2]string{"/", ""}}, 1, 5, "/\n|\n#\n|\n|"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if got := ansi.Strip(bloom.New().Render(tc.w, tc.h, tc.line)); got != tc.want {
+				t.Errorf("it's %q, not %q", got, tc.want)
 			}
 		})
 	}

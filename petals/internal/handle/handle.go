@@ -143,6 +143,12 @@ type Line struct {
 	// GripLen is how many cells long the grip is, or 0 for none. Without a cell of
 	// line on either side of it, there's no grip.
 	GripLen int
+	// Start and End go on the line, at either end of it, such as a title. The grip is in
+	// the middle of what they leave. They can be nil.
+	Start, End bloom.Child
+	// Corners are the first and the last cell of the line, where it's a side of a box. An
+	// empty one is a cell of the line.
+	Corners [2]string
 
 	LineStyle, GripStyle lipgloss.Style
 }
@@ -153,7 +159,13 @@ func (l Line) Layout(ctx bloom.Context) bloom.Child {
 	if !l.Down {
 		rule, length = rule.Vertical(), ctx.Height
 	}
-	if l.GripLen <= 0 || length() < l.GripLen+2 {
+	// End is placed first, so that a long Start leaves it its room.
+	rule = rule.Ends(l.Corners[0], l.Corners[1]).Place(bloom.End, l.End).Place(bloom.Start, l.Start)
+	need := l.GripLen + 2
+	for _, c := range l.Corners {
+		need += min(len(c), 1)
+	}
+	if l.GripLen <= 0 || length() < need {
 		return rule
 	}
 	return rule.Place(bloom.Center, bloom.Text(strings.Repeat(l.Grip, l.GripLen)).Style(l.GripStyle).NoWrap())
