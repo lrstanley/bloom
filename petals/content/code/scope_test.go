@@ -201,7 +201,7 @@ func TestNames(t *testing.T) {
 		v.sync()
 		var out []string
 		for i := range v.buf.Len() {
-			for _, t := range v.colors.meaning(i) {
+			for _, t := range v.colors.Meaning(i) {
 				out = append(out, v.buf.Text(i)[t.Start:t.End]+" "+t.Kind.String())
 			}
 		}

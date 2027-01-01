@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/content/code/syntax"
+	"bloomfx.dev/petals/internal/lexed"
 	"charm.land/lipgloss/v2"
 )
 
@@ -198,7 +199,7 @@ func (v *View) findSame(on bool) {
 		return
 	}
 	*s = same{rev: v.buf.Rev(), at: p}
-	text := clip(v.buf.Text(p.Line))
+	text := lexed.Clip(v.buf.Text(p.Line))
 	from, to := min(p.Col, len(text)), min(p.Col, len(text))
 	for from > 0 {
 		r, n := utf8.DecodeLastRuneInString(text[:from])
@@ -217,7 +218,7 @@ func (v *View) findSame(on bool) {
 	if from == to {
 		return
 	}
-	for _, t := range v.colors.line(p.Line) {
+	for _, t := range v.colors.Line(p.Line) {
 		if t.Start <= from && from < t.End {
 			switch t.Kind { //nolint:exhaustive // The others can be names.
 			case syntax.Keyword, syntax.Comment, syntax.String, syntax.Number, syntax.Operator, syntax.Punctuation, syntax.Escape:

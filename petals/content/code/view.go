@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/content/code/syntax"
+	"bloomfx.dev/petals/internal/lexed"
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/media/minimap"
 	tea "charm.land/bubbletea/v2"
@@ -59,7 +60,7 @@ type View struct {
 	// those inside others.
 	folds, closed []bloom.Fold
 
-	colors  colors
+	colors  lexed.Text
 	rev     uint64 // the revision of the buffer that the rest is for
 	search  search
 	overlay *minimap.Map
@@ -137,7 +138,7 @@ func New(text string) *View {
 	v.buf.SetLiteral(true)
 	v.buf.SetWordChars("_")
 	v.sel = &v.own
-	v.colors.buf = v.buf
+	v.colors.Buf = v.buf
 	v.search.at = -1
 	v.find = newFinder(v)
 	v.styles = styled.New(DefaultStyles).Finish(func(s Styles, sc style.Scope) Styles {
@@ -186,8 +187,8 @@ func (v *View) SetText(text string) *View {
 	v.buf.SetContent(text)
 	_, v.indent = Indent(v.buf)
 	v.rev = v.buf.Rev()
-	v.colors.reset()
-	v.colors.names = nil
+	v.colors.Reset()
+	v.colors.Names = nil
 	v.pos, *v.sel, v.from = bloom.ViewportPos{}, bloom.Range{}, 0
 	v.lines, v.problems, v.search = nil, nil, search{at: -1}
 	v.setFolds(nil)
@@ -229,7 +230,7 @@ func (v *View) SetFinalNewline(on bool) *View { v.newline = on; return v }
 //
 // A [syntax.Whole] runs in the background, so return [View.Init] from the model's
 // Init, and give [View.Update] every message.
-func (v *View) Highlighter(h syntax.Highlighter) *View { v.colors.use(h); return v }
+func (v *View) Highlighter(h syntax.Highlighter) *View { v.colors.Use(h); return v }
 
 // Names draws parts of the text as what they are, on top of what the highlighter found.
 // It's for what a highlighter can't know, such as which names are types, that a compiler or
@@ -243,9 +244,9 @@ func (v *View) Names(rev uint64, lines [][]syntax.Token) *View {
 	if !ok && rev != v.buf.Rev() {
 		return v
 	}
-	v.colors.names = lines
+	v.colors.Names = lines
 	for _, c := range cs {
-		v.colors.move(c)
+		v.colors.Move(c)
 	}
 	return v
 }
@@ -664,8 +665,8 @@ func (v *View) sync() {
 	cs, ok := v.buf.Changes(v.rev)
 	v.rev = rev
 	if !ok {
-		v.colors.reset()
-		v.colors.names = nil
+		v.colors.Reset()
+		v.colors.Names = nil
 		v.setFolds(nil)
 		v.search.find(v.buf)
 		for i := range v.problems {
@@ -677,8 +678,8 @@ func (v *View) sync() {
 	}
 	for _, c := range cs {
 		from, to, end := c.Span()
-		v.colors.changed(from.Line, to.Line, end.Line)
-		v.colors.move(c)
+		v.colors.Changed(from.Line, to.Line, end.Line)
+		v.colors.Move(c)
 		v.search.changed(from.Line, to.Line, end.Line)
 		v.moveFolds(c)
 		for i := range v.problems {
@@ -691,7 +692,7 @@ func (v *View) sync() {
 			l.From, l.To = c.MapAfter(bloom.Pos{Line: l.From}).Line, c.Map(bloom.Pos{Line: l.To}).Line
 		}
 	}
-	v.colors.dirty()
+	v.colors.Dirty()
 	v.search.update(v.buf)
 	v.mapMarks()
 }

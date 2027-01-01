@@ -5,11 +5,10 @@
 package code
 
 import (
-	"image/color"
-
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/content/code/syntax"
+	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/tones"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -122,7 +121,7 @@ func DefaultStyles(sc style.Scope) Styles {
 		Scrollbar: bloom.ScrollbarStyle{Thumb: "┃", ThumbStyle: sc.LineStrong()},
 	}
 	st.ScrollbarHover = bloom.ScrollbarStyle{Thumb: "┃", ThumbStyle: sc.ToneText(style.Primary)}
-	if background(&st.Line) == nil {
+	if blend.Background(&st.Line) == nil {
 		st.Line = plain // the number shows which line it is, and attributes would be too loud
 	}
 	if depth == style.DepthNone {
@@ -186,14 +185,4 @@ func at[T any](list []T, i int) (out T) {
 		out = list[i]
 	}
 	return out
-}
-
-// background returns the first of the backgrounds of sts that's a color.
-func background(sts ...*lipgloss.Style) color.Color {
-	for _, st := range sts {
-		if c := st.GetBackground(); style.HasColor(c) {
-			return c
-		}
-	}
-	return nil
 }

@@ -9,6 +9,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/content/code/syntax"
+	"bloomfx.dev/petals/internal/lexed"
 )
 
 // Indent returns what a level of indentation in buf is, a tab or a number of spaces,
@@ -114,7 +115,7 @@ func (v *View) Pair(p bloom.Pos) (bloom.Pos, bool) {
 	depth := 0
 	quoted := v.quoted(p.Line, p.Col)
 	for l := p.Line; l >= 0 && l < v.buf.Len() && l != p.Line+step*pairLines; l += step {
-		text := clip(v.buf.Text(l))
+		text := lexed.Clip(v.buf.Text(l))
 		i, end := 0, len(text)
 		switch {
 		case l == p.Line:
@@ -125,7 +126,7 @@ func (v *View) Pair(p bloom.Pos) (bloom.Pos, bool) {
 		if step < 0 {
 			end = -1
 		}
-		tokens := v.colors.line(l)
+		tokens := v.colors.Line(l)
 		for ; i != end && i < len(text); i += step {
 			c := text[i]
 			if c != same && c != other || quotes(tokens, i) != quoted {
@@ -147,7 +148,7 @@ func (v *View) Pair(p bloom.Pos) (bloom.Pos, bool) {
 	return bloom.Pos{}, false
 }
 
-func (v *View) quoted(line, col int) bool { return quotes(v.colors.line(line), col) }
+func (v *View) quoted(line, col int) bool { return quotes(v.colors.Line(line), col) }
 
 // quotes reports whether the byte at col is in a string or a comment.
 func quotes(tokens []syntax.Token, col int) bool {

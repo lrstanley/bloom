@@ -2,7 +2,9 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-package code
+// Package lexed keeps what a highlighter finds in a text, and keeps up with edits to it.
+// The code viewer has one for its text, and the diff viewer several.
+package lexed
 
 import (
 	"context"
@@ -31,10 +33,15 @@ const (
 	wholeAfter = 120 * time.Millisecond
 )
 
-// colors keeps what a highlighter found in the text of a buffer.
-type colors struct {
-	h   syntax.Highlighter
-	buf *bloom.Buffer
+// Text is what a highlighter found in the text of a buffer. The zero value has no
+// highlighter, and needs Buf.
+type Text struct {
+	// Buf holds the text.
+	Buf *bloom.Buffer
+	// Names are tokens that go on top of the others, by line.
+	Names [][]syntax.Token
+
+	h syntax.Highlighter
 
 	// states are the states that the lines leave open. The first known of them are
 	// right. Those from settled on follow from each other, but from what was there
@@ -51,32 +58,32 @@ type colors struct {
 	stale bool               // whether the text has to be read again
 	seq   int                // tells a result from those of the ones before
 	stop  context.CancelFunc // stops reading, while it's being read
-
-	// names are tokens that go on top of the others (see [View.Names]).
-	names [][]syntax.Token
 }
 
-// wholeMsg brings the tokens that a [syntax.Whole] found.
-type wholeMsg struct {
-	id    bloom.ID
+// Msg brings the tokens that a [syntax.Whole] found. Give it to [Text.Took].
+type Msg struct {
+	of    *Text
 	seq   int
 	lines [][]syntax.Token
+	long  bool // it's too long, and wasn't read
 }
 
-func (c *colors) use(h syntax.Highlighter) {
-	c.reset()
+// Use sets the highlighter. nil removes it.
+func (c *Text) Use(h syntax.Highlighter) {
+	c.Reset()
 	c.h, c.whole = h, nil
 }
 
-// reset forgets the states, since the text was replaced. The tokens of a
+// Reset forgets the states, since the text was replaced. The tokens of a
 // [syntax.Whole] stay until the new ones are there, unless they're of other lines.
-func (c *colors) reset() {
+func (c *Text) Reset() {
 	c.states, c.known, c.settled = c.states[:0], 0, 0
 	c.whole = nil
-	c.dirty()
+	c.Dirty()
 }
 
-func (c *colors) dirty() {
+// Dirty has a [syntax.Whole] read the text again.
+func (c *Text) Dirty() {
 	c.stale = true
 	if c.stop != nil {
 		c.stop()
@@ -84,10 +91,10 @@ func (c *colors) dirty() {
 	}
 }
 
-// changed says that the lines from from to to were replaced, and that what took
+// Changed says that the lines from from to to were replaced, and that what took
 // their place ends on line end.
-func (c *colors) changed(from, to, end int) {
-	c.dirty()
+func (c *Text) Changed(from, to, end int) {
+	c.Dirty()
 	if c.whole != nil {
 		if to < len(c.whole) {
 			c.whole = slices.Replace(c.whole, from, to+1, make([][]syntax.Token, end-from+1)...)
@@ -119,28 +126,28 @@ func (c *colors) changed(from, to, end int) {
 	c.settled = max(c.settled, end)
 }
 
-// meaning returns the tokens that go on top of those of line i.
-func (c *colors) meaning(i int) []syntax.Token {
-	if i < len(c.names) {
-		return c.names[i]
+// Meaning returns the tokens that go on top of those of line i.
+func (c *Text) Meaning(i int) []syntax.Token {
+	if i < len(c.Names) {
+		return c.Names[i]
 	}
 	return nil
 }
 
-// move moves the names with the text. Those that the change touched are dropped.
-func (c *colors) move(change bloom.Change) {
+// Move moves the names with the text. Those that the change touched are dropped.
+func (c *Text) Move(change bloom.Change) {
 	from, to, end := change.Span()
-	if from.Line >= len(c.names) {
+	if from.Line >= len(c.Names) {
 		return
 	}
 	var first, last []syntax.Token
-	for _, t := range c.names[from.Line] {
+	for _, t := range c.Names[from.Line] {
 		if t.End < from.Col {
 			first = append(first, t)
 		}
 	}
-	if to.Line < len(c.names) {
-		for _, t := range c.names[to.Line] {
+	if to.Line < len(c.Names) {
+		for _, t := range c.Names[to.Line] {
 			if t.Start > to.Col {
 				last = append(last, syntax.Token{Start: t.Start - to.Col + end.Col, End: t.End - to.Col + end.Col, Kind: t.Kind})
 			}
@@ -149,14 +156,15 @@ func (c *colors) move(change bloom.Change) {
 	lines := make([][]syntax.Token, end.Line-from.Line+1)
 	lines[0] = first
 	lines[len(lines)-1] = append(lines[len(lines)-1], last...)
-	c.names = slices.Replace(c.names, from.Line, min(to.Line+1, len(c.names)), lines...)
+	c.Names = slices.Replace(c.Names, from.Line, min(to.Line+1, len(c.Names)), lines...)
 }
 
-func clip(line string) string { return line[:min(len(line), lexBytes)] }
+// Clip returns the part of a line that a highlighter reads.
+func Clip(line string) string { return line[:min(len(line), lexBytes)] }
 
 // before returns the state that line i starts in. It reads the lines before that it
 // has to.
-func (c *colors) before(i int) syntax.State {
+func (c *Text) before(i int) syntax.State {
 	for n := 0; c.known < i; n++ {
 		if n == lexAhead {
 			return 0
@@ -170,12 +178,12 @@ func (c *colors) before(i int) syntax.State {
 }
 
 // lex reads line i, whose start is known, and returns its tokens.
-func (c *colors) lex(i int) []syntax.Token {
+func (c *Text) lex(i int) []syntax.Token {
 	var prev, open syntax.State
 	if i > 0 {
 		prev = c.states[i-1]
 	}
-	c.scratch, open = c.h.Line(prev, clip(c.buf.Text(i)), c.scratch[:0])
+	c.scratch, open = c.h.Line(prev, Clip(c.Buf.Text(i)), c.scratch[:0])
 	switch {
 	case i < c.known:
 	case i == len(c.states):
@@ -190,8 +198,8 @@ func (c *colors) lex(i int) []syntax.Token {
 	return c.scratch
 }
 
-// line returns the tokens of line i. They're valid until the next call.
-func (c *colors) line(i int) []syntax.Token {
+// Line returns the tokens of line i. They're valid until the next call.
+func (c *Text) Line(i int) []syntax.Token {
 	w, ok := c.h.(syntax.Whole)
 	switch {
 	case c.h == nil:
@@ -203,20 +211,20 @@ func (c *colors) line(i int) []syntax.Token {
 			return nil // the first read isn't done, or the line was just added
 		}
 		if c.whole[i] == nil {
-			c.whole[i], _ = w.Line(0, lexable(clip(c.buf.Text(i))), []syntax.Token{})
+			c.whole[i], _ = w.Line(0, lexable(Clip(c.Buf.Text(i))), []syntax.Token{})
 		}
 		return c.whole[i]
 	}
 	if open := c.before(i); c.known < i {
-		c.scratch, _ = c.h.Line(open, clip(c.buf.Text(i)), c.scratch[:0])
+		c.scratch, _ = c.h.Line(open, Clip(c.Buf.Text(i)), c.scratch[:0])
 		return c.scratch
 	}
 	return c.lex(i)
 }
 
-// read returns the command that has a [syntax.Whole] read the text, if it has
+// Read returns the command that has a [syntax.Whole] read the text, if it has
 // changed since the last time.
-func (c *colors) read(id bloom.ID) tea.Cmd {
+func (c *Text) Read() tea.Cmd {
 	w, ok := c.h.(syntax.Whole)
 	if !ok || w == nil || !c.stale {
 		return nil
@@ -228,7 +236,7 @@ func (c *colors) read(id bloom.ID) tea.Cmd {
 	ctx, stop := context.WithCancel(context.Background())
 	c.stop = stop
 	c.seq++
-	seq, text, wait := c.seq, c.buf.Snapshot(), time.Duration(0)
+	seq, text, wait := c.seq, c.Buf.Snapshot(), time.Duration(0)
 	if c.whole != nil {
 		wait = wholeAfter
 	}
@@ -241,7 +249,7 @@ func (c *colors) read(id bloom.ID) tea.Cmd {
 		}
 		s := text.String()
 		if len(s) > wholeBytes {
-			return nil
+			return Msg{of: c, seq: seq, long: true}
 		}
 		lines := w(ctx, lexable(s))
 		if ctx.Err() != nil {
@@ -252,7 +260,7 @@ func (c *colors) read(id bloom.ID) tea.Cmd {
 				lines[i] = []syntax.Token{} // nil is for a line that changed
 			}
 		}
-		return wholeMsg{id: id, seq: seq, lines: lines}
+		return Msg{of: c, seq: seq, lines: lines}
 	}
 }
 
@@ -278,10 +286,14 @@ func lexable(s string) string {
 	return string(b)
 }
 
-// took keeps the tokens of msg, unless the text has changed since they were asked
-// for.
-func (c *colors) took(msg wholeMsg) {
-	if msg.seq == c.seq && !c.stale {
+// Took reports whether msg is for this text, and keeps its tokens, unless the text has
+// changed since they were asked for.
+func (c *Text) Took(msg Msg) bool {
+	if msg.of != c {
+		return false
+	}
+	if msg.seq == c.seq && !c.stale && !msg.long {
 		c.whole, c.stop = msg.lines, nil
 	}
+	return true
 }

@@ -121,6 +121,16 @@ func Apart(a, b color.Color) bool {
 	return style.HasColor(a) && style.HasColor(b) && !Same(a, b)
 }
 
+// Background returns the first of the backgrounds of sts that's a color, or nil.
+func Background(sts ...*lipgloss.Style) color.Color {
+	for _, st := range sts {
+		if c := st.GetBackground(); style.HasColor(c) {
+			return c
+		}
+	}
+	return nil
+}
+
 // FillOf returns the color that fills the cells of st. In reverse video, that
 // is its text color.
 func FillOf(st lipgloss.Style) color.Color {

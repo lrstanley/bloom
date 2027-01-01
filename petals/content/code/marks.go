@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/content/code/syntax"
+	"bloomfx.dev/petals/internal/blend"
 	"charm.land/lipgloss/v2"
 )
 
@@ -105,7 +106,7 @@ func (d *drawn) style(k look) lipgloss.Style {
 		return st
 	}
 	line := d.lineLook(k.line)
-	bg := background(&line)
+	bg := blend.Background(&line)
 	if bg == nil {
 		bg = d.bg
 	}
@@ -113,7 +114,7 @@ func (d *drawn) style(k look) lipgloss.Style {
 	put := func(on over, s lipgloss.Style) {
 		if k.over&on != 0 {
 			st = s.Inherit(st)
-			if c := background(&s); c != nil {
+			if c := blend.Background(&s); c != nil {
 				bg = c
 			}
 		}
@@ -166,7 +167,7 @@ func (v *View) marks(line int, text string) []bloom.Mark {
 	m.kinds, m.overs, m.out = slices.Grow(m.kinds[:0], n)[:n], slices.Grow(m.overs[:0], n)[:n], m.out[:0]
 	clear(m.kinds)
 	clear(m.overs)
-	for _, t := range v.colors.line(line) {
+	for _, t := range v.colors.Line(line) {
 		for i := max(t.Start, 0); i < min(t.End, n); i++ {
 			m.kinds[i] = t.Kind
 		}
@@ -176,7 +177,7 @@ func (v *View) marks(line int, text string) []bloom.Mark {
 			m.overs[i] |= o
 		}
 	}
-	for _, t := range v.colors.meaning(line) {
+	for _, t := range v.colors.Meaning(line) {
 		for i := max(t.Start, 0); i < min(t.End, n); i++ {
 			m.kinds[i] = t.Kind
 		}

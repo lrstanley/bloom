@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/internal/lexed"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -238,7 +239,7 @@ func (v *View) Copy() tea.Cmd {
 
 // Init returns the command that starts a [syntax.Whole] highlighter. Return it from
 // the model's Init. It's nil without one.
-func (v *View) Init() tea.Cmd { return v.colors.read(v.id) }
+func (v *View) Init() tea.Cmd { return v.colors.Read() }
 
 // Update handles a message, and reports whether it was for the view. Give it every
 // message. It takes what a [syntax.Whole] highlighter found, and starts it again once
@@ -252,7 +253,7 @@ func (v *View) Update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool) {
 			in = v.find.with
 		}
 		if cmd, used := in.Update(msg, f); used { // a paste
-			return tea.Batch(cmd, v.colors.read(v.id)), true
+			return tea.Batch(cmd, v.colors.Read()), true
 		}
 	}
 	if m, ok := msg.(flashMsg); ok && m.id == v.id {
@@ -261,11 +262,10 @@ func (v *View) Update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool) {
 		}
 		return nil, true
 	}
-	if m, ok := msg.(wholeMsg); ok && m.id == v.id {
-		v.colors.took(m)
-		return v.colors.read(v.id), true
+	if m, ok := msg.(lexed.Msg); ok && v.colors.Took(m) {
+		return v.colors.Read(), true
 	}
-	return v.colors.read(v.id), false
+	return v.colors.Read(), false
 }
 
 // HandleKey handles key press k while the view has focus, and reports whether it

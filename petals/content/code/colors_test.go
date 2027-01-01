@@ -25,7 +25,7 @@ func expect(t *testing.T, step string, v *View, line int) {
 	for i := range line + 1 {
 		want, state = new(words).Line(state, v.buf.Text(i), want[:0])
 	}
-	if got := v.colors.line(line); !slices.Equal(got, want) {
+	if got := v.colors.Line(line); !slices.Equal(got, want) {
 		t.Fatalf("%s: line %d, %q: got %v, want %v", step, line, v.buf.Text(line), got, want)
 	}
 }
@@ -73,7 +73,7 @@ func TestColorsReadLittle(t *testing.T) {
 	h := &words{}
 	v := New(strings.Repeat(src, 1000)).Highlighter(h)
 	n := v.buf.Len()
-	v.colors.line(n - 1)
+	v.colors.Line(n - 1)
 	for _, tc := range []struct {
 		name string
 		edit func()
@@ -88,7 +88,7 @@ func TestColorsReadLittle(t *testing.T) {
 		tc.edit()
 		v.sync()
 		h.lines = 0
-		v.colors.line(v.buf.Len() - 1)
+		v.colors.Line(v.buf.Len() - 1)
 		if h.lines > tc.max {
 			t.Errorf("%s: %d lines were read, want at most %d", tc.name, h.lines, tc.max)
 		}
@@ -100,7 +100,7 @@ func TestWholeHighlighter(t *testing.T) {
 	calls := 0
 	p := newPage(terminals()["truecolor"], 40, 8, src)
 	p.v.Highlighter(whole(&calls))
-	if got := p.v.colors.line(0); got != nil {
+	if got := p.v.colors.Line(0); got != nil {
 		t.Fatalf("there are tokens before it ran: %v", got)
 	}
 	p.run(p.v.Init())
@@ -175,15 +175,6 @@ func TestSearchFollowsEdits(t *testing.T) {
 // makes odd bytes longer, still finds everything where it is.
 func TestWholeGetsPlainText(t *testing.T) {
 	t.Parallel()
-	for in, want := range map[string]string{
-		"a\rb\ncaf\xe9 \xff\xfe\n": "a b\ncaf? ??\n",
-		"é\r\u202e\ufffd":          "é \u202e\ufffd",
-		"as it is\n\x1b":           "as it is\n\x1b",
-	} {
-		if got := lexable(in); got != want || len(got) != len(in) {
-			t.Errorf("%q became %q, want %q", in, got, want)
-		}
-	}
 	var got string
 	p := newPage(terminals()["truecolor"], 30, 4, "x\ry\n// z\xe9")
 	p.v.Highlighter(syntax.Whole(func(_ context.Context, text string) [][]syntax.Token {

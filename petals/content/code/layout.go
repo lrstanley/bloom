@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/content/code/syntax"
+	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/drawfocus"
 	"bloomfx.dev/petals/internal/safe"
 	"bloomfx.dev/petals/media/minimap"
@@ -43,7 +44,7 @@ func (v *View) Layout(ctx bloom.Context) bloom.Child {
 	if d.sc != sc || d.st != st {
 		d.st, d.sc = st, sc
 		fill := sc.Fill()
-		d.bg = background(&st.Text, &fill)
+		d.bg = blend.Background(&st.Text, &fill)
 		d.code = st.Code
 		clear(d.marks.looks)
 	}
@@ -447,7 +448,7 @@ func (v *View) message(line, width int, under *lipgloss.Style) string {
 	}
 	look := at(st.Messages, int(p.Tone))
 	if fg := look.GetForeground(); style.HasColor(fg) {
-		bg := background(under)
+		bg := blend.Background(under)
 		if bg == nil {
 			bg = d.bg
 		}
