@@ -374,7 +374,7 @@ func (m *Model) follow(f *bloom.Frame, cols int) {
 // works it out from the offset and the cursor, if each line is one cell tall. With
 // taller ones it's right while nothing scrolls, and otherwise bloom's hover corrects it.
 func (m *Model) topIn(f *bloom.Frame, cols int) int {
-	top := m.offsetIn(f, cols)
+	top := m.listOffset(f, cols)
 	v, ok := f.List(m.listID)
 	if !ok {
 		return top
@@ -405,6 +405,7 @@ func (m *Model) wholeLine(ctx bloom.Context, line, cols, width int, focused bool
 			it := m.describe(j, &r, r.src.Item(r.i))
 			it.Focused = focused
 			rows, keys = append(rows, it), append(keys, it.Key)
+			m.built(j, it.Key)
 		}
 		m.lineRows = rows
 		node = m.lineFn(rows, cell)

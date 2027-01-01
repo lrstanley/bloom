@@ -138,3 +138,29 @@ func BenchmarkMove(b *testing.B) {
 		})
 	}
 }
+
+// BenchmarkFollow adds a row, drops the oldest, and draws the rest, at the end and
+// while scrolled up.
+func BenchmarkFollow(b *testing.B) {
+	for _, n := range []int{1_000, 100_000} {
+		for _, up := range []bool{false, true} {
+			b.Run(fmt.Sprintf("%d/up=%v", n, up), func(b *testing.B) {
+				src := big(n + 1_000_000)
+				m := New(src[:n]).Follow(FollowEnd)
+				r := bloom.New()
+				r.Render(80, 40, m)
+				if up {
+					m.Step(-n / 10)
+					r.Render(80, 40, m)
+				}
+				i := 0
+				b.ReportAllocs()
+				for b.Loop() {
+					i = (i + 1) % 1_000_000
+					m.SetSource(src[i : i+n])
+					r.Render(80, 40, m)
+				}
+			})
+		}
+	}
+}

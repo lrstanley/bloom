@@ -14,7 +14,8 @@ bloom.List(len(m.logs), func(i int) bloom.Child {
 ```
 
 `Offset(i)` is the first item shown. The list clamps it, so an offset past the end shows the last page, full,
-rather than space below it. `Gap(n)` puts `n` cells between items.
+rather than space below it, and [`bloom.ListEnd`](#stay-at-the-end) stays there. `Gap(n)` puts `n` cells between
+items.
 
 Use a list for rows of components, such as a file picker, a table, or a feed with items of different heights. For
 lines of text, a [viewport](/content/viewports) does more, such as wrapping, search, and selecting text scrolled out
@@ -80,6 +81,34 @@ case tea.KeyPressMsg:
 
 Read the frame each time a key arrives, rather than keeping what it said last time: a resize, or `Keep`, moves the
 list without a key.
+
+## Stay at the end
+
+`Offset(bloom.ListEnd)` shows the last page, and still does as items are added. To keep a feed at its newest item, as
+`tail -f` does, start the model there, and have the wheel come back to it once it reaches the end:
+
+```go
+on.Scroll(func(_, dy int) tea.Cmd {
+	v, _ := m.ui.Frame().List(paneItems)
+	m.offset = max(v.First+dy*3, 0)
+	if m.offset+v.Visible >= v.Count {
+		m.offset = bloom.ListEnd
+	}
+	return nil
+})
+```
+
+Scrolled up, the offset is that of an item, so the items in sight stay where they are as others are added after them.
+If you also drop items from the start, take as many off the offset, unless it's `ListEnd`. `AtEnd()` on what the list
+says about [where it ended up](#read-where-it-ended-up) reports whether the last item is in sight, such as to show a
+button that goes back to it.
+
+The petals' [lists, tables and trees](https://pkg.go.dev/bloomfx.dev/petals/collection) do all this with
+`Follow(FollowEnd)`, or `Follow(FollowStart)` for a feed with the newest first. They take a cursor on the newest item
+along, count the items added while scrolled up, and go back to the newest with `Newest()`. In this table of requests,
+the button that says how many are new does that:
+
+![The table-log example: a table of requests that stays at the newest as they come in, scrolled up while a button counts the new ones, back at the newest with a click on it, filtered to the failed requests, and sorted by how long they took](/demos/table-log.webp)
 
 ## Scroll with the wheel
 
@@ -168,4 +197,6 @@ every index the list showed, even if you've since changed `m.items`.
 - [Viewports](/content/viewports), for lines of text
 - [Scrolling](/content/scrolling), for `Scroll` and scrollbars
 - [Focus and keyboard navigation](/input/focus)
+- The [`table-log` example](https://github.com/lrstanley/bloom/tree/master/_examples/table-log), a table of requests
+  that stays at the newest
 - [`List`](https://pkg.go.dev/bloomfx.dev/bloom#List), [`ListNode`](https://pkg.go.dev/bloomfx.dev/bloom#ListNode), and [`ListView`](https://pkg.go.dev/bloomfx.dev/bloom#ListView) API reference

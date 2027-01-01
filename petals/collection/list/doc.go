@@ -56,6 +56,12 @@
 //		return bloom.Row(bloom.Text(icon(r.Item)+" "), bloom.Fill(services.Content(r)))
 //	})
 //
+// # Following new items
+//
+// [Model.Follow] keeps the newest item in sight as items are added, until the user
+// scrolls away from it, and again once they come back. [Model.Added] says how
+// many are new since, and [Model.Newest] goes to them.
+//
 // # Filtering
 //
 // The / key opens the filter, a line above the rows. It shows the items

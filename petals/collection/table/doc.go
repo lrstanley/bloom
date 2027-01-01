@@ -17,6 +17,7 @@
 //   - fold groups of rows
 //   - nest rows inside other rows, as a tree
 //   - open a row to show its details
+//   - stay at the newest row as rows are added, as a log does
 //   - report a right click, so the program can open a menu
 //
 // The table is built on [bloomfx.dev/petals/collection], which moves the
@@ -131,6 +132,20 @@
 // [Model.HideScrollbar] leaves it out. The program can then place
 // [Model.Scrollbar] where it likes, or draw its own scrollbar, reading the
 // position from [Model.Scrolled] and setting it with [Model.ScrollTo].
+//
+// # Following new rows
+//
+// [Model.Follow] keeps the newest row in sight as rows are added, which makes the
+// table a live log with columns. It stops when the user scrolls away, and the rows
+// being read stay in place, also when old ones are dropped. It starts again once
+// they come back to the newest. [Model.Added] says how many rows are new since, and
+// [Model.Newest] goes to them:
+//
+//	requests := table.New(columns...).Key(func(r *Request) string { return r.ID }).
+//		Follow(table.FollowEnd)
+//
+// A filter shows the new rows that match. While the table is sorted, there is no
+// newest row to stay at, so following waits until the order is back.
 //
 // # Sorting
 //

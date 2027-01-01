@@ -52,6 +52,7 @@ func (m *Model) columns(st *Styles) columns {
 // [Model.RenderLine] has under the pointer. The handlers it makes do, when they run.
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.In(ctx)
+	m.startLayout(ctx)
 	m.frame, m.drawn = ctx.Frame, true
 	m.laid = laid{ctx: ctx, glide: st.Glide, mixes: st.mixes()}
 	var body bloom.Child
@@ -113,7 +114,7 @@ func (m *Model) list(ctx bloom.Context, st *Styles, across, width int) bloom.Lis
 		}
 	}
 	list := bloom.List(m.lineCount(across), line).
-		ID(m.listID).Offset(m.offsetIn(ctx.Frame(), across)).Gap(m.listGap(st)).
+		ID(m.listID).Offset(m.listOffset(ctx.Frame(), across)).Gap(m.listGap(st)).
 		On(on.Scroll(func(_, dy int) tea.Cmd {
 			m.sync(ctx.Frame())
 			return m.wheel(dy, step)
@@ -153,6 +154,18 @@ func (m *Model) scrollbar(ctx bloom.Context, st *Styles) bloom.ScrollbarNode {
 		})
 }
 
+// listOffset returns the offset for the list, which is its end or start while
+// [Model.Follow] scrolls there, and otherwise what offsetIn returns.
+func (m *Model) listOffset(f *bloom.Frame, cols int) int {
+	switch {
+	case !m.tail.edge:
+		return m.offsetIn(f, cols)
+	case m.tail.mode == FollowStart:
+		return 0
+	}
+	return bloom.ListEnd
+}
+
 // offsetIn returns the first line to scroll from, with cols columns, where f is
 // the frame on screen.
 func (m *Model) offsetIn(f *bloom.Frame, cols int) int {
@@ -176,6 +189,7 @@ func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focu
 	}
 	r := m.rowAt(j)
 	it := r.src.Item(r.i)
+	m.built(j, it.key())
 	if r.has(rowInert) {
 		var node bloom.Child
 		if m.inertFn != nil {

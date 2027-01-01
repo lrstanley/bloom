@@ -41,6 +41,28 @@
 // [Model.Sticky] keeps the heading of the group at the top in sight while its
 // rows scroll. In a tree, it keeps the branches that the top row is in.
 //
+// # Following new rows
+//
+// [Model.Follow] keeps the newest row in sight as rows are added, as tail -f
+// does, whether they go after the last one or before the first:
+//
+//	events := collection.New(nil).Follow(collection.FollowEnd)
+//
+//	case eventMsg:
+//		m.list = append(m.list, item(msg))
+//		m.events.SetSource(m.list)
+//
+// Scrolling away stops it, and the rows being read then stay in place, whatever
+// is added or removed above them. Coming back starts it again. Meanwhile,
+// [Model.Added] says how many rows are new, and [Model.Newest] goes to them:
+//
+//	if n := m.events.Added(); n > 0 {
+//		label = bloom.Text(strconv.Itoa(n)+" new").On(on.Click(m.events.Newest))
+//	}
+//
+// The cursor moves along while it's on the newest row, and otherwise stays on its
+// own. To have the wheel and the new rows scroll past it, use [Model.Free].
+//
 // # Grids
 //
 // [Model.Grid] puts the items in as many columns as fit the width, such as cards

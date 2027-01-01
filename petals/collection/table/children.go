@@ -38,11 +38,6 @@ import (
 // [Model.Key], so that they stay expanded when that happens. [Model.GroupBy]
 // has no effect while rows nest.
 func (m *Model[T]) Children(fn func(row T) []T) *Model[T] {
-	if fn == nil && m.nest != nil {
-		// The collection may read the rows it has while they're put in groups. A
-		// level's rows would be gone by then, but a flat source's follow the view.
-		m.rows.SetSource(source[T]{m})
-	}
 	m.children = fn
 	return m.Refresh()
 }

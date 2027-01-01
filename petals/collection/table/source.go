@@ -92,34 +92,37 @@ func (m *Model[T]) arrange() {
 	m.texts = slices.Grow(m.texts[:0], len(m.data))[:len(m.data)]
 	clear(m.texts)
 	m.foot = footCache[T]{}
+	m.rows.PauseFollow(m.comparison() != nil)
 	switch {
 	case m.nest != nil:
 		m.rows.SetSource(level[T]{m, m.nest.top})
 	case m.group == nil:
 		m.rows.SetSource(source[T]{m})
 	default:
-		// Expand the groups that aren't folded before the collection reads the
-		// rows again. The cursor then stays on its row, even if the row's group is
-		// new to the collection.
 		open := make([]string, 0, len(m.heads))
 		for _, h := range m.heads {
 			if g := m.view[h].group; !m.folded[g] {
 				open = append(open, groupKey(g))
 			}
 		}
-		m.rows.SetExpandedKeys(true, open...)
-		m.rows.SetSource(groups[T]{m})
+		m.rows.SetSourceExpanded(groups[T]{m}, open...)
 	}
 	m.sh.Counted()
+}
+
+// comparison returns how the column that the table is sorted by compares rows, or
+// nil while they're in the order given.
+func (m *Model[T]) comparison() func(a, b T) int {
+	if m.sortCol < 0 || m.sortCol >= len(m.cols) {
+		return nil
+	}
+	return m.cols[m.sortCol].compare
 }
 
 // sort sorts order, which holds indexes of rows, by the column the table is
 // sorted by. Rows that are equal keep their order.
 func (m *Model[T]) sort(order []int) {
-	if m.sortCol < 0 || m.sortCol >= len(m.cols) {
-		return
-	}
-	compare := m.cols[m.sortCol].compare
+	compare := m.comparison()
 	if compare == nil {
 		return
 	}
@@ -305,13 +308,11 @@ type source[T any] struct{ m *Model[T] }
 
 func (s source[T]) Len() int { return len(s.m.view) }
 
+// Flat reports that no row is inert or has others in it, so that the collection
+// doesn't go through them all to find out each time rows are added.
+func (s source[T]) Flat() bool { return true }
+
 func (s source[T]) Item(i int) collection.Item {
-	e := s.m.view[i]
-	if e.row < 0 {
-		// The collection reads a heading here only briefly, while the rows are
-		// being put in groups. arrange expands the groups before it gives the
-		// collection the groups source.
-		return collection.Item{Key: groupKey(e.group), Inert: true}
-	}
-	return collection.Item{Key: s.m.keyOf(e.row), Text: s.m.itemText(e.row)}
+	r := s.m.view[i].row
+	return collection.Item{Key: s.m.keyOf(r), Text: s.m.itemText(r)}
 }

@@ -43,6 +43,10 @@
 // With [Model.Sticky], the branches that the top row is in stay above it while
 // what's inside them scrolls.
 //
+// [Model.Follow] keeps the newest item in sight as items are added at the end, or
+// at the start, until the user scrolls away from it. [Model.Added] says how many
+// are new since, and [Model.Newest] goes to them.
+//
 // # Children read later
 //
 // The children of a branch with [Item] Lazy set aren't known until the

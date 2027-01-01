@@ -112,6 +112,7 @@ type Model struct {
 	off              int
 	loose, pinned    bool
 	drawn            bool
+	tail             tail
 	held             dragState // a drag of the rows
 	selected         map[string]struct{}
 	marksIn          map[string]int      // how many items are marked inside each branch that has any
@@ -159,11 +160,24 @@ func (m *Model) ListID() bloom.ID { return m.listID }
 // SetSource replaces the items. The cursor, the selection and the expanded
 // branches stay with their keys. If the item under the cursor is gone, the
 // cursor stays at the same row, on the item now there. Selected items that
-// are gone are no longer selected.
-func (m *Model) SetSource(src Source) *Model {
+// are gone are no longer selected. To stay at the newest row as rows are added,
+// use [Model.Follow].
+func (m *Model) SetSource(src Source) *Model { return m.SetSourceExpanded(src) }
+
+// SetSourceExpanded does what [Model.SetSource] does, and expands the branches with
+// keys ks too. In two steps, the cursor would leave an item that is now inside a
+// branch that's new.
+func (m *Model) SetSourceExpanded(src Source, ks ...string) *Model {
+	was := m.beforeRows()
 	m.src = src
+	for _, k := range ks {
+		if k != "" {
+			m.expanded[k] = true
+		}
+	}
 	m.prune()
 	m.rebuild()
+	m.afterRows(was)
 	m.settle()
 	return m
 }
@@ -449,7 +463,8 @@ func (m *Model) SetCursor(k string) bool {
 	if j < 0 {
 		return false
 	}
-	m.cur, m.curKey, m.loose, m.pinned, m.goal = j, k, false, false, -1
+	m.cur, m.curKey, m.loose, m.pinned, m.goal = j, k, false, m.follows() && !m.drawn, -1
+	m.cursorMoved()
 	return true
 }
 
@@ -485,13 +500,15 @@ func (m *Model) SetExpandedKeys(expanded bool, ks ...string) *Model {
 	}
 	if changed {
 		m.rebuild()
+		m.unfolded()
 	}
 	return m
 }
 
 // Filter shows only the items that match query, as the [Matcher] decides. A
 // new query moves the cursor to the first match, or to the first row when
-// it's empty.
+// it's empty. A collection that is following new rows (see [Model.Follow]) goes
+// to the newest match instead.
 //
 // The best matches go first, unless [Model.KeepOrder] is set. A tree always
 // keeps its order. It also shows the ancestors of each match, and all the
@@ -510,6 +527,7 @@ func (m *Model) Filter(query string) *Model {
 // filter shows only the items matching query, with the cursor on the first
 // match.
 func (m *Model) filter(query string) {
+	following, paused := m.willFollow(), !m.follows()
 	m.query = query
 	m.match = nil
 	m.jump()
@@ -532,6 +550,7 @@ func (m *Model) filter(query string) {
 	}
 	m.keepCurKey()
 	m.seen.First, m.off, m.loose, m.pinned, m.drawn = 0, 0, false, true, false
+	m.refollow(following, paused)
 }
 
 // Query returns the filter's query.
@@ -555,9 +574,11 @@ func (m *Model) Matcher(fn Matcher) *Model {
 // source. By default, the best matches go first.
 func (m *Model) KeepOrder(on bool) *Model {
 	if m.keepOrder != on {
+		following, paused := m.willFollow(), !m.follows()
 		m.keepOrder = on
 		if m.query != "" {
 			m.rebuild()
+			m.refollow(following, paused)
 		}
 	}
 	return m
@@ -629,16 +650,22 @@ func (m *Model) find(k string) int { return m.findNear(k, 0) }
 // findNear is find, but looks at the rows nearest to row near first. An item
 // that has moved is most often not far from where it was.
 func (m *Model) findNear(k string, near int) int {
-	n := m.count()
-	if k == "" || n == 0 {
+	if k == "" {
 		return -1
 	}
+	return m.search(near, func(other string) bool { return other == k })
+}
+
+// search returns the row nearest to row near whose key want reports true for, or
+// -1. It's quick for a row that is near, however many there are.
+func (m *Model) search(near int, want func(k string) bool) int {
+	n := m.count()
 	near = min(max(near, 0), n-1)
 	for d := range n {
-		if j := near - d; j >= 0 && m.keyAt(j) == k {
+		if j := near - d; j >= 0 && want(m.keyAt(j)) {
 			return j
 		}
-		if j := near + d; j < n && m.keyAt(j) == k {
+		if j := near + d; j < n && want(m.keyAt(j)) {
 			return j
 		}
 	}
@@ -794,7 +821,8 @@ func (m *Model) place(j, dir int) bool {
 		m.cur = -1
 		return false
 	}
-	m.loose, m.pinned = false, false
+	// Rows that were just put in place scroll from there.
+	m.loose, m.pinned = false, m.follows() && !m.drawn
 	if to == m.cur {
 		return false
 	}
@@ -812,6 +840,7 @@ func (m *Model) MoveTo(j, dir int) tea.Cmd {
 	if !m.place(j, dir) {
 		return nil
 	}
+	m.cursorMoved()
 	// Start the glide first, because OnMove can change the rows.
 	frames := m.startGlide(from)
 	if frames == nil {
@@ -898,6 +927,7 @@ func (m *Model) Reveal() { m.loose = false }
 // sight then, the rows scroll on until it is.
 func (m *Model) RevealFrom(j int) {
 	m.off, m.pinned, m.drawn, m.loose = max(j, 0), true, false, false
+	m.tail.on, m.tail.first = false, m.off
 }
 
 // LineOf returns the line that row j is on, with as many columns as f, the frame on
@@ -938,6 +968,7 @@ func (m *Model) sync(f *bloom.Frame) {
 	if f == nil {
 		return
 	}
+	m.track(f)
 	if v, ok := f.List(m.listID); ok {
 		m.seen = v
 		if cols := m.columnsIn(f); cols != m.cols {
@@ -986,8 +1017,11 @@ func (m *Model) wheel(dy, step int) tea.Cmd {
 func (m *Model) scroll(top int) bool {
 	was := m.offset()
 	v, _ := m.listView()
-	top = min(max(top, 0), max(v.Count-v.Visible, 0))
-	m.off, m.loose = m.firstOf(top, m.columnsNow()), true
+	cols := m.columnsNow()
+	most := max(m.lineCount(cols)-v.Visible, 0)
+	top = min(max(top, 0), most)
+	m.off, m.loose = m.firstOf(top, cols), true
+	m.scrolled(top, most)
 	return top != was
 }
 
@@ -1006,7 +1040,8 @@ func (m *Model) scrollTo(top int) tea.Cmd {
 		return nil
 	}
 	top = min(max(top, 0), n-1)
-	if top == v.First {
+	from := m.offset()
+	if top == from {
 		return nil
 	}
 	// The rows go where the scrollbar puts them, and the cursor must stay in
@@ -1020,15 +1055,21 @@ func (m *Model) scrollTo(top int) tea.Cmd {
 	// Only top is sure to be in sight, so the cursor goes there. If top is
 	// beneath headings, the rows scroll a little further, to show it below
 	// them.
+	//
+	// At the newest row, the cursor goes there, to follow the next.
 	line := max(m.lineOf(m.cur, cols), m.clearOf(top))
-	if top < v.First {
+	if top < from {
 		line = top
 	}
+	most := max(n-v.Visible, 0)
 	var cmd tea.Cmd
-	if line != m.lineOf(m.cur, cols) {
+	if m.tail.mode == FollowEnd && m.follows() && top >= most {
+		cmd = m.MoveTo(m.newest(), -1)
+	} else if line != m.lineOf(m.cur, cols) {
 		cmd = m.toLine(line, cols, m.column(cols), 1)
 	}
 	m.RevealFrom(m.firstOf(top, cols))
+	m.scrolled(top, most)
 	return cmd
 }
 
@@ -1108,6 +1149,7 @@ func (m *Model) setExpanded(k string, j int, open bool) (shown bool) {
 		delete(m.expanded, k)
 	}
 	m.rebuild() // rows up to j stay as they are
+	m.unfolded()
 	shown = j >= 0 && j < m.count() && m.rowAt(j).has(rowExpanded)
 	if inside && !shown && !m.skip(j) {
 		m.cur, m.curKey = j, k

@@ -34,6 +34,19 @@ const (
 	SelectMultiple = collection.SelectMultiple
 )
 
+// FollowMode is the end that new rows are added at, for [Model.Follow].
+type FollowMode = collection.FollowMode
+
+const (
+	// FollowNone doesn't follow new rows.
+	FollowNone = collection.FollowNone
+	// FollowEnd follows rows that are added after the last one, as in a log.
+	FollowEnd = collection.FollowEnd
+	// FollowStart follows rows that are added before the first one, as in a feed
+	// with the newest first.
+	FollowStart = collection.FollowStart
+)
+
 // CursorMode is what a table's cursor is on.
 type CursorMode uint8
 
@@ -217,7 +230,8 @@ func (m *Model[T]) Columns(cols ...Column[T]) *Model[T] {
 // SetRows replaces the rows. The cursor and the selection follow the rows'
 // keys (see [Model.Key]). If the cursor's row is gone, the cursor stays at
 // the same position, on the row that is there now. Rows that are gone are no
-// longer selected or open.
+// longer selected or open. To stay at the newest row as rows are added, use
+// [Model.Follow].
 //
 // The slice isn't copied. After changing its rows in place, call
 // [Model.Refresh].
@@ -493,6 +507,40 @@ func (m *Model[T]) Free(on bool) *Model[T] { m.rows.Free(on); return m }
 // is to fold the group. The cursor is never left beneath the headings, and they
 // take no more than half of the rows in sight.
 func (m *Model[T]) Sticky(on bool) *Model[T] { m.rows.Sticky(on); return m }
+
+// Follow keeps the newest row in sight as [Model.SetRows] adds rows, for as long
+// as it's in sight, as tail -f does. mode says which end rows are added at:
+// [FollowEnd] or [FollowStart]. The default is [FollowNone]. Turning it on moves
+// the cursor to the newest row.
+//
+// Scrolling away from the newest row stops it, and the rows in sight then stay
+// where they are, also when rows are added or removed above them. Coming back to
+// the newest row starts it again. A cursor on the newest row moves along to each
+// new one, without running OnMove. On any other row, it stays there. By default,
+// the wheel moves the cursor, so it scrolls away only once the cursor is at the
+// edge. With [Model.Free], it scrolls away at once, which suits a log.
+//
+// It needs [Model.Key], because a row's index changes as rows come and go. While
+// the table is sorted, new rows land anywhere, so following pauses until the rows
+// are in the order they were given in again. With [Model.GroupBy], it follows the
+// rows at the end of the last group, or with [FollowStart], at the start of the
+// first.
+//
+// See [collection.Model.Follow] for more.
+func (m *Model[T]) Follow(mode FollowMode) *Model[T] { m.rows.Follow(mode); return m }
+
+// Following reports whether [Model.Follow] is keeping the newest row in sight.
+func (m *Model[T]) Following() bool { return m.rows.Following() }
+
+// Added returns how many rows were added since [Model.Follow] stopped following,
+// such as for a label that says "12 new". It's 0 while it follows or is paused.
+// Rows hidden by the filter or in a folded group don't count. The heading of a new
+// group does.
+func (m *Model[T]) Added() int { return m.rows.Added() }
+
+// Newest moves the cursor to the newest row and has [Model.Follow] follow from
+// there.
+func (m *Model[T]) Newest() tea.Cmd { return m.rows.Newest() }
 
 // Drag sets whether dragging across the rows moves the cursor along. With
 // [SelectMultiple], a drag also marks the rows it crosses. It's on by

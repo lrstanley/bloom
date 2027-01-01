@@ -32,6 +32,19 @@ const (
 	SelectMultiple = collection.SelectMultiple
 )
 
+// FollowMode is the end that new items are added at, for [Model.Follow].
+type FollowMode = collection.FollowMode
+
+const (
+	// FollowNone doesn't follow new items.
+	FollowNone = collection.FollowNone
+	// FollowEnd follows items that are added after the last one, as in a log.
+	FollowEnd = collection.FollowEnd
+	// FollowStart follows items that are added before the first one, as in a feed
+	// with the newest first.
+	FollowStart = collection.FollowStart
+)
+
 // Model is a tree: the items of a [Source] and their children, with branches
 // that expand and collapse, a cursor over the rows shown, a selection, and a
 // filter typed into a line above them. It lays out only the rows in sight.
@@ -288,6 +301,41 @@ func (m *Model) Free(on bool) *Model { m.rows.Free(on); return m }
 // no more than half of the rows in sight, and any further ones, from the
 // innermost, are left out.
 func (m *Model) Sticky(on bool) *Model { m.rows.Sticky(on); return m }
+
+// Follow keeps the newest item in sight as [Model.SetSource] adds items, for as long
+// as it's in sight, as tail -f does. mode says which end items are added at:
+// [FollowEnd] or [FollowStart]. The default is [FollowNone]. Turning it on moves
+// the cursor to the newest item.
+//
+// Scrolling away from the newest item stops it, and the items in sight then stay
+// where they are, also when items are added or removed above them. Coming back to
+// the newest item starts it again. A cursor on the newest item moves along to each
+// new one, without running OnMove. On any other item, it stays there.
+//
+// With [FollowEnd], that is the last item shown, so it follows what is added at the
+// end of the last branch while that's expanded. With [FollowStart], it follows what
+// is added at the start of the first. Each item needs a key of its own
+// that stays the same as items come and go. [Model.PauseFollow] pauses it.
+//
+// See [collection.Model.Follow] for more.
+func (m *Model) Follow(mode FollowMode) *Model { m.rows.Follow(mode); return m }
+
+// PauseFollow sets whether [Model.Follow] is paused, for while the program sorts
+// the items by something else than their age, so that new ones land anywhere. Call
+// it before giving the items in their new order.
+func (m *Model) PauseFollow(paused bool) *Model { m.rows.PauseFollow(paused); return m }
+
+// Following reports whether [Model.Follow] is keeping the newest item in sight.
+func (m *Model) Following() bool { return m.rows.Following() }
+
+// Added returns how many items were added since [Model.Follow] stopped following,
+// such as for a label that says "12 new". It's 0 while it follows or is paused.
+// Items inside a collapsed branch or hidden by a filter don't count.
+func (m *Model) Added() int { return m.rows.Added() }
+
+// Newest moves the cursor to the newest item and has [Model.Follow] follow from
+// there.
+func (m *Model) Newest() tea.Cmd { return m.rows.Newest() }
 
 // Drag sets whether dragging across the rows takes the cursor along. In a
 // multiple selection, it also marks the rows dragged over. It's on by

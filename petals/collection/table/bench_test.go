@@ -102,3 +102,22 @@ func BenchmarkFilter(b *testing.B) {
 		i++
 	}
 }
+
+// BenchmarkFollow adds a row to the end, drops the oldest, and draws the table.
+func BenchmarkFollow(b *testing.B) {
+	for _, n := range []int{1_000, 100_000} {
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			rows := big(n + 100_000)
+			m := New(columns()...).Key(func(s *svc) string { return s.Name }).Follow(FollowEnd).SetRows(rows[:n])
+			r := bloom.New()
+			r.Render(100, 40, m)
+			i := 0
+			b.ReportAllocs()
+			for b.Loop() {
+				i = (i + 1) % 100_000
+				m.SetRows(rows[i : i+n])
+				r.Render(100, 40, m)
+			}
+		})
+	}
+}
