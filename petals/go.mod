@@ -6,11 +6,12 @@ require (
 	bloomfx.dev/bloom v0.0.0-alpha.20
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1
-	getsteep.dev/steep v0.0.0-alpha.23
-	getsteep.dev/steep/reel v0.0.0-alpha.23
+	getsteep.dev/steep v0.0.0-alpha.24
+	getsteep.dev/steep/reel v0.0.0-alpha.24
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/ultraviolet v0.0.0-20261229042049-775574d8bb62
 	github.com/charmbracelet/x/ansi v0.12.3
+	github.com/charmbracelet/x/xpty v0.1.4
 )
 
 require (
@@ -20,7 +21,6 @@ require (
 	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
 	github.com/charmbracelet/x/windows v0.2.2 // indirect
-	github.com/charmbracelet/x/xpty v0.1.4 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/creack/pty v1.1.24 // indirect
