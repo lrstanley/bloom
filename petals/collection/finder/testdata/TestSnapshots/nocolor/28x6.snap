@@ -1,0 +1,6 @@
+╭─\x1b[1m Find file \x1b[m───\x1b[1m 1 marked \x1b[m─╮
+│\x1b[1m❯\x1b[m lyrst           \x1b[2;3m ×\x1b[23m  3/9 \x1b[m│
+│  \x1b[1m◆\x1b[m \x1b[1;4ml\x1b[ma\x1b[1;4my\x1b[me\x1b[1;4mr\x1b[m/\x1b[1;4mst\x1b[mack.go        │
+│\x1b[1m▎\x1b[22;7m   \x1b[1;4ml\x1b[22;24ma\x1b[1;4my\x1b[22;24me\x1b[1;4mr\x1b[22;24m/\x1b[1;4mst\x1b[22;24mack_test.go  \x1b[m │
+│    …l/\x1b[1;4ml\x1b[ma\x1b[1;4my\x1b[me\x1b[1;4mrs\x1b[m/res\x1b[1;4mt\x1b[mack.go  │
+╰──────────────────────────╯

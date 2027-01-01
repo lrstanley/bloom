@@ -35,6 +35,7 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/_examples/internal/highlight"
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
@@ -88,7 +89,7 @@ func newModel(fsys fs.FS, root, at string, nerd bool) *model {
 
 	m.files = files.New(fsys).Root(root).At(at).SetID("files").FocusFrom(&m.focus).
 		Multiple(true).Boxed(true).
-		Highlight(highlighter(t)).
+		Highlight(highlight.New(t)).
 		Bookmarks(files.Bookmark{Path: at, Label: "Start"}).
 		OnPick(func(msg files.PickMsg) tea.Cmd {
 			names := make([]string, len(msg.Entries))

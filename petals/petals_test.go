@@ -21,6 +21,7 @@ import (
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/cards"
 	"bloomfx.dev/petals/collection/files"
+	"bloomfx.dev/petals/collection/finder"
 	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/collection/table"
@@ -644,6 +645,12 @@ func looks() map[string]look {
 			func() bloom.Child { return files.New(fstest.MapFS{}).Look(files.Tree) },
 			func(sc style.Scope) bloom.Child {
 				return files.New(fstest.MapFS{}).Look(files.Tree).Styles(files.StylesFor(sc, files.Tree))
+			},
+		},
+		"finder": {
+			func() bloom.Child { return finder.New(finder.Item{Text: "a"}).Look(collection.Arrow) },
+			func(sc style.Scope) bloom.Child {
+				return finder.New(finder.Item{Text: "a"}).Styles(finder.StylesFor(sc, collection.Arrow))
 			},
 		},
 		"table": {

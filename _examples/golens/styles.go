@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom/style"
-	"bloomfx.dev/petals/collection"
 	"charm.land/lipgloss/v2"
 	"github.com/alecthomas/chroma/v2"
 	"github.com/lrstanley/bubbletint/chromatint/v2"
@@ -59,14 +58,12 @@ type styles struct {
 	lineNo       lipgloss.Style
 	lineNoMarked lipgloss.Style
 
-	// Styles for the code view's lists, for the results of search, and for
-	// rows under the pointer. callsPanel has no padding because the rows in
-	// it have their own.
+	// Styles for the code view's lists, and for rows under the pointer.
+	// callsPanel has no padding because the rows in it have their own.
 	callsPanel      lipgloss.Style
 	rowHover        lipgloss.Style
 	rowSelHover     lipgloss.Style
 	rowSelBlurHover lipgloss.Style
-	results         collection.Styles
 
 	// codeStyle is the chroma style that chromatint makes from the tint. It
 	// sets no backgrounds, so code takes the background of its pane.
@@ -94,8 +91,8 @@ type paintKey struct {
 // colors it from the palette of c, the tint that t was made from.
 func newStyles(t *style.Theme, c *tint.Tint) styles {
 	// The tree, the sidebar and the code view's lists sit on panels, and
-	// search's results sit on its dialog. Each takes its styles from the
-	// layer it is on, so that a row's highlight contrasts with that layer.
+	// search sits on a dialog. Each takes its styles from the layer it is on,
+	// so that a row's highlight contrasts with that layer.
 	panel, dialog := t.On(style.Surface), t.On(style.Raised)
 	onSel := t.On(style.SelectedRow).Text() // text on the selected row
 	// A list without focus marks its selection with a quieter style. The tree
@@ -164,7 +161,6 @@ func newStyles(t *style.Theme, c *tint.Tint) styles {
 		rowHover:        pad(style.Onto(panel.Text(), panel.Row(style.Hover))),
 		rowSelHover:     pad(style.Onto(onSel, panel.Row(sel|style.Hover))),
 		rowSelBlurHover: pad(style.Onto(panel.Text(), panel.Row(selBlur|style.Hover))),
-		results:         collection.StylesFor(dialog, collection.Inverted, collection.Compact),
 
 		codeStyle: codeStyle,
 		painted:   make(map[paintKey]string),

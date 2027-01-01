@@ -211,6 +211,10 @@ func flagsOf(it *Item) rowFlags {
 	return f
 }
 
+// flatSource is a source that can say that no item has others in it or is inert. It's
+// for those with so many items that going through them takes a while.
+type flatSource interface{ Flat() bool }
+
 // build works out the rows from src. expanded says which branches are
 // expanded. If match isn't nil, it filters the rows. If rank is set too and
 // src is flat, the best matches go first. While headings are kept, the
@@ -250,7 +254,11 @@ func (v *view) build(src Source, match MatchFunc, expanded map[string]bool, rank
 		}
 		return
 	}
-	for i := range src.Len() {
+	n := src.Len()
+	if f, ok := src.(flatSource); ok && f.Flat() {
+		n = 0 // nothing to look for
+	}
+	for i := range n {
 		it := src.Item(i)
 		if it.branch() {
 			v.flat = false

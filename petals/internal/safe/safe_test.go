@@ -34,6 +34,20 @@ func TestLine(t *testing.T) {
 	}
 }
 
+func TestStyled(t *testing.T) {
+	t.Parallel()
+	for in, want := range map[string]string{
+		"\x1b[1ma\r\x1b[m\nb\r\nc\rd":               "\x1b[1ma\x1b[m\nb\nc␍d",
+		"plain\x1b[2J\n\tb":                         "plain␛[2J\n\tb",
+		"\x1b[1;38;2;1;2;3mfunc\x1b[m x\u202ey":     "\x1b[1;38;2;1;2;3mfunc\x1b[m x<U+202E>y",
+		"\x1b[4:3mx\x1b]8;;https://a.b\x07y\x1b[mz": "\x1b[4:3mx␛]8;;https://a.b␇y\x1b[mz",
+	} {
+		if got := Styled(in); got != want {
+			t.Errorf("Styled(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestReason(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {

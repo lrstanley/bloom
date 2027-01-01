@@ -1,0 +1,28 @@
+╭─ Find file ───────────────────────────────────────────────────────────────────────────────────── 2 marked ─╮
+│❯ serve logger                       ×  6/1,263 │ server/internal/logger.go  264 B                          │
+│  ◆ server/logger.go                     264 B  │  1 package server                                         │
+│▎   server/internal/logger.go            264 B  │  2                                                        │
+│    server/testdata/start/logger.go      264 B  │  3 // Logger is a part of the server package.             │
+│    cmd/serve/logger.go                  262 B  │  4 type Logger struct {                                   │
+│    cmd/serve/internal/logger.go         262 B  │  5     name string                                        │
+│    cmd/serve/testdata/start/logger.go   262 B  │  6     size int                                           │
+│                                                │  7 }                                                      │
+│                                                │  8                                                        │
+│                                                │  9 // Name returns the name of v.                         │
+│                                                │ 10 func (v *Logger) Name() string { return v.name }       │
+│                                                │ 11                                                        │
+│                                                ┃ 12 // Size returns the size of v.                         │
+│                                                ┃ 13 func (v *Logger) Size() int { return v.size }          │
+│                                                ┃                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+│                                                │                                                           │
+╰─────────────────────────↑↓ move · tab mark · enter open · ctrl+o preview · esc clear · ctrl+r turn around──╯

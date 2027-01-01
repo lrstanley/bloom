@@ -1,0 +1,16 @@
+\x1b[34m╭─\x1b[39;1m Find file \x1b[34;22m───────────────────────────────────────────────────────────────────────\x1b[33m 1 marked \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[1m❯\x1b[m lyrst                           \x1b[90m ×\x1b[39;2m  3/9 \x1b[90;22m│\x1b[m \x1b[1mlayer/stack_test.go\x1b[22;2m  12 kB\x1b[m                        \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m  \x1b[33m◆\x1b[m \x1b[34;1;4ml\x1b[ma\x1b[34;1;4my\x1b[me\x1b[34;1;4mr\x1b[m/\x1b[34;1;4mst\x1b[mack.go                 \x1b[2m  109\x1b[m  \x1b[90m│\x1b[m \x1b[90m 1 \x1b[mline 1 of layer/stack_test.go                 \x1b[90m┃\x1b[34m│\x1b[m
+\x1b[34m│▎\x1b[39;7m   \x1b[1;4ml\x1b[22;24ma\x1b[1;4my\x1b[22;24me\x1b[1;4mr\x1b[22;24m/\x1b[1;4mst\x1b[22;24mack_test.go            \x1b[2m  109\x1b[22m \x1b[m \x1b[90m│\x1b[m \x1b[90m 2 \x1b[mline 2 of layer/stack_test.go                 \x1b[90m┃\x1b[34m│\x1b[m
+\x1b[34m│\x1b[m    internal/\x1b[34;1;4ml\x1b[ma\x1b[34;1;4my\x1b[me\x1b[34;1;4mrs\x1b[m/res\x1b[34;1;4mt\x1b[mack.go      \x1b[2m  90\x1b[m  \x1b[90m│\x1b[m \x1b[90m 3 \x1b[mline 3 of layer/stack_test.go                 \x1b[90m┃\x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m│\x1b[m \x1b[90m 4 \x1b[mline 4 of layer/stack_test.go                 \x1b[90m┃\x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m│\x1b[m \x1b[90m 5 \x1b[mline 5 of layer/stack_test.go                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m┃\x1b[m \x1b[90m 6 \x1b[mline 6 of layer/stack_test.go                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m┃\x1b[m \x1b[90m 7 \x1b[mline 7 of layer/stack_test.go                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m┃\x1b[m \x1b[90m 8 \x1b[mline 8 of layer/stack_test.go                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m│\x1b[m \x1b[90m 9 \x1b[mline 9 of layer/stack_test.go                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m│\x1b[m \x1b[90m10 \x1b[mline 10 of layer/stack_test.go                 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m│\x1b[m \x1b[90m11 \x1b[mline 11 of layer/stack_test.go                 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m│\x1b[m \x1b[90m12 \x1b[mline 12 of layer/stack_test.go                 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                          \x1b[90m│\x1b[m \x1b[90m13 \x1b[mline 13 of layer/stack_test.go                 \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m

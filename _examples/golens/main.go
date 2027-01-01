@@ -25,9 +25,9 @@
 // The styles come from a bloom/style theme, in styles.go. The key bindings
 // are in keys.go, grouped by scope, and each scope is on its own node. The
 // app's bindings are on the outermost node, and the tree's are on the tree.
-// The code view's and search's are on their layers, which are modal. While
-// one of those layers is open, only its own bindings and the app's priority
-// quit binding work.
+// The code view's are on its layer, and search has those of the finder petal.
+// Both layers are modal. While one of them is open, only its own bindings and
+// the app's priority quit binding work.
 //
 // Keys: arrows or hjkl walk the tree, enter opens the code, tab switches
 // between callers and callees in the code view, esc goes back, / searches,
@@ -47,10 +47,9 @@ import (
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
-	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/collection/finder"
 	"bloomfx.dev/petals/feedback/blank"
 	"bloomfx.dev/petals/help"
-	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -93,12 +92,11 @@ type model struct {
 	swap      anim.Value
 	swapFrom  bloom.Direction // the side new code slides in from
 
-	search  anim.Presence
-	query   *input.Text              // the search input, made with the results
-	bars    [2]*help.Bar             // the footers, under the tree and under the code
-	crumbs  [2]*nav.Breadcrumbs[*fn] // the path at the top, over the tree and over the code
-	help    *help.Overlay            // lists every key, opened with ?
-	results *collection.Model        // the search results, made when search first opens
+	search anim.Presence
+	bars   [2]*help.Bar             // the footers, under the tree and under the code
+	crumbs [2]*nav.Breadcrumbs[*fn] // the path at the top, over the tree and over the code
+	help   *help.Overlay            // lists every key, opened with ?
+	finder *finder.Model            // what's in the search dialog, made when it first opens
 }
 
 func newModel(dir string, patterns ...string) *model {
@@ -157,13 +155,12 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.follow()
 			cmds = append(cmds, m.intro.Play(0, 1))
 		}
-	case tea.PasteMsg, tea.ClipboardMsg:
-		// Text pasted from the terminal arrives in its own message. While
-		// search shows, it goes to the query.
-		if m.search.Visible() {
-			qcmd, _ := m.query.Update(msg, m.ui.Frame())
-			cmds = append(cmds, qcmd)
-		}
+	}
+	// The finder gets what it matched in the background while it's closed too, but not
+	// what's pasted.
+	if _, paste := msg.(tea.PasteMsg); m.finder != nil && (m.search.Visible() || !paste) {
+		cmd, _ := m.finder.Update(msg, m.ui.Frame())
+		cmds = append(cmds, cmd)
 	}
 	cmds = append(cmds, anim.Update(msg, &m.shimmer, &m.intro, &m.reveal, &m.code, &m.swap, &m.search))
 	return m, tea.Batch(cmds...)
@@ -232,8 +229,7 @@ func (m *model) layout() bloom.Child {
 			Modal().
 			Backdrop(fx.Dim{Amount: 0.5}).
 			Presence(m.search, fx.Fade{}, fx.Slide{From: bloom.Top}).
-			On(on.ClickOutside(m.search.Hide)).
-			Keys(m.searchHandlers()...),
+			On(on.ClickOutside(m.search.Hide)),
 	).Keys(m.appHandlers()...))
 }
 

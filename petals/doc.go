@@ -18,6 +18,8 @@
 //     and can read their children when first asked for them.
 //   - [bloomfx.dev/petals/collection/files] browses a filesystem in columns
 //     or as a tree, previews files, and picks them.
+//   - [bloomfx.dev/petals/collection/finder] finds one of many things, such as a
+//     file, by a few letters of its name, and shows a preview of it.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
 //     as the details of something. Values can be copied, and secrets revealed.
 //   - [bloomfx.dev/petals/content/code] shows source code or any other file,

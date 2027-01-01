@@ -586,7 +586,7 @@ func (m *Model) rebuild() {
 	n := m.count()
 	j := m.cur
 	if j < 0 || j >= n || m.keyAt(j) != m.curKey {
-		j = m.find(m.curKey)
+		j = m.findNear(m.curKey, m.cur)
 	}
 	switch {
 	case n == 0:
@@ -624,12 +624,21 @@ func (m *Model) keyAt(j int) string {
 }
 
 // find returns the row of the item with key k, or -1.
-func (m *Model) find(k string) int {
-	if k == "" {
+func (m *Model) find(k string) int { return m.findNear(k, 0) }
+
+// findNear is find, but looks at the rows nearest to row near first. An item
+// that has moved is most often not far from where it was.
+func (m *Model) findNear(k string, near int) int {
+	n := m.count()
+	if k == "" || n == 0 {
 		return -1
 	}
-	for j := range m.count() {
-		if m.keyAt(j) == k {
+	near = min(max(near, 0), n-1)
+	for d := range n {
+		if j := near - d; j >= 0 && m.keyAt(j) == k {
+			return j
+		}
+		if j := near + d; j < n && m.keyAt(j) == k {
 			return j
 		}
 	}

@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -25,6 +26,31 @@ func Line(s string) string { return clean(s, false) }
 
 // Lines is [Line], but leaves line breaks and tabs as they are.
 func Lines(s string) string { return clean(s, true) }
+
+var (
+	// sgr matches the sequences that style text.
+	sgr = regexp.MustCompile("\x1b\\[[0-9;:]*m")
+	// styledCR matches the end of a line of a file from Windows, if a style ends in it.
+	styledCR = regexp.MustCompile("\r((?:\x1b\\[[0-9;:]*m)+\n)")
+)
+
+// Styled is [Lines], but leaves styles as they are too. Only the sequences of
+// styles are kept, not those of links or anything else.
+func Styled(s string) string {
+	s = styledCR.ReplaceAllString(s, "$1")
+	var b strings.Builder
+	from := 0
+	for _, at := range sgr.FindAllStringIndex(s, -1) {
+		b.WriteString(Lines(s[from:at[0]]))
+		b.WriteString(s[at[0]:at[1]])
+		from = at[1]
+	}
+	if from == 0 {
+		return Lines(s)
+	}
+	b.WriteString(Lines(s[from:]))
+	return b.String()
+}
 
 // Reason returns err in a few words, without the path it's about, which the
 // screen already shows.

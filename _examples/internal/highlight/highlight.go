@@ -2,7 +2,9 @@
 // this source code is governed by the MIT license that can be found in
 // the LICENSE file.
 
-package main
+// Package highlight colors the text of files by their syntax, for the previews of the
+// examples.
+package highlight
 
 import (
 	"strings"
@@ -13,9 +15,9 @@ import (
 	"github.com/alecthomas/chroma/v2/lexers"
 )
 
-// highlighter returns a function that styles the text of a file by its syntax,
+// New returns a function that styles the text of a file by its syntax,
 // in the colors of t. It runs in commands, several at once.
-func highlighter(t *style.Theme) func(name, text string) string {
+func New(t *style.Theme) func(name, text string) string {
 	//nolint:exhaustive // the rest is plain
 	styles := map[chroma.TokenType]lipgloss.Style{
 		chroma.Comment:         t.Muted().Italic(true),

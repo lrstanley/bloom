@@ -6,84 +6,61 @@ package main
 
 import (
 	"strconv"
-	"strings"
 
 	"bloomfx.dev/bloom"
-	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
-	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/collection/finder"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 )
 
 // openSearch opens the search dialog. The last query is still in it.
 func (m *model) openSearch() tea.Cmd {
-	if m.results == nil {
-		m.results = m.newResults()
-		m.query = m.newQuery()
+	if m.finder == nil {
+		m.finder = m.newFinder()
 	}
 	return m.search.Show()
 }
 
-// newQuery returns the input that the query is typed into. It filters the
-// results as the query changes, and shows the number of results after the
-// query.
-//
-// The input captures text, so every letter types into it, but the app's
-// priority ctrl+c still quits. The input leaves enter and the keys that move
-// the cursor to the results, and esc to the dialog.
-func (m *model) newQuery() *input.Text {
-	km := input.DefaultTextKeyMap()
-	km.Submit = km.Submit.WithDisabled(true)
-	km.Clear = m.keys.search.Clear
-	st := input.StylesFor(m.st.theme.On(style.Raised), input.Inline)
-	st.Prefix, st.Suffix = m.st.accent, m.st.muted
-	// Hide the clear button, and leave clearing to ctrl+u. A × beside the
-	// count would look like part of it.
-	st.Clear = ""
-	return input.NewText().KeyMap(km).Styles(st).Clearable(true).
-		Prefix("/").Suffix(strconv.Itoa(m.results.Len())).
-		OnChange(func(msg input.ChangeMsg) tea.Cmd {
-			m.results.Filter(strings.TrimSpace(msg.Value))
-			m.query.Suffix(strconv.Itoa(m.results.Len()))
-			return nil
-		})
-}
-
-// newResults returns a collection of every function, which is filtered as the
-// query is typed. Matching is fuzzy, with the best matches first. Where two
-// functions match equally well, local functions come before others.
-//
-// The collection uses search's keys. Enter or a click jumps to the function
-// under the cursor.
-func (m *model) newResults() *collection.Model {
-	k := m.keys.search
-	km := collection.DefaultKeyMap()
-	km.Up, km.Down, km.Activate = k.Up, k.Down, k.Pick
+// newFinder returns a finder of every function. Where two functions match equally well,
+// local functions come before others. Enter or a double click jumps to one.
+func (m *model) newFinder() *finder.Model {
+	km := finder.DefaultKeyMap()
+	km.Clear = km.Clear.WithDisabled(true) // esc closes the dialog, and keeps the query
+	km.Pick.Label = "jump to"
 	// A query can match any part of an item's text: the function's name with
 	// its package, for example fmt.Println or main.main, and then the package
 	// path. Two functions can share a name, for example init, so each item's
 	// key is its index in all.
-	items := make(collection.Items, len(m.prog.all))
+	items := make([]finder.Item, len(m.prog.all))
+	local := make(map[string]bool)
 	for i, f := range m.prog.all {
-		items[i] = collection.Item{Key: strconv.Itoa(i), Text: f.qualified() + " " + f.pkgPath}
+		items[i] = finder.Item{Key: strconv.Itoa(i), Text: f.qualified() + " " + f.pkgPath}
+		local[items[i].Text] = f.local()
 	}
-	return collection.New(items).
-		KeyMap(km).
-		Empty("no matches").
-		Styles(m.st.results).
+	return finder.New(items...).Inline(12).KeyMap(km).
+		Matcher(func(query string) collection.MatchFunc { return localFirst(collection.Fuzzy(query), local) }).
+		Styles(finder.StylesFor(m.st.theme.On(style.Raised), collection.Inverted)).
 		Render(m.resultRow).
-		OnActivate(func(e collection.Event) tea.Cmd {
+		OnCancel(func(finder.CancelMsg) tea.Cmd { return m.search.Hide() }).
+		OnPick(func(msg finder.PickMsg) tea.Cmd {
+			i, _ := strconv.Atoi(msg.Items[0].Key)
 			m.swapFrom = bloom.Top
-			return tea.Batch(m.search.Hide(), m.jump(m.prog.all[e.Index]), m.swap.Play(0, 1))
+			return tea.Batch(m.search.Hide(), m.jump(m.prog.all[i]), m.swap.Play(0, 1))
 		})
 }
 
-// searchHandlers returns the search dialog's bindings, for its layer. The
-// query handles typing, and the results handle moving and picking.
-func (m *model) searchHandlers() []key.Handler {
-	return []key.Handler{key.Do(m.keys.search.Close, m.search.Hide)}
+// localFirst returns match with the texts in local ahead of others that match equally well.
+// The finder would otherwise put the shorter text first.
+func localFirst(match collection.MatchFunc, local map[string]bool) collection.MatchFunc {
+	return func(text string, pos []int) (int, []int, bool) {
+		score, pos, ok := match(text, pos)
+		score *= 2
+		if local[text] {
+			score++
+		}
+		return score, pos, ok
+	}
 }
 
 // resultRow returns the content of a result: its icon, its name, and its
@@ -112,11 +89,4 @@ func (m *model) resultRow(r collection.Row) bloom.Child {
 }
 
 // searchView is the search dialog: a query and the functions matching it.
-func (m *model) searchView() bloom.Child {
-	rows := min(max(m.results.Len(), 1), 12)
-	return bloom.Box(m.st.dialog, bloom.Column(
-		bloom.Fixed(1, m.query),
-		bloom.Rule(lipgloss.NormalBorder()).Style(m.st.faint),
-		bloom.Fixed(rows, m.results),
-	))
-}
+func (m *model) searchView() bloom.Child { return bloom.Box(m.st.dialog, m.finder) }

@@ -1,0 +1,12 @@
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+    _examples/gallery/styles.\x1b[1;4mgo\x1b[m                               \x1b[2m  3.3 kB\x1b[m  
+    internal/layers/restack.\x1b[1;4mgo\x1b[m                                 \x1b[2m  640 B\x1b[m  
+    layer/stack_test.\x1b[1;4mgo\x1b[m                                        \x1b[2m  12 kB\x1b[m  
+    layer/stack.\x1b[1;4mgo\x1b[m                                            \x1b[2m  8.8 kB\x1b[m  
+\x1b[1m▎\x1b[22;7m   layout.\x1b[1;4mgo\x1b[22;24m                                                  \x1b[2m  31 kB\x1b[22m \x1b[m 
+    nodes.\x1b[1;4mgo\x1b[m                                                   \x1b[2m  22 kB\x1b[m  
+  \x1b[1m◆\x1b[m \x1b[1;4mgo\x1b[m.mod                                                    \x1b[2m  1.2 kB\x1b[m  
+\x1b[1m❯\x1b[m go                                                  \x1b[2;3m ×\x1b[22;23;1m 1 marked \x1b[22;2m  7/9 \x1b[m

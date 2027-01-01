@@ -1,0 +1,12 @@
+╭──────────────────────────────────────────────────────────────────────╮
+│\x1b[1m❯\x1b[m \x1b[2;3mSearch\x1b[m                                                          \x1b[2m  9 \x1b[m│
+│\x1b[2;3;4m▎\x1b[m \x1b[4mREADME.md\x1b[m                                                 \x1b[4m  \x1b[2m2.1\x1b[22m \x1b[2mkB\x1b[m  │
+│  go.mod                                                    \x1b[2m  1.2 kB\x1b[m  │
+│  layer/stack.go                                            \x1b[2m  8.8 kB\x1b[m  │
+│  layer/stack_test.go                                        \x1b[2m  12 kB\x1b[m  │
+│  layout.go                                                  \x1b[2m  31 kB\x1b[m  │
+│  internal/layers/restack.go                                 \x1b[2m  640 B\x1b[m  │
+│  docs/layers.md                                              \x1b[2m  4 kB\x1b[m  │
+│  _examples/gallery/styles.go                               \x1b[2m  3.3 kB\x1b[m  │
+│  nodes.go                                                   \x1b[2m  22 kB\x1b[m  │
+╰──────────────────────────────────────────────────────────────────────╯

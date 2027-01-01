@@ -71,31 +71,13 @@ func defaultCodeKeys() codeKeys {
 
 var _ = key.Register(defaultCodeKeys())
 
-// searchKeys are the search dialog's bindings, apart from typing the query.
-type searchKeys struct {
-	Up, Down, Pick, Clear, Close key.Binding
-}
-
-func defaultSearchKeys() searchKeys {
-	return searchKeys{
-		Up:    key.New("search.up", "up", "up", "ctrl+p", "shift+tab").WithHelp("↑").WithGroup("select"),
-		Down:  key.New("search.down", "down", "down", "ctrl+n", "tab").WithHelp("↓").WithGroup("select"),
-		Pick:  key.New("search.pick", "jump to", "enter"),
-		Clear: key.New("search.clear", "clear", "ctrl+u"),
-		Close: key.New("search.close", "close", "esc"),
-	}
-}
-
-var _ = key.Register(defaultSearchKeys())
-
 // keys holds the bindings of every scope. The model keeps it.
 type keys struct {
-	app    appKeys
-	tree   treeKeys
-	code   codeKeys
-	search searchKeys
+	app  appKeys
+	tree treeKeys
+	code codeKeys
 }
 
 func defaultKeys() keys {
-	return keys{defaultAppKeys(), defaultTreeKeys(), defaultCodeKeys(), defaultSearchKeys()}
+	return keys{defaultAppKeys(), defaultTreeKeys(), defaultCodeKeys()}
 }
