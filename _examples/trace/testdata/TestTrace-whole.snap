@@ -1,0 +1,28 @@
+ GET /api/checkout  1.592s · 1364 spans · 1 failed                                                                      
+                                                                                                                        
+             ▏0s                              ▏500ms                           │1s                              ▕1.5s   
+ ▾ gateway    GET /api/checkout                                                                                  1.59s  
+             ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕      │      ▏     ▕      │      ▏     ▕     ▎ 
+   auth      ▍     │      │      ▏     │      ▏      ▏     │      ▏     ▕      │      ▏     ▕      │      ▏     ▕       
+             │     │      │      ▏     │      ▏      ▏     │      ▏     ▕      │      ▏     ▕      │      ▏     ▕       
+   redis     │    GET discount ×420 +24                                        │      ▏     ▕      │      ▏     ▕       
+   checkout  ▌ prepare order                                                                                    1.57s ▎ 
+             ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕▉    ▌│      ▏     ▕      │      ▏     ▕       
+             ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕   ▏ ▌│      ▏     ▕      │      ▏     ▕       
+   postgres  ▏▉ ▋ SELECT price WHERE sku = ? ×420 +7                                  ▏     ▕      │      ▏     ▕       
+   pricing   ▏   ▌ price items                                     846ms ▉     │      ▏     ▕      │      ▏     ▕       
+             ▏    price item ×420                                              │      ▏     ▕      │      ▏     ▕       
+             ▏   │ ▏││ ▏││││▉ ││  ▉▉ │││││▉ │││▉▉ │││▉ ▏│││▉ ││││▉▏│││││▉      │      ▏     ▕      │      ▏     ▕       
+   inventory ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕▉ reserv… ▊  ▏     ▕      │      ▏     ▕       
+             ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕  res… ×6    ▏     ▕      │      ▏     ▕       
+   shipping  ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕▉    ▍│      ▏     ▕      │      ▏     ▕       
+             ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕ ▎  ▉▍│      ▏     ▕      │      ▏     ▕       
+   payments  ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕      │    ▎ create payment           502ms ▋  
+             ▏     │      │      ▏     │      ▏      ▏     │      ▏     ▕      │    ▌ POST bank.examp… ▎  ▏▊ POST b… ▎  
+                                                                          ████▂                                         
+ 1.59s       ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▇█████▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅ 
+ gateway GET /api/checkout                                                                  1.59s at 0s · 2.81ms itself 
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ ←→↑↓ span · n slowest · enter zoom to · w zoom · space fold · v look · t other trace · q quit · tab next               

@@ -1,0 +1,18 @@
+           ┊\x1b[2m0s\x1b[m    ┊\x1b[2m100ms\x1b[m  ┊\x1b[2m200ms\x1b[m  ┊\x1b[2m300ms\x1b[m  ┊\x1b[2m400ms\x1b[m  ┊\x1b[2m500ms\x1b[m  ┊\x1b[2m600ms\x1b[m  ┊\x1b[2m700ms\x1b[m  ┊\x1b[2m800ms\x1b[m  ┊\x1b[2m900ms\x1b[m  
+  \x1b[1mgateway\x1b[m  \x1b[1m▓GET /checkout░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░1\x1b[22;7ms\x1b[27;1m▓\x1b[m
+  \x1b[2mauth\x1b[m     \x1b[7m▊\x1b[m████▌                                 ┊                                       
+  \x1b[2mcheckout\x1b[m ┊     \x1b[7m▍\x1b[m░prep\x1b[7ma\x1b[mre order░░░░░░░░░░░░░░░░░░░░░░░░░░██░░░░░░░░░░█░░░░░░░░░░░900ms░▍ 
+           ┊                                      ┊         █\x1b[7mreserve…\x1b[m█▎                   
+           ┊                                      ┊         \x1b[7m▊\x1b[m█\x1b[7mquot…\x1b[m█▋                     
+  \x1b[2mpostgres\x1b[m ┊      \x1b[7m▏\x1b[m███▉░SELECT price ×110▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░                            │  
+  \x1b[2mpayments\x1b[m ┊                                      ┊                    ░create \x1b[7mp\x1b[mayment░▋  
+           ┊                                      ┊                    \x1b[7m▍\x1b[m█\x1b[7m✗ P…\x1b[m█▌ \x1b[7m▏\x1b[m█\x1b[7mPOS…\x1b[m█▎  
+  \x1b[2mpricing\x1b[m  ┊           ░price item ×110██▓█████▓█████▓████░                               
+           \x1b[1m                                                 ▂███████▅                     \x1b[m
+\x1b[2m1s\x1b[m         \x1b[1m███████████████████████████████████████████████████████████████████████████████\x1b[m
+gateway \x1b[1mGET /checkout\x1b[m                                               \x1b[1m1s\x1b[22;2m at 0s · 40ms itself\x1b[m
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          

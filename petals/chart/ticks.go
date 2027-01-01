@@ -8,6 +8,8 @@ import (
 	"math"
 	"slices"
 	"time"
+
+	"bloomfx.dev/petals/internal/elapsed"
 )
 
 // Tick is a value marked on an axis, with its label.
@@ -203,7 +205,7 @@ func (s Scale) label(ts []Tick, exp float64) {
 		case s.format != nil:
 			ts[i].Label = s.format(v)
 		case s.kind == durationScale:
-			ts[i].Label = durationText(v)
+			ts[i].Label = elapsed.Exact(v, math.Pow(10, exp))
 		case s.kind == logScale && math.IsInf(exp, -1):
 			ts[i].Label = numberText(v, math.Floor(math.Log10(v)+slack), most >= compactFrom)
 		default:

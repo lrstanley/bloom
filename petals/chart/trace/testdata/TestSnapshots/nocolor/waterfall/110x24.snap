@@ -1,0 +1,24 @@
+                    ┊\x1b[2m0s\x1b[m      ┊\x1b[2m30s\x1b[m     ┊\x1b[2m1m\x1b[m      ┊\x1b[2m1m30s\x1b[m   ┊\x1b[2m2m\x1b[m      ┊\x1b[2m2m30s\x1b[m   ┊\x1b[2m3m\x1b[m      ┊\x1b[2m3m30s\x1b[m   ┊\x1b[2m4m\x1b[m      ┊\x1b[2m4m30s\x1b[m   
+\x1b[2m▾\x1b[m \x1b[2mpush to main\x1b[m      █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░5m░
+  \x1b[2m▾\x1b[m \x1b[2mlint\x1b[m            \x1b[7m▋\x1b[m░░░░░░░░░░░░░░1m░▋                 ┊                 ┊                 ┊                 
+      \x1b[1mgo vet\x1b[m        \x1b[1;7m▋\x1b[27m▓▓▓▎]\x1b[m \x1b[2m12s\x1b[m        ┊                 ┊                 ┊                 ┊                 
+      \x1b[2mgolangci-lint\x1b[m ┊   \x1b[7m▎\x1b[m█████████\x1b[7m48s\x1b[m█▋                 ┊                 ┊                 ┊                 
+  \x1b[2m▾\x1b[m ✗ test          \x1b[7m▋\x1b[m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░3m░▋                 ┊                 
+      \x1b[2munit tests\x1b[m    \x1b[7m▋\x1b[m██████████████\x1b[7m1m10s\x1b[m█▋              ┊                 ┊                 ┊                 
+      ✗ race detec… \x1b[7m▋\x1b[m██████████████████████████████████████████████████\x1b[7m3m\x1b[m█▋                 ┊                 
+  \x1b[2m▾\x1b[m \x1b[2mdeploy\x1b[m          ┊                 ┊                 ┊                 ┊\x1b[7m▌\x1b[m░░░░░░░░░░░░░░░░░░░░░░░░░░░░1m55s░
+      \x1b[2mpush image\x1b[m    ┊                 ┊                 ┊                 ┊\x1b[7m▌\x1b[m▊ \x1b[2m4s\x1b[m            ┊                 
+      \x1b[2mroll out\x1b[m      ┊                 ┊                 ┊                 ┊ \x1b[7m▊\x1b[m███████████████████████████\x1b[7m1m51s\x1b[m█
+                    \x1b[1m▂█████████████████▆▃▃▁                                                                    \x1b[m
+\x1b[2m5m\x1b[m                  \x1b[1m██████████████████████▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅\x1b[m
+lint \x1b[1mgo vet\x1b[22;2m  from lint\x1b[m                                                                               \x1b[1m12s\x1b[22;2m at 2s\x1b[m
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              

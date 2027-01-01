@@ -116,6 +116,8 @@
 //     each, such as the busiest routes of a server, to open them.
 //   - [bloomfx.dev/petals/chart/gantt] shows tasks as bars over time, such as a
 //     roadmap, with what waits for what, and moves them to other days.
+//   - [bloomfx.dev/petals/chart/trace] shows where the time of a request or a build
+//     went, as lanes, a flame graph or a waterfall, to zoom into.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
 //   - [bloomfx.dev/petals/media/glyphs] picks a character or an emoji to insert or

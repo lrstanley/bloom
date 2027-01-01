@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/petals/chart/barlist"
 	"bloomfx.dev/petals/chart/gantt"
 	"bloomfx.dev/petals/chart/heatmap"
+	"bloomfx.dev/petals/chart/trace"
 	"bloomfx.dev/petals/chart/treemap"
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/board"
@@ -102,6 +103,7 @@ func looks() map[string]look {
 	share := chart.Slice{Label: "a", Value: 3}
 	sizes := treemap.Item{Text: "all", Children: []treemap.Item{{Text: "a", Value: 3}, {Text: "b", Value: 1}}}
 	route := barlist.Item{Text: "/login", Value: 220}
+	call := trace.Span{Name: "GET /", Lane: "api", Duration: time.Second}
 	plan := gantt.Task{Text: "API", Start: datetime.NewDate(2026, 3, 3), End: datetime.NewDate(2026, 3, 9), Progress: 0.5}
 	icons := glyphs.Set{Glyphs: []glyphs.Glyph{{Text: "✓", Name: "check"}, {Text: "✗", Name: "cross"}}}
 	grid := heatmap.NewMatrix(heatmap.Row{Label: "a", Values: []float64{1, 2, 3}})
@@ -581,6 +583,12 @@ func looks() map[string]look {
 			func() bloom.Child { return gantt.New(plan).Look(gantt.Outlined).Tone(style.Info) },
 			func(sc style.Scope) bloom.Child {
 				return gantt.New(plan).Styles(gantt.StylesFor(sc, gantt.Outlined, style.Info))
+			},
+		},
+		"trace": {
+			func() bloom.Child { return trace.New(call).Look(trace.Waterfall).Tones(style.Info) },
+			func(sc style.Scope) bloom.Child {
+				return trace.New(call).Styles(trace.StylesFor(sc, trace.Waterfall, style.Info))
 			},
 		},
 		"treemap": {

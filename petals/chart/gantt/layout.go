@@ -73,7 +73,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	if p.look = p.st.Look; p.look != m.arranged {
 		m.arrange()
 	}
-	p.method, p.day = ctx.WidthMethod(), m.today()
+	p.Method, p.day = ctx.WidthMethod(), m.today()
 	p.focused = drawfocus.Shown(ctx, m.Focused(), m.focus)
 
 	d, w, over := m.fit(ctx.Size())

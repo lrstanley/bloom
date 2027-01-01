@@ -1,0 +1,12 @@
+           \x1b[90m┊\x1b[39;2m0s\x1b[m             \x1b[90m┊\x1b[39;2m500ms\x1b[m           
+  \x1b[2mgateway\x1b[m  \x1b[34m░GET /checkout░░░░░░░░░░░░░░░░1s█\x1b[m
+  \x1b[2mauth\x1b[m     \x1b[33;7m▍\x1b[27m█▎\x1b[m             \x1b[90m┊\x1b[m                
+\x1b[2m▾\x1b[m \x1b[1mcheckout\x1b[m \x1b[90m┊\x1b[39;1m[\x1b[7m▋\x1b[27m░prepare order░░░░░░░░░900ms░▍\x1b[m
+           \x1b[90m┊\x1b[m               \x1b[90m┊\x1b[m   \x1b[35;7m▌\x1b[27m███▊\x1b[m        
+           \x1b[90m┊\x1b[m               \x1b[90m┊\x1b[m   \x1b[35;7m▊\x1b[27m███▏\x1b[m        
+  \x1b[2mpostgres\x1b[m \x1b[90m┊\x1b[m  \x1b[32m█SELECT… ×110 +1▓\x1b[m           \x1b[31;7m▉\x1b[m 
+  \x1b[2mpayments\x1b[m \x1b[90m┊\x1b[m               \x1b[90m┊\x1b[m        \x1b[36;7m▏\x1b[27m░c\x1b[7mr\x1b[27me…░\x1b[m 
+           \x1b[90m┊\x1b[m               \x1b[90m┊\x1b[m        \x1b[31;7m▎\x1b[27m██▍\x1b[36m██▉\x1b[m 
+  \x1b[2mpricing\x1b[m  \x1b[90m┊\x1b[m    \x1b[34m▒price i… ×110▓\x1b[m             
+\x1b[2m1s\x1b[m         \x1b[34m▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▅███▄\x1b[31m▄▄▄▄\x1b[34m▄▄\x1b[31m▄\x1b[34m▄\x1b[m
+\x1b[35mcheckout\x1b[m \x1b[1mprepare order\x1b[22;2m  from…\x1b[m  \x1b[1m900ms\x1b[22;2m at 80ms\x1b[m

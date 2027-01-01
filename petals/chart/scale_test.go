@@ -54,6 +54,7 @@ func TestTicks(t *testing.T) {
 		{"log of more than a decade", Log(), 1200, 70_000, 6, "2k 5k 10k 20k 50k"},
 		{"durations", Duration(), 0, 120, 5, "0s 30s 1m 1m30s 2m"},
 		{"short durations", Duration(), 0, 0.02, 5, "0s 5ms 10ms 15ms 20ms"},
+		{"close durations", Duration(), 1.2203, 1.2213, 6, "1.2204s 1.2206s 1.2208s 1.221s 1.2212s"},
 		{"days", Duration(), 0, 4 * day, 5, "0s 1d 2d 3d 4d"},
 		{"minutes", utc, at("2026-03-09 10:07:00"), at("2026-03-09 11:03:00"), 4, "10:15 10:30 10:45 11:00"},
 		{"seconds", utc, at("2026-03-09 10:07:00"), at("2026-03-09 10:07:20"), 5, "10:07:00 10:07:05 10:07:10 10:07:15 10:07:20"},

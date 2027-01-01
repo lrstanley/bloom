@@ -1,0 +1,18 @@
+                              ┊\x1b[2m399.5ms\x1b[m            ┊\x1b[2m400ms\x1b[m             ┊\x1b[2m400.5ms\x1b[m             
+  \x1b[1mgateway\x1b[m  \x1b[1m░GET /checkout░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░1s░\x1b[m
+  \x1b[2mauth\x1b[m                        ┊                   ┊                  ┊                   ┊
+  \x1b[2mcheckout\x1b[m ░prepare order░░░░░░░░░░░░░░░░░████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░900ms░
+                              ┊                   ┊                  ┊                   ┊
+                              ┊                   ┊                  ┊                   ┊
+  \x1b[2mpostgres\x1b[m █\x1b[7mSELECT price\x1b[m██\x1b[7m3ms\x1b[m█▍                   ┊                  \x1b[7m▉\x1b[m█\x1b[7mSELECT price\x1b[m███\x1b[7m3ms\x1b[m█
+  \x1b[2mpayments\x1b[m                    ┊                   ┊                  ┊                   ┊
+                              ┊                   ┊                  ┊                   ┊
+  \x1b[2mpricing\x1b[m  ░price item░░░░░░░░██████\x1b[7m3.8ms\x1b[m█▎       \x1b[7m▏\x1b[m█\x1b[7mprice item\x1b[m████████░░░░░░░░░░░░░░3.8ms░
+           \x1b[2m                              \x1b[22;1m[ ]\x1b[22;2m                ▂███████▅                     \x1b[m
+\x1b[2m2ms\x1b[m        \x1b[2m██████████████████████████████\x1b[22;1m[█]\x1b[22;2m██████████████████████████████████████████████\x1b[m
+gateway \x1b[1mGET /checkout\x1b[m                                               \x1b[1m1s\x1b[22;2m at 0s · 40ms itself\x1b[m
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          

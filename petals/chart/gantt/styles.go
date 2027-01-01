@@ -9,10 +9,8 @@ import (
 	"strconv"
 
 	"bloomfx.dev/bloom/style"
-	"bloomfx.dev/petals/chart"
 	"bloomfx.dev/petals/collection"
-	"bloomfx.dev/petals/internal/blend"
-	"bloomfx.dev/petals/internal/tones"
+	"bloomfx.dev/petals/internal/bars"
 	"charm.land/lipgloss/v2"
 )
 
@@ -110,16 +108,11 @@ func DefaultStyles(sc style.Scope) Styles { return StylesFor(sc, Solid, style.Pr
 // StylesFor returns the styles of a chart in look, for drawing on sc. Bars of tasks without a
 // tone are in tone.
 func StylesFor(sc style.Scope, look Look, tone style.Tone) Styles {
-	glow := sc.Text().GetForeground()
-	if page := blend.PageOf(sc); !style.HasColor(glow) && blend.Mixable(page) {
-		// The terminal draws the text in a color of its own.
-		glow = blend.Readable(page, color.Black, color.White)
-	}
 	st := Styles{
 		Look:       look,
 		Rows:       collection.DefaultStyles(sc),
 		Bars:       make(map[style.Tone]Bar, len(style.Tones())),
-		Glow:       glow,
+		Glow:       bars.GlowOf(sc),
 		Handle:     sc.Heading().Bold(true),
 		Title:      sc.Heading(),
 		Period:     sc.Muted(),
@@ -140,9 +133,9 @@ func StylesFor(sc style.Scope, look Look, tone style.Tone) Styles {
 		Detail:     sc.Muted(),
 	}
 	for _, t := range style.Tones() {
-		st.Bars[t] = barFor(sc, t)
+		st.Bars[t] = Bar(bars.For(sc, t))
 	}
-	usual := barFor(sc, tone)
+	usual := Bar(bars.For(sc, tone))
 	usual.Mark = "" // only what's out of the ordinary has one
 	st.Bars[style.Neutral] = usual
 	if st.Rows.Cursor.GetReverse() {
@@ -161,36 +154,4 @@ func (st *Styles) bar(tone style.Tone) Bar {
 		return b
 	}
 	return st.Bars[style.Neutral]
-}
-
-// barFor returns the bar of tone.
-func barFor(sc style.Scope, tone style.Tone) Bar {
-	pen := chart.PenFor(sc, tone)
-	if pen.Color == nil {
-		return Bar{Over: lipgloss.NewStyle().Reverse(true), Mark: tones.Glyph(tone)}
-	}
-	page, text := blend.PageOf(sc), sc.Text().GetForeground()
-	if !blend.Mixable(page, pen.Color, text) {
-		return Bar{Color: pen.Color, Over: sc.Tone(tone, style.Solid, style.Idle).UnsetBold(), OverRest: sc.ToneText(tone)}
-	}
-	over := func(fill color.Color) lipgloss.Style {
-		return lipgloss.NewStyle().Background(fill).Foreground(blend.Readable(fill, text, page))
-	}
-	return Bar{Color: pen.Color, Rest: pen.Fill, Over: over(pen.Color), OverRest: over(pen.Fill)}
-}
-
-// mixes reports whether the parts of b are told apart by their colors.
-func (b Bar) mixes() bool { return blend.Mixable(b.Color, b.Rest) }
-
-// lit returns b with its colors k of the way to glow.
-func (b Bar) lit(glow color.Color, k float64) Bar {
-	if !blend.Mixable(b.Color, b.Rest, glow) {
-		return b
-	}
-	b.Color, b.Rest = blend.Mix(b.Color, glow, k), blend.Mix(b.Rest, glow, k)
-	over := func(st lipgloss.Style, fill color.Color) lipgloss.Style {
-		return st.Background(fill).Foreground(blend.Readable(fill, color.Black, color.White))
-	}
-	b.Over, b.OverRest = over(b.Over, b.Color), over(b.OverRest, b.Rest)
-	return b
 }

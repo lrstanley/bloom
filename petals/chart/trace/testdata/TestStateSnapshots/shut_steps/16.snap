@@ -1,0 +1,18 @@
+                    \x1b[90m┊\x1b[39;2m0s\x1b[m    \x1b[90m┊\x1b[39;2m30s\x1b[m   \x1b[90m┊\x1b[39;2m1m\x1b[m    \x1b[90m┊\x1b[39;2m1m30s\x1b[m \x1b[90m┊\x1b[39;2m2m\x1b[m    \x1b[90m┊\x1b[39;2m2m30s\x1b[m \x1b[90m┊\x1b[39;2m3m\x1b[m    \x1b[90m┊\x1b[39;2m3m30s\x1b[m \x1b[90m┊\x1b[39;2m4m\x1b[m    \x1b[90m┊\x1b[39;2m4m30s\x1b[m 
+\x1b[2m▾\x1b[m \x1b[2mpush to main\x1b[m      \x1b[34m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░█░░░░░░░░░░░░░░░░░░░░░░░░5m░\x1b[m
+  \x1b[2m▸\x1b[m \x1b[1mlint\x1b[m            \x1b[1;7m▌\x1b[27m░░░░░░░░░░1m░▌]\x1b[m                                                      
+  \x1b[2m▾\x1b[m \x1b[31mtest\x1b[m            \x1b[31;7m▌\x1b[27m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░3m░▌\x1b[m                           
+      \x1b[2munit tests\x1b[m    \x1b[35;7m▌\x1b[27m█████████\x1b[7m1m10s\x1b[27m█▊\x1b[m                                                     
+      \x1b[31mrace detector\x1b[m \x1b[31;7m▌\x1b[27m██████████████████████████████████████\x1b[7m3m\x1b[27m█▌\x1b[m                           
+  \x1b[2m▾\x1b[m \x1b[2mdeploy\x1b[m          \x1b[90m┊\x1b[m                                          \x1b[32;7m▏\x1b[27m░░░░░░░░░░░░░░░░░░░░1m55s░\x1b[m
+      \x1b[2mpush image\x1b[m    \x1b[90m┊\x1b[m                                          \x1b[32;7m▏\x1b[27m▏\x1b[m \x1b[2m4s\x1b[m                      
+      \x1b[2mroll out\x1b[m      \x1b[90m┊\x1b[m                                           \x1b[32;7m▏\x1b[27m███████████████████\x1b[7m1m51s\x1b[27m█\x1b[m
+                    \x1b[31m▃█████████████▅▃▂                          \x1b[34m                           \x1b[m
+\x1b[2m5m\x1b[m                  \x1b[31m█████████████████▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅\x1b[34m▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅\x1b[m
+\x1b[1mlint\x1b[22;2m  from push to main\x1b[m                                               \x1b[1m1m\x1b[22;2m at 2s · 0s itself\x1b[m
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          

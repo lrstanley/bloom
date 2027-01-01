@@ -1,0 +1,12 @@
+\x1b[90m┊\x1b[39;2m0s\x1b[m                   \x1b[90m┊\x1b[39;2m500ms\x1b[m                
+\x1b[34m░GET /checkout░░░░░░░░░░░░░░░░░░░░░░░░░░░1s█\x1b[m
+\x1b[35m░prepare order░░░░░░░░░░░░░░░░░░░900ms░▉\x1b[33m███\x1b[m 
+\x1b[34m░price item ×11\x1b[7m0\x1b[27m█\x1b[39;1m[░create…█▉\x1b[35;22m████▉████▉\x1b[32m██▍\x1b[m   
+\x1b[32m█\x1b[7mSELECT pric…\x1b[27m█▌\x1b[m   \x1b[31;7m▍\x1b[27m█\x1b[7mPOS…\x1b[27m█▉▍\x1b[m                 
+\x1b[34m██████████████▇▆▆▆\x1b[31m▇███████▇\x1b[34m▆▆▆▆▆▆▆▆▆▆▆▆▆▅▄▄▂\x1b[m
+\x1b[36mpayments\x1b[m \x1b[1mcreate payment\x1b[22;2m  from prepar…\x1b[m  \x1b[1m210ms\x1b[m
+                                            
+                                            
+                                            
+                                            
+                                            

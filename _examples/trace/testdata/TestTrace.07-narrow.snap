@@ -1,0 +1,20 @@
+ push to main  5m49.792s · 32 spans · 2 failed              
+                                                            
+                    ▏0s   │1m    ▏2m   │3m    ▏4m   │5m     
+ ▾ push to main                                     5m50s ┃ 
+   ▸ lint           ▎   1m31s    ▏     │      ▏     │     ┃ 
+   ▾ test           ▎             3m1s ▉      ▏     │     ┃ 
+       check out    ▍ 4.19s      ▏     │      ▏     │     ┃ 
+       restore cac… ▋▊ 9.41s     ▏     │      ▏     │     ┃ 
+       go build     ▏▊ ▉ 19.9s   ▏     │      ▏     │     ┃ 
+       unit tests   ▏  ▉  1m21s ▋▏     │      ▏     │       
+       race detect… ▏  ▉         2m24s ▌      ▏     │       
+     ▾ browser tes… ▏  ▉        2m14s ▍│      ▏     │       
+         start ser… ▏  ▉▍ 4.83s  ▏     │      ▏     │       
+         chromium   ▏   ▍ 1m1s   ▏     │      ▏     │       
+         webkit     ▏     │      1m8s ▍│      ▏     │       
+       upload cove… ▏     │      ▏     ▋ 3.42s▏     │       
+                    ▂▃▃▄█▇▇▇▇▇▃▃▂                           
+ 5m50s              █████████████▇▇▇▇▇▅▄▄▇▇▇▇▆▄▄▄▄▄▄▄▄▄▄▄▄  
+ lint  from push to main                     1m31s at 1.98s 
+ ←→↑↓ span · c caller · n slowest · enter zoom to · …       

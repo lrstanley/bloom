@@ -1,0 +1,28 @@
+ GET /api/checkout  1.592s · 1364 spans · 1 failed                                                                      
+                                                                                                                        
+ ▏0s                               │500ms                             ▏1s                               │1.5s           
+  GET /api/checkout                                                                                              1.59s  
+  prepare order                                                                                                1.57s ▉  
+  price items                                       846ms ▉ create payment             502ms ▉ reserv… ▉    ▉    ▉ ▉    
+  price item ×420                                    841ms ▍ POST bank.example/v1/inte… ▉▏▕    reser… ▉ ▍ ▉ ▍▏  ▉▌    │ 
+  SELECT price WHERE sku = ? ×420           717ms ▉  ▉ ▋▏      ▏      ▏     ▕      ▕      ▕    UPDAT… ▏ │      │      │ 
+ ██████████████████████████████████████████████████████▇▅▅▅▄▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▂▂▂▂▂████████▅▅▄▅▅▅▃▄▅▅▅▃▂▂▂▁  
+ █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████▇ 
+ payments POST bank.example/v1/intents  from create payment                                                  424ms · ×2 
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ ←→↑↓ span · c caller · n slowest · enter zoom to · w zoom · v look · t other trace · q quit · tab next                 

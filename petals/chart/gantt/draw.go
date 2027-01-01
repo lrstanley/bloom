@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/bars"
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/cells"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -29,11 +30,11 @@ const (
 // painter draws the parts of a chart. It's the same for all of a frame.
 type painter struct {
 	dims
+	cells.Brush
 
 	m       *Model
 	st      Styles
 	look    Look
-	method  ansi.Method
 	focused bool
 	day     int // today
 	off     int // the first cell in sight, of those counted by [Scale.column]
@@ -46,7 +47,6 @@ type painter struct {
 	inkLink                             [linkLate + 1]uv.Style
 
 	joints []joint // of the line that's drawn
-	cell   uv.Cell // one for all, because it escapes
 }
 
 func (p *painter) prepare() {
@@ -118,34 +118,6 @@ func (p *painter) cut(e *entry) bool {
 	return p.inside(e) && e.planned && !e.Milestone && e.wide > w
 }
 
-// put draws a cell that's width wide, if it's in an area.
-func (p *painter) put(scr uv.Screen, in uv.Rectangle, x, y int, glyph string, width int, st uv.Style) {
-	if x < 0 || in.Min.X+x+width > in.Max.X || y < 0 || in.Min.Y+y >= in.Max.Y {
-		return
-	}
-	p.cell = uv.Cell{Content: glyph, Width: width, Style: st}
-	scr.SetCell(in.Min.X+x, in.Min.Y+y, &p.cell)
-}
-
-// text draws s in at most w cells.
-func (p *painter) text(scr uv.Screen, in uv.Rectangle, x, y, w int, s string, st uv.Style) {
-	if w <= 0 {
-		return
-	}
-	if p.method.StringWidth(s) > w {
-		s = p.method.Truncate(s, w, "…")
-	}
-	at := 0
-	for s != "" {
-		glyph, width := ansi.FirstGraphemeCluster(s, p.method)
-		s = s[len(glyph):]
-		if width > 0 {
-			p.put(scr, in, x+at, y, glyph, width, st)
-			at += width
-		}
-	}
-}
-
 // axis draws the labels of the time.
 type axis struct{ p *painter }
 
@@ -161,7 +133,7 @@ func (a axis) Draw(scr uv.Screen, in uv.Rectangle) {
 			if i > 0 && t.x+ansi.StringWidth(t.label) > p.w {
 				break
 			}
-			p.text(scr, in, t.x, 0, p.w-t.x, t.label, st)
+			p.Text(scr, in, t.x, 0, p.w-t.x, t.label, st)
 		}
 	}
 	usual, today := cells.Style(p.st.Tick), cells.Style(p.st.TickToday)
@@ -174,7 +146,7 @@ func (a axis) Draw(scr uv.Screen, in uv.Rectangle) {
 		if p.day >= t.day && (i+1 == len(ticks) && p.m.scale.column(p.day)-p.off < p.w || i+1 < len(ticks) && p.day < ticks[i+1].day) {
 			st = today
 		}
-		p.text(scr, in, t.x, p.head-1, p.w-t.x, t.label, st)
+		p.Text(scr, in, t.x, p.head-1, p.w-t.x, t.label, st)
 	}
 }
 
@@ -196,7 +168,7 @@ func (r ruler) Draw(scr uv.Screen, in uv.Rectangle) {
 		case x >= from && x == from+p.todayAt():
 			glyph, st = "▾", p.inkToday
 		}
-		p.put(scr, in, x, 0, glyph, 1, st)
+		p.Put(scr, in, x, 0, glyph, 1, st)
 	}
 }
 
@@ -218,22 +190,8 @@ func (l wall) Measure(avail bloom.Size) bloom.Size { return bloom.Size{W: 1, H: 
 // Draw implements [uv.Drawable].
 func (l wall) Draw(scr uv.Screen, in uv.Rectangle) {
 	for y := range in.Dy() {
-		l.p.put(scr, in, 0, y, "│", 1, onto(l.p.inkRule, l.fill))
+		l.p.Put(scr, in, 0, y, "│", 1, cells.Onto(l.p.inkRule, l.fill))
 	}
-}
-
-// onto returns st on the fill of a row.
-func onto(st, fill uv.Style) uv.Style {
-	if fill.Attrs&uv.AttrReverse != 0 {
-		// What's reversed is drawn in the color of its background.
-		st.Bg, st.Fg = st.Fg, nil
-		st.Attrs |= uv.AttrReverse
-		return st
-	}
-	if st.Bg == nil {
-		st.Bg = fill.Bg
-	}
-	return st
 }
 
 // strip draws the bars of a row, with the lines that go through it.
@@ -260,7 +218,7 @@ func (s strip) Draw(scr uv.Screen, in uv.Rectangle) {
 	s.baselines(scr, in, r, r.top+seen.Min.Y-in.Min.Y, r.top+seen.Max.Y-in.Min.Y)
 	today := p.todayAt()
 	for y := seen.Min.Y - in.Min.Y; y < min(seen.Max.Y-in.Min.Y, r.lines); y++ {
-		p.put(scr, in, today, y, "┆", 1, onto(p.inkToday, s.fill))
+		p.Put(scr, in, today, y, "┆", 1, cells.Onto(p.inkToday, s.fill))
 		clear(p.joints)
 		p.trace(r.top + y)
 		for x := range p.joints {
@@ -272,7 +230,7 @@ func (s strip) Draw(scr uv.Screen, in uv.Rectangle) {
 				}
 				glyph = lineGlyphs[j.ways]
 			}
-			p.put(scr, in, x, y, glyph, 1, onto(p.inkLink[j.rank], s.fill))
+			p.Put(scr, in, x, y, glyph, 1, cells.Onto(p.inkLink[j.rank], s.fill))
 		}
 	}
 	if r.heading {
@@ -287,7 +245,7 @@ func (s strip) Draw(scr uv.Screen, in uv.Rectangle) {
 			continue
 		}
 		if x, to := p.baseline(e); e.Milestone && x < to {
-			p.put(scr, in, x, e.line-r.top, "◇", 1, onto(p.inkBase, s.fill)) // over the lines
+			p.Put(scr, in, x, e.line-r.top, "◇", 1, cells.Onto(p.inkBase, s.fill)) // over the lines
 		}
 		if from, to := p.bar(e); to <= 0 || from >= p.w {
 			continue
@@ -299,10 +257,10 @@ func (s strip) Draw(scr uv.Screen, in uv.Rectangle) {
 		}
 	}
 	if before >= 0 {
-		p.put(scr, in, 0, p.m.tasks[before].line-r.top, "‹", 1, onto(p.inkMore, s.fill))
+		p.Put(scr, in, 0, p.m.tasks[before].line-r.top, "‹", 1, cells.Onto(p.inkMore, s.fill))
 	}
 	if after >= 0 {
-		p.put(scr, in, p.w-1, p.m.tasks[after].line-r.top, "›", 1, onto(p.inkMore, s.fill))
+		p.Put(scr, in, p.w-1, p.m.tasks[after].line-r.top, "›", 1, cells.Onto(p.inkMore, s.fill))
 	}
 }
 
@@ -316,7 +274,7 @@ func (s strip) baselines(scr uv.Screen, in uv.Rectangle, r *row, top, bottom int
 	if r.heading {
 		return
 	}
-	st := onto(p.inkBase, s.fill)
+	st := cells.Onto(p.inkBase, s.fill)
 	for _, i := range r.tasks {
 		e := &p.m.tasks[i]
 		if e.Milestone || e.line < top || e.line >= bottom {
@@ -324,7 +282,7 @@ func (s strip) baselines(scr uv.Screen, in uv.Rectangle, r *row, top, bottom int
 		}
 		from, to := p.baseline(e)
 		for x := max(from, 0); x < min(to, p.w); x++ {
-			p.put(scr, in, x, e.line-r.top, baselineGlyph, 1, st)
+			p.Put(scr, in, x, e.line-r.top, baselineGlyph, 1, st)
 		}
 	}
 }
@@ -350,7 +308,7 @@ func (s strip) group(scr uv.Screen, in uv.Rectangle, r *row) {
 		case x == to-1:
 			glyph = "┓"
 		}
-		p.put(scr, in, x, 0, glyph, 1, p.inkSpan)
+		p.Put(scr, in, x, 0, glyph, 1, p.inkSpan)
 	}
 }
 
@@ -359,9 +317,9 @@ func (p *painter) tint(i int) Bar {
 	b := p.st.bar(p.m.tasks[i].Tone)
 	switch {
 	case p.picked(i):
-		return b.lit(p.st.Glow, cursorMix)
+		return Bar(bars.Bar(b).Lit(p.st.Glow, cursorMix))
 	case i == p.hovered:
-		return b.lit(p.st.Glow, hoverMix)
+		return Bar(bars.Bar(b).Lit(p.st.Glow, hoverMix))
 	}
 	return b
 }
@@ -372,8 +330,8 @@ func (s strip) milestone(scr uv.Screen, in uv.Rectangle, i int, rest []int) {
 	x, _ := p.bar(e)
 	y := e.line - p.m.rowsOf[s.row].top
 	b := p.tint(i)
-	p.put(scr, in, x, y, "◆", 1, onto(uv.Style{Fg: b.Color, Attrs: uv.AttrBold}, s.fill))
-	if p.picked(i) && !b.mixes() {
+	p.Put(scr, in, x, y, "◆", 1, cells.Onto(uv.Style{Fg: b.Color, Attrs: uv.AttrBold}, s.fill))
+	if p.picked(i) && !bars.Bar(b).Mixes() {
 		p.brackets(scr, in, x-1, x+1, y)
 	}
 	if !p.inside(e) {
@@ -389,19 +347,19 @@ func (s strip) milestone(scr uv.Screen, in uv.Rectangle, i int, rest []int) {
 		}
 	}
 	if w := end - x - 2; w >= min(e.wide, leastName) {
-		st := onto(cells.Style(p.st.Detail), s.fill)
+		st := cells.Onto(cells.Style(p.st.Detail), s.fill)
 		if i == p.m.sel {
-			st = onto(cells.Style(p.st.Name), s.fill)
+			st = cells.Onto(cells.Style(p.st.Name), s.fill)
 		}
-		p.text(scr, in, x+2, y, w, e.label, st)
+		p.Text(scr, in, x+2, y, w, e.label, st)
 	}
 }
 
 // brackets draws the marks around the bar with the cursor.
 func (p *painter) brackets(scr uv.Screen, in uv.Rectangle, x, end, y int) {
 	st := cells.Style(p.st.Handle)
-	p.put(scr, in, x, y, "[", 1, st)
-	p.put(scr, in, end, y, "]", 1, st)
+	p.Put(scr, in, x, y, "[", 1, st)
+	p.Put(scr, in, end, y, "]", 1, st)
 }
 
 // bar draws the bar of a task.
@@ -422,19 +380,19 @@ func (s strip) bar(scr uv.Screen, in uv.Rectangle, i int) {
 		var width int
 		if at, width = p.room(e); width >= min(e.wide, leastName) {
 			name = e.label
-			if p.method.StringWidth(name) > width {
-				name = p.method.Truncate(name, width, "…")
+			if p.Method.StringWidth(name) > width {
+				name = p.Method.Truncate(name, width, "…")
 			}
 		}
 	}
-	written := p.method.StringWidth(name)
+	written := p.Method.StringWidth(name)
 
 	done := eighths(e.Progress, to-from)
 	over, rest := cells.Style(b.Over), cells.Style(b.OverRest)
 	if boxed {
-		rest = onto(uv.Style{Fg: cells.Style(p.st.Detail).Fg}, s.fill)
+		rest = cells.Onto(uv.Style{Fg: cells.Style(p.st.Detail).Fg}, s.fill)
 	} else {
-		rest = onto(rest, s.fill)
+		rest = cells.Onto(rest, s.fill)
 	}
 	if i == p.m.sel {
 		over.Attrs |= uv.AttrBold
@@ -442,7 +400,7 @@ func (s strip) bar(scr uv.Screen, in uv.Rectangle, i int) {
 	}
 	was, due := p.baseline(e)
 	var onDone, onRest color.Color
-	if was < due && !boxed && b.mixes() {
+	if was < due && !boxed && bars.Bar(b).Mixes() {
 		onDone, onRest = blend.Mix(b.Color, over.Fg, baseMix), blend.Mix(b.Rest, rest.Fg, baseMix)
 	}
 	for x := max(from, 0); x < min(to, p.w); x++ {
@@ -456,17 +414,17 @@ func (s strip) bar(scr uv.Screen, in uv.Rectangle, i int) {
 			glyph = baselineGlyph
 			switch {
 			case boxed:
-				st = onto(p.inkBase, s.fill)
+				st = cells.Onto(p.inkBase, s.fill)
 			case part > 0:
 				st.Fg = onDone
 			default:
 				st.Fg = onRest
 			}
 		}
-		p.put(scr, in, x, y, glyph, 1, st)
+		p.Put(scr, in, x, y, glyph, 1, st)
 	}
 	for x := at; name != ""; {
-		glyph, w := ansi.FirstGraphemeCluster(name, p.method)
+		glyph, w := ansi.FirstGraphemeCluster(name, p.Method)
 		name = name[len(glyph):]
 		if w == 0 {
 			continue
@@ -475,14 +433,14 @@ func (s strip) bar(scr uv.Screen, in uv.Rectangle, i int) {
 		if done-(x-from)*8 >= 4 {
 			st = over
 		}
-		p.put(scr, in, x, y, glyph, w, st)
+		p.Put(scr, in, x, y, glyph, w, st)
 		x += w
 	}
 
 	if boxed {
 		from, to = from-1, to+1
 	}
-	if p.picked(i) && !b.mixes() && to-from > 1 {
+	if p.picked(i) && !bars.Bar(b).Mixes() && to-from > 1 {
 		p.brackets(scr, in, from, to-1, y)
 	}
 	s.handle(scr, in, i, from, to, y)
@@ -504,19 +462,19 @@ func (s strip) handle(scr uv.Screen, in uv.Rectangle, i, from, to, y int) {
 		if x = from - 1; p.grip == end {
 			x = to
 		}
-	} else if b := p.tint(i); b.mixes() && p.look != Outlined {
+	} else if b := p.tint(i); bars.Bar(b).Mixes() && p.look != Outlined {
 		fill = uv.Style{Bg: b.Rest}
 		if eighths(p.m.tasks[i].Progress, to-from) > (x-from)*8 {
 			fill.Bg = b.Color
 		}
 	}
-	p.put(scr, in, x, y, "┃", 1, onto(cells.Style(p.st.Handle), fill))
+	p.Put(scr, in, x, y, "┃", 1, cells.Onto(cells.Style(p.st.Handle), fill))
 }
 
 // block returns a cell of a bar, of which some eighths are done.
 func (s strip) block(b Bar, done int, boxed bool) (glyph string, st uv.Style) {
 	full, partial := feedback.BlockBar.Full, feedback.BlockBar.Partial
-	ink := onto(uv.Style{Fg: b.Color}, s.fill)
+	ink := cells.Onto(uv.Style{Fg: b.Color}, s.fill)
 	switch {
 	case boxed:
 		if done <= 0 {
@@ -526,7 +484,7 @@ func (s strip) block(b Bar, done int, boxed bool) (glyph string, st uv.Style) {
 			return partial[done-1], ink
 		}
 		return full, ink
-	case !b.mixes():
+	case !bars.Bar(b).Mixes():
 		if done >= 4 {
 			return full, ink
 		}
@@ -546,7 +504,7 @@ func (s strip) frame(scr uv.Screen, in uv.Rectangle, from, to, y int, b Bar) {
 	if style.HasColor(b.Color) {
 		st.Fg = b.Color
 	}
-	st = onto(st, s.fill)
+	st = cells.Onto(st, s.fill)
 	for x := max(from, 0); x < min(to, p.w); x++ {
 		top, middle, bottom := "─", "", "─"
 		switch x {
@@ -555,10 +513,10 @@ func (s strip) frame(scr uv.Screen, in uv.Rectangle, from, to, y int, b Bar) {
 		case to - 1:
 			top, middle, bottom = "╮", "│", "╯"
 		}
-		p.put(scr, in, x, y-1, top, 1, st)
-		p.put(scr, in, x, y+1, bottom, 1, st)
+		p.Put(scr, in, x, y-1, top, 1, st)
+		p.Put(scr, in, x, y+1, bottom, 1, st)
 		if middle != "" {
-			p.put(scr, in, x, y, middle, 1, st)
+			p.Put(scr, in, x, y, middle, 1, st)
 		}
 	}
 }

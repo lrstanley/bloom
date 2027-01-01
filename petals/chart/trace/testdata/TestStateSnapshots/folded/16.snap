@@ -1,0 +1,18 @@
+           \x1b[90m┊\x1b[39;2m0s\x1b[m    \x1b[90m┊\x1b[39;2m100ms\x1b[m  \x1b[90m┊\x1b[39;2m200ms\x1b[m  \x1b[90m┊\x1b[39;2m300ms\x1b[m  \x1b[90m┊\x1b[39;2m400ms\x1b[m  \x1b[90m┊\x1b[39;2m500ms\x1b[m  \x1b[90m┊\x1b[39;2m600ms\x1b[m  \x1b[90m┊\x1b[39;2m700ms\x1b[m  \x1b[90m┊\x1b[39;2m800ms\x1b[m  \x1b[90m┊\x1b[39;2m900ms\x1b[m  
+  \x1b[1mgateway\x1b[m  \x1b[1m█GET /checkout░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░1\x1b[22;7ms\x1b[27;1m█\x1b[m
+  \x1b[2mauth\x1b[m     \x1b[33;7m▊\x1b[27m████▌\x1b[m                                 \x1b[90m┊\x1b[m                                       
+\x1b[2m▸\x1b[m \x1b[2mcheckout\x1b[m \x1b[90m┊\x1b[m     \x1b[35m▒██████████████████████████████████████████████████████████████████████▒\x1b[m 
+\x1b[2m▸\x1b[m \x1b[2mpostgres\x1b[m \x1b[90m┊\x1b[m      \x1b[32m▓███▓░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░\x1b[m                            \x1b[31m█\x1b[m  
+  \x1b[2mpayments\x1b[m \x1b[90m┊\x1b[m                                      \x1b[90m┊\x1b[m                    \x1b[36m░create \x1b[7mp\x1b[27mayment░▋\x1b[m  
+           \x1b[90m┊\x1b[m                                      \x1b[90m┊\x1b[m                    \x1b[31;7m▍\x1b[27m█\x1b[7mPOS…\x1b[27m█▌\x1b[m \x1b[36;7m▏\x1b[27m█\x1b[7mPOS…\x1b[27m█▎\x1b[m  
+  \x1b[2mpricing\x1b[m  \x1b[90m┊\x1b[m           \x1b[34m░price item ×110██▓█████▓█████▓████░\x1b[m                               
+           \x1b[34m                                                 ▂███████▅  \x1b[31m        \x1b[34m        \x1b[31m \x1b[34m  \x1b[m
+\x1b[2m1s\x1b[m         \x1b[34m████████████████████████████████████████████████████████████\x1b[31m████████\x1b[34m████████\x1b[31m█\x1b[34m██\x1b[m
+\x1b[34mgateway\x1b[m \x1b[1mGET /checkout\x1b[m                                               \x1b[1m1s\x1b[22;2m at 0s · 40ms itself\x1b[m
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          

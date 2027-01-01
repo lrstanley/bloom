@@ -1,0 +1,12 @@
+              \x1b[90m┊\x1b[39;2m0s\x1b[m  \x1b[90m┊\x1b[39;2m1m\x1b[m   \x1b[90m┊\x1b[39;2m2m\x1b[m   \x1b[90m┊\x1b[39;2m3m\x1b[m   \x1b[90m┊\x1b[39;2m4m\x1b[m    
+\x1b[2m▾\x1b[m \x1b[2mpush to ma…\x1b[m \x1b[34m░░░░░░░░░░░░░░░░░░░░░░░░░░5m░\x1b[m┃
+  \x1b[2m▾\x1b[m \x1b[2mlint\x1b[m      \x1b[33;7m▎\x1b[27m░░1m░\x1b[m                       ┃
+      \x1b[1mgo vet\x1b[m  \x1b[1;7m▎\x1b[27m▍]\x1b[m \x1b[2m12s\x1b[m                      ┃
+      \x1b[2mgolang…\x1b[m \x1b[90m┊\x1b[33;7m▍\x1b[27m████\x1b[m \x1b[2m48s\x1b[m                   ┃
+  \x1b[2m▾\x1b[m \x1b[31mtest\x1b[m      \x1b[31;7m▎\x1b[27m░░░░░░░░░░░░░3m░▋\x1b[m           ┃
+      \x1b[2munit t…\x1b[m \x1b[35;7m▎\x1b[27m██████\x1b[m \x1b[2m1m10s\x1b[m                ┃
+      \x1b[31mrace d…\x1b[m \x1b[31;7m▎\x1b[27m█████████████\x1b[7m3m\x1b[27m█▋\x1b[m           ┃
+  \x1b[2m▾\x1b[m \x1b[2mdeploy\x1b[m    \x1b[90m┊\x1b[m                \x1b[32;7m▉\x1b[27m░░░░░1m55s░\x1b[m┃
+      \x1b[2mpush i…\x1b[m \x1b[90m┊\x1b[m                \x1b[32;7m▉\x1b[27m▎\x1b[m \x1b[2m4s\x1b[m        
+\x1b[2m5m\x1b[m            \x1b[31m▇█████▅▃▃▃▃▃▃▃▃▃▃▃\x1b[34m▃▃▃▃▃▃▃▃▃▃▃\x1b[m 
+\x1b[33mlint\x1b[m \x1b[1mgo vet\x1b[22;2m  from lint\x1b[m             \x1b[1m12s\x1b[22;2m at 2s\x1b[m

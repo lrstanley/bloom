@@ -1,0 +1,28 @@
+ GET /api/checkout  1.592s · 1364 spans · 1 failed                                                                      
+                                                                                                                        
+                       │100ms     │200ms     │300ms     ▏400ms     ▏500ms    ▕600ms     ▕700ms     │800ms     │900ms    
+   gateway    GET /api/checkout                                                                                  1.59s  
+                  ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │    ▕    
+   auth      ▋    ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │    ▕    
+             ▌    ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │    ▕    
+   redis     │    ▏  GET discount ×420 +24                                                                              
+   checkout  ▋ prepare order                                                                                     1.57s  
+                  ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │▉ reco…  
+                  ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │    ▌    
+   postgres   ▌▉   ▊ SELECT price WHERE sku = ? ×420                                                             ×3   ▏ 
+   pricing        ▏ ▏ price items                                                                        846ms ▉   ▕    
+                  ▏  price item ×420                                                                               ▕    
+                  ▏ │ ││▉ ▉  │ │▉ ▉ │ │▕▉ │ │││ │ │ │ ▏▉▏│ │ │ │ │ │ │ │││ │ │ │ │ │ ▏ │▕│ │ │▏│ ▏ ▏▉  │▉▏│ │ │    ▕    
+   inventory      ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │▉ rese…  
+                  ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │  ×3     
+   shipping       ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │▉ quot…  
+                  ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │ ▋ PO… ▉ 
+   payments       ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │    ▕    
+                  ▏    │     ▏    │    ▕     │    ▕     ▏    │     ▏    │    ▕     ▏    ▕     ▏    │     ▏    │    ▕    
+                                                                          ████▂                                         
+ 978ms       ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▇█████▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅ 
+ postgres SELECT price WHERE sku = ?  from price item                                      2.38ms at 710ms · ×420 717ms 
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ ←→↑↓ span · c caller · n slowest · enter zoom to · backspace back · w/s zoom · 0 all of it · a/d move · v look · …     

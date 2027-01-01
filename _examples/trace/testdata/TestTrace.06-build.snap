@@ -1,0 +1,28 @@
+ push to main  5m49.792s · 32 spans · 2 failed                                                                          
+                                                                                                                        
+                        ▏0s     ▏30s    ▏1m     ▏1m30s  ▏2m     ▏2m30s  │3m     │3m30s  │4m     │4m30s  │5m     │5m30s  
+ ▾ push to main                                                                                                 5m50s ┃ 
+   ▸ lint               ▌                 1m31s ▉       ▏       ▏       │       │       │       │       │       │     ┃ 
+   ▾ test               ▌                                           3m1s ▎      │       │       │       │       │     ┃ 
+       check out        ▌▋ 4.19s▏       ▏       ▏       ▏       ▏       │       │       │       │       │       │     ┃ 
+       restore cache    ▏▋  ▎ 9.41s     ▏       ▏       ▏       ▏       │       │       │       │       │       │     ┃ 
+       go build         ▏   ▎    ▌ 19.9s▏       ▏       ▏       ▏       │       │       │       │       │       │     ┃ 
+       unit tests       ▏       ▏▌               1m21s ▎▏       ▏       │       │       │       │       │       │     ┃ 
+       race detector    ▏       ▏▌                                2m24s ▍       │       │       │       │       │     ┃ 
+     ▾ browser tests    ▏       ▏▌                             2m14s ▌  │       │       │       │       │       │     ┃ 
+         start server   ▏       ▏▌▉ 4.83s       ▏       ▏       ▏       │       │       │       │       │       │     ┃ 
+         chromium       ▏       ▏ ▉           1m1s ▎    ▏       ▏       │       │       │       │       │       │     ┃ 
+         webkit         ▏       ▏       ▏       ▏  ▎            1m8s ▌  │       │       │       │       │       │     ┃ 
+       upload coverage  ▏       ▏       ▏       ▏       ▏       ▏       ▍▎ 3.42s│       │       │       │       │     ┃ 
+   ▾ docs               ▌   37.7s ▋     ▏       ▏       ▏       ▏       │       │       │       │       │       │     ┃ 
+       check out        ▌▎ 2.58s▏       ▏       ▏       ▏       ▏       │       │       │       │       │       │     ┃ 
+       restore cache    ▏▎    14s       ▏       ▏       ▏       ▏       │       │       │       │       │       │     ┃ 
+       build site       ▏         15.2s ▏       ▏       ▏       ▏       │       │       │       │       │       │       
+       check links      ▏       ▏ ▋ 5.93s       ▏       ▏       ▏       │       │       │       │       │       │       
+   ▾ image              ▏       ▏       ▏       ▏       ▏       ▏       │▎                  1m35s ▊     │       │       
+       check out        ▏       ▏       ▏       ▏       ▏       ▏       │▎▏ 3.11s       │       │       │       │       
+       restore cache    ▏       ▏       ▏       ▏       ▏       ▏       │ ▏ ▍ 8.17s     │       │       │       │       
+                         ▂▂▂▂▂▂▂▂▅█▆▆▆▆▆▆▆▆▆▆▆▆▆▅▂▂▂▂▂▂                                                                 
+ 5m50s                  ▇███████████████████████████████▇▇▇▇▇▇▇▇▇▇▇▇▇▅▃▃▃▃▃▃▆▇▇▇▇▇▇▇▇▇▇▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  
+ lint  from push to main                                                                     1m31s at 1.98s · 0s itself 
+ ←→↑↓ span · c caller · n slowest · enter zoom to · w zoom · space fold · v look · t other trace · q quit · tab next    

@@ -1,0 +1,28 @@
+ GET /api/checkout  1.592s · 1364 spans · 1 failed                                                                      
+                                                                                                                        
+                  │1.05s   ▕1.1s     ▏1.15s   │1.2s    │1.25s   ▕1.3s     ▏1.35s   │1.4s    ▕1.45s    ▏1.5s    ▏1.55s   
+   gateway    GET /api/checkout                                                                                  1.59s  
+                  │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏    ▉   
+   auth           │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+                  │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+   redis          │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+   checkout   prepare order                                                                                   1.57s ▉   
+                  │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+                  │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+   postgres  ▌   ▉         ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+   pricing        │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+                  │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+                  │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+   inventory  reser…       ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+              re… ▎        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+   shipping       │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+                  │        ▕         ▏        │        │        ▕         ▏        │        ▕         ▏        ▏        
+ ▾ payments       │   ▎ create payment                                                                       502ms ▎    
+                  │     POST bank.example/v1/intents                 281ms ▏       │   ▋ POST bank.example/v1/in… ▏     
+                                                                          ████▂                                         
+ 572ms       ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▇█████▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅ 
+ payments POST bank.example/v1/intents  from create payment                                   281ms at 1.07s · ×2 424ms 
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ ←→↑↓ span · c caller · n slowest · enter zoom to · backspace back · w/s zoom · 0 all of it · a/d move · space fold · … 

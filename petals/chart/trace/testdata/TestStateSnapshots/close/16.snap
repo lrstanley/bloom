@@ -1,0 +1,18 @@
+                    \x1b[90m┊\x1b[39;2m100ms\x1b[m   \x1b[90m┊\x1b[39;2m200ms\x1b[m    \x1b[90m┊\x1b[39;2m300ms\x1b[m    \x1b[90m┊\x1b[39;2m400ms\x1b[m   \x1b[90m┊\x1b[39;2m500ms\x1b[m    \x1b[90m┊\x1b[39;2m600ms\x1b[m    \x1b[90m┊\x1b[39;2m700ms\x1b[m      
+  \x1b[2mgateway\x1b[m  \x1b[34m░GET /\x1b[7mc\x1b[27mheckout░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░1s░\x1b[m
+  \x1b[2mauth\x1b[m     \x1b[33;7m▍\x1b[27m█\x1b[7mve…\x1b[27m█▏\x1b[m                                        \x1b[90m┊\x1b[m                               
+  \x1b[2mcheckout\x1b[m        \x1b[35;7m▏\x1b[27m░prepa\x1b[7mr\x1b[27me order░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░██░░░░░░░░░░░░░█900ms░\x1b[m
+                                                          \x1b[90m┊\x1b[m           \x1b[35;7m▍\x1b[27m█\x1b[7mreserve …\x1b[27m█▉\x1b[m       
+                                                          \x1b[90m┊\x1b[m            \x1b[35;7m▍\x1b[27m█\x1b[7mquote …\x1b[27m█\x1b[m         
+  \x1b[1mpostgres\x1b[m         \x1b[32;7m▏\x1b[27m████\x1b[39;1m[░SELECT price ×110▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░]\x1b[m                    
+  \x1b[2mpayments\x1b[m                               │                \x1b[90m┊\x1b[m                        \x1b[36;7m▉\x1b[27m░cre…░\x1b[m
+                                         │                \x1b[90m┊\x1b[m                         \x1b[31;7m▍\x1b[27m█\x1b[7mPO…\x1b[27m█\x1b[m
+  \x1b[2mpricing\x1b[m                \x1b[34m░price item ×110█▓█▓▓█▓█▓▓█▓█▓█▓▓█▓█▓▓█▓█▓█░\x1b[m                     
+           \x1b[1m[\x1b[34;22m           \x1b[39;1m                                    \x1b[34;22m ▂███████▅  \x1b[31m      \x1b[39;1m]\x1b[31;22;2m \x1b[39m        \x1b[31m \x1b[39m  \x1b[m
+\x1b[2m817ms\x1b[m      \x1b[1m[\x1b[34;22m███████████\x1b[39;1m████████████████████████████████████\x1b[34;22m████████████\x1b[31m██████\x1b[39;1m]\x1b[31;22;2m█\x1b[39m████████\x1b[31m█\x1b[39m██\x1b[m
+\x1b[32mpostgres\x1b[m \x1b[1mSELECT price\x1b[22;2m  from price item\x1b[m                           \x1b[1m3ms\x1b[22;2m at 320ms · \x1b[33;22;1m×110\x1b[39;22;2m 330ms\x1b[m
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
