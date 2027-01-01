@@ -1,0 +1,12 @@
+ \x1b[34;1mBacklog\x1b[39;22;2m · 3\x1b[m             \x1b[2m ▾\x1b[m   \x1b[1mIn progress\x1b[22;2m · \x1b[31;22;1m4/3 ▲\x1b[m     \x1b[2m ▾\x1b[m  \x1b[2m ›\x1b[m
+\x1b[34m┏━━━━━━━━━━━━━━━━━━━━━━━━━━┓\x1b[90m┃╭──────────────────────────╮┃\x1b[m  
+\x1b[34m┃\x1b[m \x1b[34;1mRate limit the public A…\x1b[m \x1b[34m┃\x1b[90m┃│\x1b[m Cache the sessions       \x1b[90m│┃\x1b[m  
+\x1b[34m┃\x1b[m \x1b[36m◆ api\x1b[m               \x1b[32;1m(MK)\x1b[m \x1b[34m┃\x1b[90m┃│\x1b[m \x1b[36m◆ api\x1b[m               \x1b[32;1m(MK)\x1b[m \x1b[90m│┃\x1b[m  
+\x1b[34m┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛\x1b[90m┃╰──────────────────────────╯┃\x1b[m  
+╭──────────────────────────╮\x1b[90m┃╭──────────────────────────╮┃\x1b[m  
+│ Fix the login            │\x1b[90m┃│\x1b[m Retry failed jobs        \x1b[90m│┃\x1b[m  
+│ \x1b[31m◆ bug\x1b[36m ◆ api\x1b[32m ◆ docs\x1b[m  \x1b[33;1m(JP)\x1b[m │\x1b[90m┃│\x1b[m                     \x1b[36;1m(AS)\x1b[m \x1b[90m│\x1b[m   
+╰──────────────────────────╯ \x1b[90m╰──────────────────────────╯\x1b[m   
+\x1b[90m╭──────────────────────────╮\x1b[m \x1b[90m╭──────────────────────────╮\x1b[m   
+\x1b[90m│\x1b[m Write a guide            \x1b[90m│\x1b[m \x1b[90m│\x1b[m Find the memory leak     \x1b[90m│\x1b[m   
+\x1b[90m│\x1b[m \x1b[32m◆ docs\x1b[m                   \x1b[90m│\x1b[m \x1b[90m│\x1b[m \x1b[31m◆ bug\x1b[m                    \x1b[90m│\x1b[m   

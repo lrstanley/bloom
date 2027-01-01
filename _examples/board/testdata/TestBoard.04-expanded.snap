@@ -1,0 +1,32 @@
+                                                                                                                        
+   Backlog · 3              ▾   In progress · 2/3        ▾   Review · 4/3 ▲           ▾   Done · 4                  ▾   
+  ▾ Platform  9                                                                                                         
+  ╭──────────────────────────╮ ╭──────────────────────────╮ ╭──────────────────────────╮ ╭───────────────────────────╮  
+  │ Rate limit the API       │ │ Move builds to arm64     │ │ Page the audit log       │ │ Sign in with a passkey    │  
+  │ ◆ api               (MK) │ │ ◆ infra             (MK) │ │ ◆ api               (AS) │ │ ◆ api                (MK) │  
+  ╰──────────────────────────╯ ╰──────────────────────────╯ ╰──────────────────────────╯ ╰───────────────────────────╯  
+  ╭──────────────────────────╮                              ╭──────────────────────────╮ ╭───────────────────────────╮  
+  │ Search is slow on large… │                              │ Rotate the signing keys  │ │ Cache the avatars         │  
+  │ ◆ bug ◆ api ◆ infra (JP) │                              │ ◆ infra                  │ │                      (AS) │  
+  ╰──────────────────────────╯                              ╰──────────────────────────╯ ╰───────────────────────────╯  
+                                                            ╭──────────────────────────╮ ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┓  
+                                                            │ Upgrade the database     │ ┃ Sessions expire early     ┃  
+                                                            │ ⊘ change freeze          │ ┃ ◆ bug                (JP) ┃  
+                                                            ╰──────────────────────────╯ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  
+  ▾ Docs  4                                                                                                             
+  ╭──────────────────────────╮ ╭──────────────────────────╮ ╭──────────────────────────╮ ╭───────────────────────────╮  
+  │ How to migrate from v1   │ │ Explain rate limits      │ │ Retry failed webhooks    │ │ A shorter quick start     │  
+  │ ◆ guide                  │ │ ◆ guide ◆ api       (LM) │ │ ◆ api               (AS) │ │ ◆ guide              (LM) │  
+  ╰──────────────────────────╯ ╰──────────────────────────╯ ╰──────────────────────────╯ ╰───────────────────────────╯  
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ T-27 is done · ↑↓←→ move · shift+left/shift+right move card · enter open · c collapse column · f fold lane · q quit · …

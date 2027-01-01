@@ -1,0 +1,20 @@
+ \x1b[34;1mBacklog\x1b[39;22;2m · 3\x1b[m                                \x1b[2m ▾\x1b[m   \x1b[2m▸ \x1b[31;22;1m4 ▲\x1b[m   \x1b[1mReview\x1b[22;2m · 1/3\x1b[m                               \x1b[2m ▾\x1b[m   \x1b[2m▸ 2\x1b[m  
+\x1b[34m┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\x1b[m \x1b[2m   I\x1b[m    \x1b[90m╭─────────────────────────────────────────────╮\x1b[m \x1b[2m  D\x1b[m   
+\x1b[34m┃\x1b[m \x1b[34;1mRate limit the public API\x1b[m                   \x1b[34m┃\x1b[m \x1b[2m   N\x1b[m    \x1b[90m│\x1b[m \x1b[90mDeploy from main\x1b[m                            \x1b[90m│\x1b[m \x1b[2m  O\x1b[m   
+\x1b[34m┃\x1b[m \x1b[36m◆ api\x1b[m                                  \x1b[32;1m(MK)\x1b[m \x1b[34m┃\x1b[m \x1b[2m    \x1b[m    \x1b[90m│\x1b[m \x1b[90m⊘ frozen\x1b[m                                    \x1b[90m│\x1b[m \x1b[2m  N\x1b[m   
+\x1b[34m┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\x1b[m \x1b[2m   P\x1b[m    \x1b[90m╰─────────────────────────────────────────────╯\x1b[m \x1b[2m  E\x1b[m   
+\x1b[90m╭─────────────────────────────────────────────╮\x1b[m \x1b[2m   R\x1b[m                                                          
+\x1b[90m│\x1b[m Fix the login                               \x1b[90m│\x1b[m \x1b[2m   O\x1b[m                                                          
+\x1b[90m│\x1b[m \x1b[31m◆ bug\x1b[36m ◆ api\x1b[32m ◆ docs\x1b[m                     \x1b[33;1m(JP)\x1b[m \x1b[90m│\x1b[m \x1b[2m   G\x1b[m                                                          
+\x1b[90m╰─────────────────────────────────────────────╯\x1b[m \x1b[2m   R\x1b[m                                                          
+\x1b[90m╭─────────────────────────────────────────────╮\x1b[m \x1b[2m   E\x1b[m                                                          
+\x1b[90m│\x1b[m Write a guide                               \x1b[90m│\x1b[m \x1b[2m   S\x1b[m                                                          
+\x1b[90m│\x1b[m \x1b[32m◆ docs\x1b[m                                      \x1b[90m│\x1b[m \x1b[2m   S\x1b[m                                                          
+\x1b[90m╰─────────────────────────────────────────────╯\x1b[m                                                               
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              
+                                                                                                              

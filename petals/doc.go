@@ -11,6 +11,8 @@
 //     and pick from.
 //   - [bloomfx.dev/petals/collection/cards] is a grid of cards to move over in
 //     two dimensions, as many side by side as fit.
+//   - [bloomfx.dev/petals/collection/board] is a kanban board, whose cards the
+//     user moves from column to column.
 //   - [bloomfx.dev/petals/collection/table] is a data grid.
 //   - [bloomfx.dev/petals/collection/treetable] is a table with a tree in its
 //     first column, whose branches total what's inside them.

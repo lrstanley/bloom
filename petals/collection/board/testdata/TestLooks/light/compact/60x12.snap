@@ -1,0 +1,12 @@
+\x1b[48;2;241;241;241m \x1b[34;1mBacklog\x1b[38;2;107;107;107;22m · 3\x1b[39m             \x1b[38;2;110;110;110m ▾\x1b[39m \x1b[m \x1b[48;2;241;241;241m \x1b[38;2;42;42;42;1mIn progress\x1b[38;2;107;107;107;22m · \x1b[31;1m4/3 ▲\x1b[39;22m     \x1b[38;2;110;110;110m ▾\x1b[39m \x1b[m \x1b[38;2;110;110;110m ›\x1b[m
+\x1b[34;48;2;214;226;246m▎\x1b[1mRate limit the…\x1b[39;22m \x1b[36m◆ api\x1b[39m \x1b[32;1m(MK)\x1b[39;22m \x1b[m \x1b[34m \x1b[38;2;42;42;42mCache the sess…\x1b[m \x1b[36m◆ api\x1b[m \x1b[32;1m(MK)\x1b[m    
+\x1b[34;48;2;231;231;231m \x1b[38;2;42;42;42mFix the log…\x1b[39m \x1b[31m◆ bug\x1b[38;2;110;110;110m +2\x1b[39m \x1b[33;1m(JP)\x1b[39;22m \x1b[m \x1b[34m \x1b[38;2;42;42;42mRetry failed jobs\x1b[m     \x1b[36;1m(AS)\x1b[m    
+\x1b[34m \x1b[38;2;42;42;42mWrite a guide\x1b[m       \x1b[32m◆ docs\x1b[m  \x1b[34m \x1b[38;2;42;42;42mFind the memory leak\x1b[m \x1b[31m◆ bug\x1b[m    
+                             \x1b[34m \x1b[38;2;42;42;42mA shorter int…\x1b[m \x1b[32m◆ docs\x1b[m \x1b[33;1m(JP)\x1b[m    
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            

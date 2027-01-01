@@ -19,6 +19,7 @@ import (
 	"bloomfx.dev/petals/chart/heatmap"
 	"bloomfx.dev/petals/chart/treemap"
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/collection/board"
 	"bloomfx.dev/petals/collection/cards"
 	"bloomfx.dev/petals/collection/files"
 	"bloomfx.dev/petals/collection/finder"
@@ -571,6 +572,15 @@ func looks() map[string]look {
 			func() bloom.Child { return picture.NewThumbnails(picture.New(nil).Alt("one").Caption("two")) },
 			func(sc style.Scope) bloom.Child {
 				return picture.NewThumbnails(picture.New(nil).Alt("one").Caption("two")).Styles(picture.DefaultThumbnailsStyles(sc))
+			},
+		},
+		"board": {
+			func() bloom.Child {
+				return board.New(board.Column{Title: "todo"}).SetItems(board.Item{Title: "api", Column: "todo"}).Look(board.Filled)
+			},
+			func(sc style.Scope) bloom.Child {
+				return board.New(board.Column{Title: "todo"}).SetItems(board.Item{Title: "api", Column: "todo"}).
+					Styles(board.StylesFor(sc, board.Filled))
 			},
 		},
 		"cards": {
