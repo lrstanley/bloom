@@ -64,7 +64,7 @@ func Register[K any](km K) K {
 			scope = append(scope, b.ID)
 		}
 	}
-	if len(scope) > 1 {
+	if len(scope) > 0 {
 		registry.scopes = append(registry.scopes, scope)
 	}
 	return km
@@ -79,6 +79,31 @@ func Registered() []Binding {
 	out := make([]Binding, len(ids))
 	for i, id := range ids {
 		out[i] = registry.byID[id]
+	}
+	return out
+}
+
+// Scopes returns the bindings of each keymap given to [Register], in the order
+// they were given and with their default keys. Resolve them with a [Map] to
+// find what its conflicts leave out, such as a key that a sequence starts with:
+//
+//	for _, scope := range key.Scopes() {
+//		for i, b := range scope {
+//			scope[i] = km.Resolve(b)
+//		}
+//		conflicts = append(conflicts, key.Conflicts(scope...)...)
+//	}
+//
+// An ID that more than one keymap has is in the scope of each.
+func Scopes() [][]Binding {
+	registry.mu.RLock()
+	defer registry.mu.RUnlock()
+	out := make([][]Binding, len(registry.scopes))
+	for i, ids := range registry.scopes {
+		out[i] = make([]Binding, len(ids))
+		for j, id := range ids {
+			out[i][j] = registry.byID[id]
+		}
 	}
 	return out
 }
@@ -181,21 +206,14 @@ func (m *Map) Bind(id string, keys ...string) error {
 // [Register]. Use it to warn about conflicts in a rebinding screen.
 //
 // A sequence and a binding on the start of it, such as "g g" and "g", both
-// work, so they aren't listed. The [Conflicts] function does list them.
+// work, so they aren't listed. The [Conflicts] function does list them, for
+// each of the [Scopes].
 func (m *Map) Conflicts() []Conflict { return m.conflicts(nil) }
 
 // conflicts returns the conflicts of m. If of isn't nil, only conflicts with
 // a binding whose ID it reports true for are returned.
 func (m *Map) conflicts(of func(id string) bool) []Conflict {
-	registry.mu.RLock()
-	scopes := make([][]Binding, len(registry.scopes))
-	for i, ids := range registry.scopes {
-		for _, id := range ids {
-			scopes[i] = append(scopes[i], registry.byID[id])
-		}
-	}
-	registry.mu.RUnlock()
-
+	scopes := Scopes()
 	var out []Conflict
 	seen := map[string]bool{}
 	for _, bs := range scopes {
@@ -203,7 +221,10 @@ func (m *Map) conflicts(of func(id string) bool) []Conflict {
 			bs[i] = m.Resolve(bs[i])
 		}
 		for _, c := range Conflicts(bs...) {
-			if c.Prefix || (of != nil && !slices.ContainsFunc(c.Bindings, func(b Binding) bool { return of(b.ID) })) {
+			if c.Prefix {
+				continue
+			}
+			if (of != nil && !slices.ContainsFunc(c.Bindings, func(b Binding) bool { return of(b.ID) })) {
 				continue
 			}
 			k := c.Key + "\x00" + strings.Join(conflictIDs(c), " ")

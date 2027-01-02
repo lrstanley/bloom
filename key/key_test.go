@@ -549,6 +549,37 @@ func TestMapConflicts(t *testing.T) {
 	}
 }
 
+func TestScopes(t *testing.T) {
+	t.Parallel()
+	Register([]Binding{New("scoped.a", "a", "g"), New("scoped.b", "b", "g g")})
+	Register(New("scoped.c", "c", "c"))
+	Register([]Binding{New("scoped.b", "another b", "x"), New("scoped.d", "d", "d")})
+	ours := func() (out []string) {
+		for _, scope := range Scopes() {
+			var in []string
+			for _, b := range scope {
+				if strings.HasPrefix(b.ID, "scoped.") {
+					in = append(in, b.ID+"="+strings.Join(b.Keys, ","))
+				}
+			}
+			if in != nil {
+				out = append(out, strings.Join(in, " "))
+			}
+		}
+		return out
+	}
+	want := []string{"scoped.a=g scoped.b=g g", "scoped.c=c", "scoped.b=g g scoped.d=d"}
+	if got := ours(); !slices.Equal(got, want) {
+		t.Errorf("scopes = %q, want %q", got, want)
+	}
+	for _, scope := range Scopes() {
+		scope[0] = Binding{} // they're the caller's own
+	}
+	if got := ours(); !slices.Equal(got, want) {
+		t.Errorf("after they were changed, scopes = %q, want %q", got, want)
+	}
+}
+
 func TestHandlerConflicts(t *testing.T) {
 	t.Parallel()
 	a, b := New("hc.a", "a", "x"), New("hc.b", "b", "x", "y")
