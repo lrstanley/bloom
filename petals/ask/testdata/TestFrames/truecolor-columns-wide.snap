@@ -1,0 +1,60 @@
+  \x1b[1mDeploy\x1b[m
+
+== asks
+  \x1b[1mProject\x1b[m         \x1b[38;2;89;93;116;3mtui-web\x1b[m                                               
+                  \x1b[38;2;127;133;164mLowercase letters, digits and dashes.\x1b[m                 
+                  \x1b[1menter\x1b[m \x1b[38;2;127;133;164msubmit\x1b[38;2;89;93;116m · \x1b[39;1mesc\x1b[m \x1b[38;2;127;133;164mcancel\x1b[m                             
+== leaves
+  \x1b[38;2;127;133;164mProject\x1b[m         tui-web
+== asks
+  \x1b[1mDomain\x1b[m          a                                                     
+                  \x1b[31m✗ too short\x1b[m                                           
+                  \x1b[1menter\x1b[m \x1b[38;2;127;133;164msubmit\x1b[38;2;89;93;116m · \x1b[39;1mesc\x1b[m \x1b[38;2;127;133;164mcancel\x1b[m                             
+== leaves
+  \x1b[38;2;127;133;164mDomain\x1b[m          \x1b[33mcanceled\x1b[m
+== asks
+  \x1b[1mToken\x1b[m           ??                                            \x1b[38;2;127;133;164m  ○ show\x1b[m
+                  \x1b[1mctrl+r\x1b[m \x1b[38;2;127;133;164mshow/hide\x1b[38;2;89;93;116m · \x1b[39;1menter\x1b[m \x1b[38;2;127;133;164msubmit\x1b[38;2;89;93;116m · \x1b[39;1mesc\x1b[m \x1b[38;2;127;133;164mcancel\x1b[m          
+== leaves
+  \x1b[38;2;127;133;164mToken\x1b[m           ????????
+== asks
+  \x1b[1mCity\x1b[m          \x1b[34;1m›\x1b[m \x1b[1mFrankfurt\x1b[38;2;127;133;164;22m  Germany\x1b[m                                    
+                  \x1b[38;2;89;93;116mVirginia  ⊘ it's full\x1b[m                                 
+                  Singapore                                             
+                  \x1b[1m↑↓\x1b[m \x1b[38;2;127;133;164mmove\x1b[38;2;89;93;116m · \x1b[39;1menter\x1b[m \x1b[38;2;127;133;164msubmit\x1b[38;2;89;93;116m · \x1b[39;1mesc\x1b[m \x1b[38;2;127;133;164mcancel\x1b[m                   
+== leaves
+  \x1b[38;2;127;133;164mCity\x1b[m            Frankfurt
+== asks
+  \x1b[1mCities\x1b[m          \x1b[34m[x]\x1b[m Frankfurt\x1b[38;2;127;133;164m  Germany\x1b[m                                
+                  \x1b[38;2;89;93;116m[ ]\x1b[m \x1b[38;2;89;93;116mVirginia  ⊘ it's full\x1b[m                             
+                \x1b[34;1m›\x1b[m \x1b[34m[ ]\x1b[m \x1b[1mSingapore\x1b[m                                         
+                  \x1b[1m↑↓\x1b[m \x1b[38;2;127;133;164mmove\x1b[38;2;89;93;116m · \x1b[39;1mspace\x1b[m \x1b[38;2;127;133;164mselect\x1b[38;2;89;93;116m · \x1b[39;1menter\x1b[m \x1b[38;2;127;133;164msubmit\x1b[38;2;89;93;116m · \x1b[39;1mesc\x1b[m \x1b[38;2;127;133;164mcancel\x1b[m    
+== leaves
+  \x1b[38;2;127;133;164mCities\x1b[m          Frankfurt, Singapore
+== asks
+  \x1b[1mReplace tui-web in production?\x1b[m                                        
+  \x1b[38;2;58;60;78m│\x1b[m Yes \x1b[34;48;2;64;74;103;1m \x1b[4mNo\x1b[24m \x1b[38;2;58;60;78;49;22m│\x1b[m                                                           
+  \x1b[1mleft\x1b[38;2;89;93;116;22m/\x1b[39;1mright\x1b[m \x1b[38;2;127;133;164mchoose\x1b[38;2;89;93;116m · \x1b[39;1my\x1b[m \x1b[38;2;127;133;164myes\x1b[38;2;89;93;116m · \x1b[39;1mn\x1b[m \x1b[38;2;127;133;164mno\x1b[38;2;89;93;116m · \x1b[39;1menter\x1b[m \x1b[38;2;127;133;164msubmit\x1b[38;2;89;93;116m · \x1b[39;1mesc\x1b[m \x1b[38;2;127;133;164mcancel\x1b[m          
+== leaves
+  \x1b[38;2;127;133;164mReplace tui-web in production?\x1b[m  Yes
+
+== asks
+  \x1b[34m…\x1b[m \x1b[1mInstall\x1b[m                                     \x1b[38;2;127;133;164m0s\x1b[m                      
+  \x1b[38;2;58;60;78m  │ \x1b[38;2;127;133;164mfetching lipgloss\x1b[m                                                 
+  \x1b[38;2;89;93;116m○\x1b[m \x1b[38;2;127;133;164mBuild\x1b[m                                                               
+  \x1b[38;2;89;93;116m○\x1b[m \x1b[38;2;127;133;164mPush\x1b[m                                                                
+== leaves
+  \x1b[33;1m!\x1b[m Install                                   \x1b[38;2;127;133;164m0.0s\x1b[m
+    \x1b[38;2;58;60;78m│\x1b[m \x1b[33m2 packages are deprecated\x1b[m
+  \x1b[31;1m✗\x1b[m Build                                     \x1b[38;2;127;133;164m0.0s\x1b[m
+    \x1b[38;2;58;60;78m│\x1b[m \x1b[38;2;127;133;164mcompiling\x1b[m
+    \x1b[38;2;58;60;78m│\x1b[m \x1b[31mexit status 1\x1b[m
+  \x1b[38;2;89;93;116m⊘\x1b[m \x1b[38;2;89;93;116mPush\x1b[m
+== asks
+  \x1b[34m…\x1b[m \x1b[1mUpload\x1b[m \x1b[34m???????????▌\x1b[38;2;58;60;78m?????????????????\x1b[m \x1b[1m 40%\x1b[m   \x1b[38;2;127;133;164m0s\x1b[m                      
+== leaves
+  \x1b[32;1m✓\x1b[m Upload                                    \x1b[38;2;127;133;164m0.0s\x1b[m
+
+  \x1b[1mProduction\x1b[m      https://tui-web.dev
+
+  Ready in 0.0s

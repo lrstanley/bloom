@@ -92,6 +92,8 @@
 //     from what's available to what's chosen.
 //   - [bloomfx.dev/petals/form] arranges inputs and controls as labeled fields,
 //     checks them, and submits them, on one page or as a wizard.
+//   - [bloomfx.dev/petals/ask] asks questions one at a time in a plain command, and
+//     shows the work between them. What was answered and done stays in the terminal.
 //   - [bloomfx.dev/petals/nav] is for moving around a program with tabs,
 //     breadcrumbs, steps and pages, for panes that the user can resize, and for
 //     showing its state in a status bar.
