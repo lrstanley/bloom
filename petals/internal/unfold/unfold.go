@@ -14,7 +14,6 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/style"
-	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/redraw"
 	tea "charm.land/bubbletea/v2"
 )
@@ -78,7 +77,7 @@ func Layout(ctx bloom.Context, p anim.Presence, tr style.Transition, c bloom.Chi
 		return c
 	}
 	if tr.Move {
-		h := fit.Size(ctx.Theme(), ctx.Width(), 0, c).H
+		h := ctx.Measure(ctx.Width(), 0, c).H
 		c = bloom.Column(bloom.Fixed(int(math.Ceil(float64(h)*p.Progress())), bloom.Scroll(c, 0)))
 	}
 	return bloom.Present(p, c, fx.Fade{})

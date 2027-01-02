@@ -198,5 +198,5 @@ func (p *painter[T]) tall(c bloom.Child) int {
 	if c == nil {
 		return 0
 	}
-	return fit.Size(p.scope, max(p.w, 0), 0, c).H
+	return fit.SizeOn(p.ctx, p.scope, max(p.w, 0), 0, c).H
 }

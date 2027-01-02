@@ -103,7 +103,7 @@ func (a *Alert) tail(ctx bloom.Context, st *Styles, parts []bloom.Child) []bloom
 	x := a.closer.Label(st.CloseGlyph)
 	// The column keeps the rows under the × from being opaque too.
 	cell := bloom.Column(bloom.Fixed(1, bloom.Box(lipgloss.NewStyle(), x).Opaque()))
-	return append(parts, bloom.Fixed(fit.Size(ctx.Theme(), 0, 1, x).W, cell))
+	return append(parts, bloom.Fixed(ctx.Measure(0, 1, x).W, cell))
 }
 
 // actionRow returns the buttons beside each other, or on more rows if they
@@ -170,7 +170,7 @@ func (a *Alert) banner(ctx bloom.Context, st *Styles) bloom.Child {
 	actions := a.actionRow()
 	end := a.tail(ctx, st, []bloom.Child{bloom.Fixed(1, nil), bloom.Auto(actions)})
 	w, _ := canvas.Measure(message, ctx.WidthMethod())
-	w += indent + st.Text.GetHorizontalFrameSize() + fit.Size(ctx.Theme(), 0, 0, bloom.Row(end...)).W
+	w += indent + st.Text.GetHorizontalFrameSize() + ctx.Measure(0, 0, bloom.Row(end...)).W
 	if ctx.Width() <= 0 || w <= ctx.Width() {
 		return bloom.Row(append(parts, end...)...)
 	}
@@ -189,7 +189,7 @@ func (a *Alert) line(ctx bloom.Context, st *Styles) bloom.Child {
 		if said || i > 0 {
 			end = append(end, fit.Sep(st.Sep, st.SepStyle, ctx.WidthMethod()))
 		}
-		end = append(end, bloom.Fixed(fit.Size(ctx.Theme(), 0, 1, b).W, b))
+		end = append(end, bloom.Fixed(ctx.Measure(0, 1, b).W, b))
 	}
 	return fit.Line{
 		Lead: parts, End: a.tail(ctx, st, end),

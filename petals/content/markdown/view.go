@@ -104,7 +104,8 @@ type View struct {
 	focused bool
 
 	laid   laid
-	method ansi.Method // how the terminal measures text, as of the last layout
+	ctx    bloom.Context // of the last layout, to measure with
+	method ansi.Method   // how the terminal measures text, as of then
 }
 
 // pos is what's at the top of the view: line row of the block, when that was of lines tall.

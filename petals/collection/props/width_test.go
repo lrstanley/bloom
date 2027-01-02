@@ -29,6 +29,7 @@ func TestWidth(t *testing.T) {
 							Category(heart+" general",
 								Setting("a", heart+" one "+heart, control.NewSwitch("")).Bind(&on).Default(false).Tag(heart+" new").Help(heart+" some help "+heart),
 								Setting("b", heart+" two", input.NewText()).Bind(&name).Default(heart+" name").Help("more help "+heart),
+								Setting("e", "button", control.NewButton(heart+" press "+heart)),
 							).Icon(heart).Help(heart+" about"),
 							Category(heart+" other",
 								Setting("c", heart+" locked", control.NewSwitch("")).Locked(heart+" managed"),

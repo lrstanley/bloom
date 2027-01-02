@@ -30,16 +30,17 @@ func TestWidth(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			for _, w := range []int{80, 44} {
+			for _, w := range []int{80, 44, 30} {
 				widthtest.Check(t, w, 24, func(heart string) (func() bloom.Child, func(tea.Msg) tea.Cmd) {
 					m := New(
-						Field(heart+" The name "+heart, input.NewText()).Required().Help("what "+heart+" it is"),
+						Field(heart+" The name "+heart, input.NewText()).Required().Help(strings.Repeat(heart+" help ", 12)+heart),
 						Section("More "+heart,
 							Field("City", dropdown.New(dropdown.Option[string]{Value: "a", Label: heart + " Ams"})),
 							Field("Fast", control.NewCheckbox(heart+" faster")),
 						),
-						Note("Take "+heart+" note"),
-					).SetID("form").Title(heart + " Deploy").StylesFunc(func(sc style.Scope) Styles {
+						Note(strings.Repeat(heart+" note ", 20)+heart),
+					).SetID("form").Title(heart + " Deploy").SubmitLabel(heart + " Save").CancelLabel("No " + heart).
+						Words(Words{Unsaved: heart + " Discard them?", Discard: heart + " Discard", Keep: "Keep " + heart}).StylesFunc(func(sc style.Scope) Styles {
 						st := DefaultStyles(sc)
 						st.Required, st.Dirty, st.Rail, st.RailInvalid, st.ErrorMark = heart, heart, heart, heart, heart+" "
 						return st
@@ -60,7 +61,7 @@ func TestWizardWidth(t *testing.T) {
 				m := New(
 					Section(heart+" One", Field(heart+" Name", input.NewText())),
 					Section("Two "+heart, Field("City", input.NewText())),
-				).Wizard(true).SetID("form").Title(heart + " Deploy").Framed(framed)
+				).Wizard(true).Words(Words{Next: heart + " Next", Back: heart + " Back"}).SetID("form").Title(heart + " Deploy").Framed(framed)
 				return func() bloom.Child { return m }, nil
 			})
 		}

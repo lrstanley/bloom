@@ -33,7 +33,8 @@ type program struct {
 	ui     *bloom.Root
 	focus  bloom.Focus
 	w, h   int
-	method ansi.Method // how the terminal measures text, as of the last layout
+	ctx    bloom.Context // of the last layout, to measure with
+	method ansi.Method   // how the terminal measures text, as of then
 	over   bool
 	err    error
 	left   string        // what's left of the screen
@@ -126,8 +127,11 @@ func (p *program) View() tea.View {
 	}
 	w := min(p.w, max(p.s.st().Width, p.s.st().TimeWidth))
 	screen := p.screen.layout(p, w, p.h)
-	child := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { p.method = ctx.WidthMethod(); return screen })
-	v := p.ui.ViewSize(w, min(bloom.Measure(w, 0, child).H, p.h), child)
+	child := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		p.ctx, p.method = ctx, ctx.WidthMethod()
+		return screen
+	})
+	v := p.ui.ViewSize(w, min(p.ctx.Measure(w, 0, screen).H, p.h), child)
 	v.MouseMode = tea.MouseModeNone
 	return v
 }

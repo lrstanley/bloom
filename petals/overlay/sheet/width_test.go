@@ -5,6 +5,7 @@
 package sheet
 
 import (
+	"strings"
 	"testing"
 
 	"bloomfx.dev/petals/internal/widthtest"
@@ -22,6 +23,7 @@ func TestWidth(t *testing.T) {
 		for name, set := range map[string]func(s *Sheet, heart string){
 			"right":   func(s *Sheet, _ string) { s.Start(30) },
 			"left":    func(s *Sheet, _ string) { s.Side(bloom.Left).Start(20) },
+			"natural": func(*Sheet, string) {},
 			"top":     func(s *Sheet, _ string) { s.Side(bloom.Top) },
 			"bottom":  func(s *Sheet, _ string) { s.Side(bloom.Bottom).Resizable(false) },
 			"scroll":  func(s *Sheet, _ string) { s.Start(30).Scroll(true) },
@@ -44,7 +46,9 @@ func TestWidth(t *testing.T) {
 						s := New(heart + " a title " + heart).SetID("s").Styles(st)
 						set(s, heart)
 						s.Open()
-						return func() bloom.Child { return s.Attach(bloom.Text("page"), bloom.Text(heart+" text "+heart)) }, nil
+						return func() bloom.Child {
+							return s.Attach(bloom.Text("page"), bloom.Text(strings.Repeat(heart+" text ", 6)+heart))
+						}, nil
 					})
 				}
 			})

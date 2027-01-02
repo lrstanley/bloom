@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
+	textfit "bloomfx.dev/petals/internal/fit"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -61,7 +62,8 @@ func textWidth(s string, method ansi.Method) int {
 
 // place returns the segments to show, from left to right, before any give
 // way. sc is what their children are drawn with.
-func (b *StatusBar) place(st *StatusBarStyles, sc style.Scope, width int, method ansi.Method) []placed {
+func (b *StatusBar) place(ctx bloom.Context, st *StatusBarStyles, sc style.Scope, width int) []placed {
+	method := ctx.WidthMethod()
 	items := make([]placed, 0, len(b.segments[left])+len(b.segments[center])+len(b.segments[right]))
 	for in := left; in <= right; in++ {
 		for i := range b.segments[in] {
@@ -74,7 +76,7 @@ func (b *StatusBar) place(st *StatusBarStyles, sc style.Scope, width int, method
 				p.id = b.id.Sub(int(in)).Sub(i)
 			}
 			if seg.Child != nil {
-				p.childW = bloom.Measure(max(width, 1), 1, bloom.Box(lipgloss.NewStyle(), seg.Child).Theme(sc)).W
+				p.childW = textfit.SizeOn(ctx, sc, max(width, 1), 1, seg.Child).W
 			}
 			if p.childW+p.textW == 0 {
 				continue
@@ -194,7 +196,7 @@ func (b *StatusBar) Layout(ctx bloom.Context) bloom.Child {
 	sc := ctx.Theme().Theme().On(st.Layer)
 	method := ctx.WidthMethod()
 	width := max(ctx.Width()-st.Bar.GetHorizontalFrameSize(), 0)
-	items := st.fitSegments(b.place(&st, sc, width, method), width, method)
+	items := st.fitSegments(b.place(ctx, &st, sc, width), width, method)
 
 	var rows [right + 1][]bloom.Child
 	var widths [right + 1]int

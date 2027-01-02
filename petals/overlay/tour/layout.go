@@ -82,7 +82,7 @@ func (t *Tour) callout(ctx bloom.Context, st *Styles) []bloom.LayerNode {
 	box := bloom.Layer(card).ID(t.id).Modal().Size(w, 0).Keys(handlers...)
 	step := &t.steps[t.at]
 	screen := bloom.Size{W: ctx.Width(), H: ctx.Height()}
-	size := fit.Size(ctx.Theme(), w, 0, card)
+	size := ctx.Measure(w, 0, card)
 	box = box.Size(w, size.H) // so that it isn't measured again
 	switch side, ok := place(target, screen, size, step.Side); {
 	case late:
@@ -173,7 +173,7 @@ func (t *Tour) card(ctx bloom.Context, st *Styles) bloom.Child {
 		skip = st.Skip
 	}
 	if skip != "" {
-		room -= fit.Size(ctx.Theme(), 0, 1, t.skip.Label(skip)).W + 1
+		room -= ctx.Measure(0, 1, t.skip.Label(skip)).W + 1
 		box = box.Edge(bloom.Top, bloom.End, t.skip)
 	}
 	title, look := t.title, st.Title
@@ -204,14 +204,13 @@ func (t *Tour) count(st *Styles) string {
 func (t *Tour) rows(ctx bloom.Context, st *Styles) bloom.Child {
 	padR := max(st.Box.GetPaddingRight(), 1) // for the scrollbar
 	w := max(ctx.Width()-padR, 1)
-	sc := ctx.Theme()
 	bottom := bloom.Fixed(1, bloom.Row(bloom.Fill(t.footer(ctx, st, w)), bloom.Fixed(padR, nil)))
 	t.scroll.Clear()
 	body := t.body(st, ctx.WidthMethod())
 	if body == nil {
 		return bloom.Column(bottom)
 	}
-	h := fit.Size(sc, w, 0, body).H
+	h := ctx.Measure(w, 0, body).H
 	return bloom.Column(
 		t.scroll.Layout(t.id.Sub("body"), body, h, ctx.Height()-1, padR, st.Scrollbar, st.ScrollbarHover),
 		bloom.Fixed(1, nil).Collapsible(1),
@@ -260,8 +259,7 @@ func (t *Tour) footer(ctx bloom.Context, st *Styles, w int) bloom.Child {
 	}
 
 	// Back leaves its room at the first step, so that nothing moves.
-	sc := ctx.Theme()
-	backW, nextW := fit.Size(sc, 0, 1, t.back).W, fit.Size(sc, 0, 1, t.next).W
+	backW, nextW := ctx.Measure(0, 1, t.back).W, ctx.Measure(0, 1, t.next).W
 	var back bloom.Child
 	if t.hasBack() {
 		back = t.back

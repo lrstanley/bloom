@@ -51,6 +51,7 @@ type runner struct {
 	focus           bloom.Focus
 	form            *Form
 	w, h            int
+	ctx             bloom.Context // of the last layout, to measure with
 	over, submitted bool
 }
 
@@ -94,12 +95,15 @@ func (r *runner) View() tea.View {
 	if r.over || r.w == 0 || r.h == 0 {
 		return tea.NewView("") // leaves nothing behind
 	}
-	h := bloom.Measure(r.w, 0, r.form).H
+	h := r.ctx.Measure(r.w, 0, r.form).H
 	if slices.ContainsFunc(r.form.page.rows, func(row *Row) bool { return row.c.IsOpen != nil && row.visible() }) {
 		h += menuRoom
 	}
 
-	v := r.ui.ViewSize(r.w, min(h, r.h), bloom.Column(bloom.Auto(r.form)))
+	v := r.ui.ViewSize(r.w, min(h, r.h), bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		r.ctx = ctx
+		return bloom.Column(bloom.Auto(r.form))
+	}))
 	v.MouseMode = tea.MouseModeNone
 	return v
 }

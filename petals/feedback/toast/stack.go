@@ -108,8 +108,9 @@ type Stack struct {
 	waiting []*item // for room on screen, oldest first
 	seq     int
 
-	drawn  *Styles     // the styles last drawn or shown with, which ticks read
-	method ansi.Method // how the terminal measures text, as of the last layout
+	drawn  *Styles       // the styles last drawn or shown with, which ticks read
+	ctx    bloom.Context // of the last layout, to measure with
+	method ansi.Method   // how the terminal measures text, as of then
 
 	entered bool // the focus is in the stack, after [Stack.Enter]
 	hovered bool // the pointer is over the stack

@@ -697,7 +697,7 @@ func (d *drawing) size(sc style.Scope, w int, all bool) bloom.Size {
 	if greedy && !all {
 		w = min(w, d.wide())
 	}
-	s := fit.Size(sc, w, 0, d.e.row.c.Child)
+	s := fit.SizeOn(d.ctx, sc, w, 0, d.e.row.c.Child)
 	if greedy {
 		s.W = w
 	}

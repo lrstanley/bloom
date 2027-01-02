@@ -25,8 +25,8 @@ func TestWidth(t *testing.T) {
 					}
 					a := New(
 						NewSection(heart+" one").SetID("one").Body(bloom.Text(heart+" in it")).Opened(true).Badge("new", style.Info),
-						NewSection(heart+" the second "+heart).SetID("two").End(bloom.Text("end")),
-						NewSection("the third").SetID("three").Badge("3", style.Neutral),
+						NewSection(heart+" the second "+heart).SetID("two").End(bloom.Text("end "+heart)),
+						NewSection("the third").SetID("three").Badge(heart+" 3", style.Neutral),
 					).SetID("sections").Styles(st)
 					return func() bloom.Child { return a }, nil
 				})

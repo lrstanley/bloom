@@ -233,7 +233,7 @@ func (c *Checklist) row(d *drawing, i int) bloom.Child {
 			if i == d.cur {
 				sc = sc.Theme().On(style.SelectedRow)
 			}
-			if sum != nil && summaryFits(sc, sum, n-st.Gap) {
+			if sum != nil && summaryFits(ctx, sc, sum, n-st.Gap) {
 				return bloom.Row(bloom.Fixed(w+st.Gap, bloom.Text(text+blank(st.Gap)).NoWrap()),
 					bloom.Fill(onRow(sc, sum, fill, i == d.keyed)))
 			}
@@ -258,8 +258,8 @@ func (c *Checklist) row(d *drawing, i int) bloom.Child {
 const minSummary = 8
 
 // summaryFits reports whether sum shows in room cells, drawn on sc.
-func summaryFits(sc style.Scope, sum bloom.Child, room int) bool {
-	return room >= minSummary || room > 0 && fit.Size(sc, minSummary, 1, sum).W <= room
+func summaryFits(ctx bloom.Context, sc style.Scope, sum bloom.Child, room int) bool {
+	return room >= minSummary || room > 0 && fit.SizeOn(ctx, sc, minSummary, 1, sum).W <= room
 }
 
 // onRow draws sum, a step's summary, on sc over the fill of the step's row. It

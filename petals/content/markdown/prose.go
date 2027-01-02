@@ -223,7 +223,7 @@ func (p *Prose) width(w int) int {
 func (p *Prose) Part(from, to int) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		v, l := p.v, &p.v.laid
-		v.method = ctx.WidthMethod()
+		v.ctx, v.method = ctx, ctx.WidthMethod()
 		if to <= from {
 			return bloom.Fixed(0, nil)
 		}

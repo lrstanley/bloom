@@ -109,7 +109,7 @@ func TestStatusBarWidth(t *testing.T) {
 						Segment{Text: heart + " a path " + heart, MinWidth: 6, Weight: 1},
 					).
 					Center(Segment{Text: heart + "\n" + heart}).
-					Right(Segment{Text: "12 " + heart, Child: bloom.Text("x")}, Segment{Text: heart}, Segment{Text: heart})
+					Right(Segment{Text: "12 " + heart, Child: bloom.Text(heart + " x")}, Segment{Text: heart}, Segment{Text: heart})
 			})
 		}
 	}

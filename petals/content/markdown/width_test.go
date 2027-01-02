@@ -83,6 +83,14 @@ func TestWidth(t *testing.T) {
 			_ = v.Find(code.Query{Text: heart})
 			return v
 		},
+		"own": func(v *View, heart string) *View {
+			return v.Render(func(b Block) bloom.Child {
+				if b.Kind != Code {
+					return nil
+				}
+				return bloom.Text(strings.Repeat(heart+" diagram ", 20) + heart)
+			})
+		},
 		"end": func(v *View, _ string) *View { return v.Follow(true).ScrollToEnd() },
 	} {
 		t.Run(name, func(t *testing.T) {

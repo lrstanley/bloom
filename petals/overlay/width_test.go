@@ -5,6 +5,7 @@
 package overlay
 
 import (
+	"strings"
 	"testing"
 
 	"bloomfx.dev/petals/input"
@@ -31,7 +32,9 @@ func TestDialogWidth(t *testing.T) {
 		"widest": func(d *Dialog, heart string) {
 			d.Text(heart + " is all that makes it this wide " + heart).Detail(heart + " It's gone, and that makes it this wide " + heart)
 		},
-		"body":    func(d *Dialog, heart string) { d.Text("Text.").Body(bloom.Text(heart + " body")) },
+		"body": func(d *Dialog, heart string) {
+			d.Text("Text.").Body(bloom.Text(strings.Repeat(heart+" body ", 9) + heart))
+		},
 		"input":   func(d *Dialog, heart string) { d.Input(input.NewText().Suffix(heart).Placeholder(heart)) },
 		"require": func(d *Dialog, heart string) { d.Require(heart + "prod") },
 		"mismatch": func(d *Dialog, heart string) {

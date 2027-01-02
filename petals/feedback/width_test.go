@@ -188,10 +188,13 @@ func TestChecklistWidth(t *testing.T) {
 						}
 						return st
 					}).Summary(func(s StepInfo) bloom.Child {
-						if s.Key != "a" {
-							return nil
+						switch s.Key {
+						case "a":
+							return bloom.Text(heart + " summary").Truncate()
+						case "b1":
+							return bloom.Text(heart + heart) // less than it gives others
 						}
-						return bloom.Text(heart + " summary").Truncate()
+						return nil
 					})
 					c.now = stopped
 					c.Start("a")

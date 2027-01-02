@@ -25,7 +25,7 @@ func TestWidth(t *testing.T) {
 						Text(heart+" The server took more than ten seconds to answer "+heart+heart).
 						Art("/"+heart+"\\\n\\_/").Glyph(heart).
 						Details("GET /runs: "+heart+" deadline exceeded\n"+heart+" attempt 3 of 3").SetOpen(open).
-						Action("Retry", key.Binding{}, nil).
+						Action(heart+" Retry", key.Binding{}, nil).Action("Log "+heart, key.Binding{}, nil).
 						StylesFunc(func(sc style.Scope) Styles {
 							st := StylesFor(sc, Failed, look, style.Danger)
 							st.Sep = " " + heart + " "

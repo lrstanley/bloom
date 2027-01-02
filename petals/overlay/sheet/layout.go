@@ -63,9 +63,9 @@ func (s *Sheet) layer(ctx bloom.Context, content bloom.Child) bloom.LayerNode {
 	if s.chosen(total) == 0 {
 		panel := s.panel(ctx, st, content, true)
 		if s.stacked() {
-			s.natural = fit.Size(ctx.Theme(), space.X, space.Y, panel).H
+			s.natural = ctx.Measure(space.X, space.Y, panel).H
 		} else {
-			s.natural = fit.Size(ctx.Theme(), 0, space.Y, panel).W
+			s.natural = ctx.Measure(0, space.Y, panel).W
 		}
 	}
 
@@ -278,7 +278,7 @@ func (s *Sheet) rows(ctx bloom.Context, st *Styles, content, tail bloom.Child, h
 	if s.scrolls {
 		padR = max(padR, 1)
 		w := max(ctx.Width()-padR, 1)
-		h := fit.Size(ctx.Theme(), w, 0, content).H
+		h := ctx.Measure(w, 0, content).H
 		main = s.scroll.Layout(s.bodyID(), content, h, ctx.Height()-fixed, padR, st.Scrollbar, st.ScrollbarHover)
 	}
 	return bloom.Column(append(rows, main.ID(s.main()).Scope(), bottom)...)

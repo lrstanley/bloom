@@ -5,6 +5,7 @@
 package sidebar
 
 import (
+	"strings"
 	"testing"
 
 	"bloomfx.dev/bloom"
@@ -38,6 +39,7 @@ func TestWidth(t *testing.T) {
 							}},
 							Section[int]{Title: "bottom", Bottom: true, Items: []Item[int]{{Value: 7, Label: heart + " settings", Badge: "2"}}},
 						).SetID("side").Styles(st).Title(heart, heart+" app").Start(width).SetRail(rail)
+						s.Header(func(State) bloom.Child { return bloom.Text(strings.Repeat(heart+" top ", 5) + heart) })
 						s.SetValue(1)
 						page := bloom.Text("the page")
 						return func() bloom.Child {

@@ -203,7 +203,11 @@ func (s *Session) renderBy(method ansi.Method, w int, children ...bloom.Child) s
 		if i > 0 {
 			b.WriteByte('\n')
 		}
-		size := bloom.Measure(w, 0, child)
+		var size bloom.Size
+		ui.Render(1, 1, bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+			size = ctx.Measure(w, 0, child)
+			return nil
+		}))
 		if w > 0 {
 			size.W = w
 		}

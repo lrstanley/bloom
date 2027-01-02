@@ -55,9 +55,9 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	if !m.noDetails && m.rows.Len() > 0 && h >= linesForDetails {
 		switch {
 		case m.drawn.Preview && h >= linesForPreview:
-			around.Foot, around.FootLines = bloom.Column(bloom.Fixed(1, nil), bloom.Fixed(previewLines, m.details(ctx.Theme()))), previewLines+1
+			around.Foot, around.FootLines = bloom.Column(bloom.Fixed(1, nil), bloom.Fixed(previewLines, m.details(ctx))), previewLines+1
 		default:
-			around.Foot, around.FootLines = m.oneLine(ctx.Theme()), 1
+			around.Foot, around.FootLines = m.oneLine(ctx), 1
 		}
 	}
 	rows := m.drawn.rows()
@@ -206,7 +206,7 @@ func (m *Model) shown() *item {
 }
 
 // details returns a preview of a glyph, with what there is to know about it.
-func (m *Model) details(sc style.Scope) bloom.Child {
+func (m *Model) details(ctx bloom.Context) bloom.Child {
 	it, st := m.shown(), &m.drawn
 	if it == nil {
 		return m.nothing()
@@ -226,14 +226,14 @@ func (m *Model) details(sc style.Scope) bloom.Child {
 		bloom.Fill(bloom.Column(
 			bloom.Fixed(1, m.name(it)),
 			bloom.Fixed(1, m.facts(it, true)),
-			bloom.Fixed(1, m.actions(sc, it)),
+			bloom.Fixed(1, m.actions(ctx, it)),
 		)),
 	).Gap(1)
 }
 
 // oneLine returns the details of a glyph on one line. If they don't fit, there's only
 // the name.
-func (m *Model) oneLine(sc style.Scope) bloom.Child {
+func (m *Model) oneLine(ctx bloom.Context) bloom.Child {
 	it := m.shown()
 	if it == nil {
 		return m.nothing()
@@ -248,7 +248,7 @@ func (m *Model) oneLine(sc style.Scope) bloom.Child {
 		bloom.Fixed(1, nil),
 		bloom.Auto(bloom.Text(face).Style(m.drawn.FullName).NoWrap()),
 		bloom.Fill(m.name(it)).Min(minName),
-		bloom.Auto(end).Min(fit.Size(sc, 0, 1, end).W).Collapsible(1),
+		bloom.Auto(end).Min(ctx.Measure(0, 1, end).W).Collapsible(1),
 	).Gap(1)
 }
 
@@ -294,7 +294,7 @@ func (m *Model) said(it *item) bool { return m.copied == it.key && m.now().Befor
 
 // actions returns what can be done with it, which a click does too. What doesn't fit
 // is left out, but for what enter does.
-func (m *Model) actions(sc style.Scope, it *item) bloom.Child {
+func (m *Model) actions(ctx bloom.Context, it *item) bloom.Child {
 	st := &m.drawn
 	hint := func(b key.Binding, run func() tea.Cmd) bloom.Child {
 		return st.Actions.Hint(b, feedback.Allowed, "").HoverStyle(st.ActionHover).On(on.Click(run))
@@ -327,7 +327,7 @@ func (m *Model) actions(sc style.Scope, it *item) bloom.Child {
 	}
 	for i, c := range cells {
 		if cells[i] = bloom.Auto(c); i > 0 {
-			cells[i] = bloom.Auto(c).Min(fit.Size(sc, 0, 1, c).W).Collapsible(1)
+			cells[i] = bloom.Auto(c).Min(ctx.Measure(0, 1, c).W).Collapsible(1)
 		}
 	}
 	return bloom.Row(cells...)

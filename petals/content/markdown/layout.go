@@ -47,6 +47,7 @@ func oneLine(s string) string { return strings.ReplaceAll(s, "\n", " ") }
 func (v *View) Layout(ctx bloom.Context) bloom.Child {
 	st, l := v.styles.Ref(ctx), &v.laid
 	l.st = st
+	v.ctx = ctx
 	if method := ctx.WidthMethod(); v.method != method {
 		v.method = method
 		v.contents.measure()
@@ -269,13 +270,13 @@ func (v *View) tallOf(i int) int {
 	if v.render != nil {
 		own := v.render(b.Block)
 		if l.own[i] = own != nil; l.own[i] {
-			return bloom.Measure(w, 0, own).H + b.gap
+			return v.ctx.Measure(w, 0, own).H + b.gap
 		}
 	}
 	c := b.cache
 	if c.tallW != w || c.tallSize != l.size {
 		p := painter{st: l.st, b: b, w: w, method: v.method}
-		c.tall, c.tallW, c.tallSize = p.height(), w, l.size
+		c.tall, c.tallW, c.tallSize = p.height(v.ctx), w, l.size
 	}
 	return c.tall + b.gap
 }

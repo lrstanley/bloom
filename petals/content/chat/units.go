@@ -33,7 +33,7 @@ const (
 
 // laid is how the conversation was laid out last.
 type laid struct {
-	ctx    bloom.Context // for [Model.tell]
+	ctx    bloom.Context // of the last layout, to measure with
 	sc     style.Scope
 	st     *Styles
 	looks  int

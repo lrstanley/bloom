@@ -172,7 +172,7 @@ func (m *Model) measure(e *Entry, i int, v *view) {
 	case noticePart:
 		v.add(seg{kind: noticeSeg, rows: 1})
 	case widgetPart:
-		v.add(seg{kind: widgetSeg, rows: bloom.Measure(w, 0, p.own.Child).H})
+		v.add(seg{kind: widgetSeg, rows: m.laid.ctx.Measure(w, 0, p.own.Child).H})
 	}
 }
 

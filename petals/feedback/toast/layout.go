@@ -32,7 +32,7 @@ import (
 //	return m.toasts.Attach(bloom.Overlay(page, dialogs...))
 func (s *Stack) Attach(page bloom.Child) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		s.method = ctx.WidthMethod() // the layer is sized before it's laid out
+		s.ctx, s.method = ctx, ctx.WidthMethod() // the layer is sized before it's laid out
 		var layers []bloom.LayerNode
 		if s.Visible() {
 			layers = append(layers, s.Layer())
@@ -79,7 +79,7 @@ func (s *Stack) Layer() bloom.LayerNode {
 	st := s.st()
 	s.drawn = &st
 	l := bloom.Layer(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		s.method = ctx.WidthMethod()
+		s.ctx, s.method = ctx, ctx.WidthMethod()
 		return s.layout(&st)
 	})).
 		ID(s.id).
@@ -130,7 +130,7 @@ func (s *Stack) natural(it *item, st *Styles) int {
 	if n := len(it.buttons); n > 0 {
 		bw := 0
 		for _, b := range it.buttons {
-			bw += bloom.Measure(0, 1, b).W
+			bw += s.ctx.Measure(0, 1, b).W
 		}
 		w = max(w, indent+bw+2*(n-1))
 	}

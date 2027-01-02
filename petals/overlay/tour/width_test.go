@@ -5,6 +5,7 @@
 package tour
 
 import (
+	"strings"
 	"testing"
 
 	"bloomfx.dev/petals/internal/widthtest"
@@ -23,13 +24,13 @@ func TestWidth(t *testing.T) {
 	for name, set := range map[string]func(heart string) *Tour{
 		"text": func(heart string) *Tour {
 			return New(
-				Step{Target: "target", Title: heart + " Folders " + heart, Text: "They're here. " + heart},
+				Step{Target: "target", Title: heart + " Folders " + heart, Text: strings.Repeat("They're here. "+heart+" ", 5)},
 				Step{Title: "Next"},
 			)
 		},
 		"items": func(heart string) *Tour {
 			return NewWhatsNew(heart+" What's new "+heart, Step{
-				Title: "0.9", Items: []string{heart + " Themes", "Fading " + heart}, Body: bloom.Text(heart + " body"),
+				Title: "0.9", Items: []string{heart + " Themes", "Fading " + heart}, Body: bloom.Text(strings.Repeat(heart+" body ", 9) + heart),
 			}, Step{Title: "Next"}, Step{Title: "More"})
 		},
 		"beacons": func(heart string) *Tour {
@@ -43,6 +44,8 @@ func TestWidth(t *testing.T) {
 					st := DefaultStyles(style.Default().Scope)
 					st.Open, st.Close, st.Move = style.Transition{}, style.Transition{}, style.Transition{}
 					st.CountSep, st.Bullet = " "+heart+" ", heart
+					st.Skip, st.Later, st.Seen = heart+" skip", "later "+heart, heart+" seen"
+					st.Back, st.Next, st.Done = heart+" back", heart+" next", heart+" done"
 					tour := set(heart).SetID("t").Styles(st)
 					tour.Start()
 					tour.Go(0)

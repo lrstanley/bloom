@@ -68,7 +68,8 @@ type Sidebar[T comparable] struct {
 
 	scope  style.Scope         // what the items were last drawn on
 	frame  func() *bloom.Frame // the frame on screen, as of the last layout
-	method ansi.Method         // how the terminal measures text, as of the last layout
+	ctx    bloom.Context       // of the last layout, to measure with
+	method ansi.Method         // how the terminal measures text, as of then
 	now    func() time.Time
 }
 

@@ -383,7 +383,7 @@ func (j *job) update(p *program, msg tea.Msg) tea.Cmd {
 // layout implements [screen].
 func (j *job) layout(p *program, w, h int) bloom.Child {
 	child := j.st.work(j.list, w)
-	rows := bloom.Measure(w, 0, child).H
+	rows := p.ctx.Measure(w, 0, child).H
 	hidden := max(len(j.steps)-j.at-mostSteps, 0)
 	out := []bloom.Child{bloom.Auto(child)}
 	if (rows > h || hidden > 0) && h > 1 {

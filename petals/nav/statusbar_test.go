@@ -104,7 +104,7 @@ func TestStatusBarFits(t *testing.T) {
 		sc := style.Default().On(st.Layer)
 		shown := 0
 		for w := range 100 {
-			items := st.fitSegments(b.place(&st, sc, w, ansi.GraphemeWidth), w, ansi.GraphemeWidth)
+			items := st.fitSegments(b.place(bloom.Context{}, &st, sc, w), w, ansi.GraphemeWidth)
 			if len(items) < shown {
 				t.Fatalf("%v: %d segments at %d, and %d when narrower", look, len(items), w, shown)
 			}

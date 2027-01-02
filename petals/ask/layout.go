@@ -12,7 +12,6 @@ import (
 	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/petals/feedback"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // labelGap is how many cells are between a label and what's beside it.
@@ -32,10 +31,11 @@ type question struct {
 
 // asking lays q out in w cells.
 func (st *Styles) asking(q question, w int) bloom.Child {
-	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return st.arrange(q, w, ctx.WidthMethod()) })
+	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return st.arrange(ctx, q, w) })
 }
 
-func (st *Styles) arrange(q question, w int, method ansi.Method) bloom.Child {
+func (st *Styles) arrange(ctx bloom.Context, q question, w int) bloom.Child {
+	method := ctx.WidthMethod()
 	label := bloom.Text(q.label).Style(st.Label)
 	beside, _ := canvas.Measure(q.label, method)
 	beside += labelGap
@@ -97,17 +97,18 @@ func (st *Styles) answered(label, answer string, canceled bool, w int) bloom.Chi
 // that have them, or in line with the text after one if mark is nil.
 func (st *Styles) pair(mark *feedback.OutcomeMark, label, value bloom.TextNode, w int) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		return st.join(mark, label, value, w, ctx.WidthMethod())
+		return st.join(ctx, mark, label, value, w)
 	})
 }
 
-func (st *Styles) join(mark *feedback.OutcomeMark, label, value bloom.TextNode, w int, method ansi.Method) bloom.Child {
+func (st *Styles) join(ctx bloom.Context, mark *feedback.OutcomeMark, label, value bloom.TextNode, w int) bloom.Child {
+	method := ctx.WidthMethod()
 	lead, leadW := []bloom.Child{bloom.Fixed(st.Indent, nil)}, 0 // without the indent
 	switch {
 	case st.Look == Columns:
 	case mark != nil:
 		lead = []bloom.Child{st.mark(*mark)}
-		leadW = widthOf(bloom.Text(mark.Glyph).Style(mark.Style), method) + 1
+		leadW = ctx.Measure(0, 0, bloom.Text(mark.Glyph).Style(mark.Style)).W + 1
 	case st.Look == Guide:
 		leadW = method.StringWidth(st.Rail) + 1
 		lead = append(lead, bloom.Fixed(leadW, bloom.Text(st.Rail).Style(st.RailStyle)))
@@ -116,7 +117,7 @@ func (st *Styles) join(mark *feedback.OutcomeMark, label, value bloom.TextNode, 
 		lead = append(lead, bloom.Fixed(leadW, nil))
 	}
 
-	natural := widthOf(label, method)
+	natural := ctx.Measure(0, 0, label).W
 	if natural > 0 {
 		natural += labelGap
 	}
@@ -126,20 +127,13 @@ func (st *Styles) join(mark *feedback.OutcomeMark, label, value bloom.TextNode, 
 	}
 	// If they don't fit, the value leaves the column, and then the label is cut, to half of
 	// the room if it has to.
-	if room := w - st.Indent - leadW - widthOf(value, method); w > 0 && room < wide {
+	if room := w - st.Indent - leadW - ctx.Measure(0, 0, value).W; w > 0 && room < wide {
 		wide = min(natural, max(room, (w-st.Indent)/2))
 	}
 	return bloom.Row(append(lead,
 		bloom.Fixed(wide, bloom.Row(bloom.Fill(label), bloom.Fixed(min(labelGap, wide), nil))),
 		bloom.Auto(value),
 	)...)
-}
-
-// widthOf returns how wide t gets in a terminal that measures text with method, which
-// [bloom.Measure] doesn't ask for.
-func widthOf(t bloom.TextNode, method ansi.Method) int {
-	s := t.String()
-	return bloom.Measure(0, 0, t).W + method.StringWidth(s) - ansi.StringWidth(s)
 }
 
 // work lays out child, which is the state of a piece of work, in w cells.

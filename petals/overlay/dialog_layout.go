@@ -122,7 +122,7 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	// its last column. The scrollbar needs one even if the box has no padding.
 	padR := max(st.Box.GetPaddingRight(), 1)
 	w := max(ctx.Width()-padR, 1)
-	sc, method := ctx.Theme(), ctx.WidthMethod()
+	method := ctx.WidthMethod()
 	var rows []bloom.Child
 	fixed := 0 // the rows that always show
 	inset := func(c bloom.Child) bloom.Child { return bloom.Row(bloom.Fill(c), bloom.Fixed(padR, nil)) }
@@ -155,7 +155,7 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 			ask := d.ask(st)
 			keep(bloom.Text(ask), fit.Rows(ansi.Strip(ask), lipgloss.NewStyle(), w, method))
 		}
-		keep(d.input, fit.Size(sc, w, 0, d.input).H)
+		keep(d.input, ctx.Measure(w, 0, d.input).H)
 		if d.require != "" {
 			rows = append(rows, bloom.Fixed(1, inset(d.mismatch(st))).Collapsible(dropHint))
 		}
@@ -163,12 +163,12 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	if body != nil || d.input != nil {
 		blank(1, dropGap)
 	}
-	buttons := d.buttonRow(sc, w, method)
-	keep(buttons, fit.Size(sc, w, 0, buttons).H)
+	buttons := d.buttonRow(ctx, w)
+	keep(buttons, ctx.Measure(w, 0, buttons).H)
 	blank(st.Box.GetPaddingBottom(), dropPadding)
 
 	if body != nil {
-		h := d.contentHeight(sc, st, w, method)
+		h := d.contentHeight(ctx, st, w)
 		rows[bodyAt] = d.scroll.Layout(d.bodyID(), body, h, ctx.Height()-fixed, padR, st.Scrollbar, st.ScrollbarHover)
 	}
 	return bloom.Column(rows...)
@@ -176,18 +176,13 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 
 // buttonRow returns the buttons at the right of a row w cells wide, or one
 // under the other if they don't fit in it.
-func (d *Dialog) buttonRow(sc style.Scope, w int, method ansi.Method) bloom.Child {
+func (d *Dialog) buttonRow(ctx bloom.Context, w int) bloom.Child {
 	bs := d.Buttons()
 	buttons := make([]bloom.Child, len(bs))
 	for i, b := range bs {
 		buttons[i] = b
 	}
-	// The row is measured by grapheme, but the labels can take fewer cells on the screen.
-	wider := ansi.GraphemeWidth.StringWidth(d.cancelLabel) - method.StringWidth(d.cancelLabel)
-	for _, a := range d.actions {
-		wider += ansi.GraphemeWidth.StringWidth(a.label) - method.StringWidth(a.label)
-	}
-	if row := bloom.Row(buttons...).Gap(2); len(bs) == 1 || fit.Size(sc, 0, 1, row).W-wider <= w {
+	if row := bloom.Row(buttons...).Gap(2); len(bs) == 1 || ctx.Measure(0, 1, row).W <= w {
 		return bloom.Column(bloom.Auto(row).Align(bloom.End))
 	}
 	for i, b := range buttons {
@@ -234,7 +229,8 @@ type textHeight struct {
 }
 
 // contentHeight returns how many rows content takes in w cells.
-func (d *Dialog) contentHeight(sc style.Scope, st *DialogStyles, w int, method ansi.Method) int {
+func (d *Dialog) contentHeight(ctx bloom.Context, st *DialogStyles, w int) int {
+	method := ctx.WidthMethod()
 	now := textHeight{text: d.text, detail: d.detail, w: w, method: method}
 	now.pad[0], now.pad[1] = st.Text.GetFrameSize()
 	now.pad[2], now.pad[3] = st.Detail.GetFrameSize()
@@ -254,7 +250,7 @@ func (d *Dialog) contentHeight(sc style.Scope, st *DialogStyles, w int, method a
 		if h > 0 {
 			h++ // the blank row between them
 		}
-		h += fit.Size(sc, w, 0, d.body).H
+		h += ctx.Measure(w, 0, d.body).H
 	}
 	return h
 }

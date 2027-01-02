@@ -39,6 +39,7 @@ type drawing struct {
 	reading
 
 	st      *Styles
+	ctx     bloom.Context
 	method  ansi.Method
 	text    string         // the time
 	mark    string         // what goes after it
@@ -50,7 +51,7 @@ type drawing struct {
 // are as high as they need, up to the height they're given.
 func (t *Timer) Layout(ctx bloom.Context) bloom.Child {
 	t.steps = 0 // until a bar or a ring is laid out
-	d := drawing{reading: t.read(), st: t.styles.Ref(ctx), method: ctx.WidthMethod(), focused: t.shownFocused(ctx)}
+	d := drawing{reading: t.read(), st: t.styles.Ref(ctx), ctx: ctx, method: ctx.WidthMethod(), focused: t.shownFocused(ctx)}
 	level := t.level(&d)
 	d.text, d.mark, d.ink = t.text(d.reading), level.Mark, level.Fill
 
@@ -343,14 +344,14 @@ func (t *Timer) stacked(d *drawing, w, h int) []bloom.Child {
 	ringed := t.look == Ring
 	if ringed {
 		face = t.ring(d)
-		size = bloom.Measure(w, room, face)
+		size = d.ctx.Measure(w, room, face)
 		// It can be too small for all of the time, even under it.
 		ringed = size.W >= d.method.StringWidth(d.text+d.mark)
 	}
 	switch {
 	case !ringed:
 		face = t.digits(d)
-		size = bloom.Measure(w, room, face)
+		size = d.ctx.Measure(w, room, face)
 	case t.boxed:
 		face = bloom.Centered(face) // the box is as wide as it's given
 	}

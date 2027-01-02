@@ -41,6 +41,9 @@ func TestWidth(t *testing.T) {
 		"glyph":   func(s *Stack, heart string) { s.Show(Info("deployed").Glyph(heart + heart)) },
 		"detail":  func(s *Stack, heart string) { s.Show(Info("lost").Detail(heart + " all but one of them " + heart)) },
 		"loading": func(s *Stack, heart string) { s.Show(Loading(heart + " publishing")) },
+		"buttons": func(s *Stack, heart string) {
+			s.Show(Info("moved").Action(heart+" Undo "+heart, key.Binding{}, nil).Action("Show "+heart, key.Binding{}, nil))
+		},
 		"all": func(s *Stack, heart string) {
 			s.Show(Success(heart + " deployed to staging").Detail("3 replicas healthy " + heart + heart))
 			for range 2 {

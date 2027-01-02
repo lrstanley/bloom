@@ -24,10 +24,10 @@ func TestWidth(t *testing.T) {
 				for _, text := range []bool{true, false} {
 					widthtest.Check(t, w, 10, func(heart string) (func() bloom.Child, func(tea.Msg) tea.Cmd) {
 						a := New(heart+" expires "+heart).Dismissible(true).
-							Action("Renew", key.Binding{}, nil).
+							Action("Renew "+heart, key.Binding{}, nil).
 							StylesFunc(func(sc style.Scope) Styles {
 								st := StylesFor(sc, look, Comfortable, style.Warning)
-								st.Glyph, st.Sep = heart, " "+heart+" "
+								st.Glyph, st.Sep, st.CloseGlyph = heart, " "+heart+" ", heart
 								return st
 							})
 						if text {

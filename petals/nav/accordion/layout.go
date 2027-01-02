@@ -8,7 +8,6 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/petals/internal/drawfocus"
-	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/unfold"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -129,7 +128,7 @@ func (s *Section) fit(ctx bloom.Context, taken int) []bloom.Child {
 	}
 	var end []bloom.Child
 	for _, c := range all {
-		w := fit.Size(ctx.Theme(), 0, 1, c).W
+		w := ctx.Measure(0, 1, c).W
 		if taken += w + 1; ctx.Width() > 0 && taken > ctx.Width() {
 			break
 		}

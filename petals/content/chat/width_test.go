@@ -41,7 +41,7 @@ func hearts(heart string) []Message {
 			Text(long),
 			tool(Run, Failed), tool(Other, Canceled), edit,
 			Notice{heart + " a notice " + heart, style.Warning},
-			Widget{Child: bloom.Text("a widget"), Text: "a widget"},
+			Widget{Child: bloom.Text(strings.Repeat(heart+" widget ", 20) + heart), Text: "a widget"},
 			Image{picture.New(image.NewRGBA(image.Rect(0, 0, 40, 20))).Alt(heart + " a cat")},
 			Text(heart),
 		}},

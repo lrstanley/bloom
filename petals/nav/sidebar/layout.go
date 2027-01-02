@@ -29,7 +29,7 @@ import (
 func (s *Sidebar[T]) Beside(page bloom.Child) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		st := s.styles.Ref(ctx)
-		s.frame, s.method, s.size.narrow = ctx.Frame, ctx.WidthMethod(), false
+		s.ctx, s.frame, s.method, s.size.narrow = ctx, ctx.Frame, ctx.WidthMethod(), false
 		total := ctx.Width()
 		if total <= 0 || total >= noLimit {
 			w := s.Width()
@@ -227,7 +227,7 @@ func (s *Sidebar[T]) named() bool { return s.title.icon != "" || s.title.text !=
 // Use [Sidebar.Beside] for one that the user can resize.
 func (s *Sidebar[T]) Layout(ctx bloom.Context) bloom.Child {
 	st := s.styles.Ref(ctx)
-	s.frame, s.method, s.peek.on = ctx.Frame, ctx.WidthMethod(), false
+	s.ctx, s.frame, s.method, s.peek.on = ctx, ctx.Frame, ctx.WidthMethod(), false
 	s.size.narrow = ctx.Width() > 0 && ctx.Width() < s.size.least
 	return bloom.Row(bloom.Fill(s.boxed(ctx, st, s.size.at.rail || s.size.narrow, false))).Keys(s.anywhereKeys()...)
 }

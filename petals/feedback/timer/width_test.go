@@ -24,8 +24,6 @@ func heartStyles(heart string) func(sc style.Scope) Styles {
 	}
 }
 
-// TestWidth has no heart in the time of a ring or of large digits, which are measured
-// with [bloom.Measure].
 func TestWidth(t *testing.T) {
 	t.Parallel()
 	for _, look := range []Look{Inline, Digits, Ring} {
@@ -38,6 +36,9 @@ func TestWidth(t *testing.T) {
 							km.Toggle.Help, km.Reset.Label = heart, "reset "+heart
 							tm := New(time.Minute).Look(look).Title(heart + " session " + heart).Boxed(boxed).
 								Controls(true).KeyMap(km).StylesFunc(heartStyles(heart))
+							if look != Inline && w%3 == 0 { // drawn in plain text, as large digits have no heart
+								tm.Format(Format{Text: func(d time.Duration) string { return heart + clockText(d) }})
+							}
 							if look == Inline {
 								tm.Format(Format{Width: 8, Text: func(d time.Duration) string { return heart + clockText(d) }}).
 									StylesFunc(func(sc style.Scope) Styles {

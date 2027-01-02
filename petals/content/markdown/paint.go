@@ -329,8 +329,9 @@ func levelOf[T any](list []T, t style.Tone) (out T) {
 	return out
 }
 
-// height returns how many lines the block is tall.
-func (p *painter) height() int {
+// height returns how many lines the block is tall. ctx is that of the last layout, or
+// none before the first.
+func (p *painter) height(ctx bloom.Context) int {
 	switch p.b.Kind {
 	case Paragraph, Image:
 		return p.textHeight(p.shown(false))
@@ -352,29 +353,12 @@ func (p *painter) height() int {
 		if h, ok := p.flat(); ok {
 			return h
 		}
-		// Drawing it takes longer than measuring it, and there's rarely a need for that.
-		if p.method == ansi.GraphemeWidth || alike(p.b.Text+p.st.ImageMark+p.st.CodeMark+p.st.Table.Separator) {
-			return bloom.Measure(p.w, 0, p.grid()).H
+		if ctx.WidthMethod() == p.method {
+			return ctx.Measure(p.w, 0, p.grid()).H
 		}
-		return strings.Count(p.table(), "\n") + 1
+		return strings.Count(p.table(), "\n") + 1 // it wasn't laid out yet, and drawing it takes longer
 	}
 	return 0
-}
-
-// alike reports whether text is as wide in every terminal (see [bloom.Context.WidthMethod]).
-func alike(s string) bool {
-	for s != "" {
-		if s[0] < utf8.RuneSelf && (len(s) == 1 || s[1] < utf8.RuneSelf) {
-			s = s[1:]
-			continue
-		}
-		c, w := ansi.FirstGraphemeCluster(s, ansi.WcWidth)
-		if w != ansi.StringWidth(c) {
-			return false
-		}
-		s = s[len(c):]
-	}
-	return true
 }
 
 // textHeight returns how many lines a [bloom.Text] with s, which has no tabs, is tall.

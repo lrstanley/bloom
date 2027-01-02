@@ -16,17 +16,14 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-// Size returns the size c takes in a w×h space when it's drawn on sc. Zero is
-// for a side without a limit.
-//
-// Pass the theme of the layout that measures. Another can have other padding,
-// and makes a petal's styles again for every frame.
-func Size(sc style.Scope, w, h int, c bloom.Child) bloom.Size {
-	return bloom.Measure(w, h, bloom.Box(lipgloss.NewStyle(), c).Theme(sc))
+// SizeOn is [bloom.Context.Measure] for a child that's drawn on sc, where that
+// isn't the theme of ctx.
+func SizeOn(ctx bloom.Context, sc style.Scope, w, h int, c bloom.Child) bloom.Size {
+	return ctx.Measure(w, h, bloom.Box(lipgloss.NewStyle(), c).Theme(sc))
 }
 
 // Rows returns how many rows text takes in st, wrapped at words to w cells, or not
-// wrapped if w is 0. Unlike [Size], it measures text with method.
+// wrapped if w is 0. It takes less than measuring a [bloom.Text] with them.
 func Rows(text string, st lipgloss.Style, w int, method ansi.Method) int {
 	text = strings.ReplaceAll(text, "\t", "    ") // as Lip Gloss draws them
 	frame := st.GetVerticalFrameSize()
@@ -88,7 +85,7 @@ type Line struct {
 func (l Line) Layout(ctx bloom.Context) bloom.Child {
 	method := ctx.WidthMethod()
 	titleW, least := method.StringWidth(l.Title), min(method.StringWidth(l.Text), minText)
-	taken := Size(ctx.Theme(), 0, 1, bloom.Row(slices.Concat(l.Lead, l.End)...)).W
+	taken := ctx.Measure(0, 1, bloom.Row(slices.Concat(l.Lead, l.End)...)).W
 	fits := ctx.Width() <= 0 || taken+titleW+method.StringWidth(l.Sep)+least <= ctx.Width()
 	title := bloom.Text(l.Title).Style(l.TitleStyle).Truncate()
 	text := bloom.Text(l.Text).Style(l.TextStyle).Truncate()
