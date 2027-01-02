@@ -740,6 +740,28 @@ func BenchmarkRenderDrawable(b *testing.B) {
 	}
 }
 
+// BenchmarkRenderPixels draws a full screen of pixels, all of which change
+// every frame: opaque ones, and ones blended with a background.
+func BenchmarkRenderPixels(b *testing.B) {
+	for _, tt := range []struct {
+		name  string
+		alpha uint8
+	}{{"opaque", 0xff}, {"blended", 0x80}} {
+		b.Run(tt.name, func(b *testing.B) {
+			var ramp [256]color.Color
+			for i := range ramp {
+				ramp[i] = color.NRGBA{R: uint8(i), G: uint8(255 - i), B: uint8(i / 2), A: tt.alpha}
+			}
+			st := lipgloss.NewStyle().Background(lipgloss.Color("#202040"))
+			r := New(WithColors(color.White, color.Black))
+			b.ReportAllocs()
+			for i := 0; b.Loop(); i++ {
+				r.ViewSize(benchW, benchH, Box(st, Pixels(func(x, y, _, _ int) color.Color { return ramp[(x+3*y+i)%len(ramp)] })))
+			}
+		})
+	}
+}
+
 // BenchmarkRenderUnchangedDrawable is BenchmarkRenderUnchanged with an extra
 // row holding a small Drawable that doesn't change either. bloom can't tell
 // whether a Drawable would draw the same cells, so its row is drawn again.

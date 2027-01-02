@@ -164,9 +164,10 @@ To move a whole node in a straight line, set `Offset` instead, as `fx.Slide` doe
 An effect changes cells that something else drew. To paint cells yourself, such as a chart, a meter, or a game
 board, implement Ultraviolet's `Drawable` interface and place it with
 [`bloom.Drawable`](https://pkg.go.dev/bloomfx.dev/bloom#Drawable). See [Drawing cells](/content/drawables).
+For pixels, a function that returns their colors [is enough](/content/drawables#draw-pixels).
 
 ## Related
 
 - [`fx` package source](https://github.com/lrstanley/bloom/tree/master/fx), for how the built-in effects are written
 - The [`effects` example](https://github.com/lrstanley/bloom/tree/master/_examples/effects), with two custom effects
-  and a `Drawable`
+  and a `Pixmap`

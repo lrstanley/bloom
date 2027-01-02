@@ -6,7 +6,7 @@
 //
 // Every card runs its effect as a transition, in and out on a loop, all
 // driven by one animated value. Two of the effects are custom ones written
-// with fx.Func, and one card is a uv.Drawable placed with bloom.Drawable.
+// with fx.Func, and one card is drawn pixel by pixel with a bloom.Pixmap.
 // The backdrops example shows the backdrop effects.
 //
 // Keys, bound in keys.go: space pauses, q quits.
@@ -90,8 +90,7 @@ func (m *model) layout() bloom.Child {
 		text := bloom.Text(sampleText).Style(m.st.sample)
 		cards = append(cards, m.st.card(g.name, bloom.Transition(t, text, g.effects...)))
 	}
-	drawing := bloom.Drawable(plasma{t: m.phase.Float()})
-	cards = append(cards, m.st.card("Drawable + Fade", bloom.Transition(t, drawing, fx.Fade{})))
+	cards = append(cards, m.st.card("Pixels + Fade", bloom.Transition(t, plasma(m.phase.Float()), fx.Fade{})))
 
 	// The bar lists the keys from the bindings below. The gallery's progress
 	// is shown before it.

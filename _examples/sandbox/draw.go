@@ -39,10 +39,9 @@ var palette = func() (p [steam + 1][]color.Color) {
 // shadesOf returns how many shades material m has.
 func shadesOf(m material) int { return max(len(palette[m]), 1) }
 
-// worldView draws a world as half blocks. Each cell is two pixels: the top
-// one in the cell's foreground and the bottom one in its background. Empty
+// worldView draws a world with a [bloom.Pixmap], two pixels to a cell. Empty
 // pixels are left alone, so that what is behind the world shows through. Here
-// that is the panel's background.
+// that is the panel's background. Without the timing, [bloom.Pixels] would do.
 //
 // A worldView draws at whatever size it is given, and has no natural size.
 // Place it in a slot that sizes it, for example Fill.
@@ -64,21 +63,7 @@ var _ uv.Drawable = worldView{}
 
 func (v worldView) Draw(scr uv.Screen, area uv.Rectangle) {
 	start := time.Now()
-	cell := uv.Cell{Width: 1}
-	for row := range area.Dy() {
-		for col := range area.Dx() {
-			top, bottom := v.color(col, 2*row), v.color(col, 2*row+1)
-			switch {
-			case top == nil && bottom == nil:
-				continue
-			case top == nil:
-				cell.Content, cell.Style = "▄", uv.Style{Fg: bottom}
-			default:
-				cell.Content, cell.Style = "▀", uv.Style{Fg: top, Bg: bottom}
-			}
-			scr.SetCell(area.Min.X+col, area.Min.Y+row, &cell)
-		}
-	}
+	bloom.Pixmap{At: v.color}.Draw(scr, area)
 	if v.took != nil {
 		*v.took = time.Since(start)
 	}
@@ -87,7 +72,7 @@ func (v worldView) Draw(scr uv.Screen, area uv.Rectangle) {
 // color returns the color of the pixel at x, y. It returns nil for an empty
 // pixel, unless the brush's ring covers it. It also returns nil for a pixel
 // past the world's edge, as every pixel is before the world is first sized.
-func (v worldView) color(x, y int) color.Color {
+func (v worldView) color(x, y, _, _ int) color.Color {
 	wd := v.w
 	if x >= wd.w || y >= wd.h {
 		return nil

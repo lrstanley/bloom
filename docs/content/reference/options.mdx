@@ -31,6 +31,7 @@ is on [pkg.go.dev](https://pkg.go.dev/bloomfx.dev/bloom).
 | [`Transition(t, child, effects...)`](https://pkg.go.dev/bloomfx.dev/bloom#Transition) | a child drawn with effects at progress `t` |
 | [`Present(p, child, effects...)`](https://pkg.go.dev/bloomfx.dev/bloom#Present) | a child shown only while a presence is visible |
 | [`Image(img)`](https://pkg.go.dev/bloomfx.dev/bloom#Image) | an `image.Image`, drawn [by the terminal or with half blocks](/content/pictures) |
+| [`Pixels(at)`](https://pkg.go.dev/bloomfx.dev/bloom#Pixels) | [pixels, two to a cell](/content/drawables#draw-pixels), in the colors returned by `at(x, y, w, h)` |
 | [`Drawable(d)`](https://pkg.go.dev/bloomfx.dev/bloom#Drawable) | an Ultraviolet `Drawable`, [painting cells directly](/content/drawables) |
 | [`TooltipSink()`](https://pkg.go.dev/bloomfx.dev/bloom#TooltipSink) | a row showing the text of the [tooltip](/input/tooltips#show-tooltips-in-a-status-line) showing, for the kinds sent to it; `.Style(style)` |
 

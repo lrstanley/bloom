@@ -199,6 +199,12 @@ func debugNode(c Child) (kind string, attrs []string) {
 			b := p.Image.Bounds()
 			return "Image", []string{fmt.Sprintf("pixels=%dx%d", b.Dx(), b.Dy())}
 		}
+		if p, ok := n.d.(Pixmap); ok {
+			if p.Size != (Size{}) {
+				attrs = append(attrs, fmt.Sprintf("size=%dx%d", p.Size.W, p.Size.H))
+			}
+			return "Pixels", attrs
+		}
 		return fmt.Sprintf("Drawable(%T)", n.d), nil
 	case ScrollbarNode:
 		return "Scrollbar", nil

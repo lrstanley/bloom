@@ -13,7 +13,8 @@ this way, every cell, every frame, with a second drawable graphing how long its 
 
 ![The sandbox example: rainbow sand poured over stone ledges, a stone wall with water behind it, lava hardening to stone where it meets the water, then a rain of everything, with meters and a frame time graph beside it](/demos/sandbox.webp)
 
-To show an image, there's nothing to paint: see [Pictures](/content/pictures).
+To show an image, there's nothing to paint: see [Pictures](/content/pictures). To paint pixels rather than glyphs, a
+function is enough: see [Draw pixels](#draw-pixels).
 
 ## Write a drawable
 
@@ -126,49 +127,56 @@ var palette = []color.Color{
 }
 ```
 
-## Draw two pixels to a cell
+## Draw pixels
 
-A terminal cell is about twice as tall as it is wide. The upper half block, `▀`, splits a cell into two square
-pixels: the top one in the cell's foreground, and the bottom one in its background. A grid of pixels drawn this way
-is twice as tall as the cells it fills:
+For pixel art, a background, or a small game, there's no need to write a drawable.
+[`bloom.Pixels`](https://pkg.go.dev/bloomfx.dev/bloom#Pixels) takes a function that returns the color of a pixel, and
+draws two pixels to a cell, one above the other. A cell is about twice as tall as it is wide, so they're about square:
 
 ```go
-func (v boardView) Draw(scr uv.Screen, area uv.Rectangle) {
-	cell := uv.Cell{Width: 1}
-	for row := range area.Dy() {
-		for col := range area.Dx() {
-			x, y := area.Min.X+col, area.Min.Y+row
-			top, bottom := v.b.color(col, 2*row), v.b.color(col, 2*row+1) // nil for an empty pixel
-			if top == nil && bottom == nil {
-				continue // leave the cell as it is
-			}
-			if top == nil {
-				cell.Content, cell.Style = "▄", uv.Style{Fg: bottom, Bg: beneath(scr, x, y)}
-			} else {
-				if bottom == nil {
-					bottom = beneath(scr, x, y)
-				}
-				cell.Content, cell.Style = "▀", uv.Style{Fg: top, Bg: bottom}
-			}
-			scr.SetCell(x, y, &cell)
-		}
-	}
-}
+bloom.Fill(bloom.Pixels(func(x, y, w, h int) color.Color {
+	return color.NRGBA{R: uint8(255 * x / w), G: uint8(255 * y / h), B: 0x80, A: 0xff} // a gradient both ways
+}))
+```
 
-// beneath returns the background of the cell at x, y before it is set, such
-// as a box's, for an empty pixel to show.
-func beneath(scr uv.Screen, x, y int) color.Color {
-	if c := scr.CellAt(x, y); c != nil {
-		return c.Style.Bg
-	}
-	return nil
+`w` and `h` are the size of the whole grid in pixels, so one function fits any size. It's called only for pixels in
+sight.
+
+A `nil` color leaves what's beneath in sight: the whole cell if both of its pixels are empty, or else the background,
+or the other pixels it's drawn over. A color that's partly transparent, such as `color.NRGBA{R: 0xff, A: 0x80}`, is
+blended with those. Where there's no background, it's drawn in full or not at all, so give the box around the pixels
+one if they fade out.
+
+The pixels fill their slot, and have no natural size. To give them one, in cells, place a
+[`Pixmap`](https://pkg.go.dev/bloomfx.dev/bloom#Pixmap) instead:
+
+```go
+bloom.Centered(bloom.Drawable(bloom.Pixmap{At: m.sprite, Size: bloom.Size{W: 16, H: 8}}))
+```
+
+What's easier to draw as shapes than pixel by pixel, such as dots with tails, can go in a slice of colors first. A
+component knows its size in `Layout`, so it can draw them there, and have the function read the slice. Here, it holds
+`color.NRGBA` values, which start out transparent:
+
+```go
+func (s *strip) Layout(ctx bloom.Context) bloom.Child {
+	w, h := ctx.Width(), 2*ctx.Height()
+	s.draw(w, h) // sets s.pixels, which has w*h colors and is kept for the next frame
+	return bloom.Pixels(func(x, y, _, _ int) color.Color { return s.pixels[y*w+x] })
 }
 ```
 
-A cell you set keeps the background beneath only where it has none of its own, and a half block with an empty half
-needs one for that half, so a cell with one empty pixel takes the background beneath it from `scr.CellAt`, and paints
-it on the empty half. A pixel that's empty on top uses the lower
-half block, `▄`, with that background behind it.
+A `Pixmap` is a drawable, so another one can draw it as a part of itself, with its `Draw` method. The sandbox example
+does, to time it.
+
+Pixels need colors. In a terminal without any, none are drawn. A component can check for that, and show something
+else:
+
+```go
+if ctx.ImageSupport().Depth == style.DepthNone {
+	return bloom.Text(s.summary())
+}
+```
 
 ## Take the mouse
 
@@ -305,4 +313,4 @@ To keep still frames cheap, leave a drawable out of the tree while it has nothin
 - [Rendering and performance](/concepts/rendering), for what bloom keeps from frame to frame
 - The [`sandbox` example](https://github.com/lrstanley/bloom/tree/master/_examples/sandbox), a falling-sand toy with
   two drawables, and the [`effects` example](https://github.com/lrstanley/bloom/tree/master/_examples/effects), with
-  a drawable in a transition
+  a `Pixmap` in a transition

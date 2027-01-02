@@ -9,38 +9,21 @@ import (
 	"math"
 
 	"bloomfx.dev/bloom"
-	uv "github.com/charmbracelet/ultraviolet"
 )
 
-// plasma is a [uv.Drawable] that paints a moving color field with half
-// blocks. It is also a [bloom.Measurer], which gives the layout its
-// natural size.
-type plasma struct{ t float64 } // t is the loop's phase, from 0 to 1
-
-func (p plasma) Measure(avail bloom.Size) bloom.Size {
-	return bloom.Size{W: min(avail.W, 28), H: min(avail.H, 4)}
-}
-
-func (p plasma) Draw(scr uv.Screen, area uv.Rectangle) {
-	phase := p.t * 20 * math.Pi // whole cycles of every wave, so the loop has no visible jump
-	for y := area.Min.Y; y < area.Max.Y; y++ {
-		for x := area.Min.X; x < area.Max.X; x++ {
-			// v is the field's value in this column, at a row counted in
-			// half blocks. It sums three waves: across, diagonal, and down.
-			v := func(row float64) float64 {
-				col := float64(x)
-				across := math.Sin(col/4 + phase)
-				diagonal := math.Sin((col+row)/6 + phase*1.3)
-				down := math.Sin(row/3 - phase)
-				return across + diagonal + down
-			}
-			top, bottom := v(float64(2*y)), v(float64(2*y+1))
-			scr.SetCell(x, y, &uv.Cell{Content: "▀", Width: 1, Style: uv.Style{
-				Fg: hsv(math.Mod((top+3)/6+p.t*6, 1)),
-				Bg: hsv(math.Mod((bottom+3)/6+p.t*6, 1)),
-			}})
-		}
+// plasma returns a node that draws a moving color field. t is the loop's phase,
+// from 0 to 1.
+func plasma(t float64) bloom.Child {
+	phase := t * 20 * math.Pi // whole cycles of every wave, so the loop has no visible jump
+	at := func(x, y, _, _ int) color.Color {
+		// The field sums three waves: across, diagonal, and down.
+		col, row := float64(x), float64(y)
+		across := math.Sin(col/4 + phase)
+		diagonal := math.Sin((col+row)/6 + phase*1.3)
+		down := math.Sin(row/3 - phase)
+		return hsv(math.Mod((across+diagonal+down+3)/6+t*6, 1))
 	}
+	return bloom.Drawable(bloom.Pixmap{At: at, Size: bloom.Size{W: 28, H: 4}})
 }
 
 // hsv returns a saturated color with hue h, from 0 to 1.

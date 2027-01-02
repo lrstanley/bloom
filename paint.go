@@ -1236,6 +1236,10 @@ func (r *renderer) executeIn(rows image.Rectangle, again bool) {
 		case opSelect:
 			r.executeSelect(o, t)
 		case opDraw:
+			if p, ok := o.draw.(Pixmap); ok {
+				r.executePixels(o, p, t)
+				break
+			}
 			scr := t.c.Screen(o.rect.Min.Sub(t.origin), o.rect.Size(), o.clip.Sub(t.origin))
 			o.draw.Draw(scr, scr.Bounds())
 		case opPicture:
