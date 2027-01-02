@@ -141,20 +141,40 @@ func lower(c byte) byte {
 	return c
 }
 
+// parts reports whether a row can end at r: at a space, other than those that keep words
+// together, or after a hyphen.
+func parts(r rune) bool {
+	return r == '-' || unicode.IsSpace(r) && r != '\u00a0' && r != '\u2007' && r != '\u202f'
+}
+
 // Row returns which row of a line has byte at of it, counted from 0, when it's wrapped between
 // words to columns, as in a [bloom.Viewport]. buf is an empty buffer that's set up as the
 // viewport's is.
 func Row(buf *bloom.Buffer, line string, at, columns int) int {
-	// A word goes to the next row as a whole, so count the rows up to its end. One that's too
-	// long for a row is broken, and then only what's before at counts.
-	end := len(line)
-	if i := strings.IndexAny(line[at:], " \t-"); i >= 0 {
-		end = at + i
+	// A word goes to the next row as a whole, so count the rows up to its end.
+	end, back := len(line), 0
+	if i := strings.IndexFunc(line[at:], parts); i >= 0 {
+		if end = at + i; line[end] == '-' {
+			end++ // it stays with its word
+		}
 	}
-	if from := strings.LastIndexAny(line[:at], " \t-") + 1; ansi.StringWidth(line[from:end]) >= columns {
-		_, n := utf8.DecodeRuneInString(line[at:])
-		end = at + n
+	// One that's too long for a row is broken, and then only what's before at counts. It has to
+	// stay too long for that, or it would be on a row of its own.
+	next := func(i int) int {
+		_, n := utf8.DecodeRuneInString(line[i:])
+		return i + n
+	}
+	from := 0
+	if i := strings.LastIndexFunc(line[:at], parts); i >= 0 {
+		from = next(i)
+	}
+	if ansi.StringWidth(line[from:end]) > columns {
+		if end = next(at); ansi.StringWidth(line[from:end]) <= columns {
+			for back = 1; ansi.StringWidth(line[from:end]) <= columns; {
+				end = next(end)
+			}
+		}
 	}
 	buf.SetLines(line[:end])
-	return max(buf.RowsOf(0, max(columns, 1), bloom.WrapWords, ansi.GraphemeWidth)-1, 0)
+	return max(buf.RowsOf(0, max(columns, 1), bloom.WrapWords, ansi.GraphemeWidth)-1-back, 0)
 }

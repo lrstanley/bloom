@@ -10,6 +10,9 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"bloomfx.dev/bloom"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // TestNeedle compares what's found with what a regular expression finds.
@@ -71,5 +74,38 @@ func BenchmarkCount(b *testing.B) {
 				n.Count(s)
 			}
 		})
+	}
+}
+
+// TestRow compares the row of each byte with the one that it's drawn on.
+func TestRow(t *testing.T) {
+	t.Parallel()
+	r := rand.New(rand.NewPCG(3, 4)) //nolint:gosec // It has to be the same each time.
+	for range 3000 {
+		var b strings.Builder
+		for range 1 + r.IntN(8) {
+			for range 1 + r.IntN(12) {
+				b.WriteByte(byte('a' + r.IntN(26)))
+			}
+			b.WriteString([]string{" ", "-", "\u3000", "\u00a0"}[r.IntN(4)])
+		}
+		line, columns := strings.TrimSpace(b.String()), 1+r.IntN(14)
+		buf := bloom.NewBuffer(line)
+		rows := buf.RowsOf(0, columns, bloom.WrapWords, ansi.GraphemeWidth)
+		for at := range len(line) {
+			if line[at] < 'a' && line[at] != '-' || line[at] > 'z' {
+				continue // a space can be at the end of a row, where it isn't drawn
+			}
+			text := line[:at] + "\x1b[5m" + line[at:at+1] + "\x1b[25m" + line[at+1:]
+			want := -1
+			for y, row := range strings.Split(bloom.Render(columns, rows, bloom.Viewport(bloom.NewBuffer(text)).Wrap(bloom.WrapWords)), "\n") {
+				if strings.Contains(row, "\x1b[5m") {
+					want = y
+				}
+			}
+			if got := Row(&bloom.Buffer{}, line, at, columns); got != want {
+				t.Fatalf("%q in %d columns: byte %d is on row %d, and not %d", line, columns, at, want, got)
+			}
+		}
 	}
 }
