@@ -76,8 +76,12 @@ const base = "◌"
 // blank is the pattern of braille without a dot, which is as empty as a space.
 const blank = '\u2800'
 
+// split reports whether a terminal in which g takes width cells draws the characters of
+// an emoji next to each other, as those do that don't know that they're one.
+func (g Glyph) split(width int) bool { return width > 2 && g.Width() <= 2 }
+
 // face returns what shows for g in the grid. stand reports whether that stands in
-// for a glyph that doesn't show on its own. width is the glyph's.
+// for a glyph that doesn't show on its own, or not as one. width is the glyph's.
 func (g Glyph) face(st *Styles, width int) (face string, stand bool) {
 	if r, n := utf8.DecodeRuneInString(g.Text); n == len(g.Text) {
 		switch {
@@ -91,8 +95,16 @@ func (g Glyph) face(st *Styles, width int) (face string, stand bool) {
 			return base + g.Text, false
 		}
 	}
-	if width == 0 {
+	switch {
+	case width == 0:
 		return st.Hidden, true
+	case g.split(width):
+		// The first character says the most, such as the hand of one in a skin tone.
+		_, n := utf8.DecodeRuneInString(g.Text)
+		if strings.HasPrefix(g.Text[n:], "\ufe0f") {
+			n += len("\ufe0f")
+		}
+		return g.Text[:n], true
 	}
 	return g.Text, false
 }

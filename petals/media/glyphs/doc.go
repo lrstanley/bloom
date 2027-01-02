@@ -66,7 +66,7 @@
 // bloom lays text out with (see [bloom.Context.WidthMethod]). If most glyphs of the set have
 // another, it's in the color of a warning, because such a glyph moves what comes after it.
 // Terminals and fonts don't agree on every glyph. The grid's columns are as wide as the
-// widest glyph, and emoji made of several characters take many cells in some terminals.
+// widest glyph.
 //
 // A space shows as "␣", and a character that can't be seen as "▯". A mark that goes on
 // the character before it is shown on "◌". What's picked is the character alone.
@@ -84,10 +84,12 @@
 // The t key goes from skin tone to skin tone, for all the emoji that come in them, and
 // [Model.OnTone] is told which, to keep it for the next time.
 //
-// Many emoji are made of several characters, such as families and flags. Terminals that
-// don't know one draw its parts side by side, which takes more cells than it should. A
-// few that are drawn in one color without U+FE0F, such as "✌", are measured as one cell
-// wide in a skin tone, where most terminals draw two.
+// Many emoji are made of several characters, such as families, and those in a skin tone.
+// Some terminals draw the characters side by side, in up to 11 cells. There, only the first
+// one shows, such as the man of a family, and the details have the name and the width of the
+// whole emoji, which is still what's picked. A few that are drawn in one color without
+// U+FE0F, such as "✌", are measured as one cell wide in a skin tone, where most terminals
+// draw two.
 //
 // # Keys
 //

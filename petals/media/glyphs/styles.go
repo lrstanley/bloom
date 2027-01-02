@@ -57,6 +57,7 @@ type Styles struct {
 	// Glyph is a glyph in the grid. Found replaces it for a glyph that a search
 	// matches, and Dim for one that it doesn't. StandIn is what shows for a glyph that
 	// can't be seen: Space for a space, and Hidden for any other. Each is one cell wide.
+	// It's also the first character of an emoji that the terminal doesn't draw as one.
 	Glyph, Found, Dim, StandIn lipgloss.Style
 	Space, Hidden              string
 	// Cursor is the glyph under the cursor while the picker has the focus, with the

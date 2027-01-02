@@ -34,7 +34,7 @@ type Model struct {
 	sets   []Set
 	src    *source
 	total  int
-	widest int // the cells of the widest glyph
+	widest int // the cells of the widest glyph, as it shows
 
 	query   query
 	matcher collection.Matcher
@@ -185,7 +185,9 @@ func (m *Model) measure() {
 	for i := range m.src.all {
 		if it := &m.src.all[i]; it.glyph != nil {
 			it.width = m.method.StringWidth(it.glyph.Text)
-			m.widest = max(m.widest, it.width)
+			if !it.glyph.split(it.width) { // what stands in for it is no wider than others
+				m.widest = max(m.widest, it.width)
+			}
 			counts[it.set][it.width]++
 		}
 	}

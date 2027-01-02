@@ -71,9 +71,8 @@ var (
 // those with the same one for all are there.
 //
 // Terminals draw emoji in their own colors, which can't be dimmed, so use
-// [Model.OnlyMatches] with them. Many terminals draw emoji made of several characters,
-// such as families and flags, as more than one, or in another width than programs
-// expect. The emoji are shared between all that ask for them. Don't change them.
+// [Model.OnlyMatches] with them. Some terminals draw emoji made of several characters,
+// such as families, as more than one. The picker shows only the first of them there. The emoji are shared between all that ask for them. Don't change them.
 func Emoji() []Set {
 	readingEmoji.Do(func() { knownEmoji = parseEmoji(unpack(emoji)) })
 	return append([]Set(nil), knownEmoji...)
