@@ -69,6 +69,7 @@ type pageDraw struct {
 	focused bool
 	pages   int
 	cells   []pageCell // of the pages, as they fit
+	method  ansi.Method
 	// How wide the select and the range are.
 	pickW, rangeW int
 }
@@ -84,13 +85,16 @@ func (p *Paginator) Layout(ctx bloom.Context) bloom.Child {
 	// built only once.
 	p.drawn = p.styles.In(ctx)
 	st := &p.drawn
-	d := &pageDraw{st: st, pages: p.Pages(), focused: drawfocus.Visible(ctx, p.Focused(), p.focus)}
+	d := &pageDraw{
+		st: st, pages: p.Pages(), method: ctx.WidthMethod(),
+		focused: drawfocus.Visible(ctx, p.Focused(), p.focus),
+	}
 	if len(p.sizes) > 0 {
 		d.pickW = p.pick.Measure(bloom.Size{W: noLimit, H: noLimit}).W // fits its widest option
 	}
 	if p.ranges != nil {
 		// As wide as the widest one there is, so that it doesn't move the pages.
-		d.rangeW = max(ansi.StringWidth(p.rangeText()), ansi.StringWidth(p.ranges(p.total, p.total, p.total)))
+		d.rangeW = max(d.method.StringWidth(p.rangeText()), d.method.StringWidth(p.ranges(p.total, p.total, p.total)))
 	}
 	room := ctx.Width()
 	if room >= noLimit {
@@ -101,7 +105,7 @@ func (p *Paginator) Layout(ctx bloom.Context) bloom.Child {
 	parts := make([]bloom.Child, 0, 3)
 	if d.fit.sizes {
 		row := []bloom.Child{bloom.Fixed(d.pickW, p.pick)}
-		if w := ansi.StringWidth(st.SizeLabel); w > 0 {
+		if w := d.method.StringWidth(st.SizeLabel); w > 0 {
 			label := bloom.Text(st.SizeLabel).Style(p.dim(st, st.SizeStyle)).NoWrap()
 			row = []bloom.Child{bloom.Fixed(w, label), row[0]}
 		}
@@ -173,7 +177,7 @@ func (p *Paginator) width(d *pageDraw) int {
 	f, w := &d.fit, 0
 	if f.sizes {
 		w += d.pickW + d.st.Gap
-		if n := ansi.StringWidth(d.st.SizeLabel); n > 0 {
+		if n := d.method.StringWidth(d.st.SizeLabel); n > 0 {
 			w += n + 1
 		}
 	}
@@ -215,16 +219,16 @@ type pageCell struct {
 
 // cell returns text drawn in sty, in at least w cells without the padding of sty. The
 // text goes to the end of them, as numbers do.
-func cell(sty lipgloss.Style, text string, w int) pageCell {
+func cell(sty lipgloss.Style, text string, w int, method ansi.Method) pageCell {
 	pad := func(n int) string {
 		if n == 0 {
 			return ""
 		}
 		return sty.UnsetPadding().UnsetUnderline().Render(strings.Repeat(" ", n))
 	}
-	left, right := sty.GetPaddingLeft()+max(w-ansi.StringWidth(text), 0), sty.GetPaddingRight()
+	left, right := sty.GetPaddingLeft()+max(w-method.StringWidth(text), 0), sty.GetPaddingRight()
 	out := pad(left) + sty.UnsetPadding().Render(text) + pad(right)
-	return pageCell{w: ansi.StringWidth(out), text: out}
+	return pageCell{w: method.StringWidth(out), text: out}
 }
 
 // cells returns the parts of the pages, or of the field in their place.
@@ -245,7 +249,7 @@ func (p *Paginator) cells(d *pageDraw) []pageCell {
 		case p.reach(to):
 			sty = st.Step
 		}
-		c := cell(p.dim(st, sty), text, 0)
+		c := cell(p.dim(st, sty), text, 0, d.method)
 		c.part, c.id = part, p.id.Sub(name)
 		if p.reach(to) {
 			c.run = func() tea.Cmd { return p.Go(to) }
@@ -270,7 +274,7 @@ func (p *Paginator) cells(d *pageDraw) []pageCell {
 			if i == p.at {
 				dot = st.DotCurrent
 			}
-			out = append(out, p.page(d, i, dot, max(ansi.StringWidth(st.Dot), ansi.StringWidth(st.DotCurrent))))
+			out = append(out, p.page(d, i, dot, max(d.method.StringWidth(st.Dot), d.method.StringWidth(st.DotCurrent))))
 		}
 	default:
 		out = append(out, p.numbers(d)...)
@@ -290,7 +294,7 @@ func (p *Paginator) page(d *pageDraw, i int, text string, w int) pageCell {
 	case p.reach(i) && p.hovered == pagePart(i):
 		sty = d.st.PageHover
 	}
-	c := cell(p.dim(d.st, sty), text, w)
+	c := cell(p.dim(d.st, sty), text, w, d.method)
 	c.id, c.part = p.id.Sub(i), pagePart(i)
 	if p.reach(i) {
 		c.run = func() tea.Cmd { return p.Go(i) }
@@ -313,7 +317,7 @@ func (p *Paginator) numbers(d *pageDraw) []pageCell {
 	first, last := pageSlots(0, d.pages, d.fit.around), pageSlots(d.pages-1, d.pages, d.fit.around)
 	out := make([]pageCell, len(slots))
 	for k, i := range slots {
-		w := max(ansi.StringWidth(label(first[k])), ansi.StringWidth(label(last[k])))
+		w := max(d.method.StringWidth(label(first[k])), d.method.StringWidth(label(last[k])))
 		if i != gapSlot {
 			out[k] = p.page(d, i, label(i), w)
 			continue
@@ -326,7 +330,7 @@ func (p *Paginator) numbers(d *pageDraw) []pageCell {
 		if p.jumps() && p.hovered == part {
 			sty = d.st.PageHover
 		}
-		out[k] = cell(p.dim(d.st, sty), d.st.More, w)
+		out[k] = cell(p.dim(d.st, sty), d.st.More, w, d.method)
 		out[k].id, out[k].part = p.id.Sub(name), part
 		out[k].tip = strconv.Itoa(slots[k-1]+2) + "–" + strconv.Itoa(slots[k+1])
 		if p.jumps() {
@@ -346,10 +350,10 @@ func (p *Paginator) count(d *pageDraw) pageCell {
 		rest = d.st.CountHover
 	}
 	n := strconv.Itoa(d.pages)
-	c := cell(p.dim(d.st, current), strconv.Itoa(p.at+1), len(n))
+	c := cell(p.dim(d.st, current), strconv.Itoa(p.at+1), len(n), d.method)
 	rest = p.dim(d.st, rest)
 	c.text += rest.UnsetUnderline().Render(" "+d.st.Of+" ") + rest.Render(n)
-	c.w, c.part, c.id = ansi.StringWidth(c.text), countPart, p.id.Sub("count")
+	c.w, c.part, c.id = d.method.StringWidth(c.text), countPart, p.id.Sub("count")
 	if p.jumps() {
 		c.run = p.Jump
 	}
@@ -362,20 +366,20 @@ func (p *Paginator) jumpCells(d *pageDraw) []pageCell {
 	st := d.st
 	var out []pageCell
 	if d.fit.label && st.JumpLabel != "" {
-		out = append(out, cell(st.JumpStyle, st.JumpLabel+" ", 0))
+		out = append(out, cell(st.JumpStyle, st.JumpLabel+" ", 0, d.method))
 	}
 	// One more, for the caret past the number.
 	w := max(digits(d.pages), 2) + 1 + st.Field.Focused.GetHorizontalFrameSize()
 	out = append(out, pageCell{w: w, child: p.field})
 	if d.fit.of {
-		out = append(out, cell(st.JumpStyle, " "+strings.TrimSpace(st.JumpOf+" "+strconv.Itoa(d.pages)), 0))
+		out = append(out, cell(st.JumpStyle, " "+strings.TrimSpace(st.JumpOf+" "+strconv.Itoa(d.pages)), 0, d.method))
 	}
 	if d.fit.key && st.Enter != "" {
 		sty := st.EnterStyle
 		if p.hovered == enterPart {
 			sty = st.EnterHover
 		}
-		c := cell(sty, st.Enter, 0)
+		c := cell(sty, st.Enter, 0, d.method)
 		c.part, c.id, c.run = enterPart, p.id.Sub("enter"), p.submit
 		out = append(out, pageCell{w: 1, text: " "}, c)
 	}

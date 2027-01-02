@@ -30,7 +30,7 @@ const minBar = 4
 // shrinks first, and then the rate and the times are dropped.
 func (p *Progress) Layout(ctx bloom.Context) bloom.Child {
 	st := p.styles.In(ctx)
-	level := motion(st.Motion)
+	level, method := motion(st.Motion), ctx.WidthMethod()
 	el := p.Elapsed()
 
 	inside, within := "", Readout(0)
@@ -39,9 +39,9 @@ func (p *Progress) Layout(ctx bloom.Context) bloom.Child {
 		case p.readouts&Percent != 0:
 			inside, within = strings.TrimSpace(p.percent()), Percent
 		case p.readouts&Count != 0:
-			inside, within = strings.TrimSpace(p.count()), Count
+			inside, within = strings.TrimSpace(p.count(method)), Count
 		}
-		if p.width > 0 && p.width < ansi.StringWidth(inside) {
+		if p.width > 0 && p.width < method.StringWidth(inside) {
 			inside, within = "", 0 // it doesn't fit, so it's drawn after the bar
 		}
 	}
@@ -52,10 +52,10 @@ func (p *Progress) Layout(ctx bloom.Context) bloom.Child {
 		if p.ticking(&st) {
 			p.metronome().laidOut(p.lasts(&st, level, el, w))
 		}
-		return bloom.Text(p.draw(&st, level, el, w, inside)).NoWrap()
+		return bloom.Text(p.draw(&st, level, el, w, inside, method)).NoWrap()
 	})
 	// Keep the bar wide enough for the readout drawn inside it.
-	switch slot := bloom.Fill(bar).Min(max(minBar, ansi.StringWidth(inside))); {
+	switch slot := bloom.Fill(bar).Min(max(minBar, method.StringWidth(inside))); {
 	case p.width > 0:
 		parts = append(parts, bloom.Fixed(p.width, bar))
 	case st.Bar.Gap > 0 && p.Known() && p.steps() > 0:
@@ -70,7 +70,7 @@ func (p *Progress) Layout(ctx bloom.Context) bloom.Child {
 		if p.readouts&r == 0 || r == within || text == "" {
 			return
 		}
-		n := bloom.Auto(bloom.Text(s.Render(text)).NoWrap()).Min(ansi.StringWidth(text))
+		n := bloom.Auto(bloom.Text(s.Render(text)).NoWrap()).Min(method.StringWidth(text))
 		if collapse {
 			n = n.Collapsible(1)
 		}
@@ -83,7 +83,7 @@ func (p *Progress) Layout(ctx bloom.Context) bloom.Child {
 	if p.Known() {
 		add(Percent, p.percent(), pct, false)
 	}
-	add(Count, p.count(), pct, false)
+	add(Count, p.count(method), pct, false)
 	if p.readouts&Rate != 0 {
 		add(Rate, p.speed(), st.Detail, true)
 	}
@@ -133,13 +133,13 @@ func (p *Progress) percent() string {
 // count returns how much is done of the total, such as "7/10". It's padded
 // to the width it has once everything is done, so what follows it doesn't
 // move. While the total isn't known, it's only how much is done.
-func (p *Progress) count() string {
+func (p *Progress) count(method ansi.Method) string {
 	if !p.Known() {
 		return p.unit(p.value)
 	}
 	total := p.unit(p.total)
 	done := p.unit(p.value)
-	return strings.Repeat(" ", max(ansi.StringWidth(total)-ansi.StringWidth(done), 0)) + done + "/" + total
+	return strings.Repeat(" ", max(method.StringWidth(total)-method.StringWidth(done), 0)) + done + "/" + total
 }
 
 // lasts returns how long the bar, w cells wide at el, looks the same. It's
@@ -170,7 +170,7 @@ func (p *Progress) lasts(st *ProgressStyles, level anim.MotionLevel, el time.Dur
 
 // draw returns the bar drawn w cells wide, with text, if any, over
 // its middle.
-func (p *Progress) draw(st *ProgressStyles, level anim.MotionLevel, el time.Duration, w int, text string) string {
+func (p *Progress) draw(st *ProgressStyles, level anim.MotionLevel, el time.Duration, w int, text string, method ansi.Method) string {
 	if w <= 0 {
 		return ""
 	}
@@ -185,7 +185,7 @@ func (p *Progress) draw(st *ProgressStyles, level anim.MotionLevel, el time.Dura
 		if p.glints(st) {
 			glint = glintAt(st, el, w)
 		}
-		drawBar(&pt, st, p.shown(), w, text, glint)
+		drawBar(&pt, st, p.shown(), w, text, glint, method)
 	}
 	return pt.String()
 }
@@ -325,7 +325,7 @@ func (s *ProgressStyles) glinted(c color.Color, lit float64) color.Color {
 // the fill is as fine as the bar's partial glyphs allow. text is drawn over
 // the middle of the bar, if it fits. If glint isn't nil, it returns how lit
 // the glint makes each place along the bar.
-func drawBar(pt *painter, st *ProgressStyles, shown float64, w int, text string, glint func(float64) float64) {
+func drawBar(pt *painter, st *ProgressStyles, shown float64, w int, text string, glint func(float64) float64, method ansi.Method) {
 	levels := len(st.Bar.Partial) + 1
 	units := int(math.Floor(shown*float64(w*levels) + 1e-9))
 	full, part := units/levels, units%levels
@@ -341,23 +341,18 @@ func drawBar(pt *painter, st *ProgressStyles, shown float64, w int, text string,
 		return c
 	}
 
-	tw := ansi.StringWidth(text)
+	tw := method.StringWidth(text)
 	if tw > w {
 		text, tw = "", 0
 	}
 	from := (w - tw) / 2
-	var chars []string
-	if text != "" {
-		for g := range graphemes(text) {
-			chars = append(chars, g)
-		}
-	}
 
 	x := 0
 	for x < w {
 		fx := float64(x)
-		if text != "" && x >= from && x-from < len(chars) {
-			g := chars[x-from]
+		if text != "" && x >= from {
+			g, gw := ansi.FirstGraphemeCluster(text, method)
+			text = text[len(g):]
 			if x < full {
 				c := colorAt(fx + 0.5)
 				pt.put(ink{kind: runInsideFill, fg: c}, blend.OnFill(st.InsideFill, c), g)
@@ -365,7 +360,7 @@ func drawBar(pt *painter, st *ProgressStyles, shown float64, w int, text string,
 				in := ink{kind: runInsideTrack, bg: track}
 				pt.put(in, paint(st.InsideTrack, in), g)
 			}
-			x += max(ansi.StringWidth(g), 1)
+			x += gw
 			continue
 		}
 		switch {

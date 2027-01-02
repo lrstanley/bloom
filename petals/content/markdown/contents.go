@@ -13,7 +13,6 @@ import (
 	"bloomfx.dev/petals/collection/list"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Contents are the headings of a [View], in a list to go to them with. The one that's
@@ -113,14 +112,19 @@ func (c *Contents) fill() {
 		c.shown, c.min = append(c.shown, h), min(c.min, h.Level)
 		items = append(items, list.Item{Key: h.ID, Title: h.Text})
 	}
-	c.wide = 0
-	for i := range c.shown {
-		c.wide = max(c.wide, c.indent(i)+ansi.StringWidth(c.shown[i].Text))
-	}
+	c.measure()
 	c.list.SetSource(items)
 	c.synced = ""
 	if c.v.side != NoSidebar && len(c.shown) == 0 && c.Focused() {
 		c.v.Focus() // the sidebar goes
+	}
+}
+
+// measure works out how wide the headings are.
+func (c *Contents) measure() {
+	c.wide = 0
+	for i := range c.shown {
+		c.wide = max(c.wide, c.indent(i)+c.v.method.StringWidth(c.shown[i].Text))
 	}
 }
 

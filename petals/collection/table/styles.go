@@ -229,7 +229,7 @@ func StylesFor(sc style.Scope, look Look, density Density) Styles {
 		s.Pad = 2
 	}
 	s.Detail = lipgloss.NewStyle().Border(lipgloss.NormalBorder(), false, false, false, true).
-		BorderForeground(sc.Line().GetForeground()).Padding(0, s.Pad, 0, max(s.arrowWidth()-1, 0)+s.Pad)
+		BorderForeground(sc.Line().GetForeground()).Padding(0, s.Pad, 0, max(s.arrowWidth(ansi.GraphemeWidth)-1, 0)+s.Pad)
 	return s
 }
 
@@ -309,15 +309,15 @@ func (s *Styles) collection() collection.Styles {
 // gutterWidth returns the width of the gutter left of the cells, for the
 // selection mode. The gutter holds the cursor's lead, and the selection's
 // check with a space after it.
-func (s *Styles) gutterWidth(mode SelectionMode) int {
-	w := ansi.StringWidth(s.Rows.Lead)
+func (s *Styles) gutterWidth(mode SelectionMode, method ansi.Method) int {
+	w := method.StringWidth(s.Rows.Lead)
 	switch mode {
 	case collection.SelectMultiple:
-		if c := max(ansi.StringWidth(s.Rows.Check), ansi.StringWidth(s.Rows.Uncheck)); c > 0 {
+		if c := max(method.StringWidth(s.Rows.Check), method.StringWidth(s.Rows.Uncheck)); c > 0 {
 			w += c + 1
 		}
 	case collection.SelectSingle:
-		if c := ansi.StringWidth(s.Rows.Chosen); c > 0 {
+		if c := method.StringWidth(s.Rows.Chosen); c > 0 {
 			w += c + 1
 		}
 	case collection.SelectNone:
@@ -328,20 +328,20 @@ func (s *Styles) gutterWidth(mode SelectionMode) int {
 // sizes returns the room that the table's own look puts around the values,
 // for the selection mode. arrows is set when rows can open or are in groups,
 // whose arrows go in the gutter, and nested when they have children.
-func (s *Styles) sizes(mode SelectionMode, arrows, nested bool) Sizes {
-	sz := Sizes{Gutter: s.gutterWidth(mode), Gap: s.sepWidth(), Pad: s.Pad}
-	if aw := s.arrowWidth(); arrows && aw > 0 {
-		if sz.Gutter == ansi.StringWidth(s.Rows.Lead) {
+func (s *Styles) sizes(mode SelectionMode, arrows, nested bool, method ansi.Method) Sizes {
+	sz := Sizes{Gutter: s.gutterWidth(mode, method), Gap: s.sepWidth(method), Pad: s.Pad}
+	if aw := s.arrowWidth(method); arrows && aw > 0 {
+		if sz.Gutter == method.StringWidth(s.Rows.Lead) {
 			sz.Gutter++ // keep the arrow apart from the lead, as the check's space does
 		}
 		sz.Gutter += aw
 	}
-	if w := max(ansi.StringWidth(s.SortAsc), ansi.StringWidth(s.SortDesc)); w > 0 {
+	if w := max(method.StringWidth(s.SortAsc), method.StringWidth(s.SortDesc)); w > 0 {
 		sz.Sort = 1 + w // a space and the arrow
 	}
 	if nested {
-		sz.Indent = ansi.StringWidth(s.Rows.Indent)
-		if aw := s.arrowWidth(); aw > 0 {
+		sz.Indent = method.StringWidth(s.Rows.Indent)
+		if aw := s.arrowWidth(method); aw > 0 {
 			sz.Branch = aw + 1
 		}
 	}
@@ -349,7 +349,7 @@ func (s *Styles) sizes(mode SelectionMode, arrows, nested bool) Sizes {
 }
 
 // sepWidth returns the width of the line between columns.
-func (s *Styles) sepWidth() int { return ansi.StringWidth(s.Separator) }
+func (s *Styles) sepWidth(method ansi.Method) int { return method.StringWidth(s.Separator) }
 
 // shell returns the parts of s that draw the frame around the rows.
 func (s *Styles) shell() shell.Styles {

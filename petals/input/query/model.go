@@ -20,6 +20,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // ChangeMsg reports that the user changed what the field asks for. The field sends it
@@ -85,7 +86,8 @@ type Model struct {
 
 	styles styled.Styles[Styles]
 	look   Look
-	drawn  Styles // the styles of the layout drawn last
+	drawn  Styles      // the styles of the layout drawn last
+	method ansi.Method // how the terminal measures text, as of that layout
 	keys   key.Keys[KeyMap]
 
 	onChange func(ChangeMsg) tea.Cmd

@@ -17,8 +17,8 @@ func TestLine(t *testing.T) {
 	t.Parallel()
 
 	full := Line{
-		Lead:  []bloom.Child{Sep("! ", lipgloss.NewStyle())},
-		End:   []bloom.Child{Sep(" ok", lipgloss.NewStyle())},
+		Lead:  []bloom.Child{Sep("! ", lipgloss.NewStyle(), ansi.GraphemeWidth)},
+		End:   []bloom.Child{Sep(" ok", lipgloss.NewStyle(), ansi.GraphemeWidth)},
 		Title: "Disk full", Text: "Only 2 MB are left", Sep: ": ",
 	}
 	title, text := full, full
@@ -43,5 +43,26 @@ func TestLine(t *testing.T) {
 				t.Errorf("got %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestClip(t *testing.T) {
+	t.Parallel()
+	const family = "👨‍👩‍👧‍👦" // eight cells to WcWidth, two to GraphemeWidth
+	for _, tt := range []struct {
+		in     string
+		w      int
+		method ansi.Method
+		want   string
+	}{
+		{"ab❤️", 3, ansi.WcWidth, "ab❤️"},
+		{"ab❤️", 3, ansi.GraphemeWidth, "ab…"},
+		{"a" + family, 4, ansi.WcWidth, "a…"},
+		{"a" + family, 4, ansi.GraphemeWidth, "a" + family},
+		{"ab", 0, ansi.WcWidth, ""},
+	} {
+		if got := Clip(tt.in, tt.w, "…", tt.method); got != tt.want {
+			t.Errorf("Clip(%q, %d) with method %d = %q, want %q", tt.in, tt.w, tt.method, got, tt.want)
+		}
 	}
 }

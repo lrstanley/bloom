@@ -16,7 +16,6 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // body is the content of the menu. It's as big as what's in it.
@@ -24,7 +23,7 @@ type body struct{ m *Model }
 
 // inset returns how many cells go before the text of a row.
 func (m *Model) inset(st *Styles) int {
-	return ansi.StringWidth(st.List.Rows.Lead) + st.List.Rows.Pad
+	return m.method.StringWidth(st.List.Rows.Lead) + st.List.Rows.Pad
 }
 
 // icon returns the icon of it, in the style for row r, or "" if there's none.
@@ -61,7 +60,7 @@ func (m *Model) row(r finder.Row) bloom.Child {
 	if args := argsOf(&it); args != "" {
 		text += r.Ink.Muted.Render(args)
 	}
-	name, detail := int(m.wide.name.Load()), m.wide.detail.Load()
+	name, detail := int(m.wide.name[m.method].Load()), m.wide.detail[m.method].Load()
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		title := bloom.Text(text).Style(base).Truncate()
 		if detail == 0 || ctx.Width() < name+8 {
@@ -110,15 +109,15 @@ func (m *Model) barBeside(st *Styles, h int) bool {
 // Measure implements [bloom.Measurer].
 func (b body) Measure(avail bloom.Size) bloom.Size {
 	m, st := b.m, &b.m.drawn
-	w := int(m.wide.name.Load())
-	if detail := int(m.wide.detail.Load()); detail > 0 {
+	w := int(m.wide.name[m.method].Load())
+	if detail := int(m.wide.detail[m.method].Load()); detail > 0 {
 		w += 2 + detail
 	}
 	status, _ := m.status()
-	w = max(w, ansi.StringWidth(status), ansi.StringWidth(m.title())+2)
+	w = max(w, m.method.StringWidth(status), m.method.StringWidth(m.title())+2)
 	n := m.finder.Matches()
 	if n > 0 {
-		w = max(w, ansi.StringWidth(m.foot(lipgloss.NewStyle(), lipgloss.NewStyle()))+2)
+		w = max(w, m.method.StringWidth(m.foot(lipgloss.NewStyle(), lipgloss.NewStyle()))+2)
 	}
 	if st.MenuRows > 0 {
 		n = min(n, st.MenuRows)

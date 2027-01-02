@@ -295,19 +295,19 @@ func (s *ToggleStyles) well(sc style.Scope, t style.Tone, open, closing string) 
 
 // wordWidth returns the width of [OnOff]'s word: that of its widest word,
 // and one more cell before it.
-func (s *ToggleStyles) wordWidth() int {
-	return max(ansi.StringWidth(s.On), ansi.StringWidth(s.Off), ansi.StringWidth(s.Mixed)) + 1
+func (s *ToggleStyles) wordWidth(method ansi.Method) int {
+	return max(method.StringWidth(s.On), method.StringWidth(s.Off), method.StringWidth(s.Mixed)) + 1
 }
 
 // markWidth returns the width of a checkbox's mark, or of a switch including
 // its ends.
-func (s *ToggleStyles) markWidth() int {
+func (s *ToggleStyles) markWidth(method ansi.Method) int {
 	if !s.Look.Switch() {
-		return max(ansi.StringWidth(s.On), ansi.StringWidth(s.Off), ansi.StringWidth(s.Mixed))
+		return max(method.StringWidth(s.On), method.StringWidth(s.Off), method.StringWidth(s.Mixed))
 	}
-	w := ansi.StringWidth(s.Open) + s.Width + ansi.StringWidth(s.Close)
+	w := method.StringWidth(s.Open) + s.Width + method.StringWidth(s.Close)
 	if s.Look == OnOff {
-		w += s.wordWidth()
+		w += s.wordWidth(method)
 	}
 	return w
 }

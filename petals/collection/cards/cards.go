@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/petals/internal/shell"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // SelectionMode is how many items can be selected.
@@ -46,7 +47,8 @@ type Model struct {
 	styles styled.Styles[Styles]
 	look   Look
 	boxed  bool
-	drawn  Styles // the styles of the last layout, which its cards are drawn with
+	drawn  Styles      // the styles of the last layout, which its cards are drawn with
+	method ansi.Method // how the terminal measures text, as of the last layout
 	keys   key.Keys[KeyMap]
 
 	minWidth, maxWidth int

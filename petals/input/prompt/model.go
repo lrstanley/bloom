@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // SubmitMsg reports that it's the turn of a message: the user sent it, or the program is
@@ -114,7 +115,8 @@ type Model struct {
 	focus  *bloom.Focus
 	styles styled.Styles[Styles]
 	look   Look
-	drawn  Styles // the styles of the layout drawn last
+	drawn  Styles      // the styles of the layout drawn last
+	method ansi.Method // how the terminal measures text, as of that layout
 	keys   key.Keys[KeyMap]
 
 	onSubmit func(SubmitMsg) tea.Cmd

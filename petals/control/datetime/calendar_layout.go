@@ -16,7 +16,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 const (
@@ -215,7 +214,7 @@ func (g *grid) head(i int, month Date) bloom.Child {
 		next = g.button(g.st.Next, "next", 1)
 	}
 	name := month.Format("January 2006")
-	pad := max((gridWidth-2*arrowWidth-ansi.StringWidth(name))/2, 0)
+	pad := max((gridWidth-2*arrowWidth-len(name))/2, 0)
 	return bloom.Row(
 		bloom.Fixed(g.month-gridWidth, nil),
 		bloom.Fixed(arrowWidth, prev),

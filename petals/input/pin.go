@@ -150,9 +150,10 @@ func IsAlphanumeric(r rune) bool {
 	return IsDigit(r) || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
 }
 
-// lets reports whether r can go in a cell.
+// lets reports whether r can go in a cell, which it has to fit in whatever the terminal.
 func (m *PIN) lets(r rune) bool {
-	return r != ' ' && ansi.StringWidth(string(r)) == 1 && (m.allow == nil || m.allow(r))
+	return r != ' ' && ansi.GraphemeWidth.StringWidth(string(r)) == 1 && ansi.WcWidth.StringWidth(string(r)) == 1 &&
+		(m.allow == nil || m.allow(r))
 }
 
 // Validate sets fn to check a whole code, for example against the PIN that
@@ -328,7 +329,7 @@ func (m *PIN) handlers() []key.Handler {
 // its characters, starting from the caret. If s is a whole code by itself, it
 // replaces the whole value, wherever the caret is.
 func (m *PIN) aim(s string) {
-	n := ansi.StringWidth(m.filter(s)) // each is one cell wide
+	n := ansi.StringWidth(m.filter(s)) // counts them, since each grapheme is one cell wide
 	switch {
 	case n >= m.cells:
 		m.ed.SelectAll()

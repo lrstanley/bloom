@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // RatingMsg is sent when the user changes a rating that has no
@@ -49,7 +50,8 @@ type Rating struct {
 
 	focus   *bloom.Focus
 	focused bool
-	hover   float64 // the score that a click would give, or 0 for none
+	hover   float64     // the score that a click would give, or 0 for none
+	method  ansi.Method // how the terminal measures text, as of the last layout
 
 	onChange func(RatingMsg) tea.Cmd
 }

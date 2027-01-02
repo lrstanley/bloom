@@ -131,9 +131,9 @@ func (s *Sheet) panel(ctx bloom.Context, st *Styles, content bloom.Child, hint b
 		body = body.On(on.Scroll(func(_, dy int) tea.Cmd { return s.scroll.By(dy * ctx.WheelStep()) }))
 	}
 	if titled {
-		body = body.Edge(bloom.Top, bloom.End, tail).Edge(bloom.Top, bloom.Start, s.onLine(st, 1))
+		body = body.Edge(bloom.Top, bloom.End, tail).Edge(bloom.Top, bloom.Start, s.onLine(st, 1, ctx.WidthMethod()))
 	}
-	edge := s.line(sc, st, corners, tail)
+	edge := s.line(sc, st, corners, tail, ctx.WidthMethod())
 	switch s.side { //nolint:exhaustive // It's never a corner.
 	case bloom.Left:
 		return bloom.Row(bloom.Fill(body), edge)
@@ -148,7 +148,7 @@ func (s *Sheet) panel(ctx bloom.Context, st *Styles, content bloom.Child, hint b
 
 // line returns the edge that faces the page, with the title on it at the top of a sheet at
 // the bottom.
-func (s *Sheet) line(sc style.Scope, st *Styles, corners [2]string, tail bloom.Child) bloom.Child {
+func (s *Sheet) line(sc style.Scope, st *Styles, corners [2]string, tail bloom.Child, method ansi.Method) bloom.Child {
 	glyphs := &st.Edge.Beside
 	if s.stacked() {
 		glyphs = &st.Edge.Stacked
@@ -167,10 +167,10 @@ func (s *Sheet) line(sc style.Scope, st *Styles, corners [2]string, tail bloom.C
 		LineStyle: look.Line, GripStyle: look.Grip,
 	}
 	if s.side == bloom.Bottom {
-		line.Start, line.End = s.onLine(st, 1), tail
+		line.Start, line.End = s.onLine(st, 1, method), tail
 		// Without a line to be on, they line up with the content.
 		if strings.TrimSpace(glyphs.Line) == "" {
-			line.Start = s.onLine(st, max(st.Box.GetPaddingLeft()-1, 0))
+			line.Start = s.onLine(st, max(st.Box.GetPaddingLeft()-1, 0), method)
 			if tail != nil {
 				line.End = bloom.Row(bloom.Auto(tail), bloom.Fixed(max(st.Box.GetPaddingRight()-2, 0), nil))
 			}
@@ -189,8 +189,8 @@ func (s *Sheet) line(sc style.Scope, st *Styles, corners [2]string, tail bloom.C
 
 // onLine returns the title with spaces around it that keep a line off it, of which before
 // go before it. It's nil without a title.
-func (s *Sheet) onLine(st *Styles, before int) bloom.Child {
-	title := s.heading(st)
+func (s *Sheet) onLine(st *Styles, before int, method ansi.Method) bloom.Child {
+	title := s.heading(st, method)
 	if title == nil {
 		return nil
 	}
@@ -200,7 +200,7 @@ func (s *Sheet) onLine(st *Styles, before int) bloom.Child {
 
 // heading returns the title, after those of the sheets below. Without room for all of them,
 // those below are cut, and then left out from the lowest up.
-func (s *Sheet) heading(st *Styles) bloom.Child {
+func (s *Sheet) heading(st *Styles, method ansi.Method) bloom.Child {
 	var below []*Sheet
 	for o := s.below; o != nil && o.open; o = o.below {
 		if o.title != "" {
@@ -211,17 +211,17 @@ func (s *Sheet) heading(st *Styles) bloom.Child {
 		return nil
 	}
 	var parts []bloom.Child
-	then := fit.Sep(" "+st.Then+" ", st.ThenStyle)
+	then := fit.Sep(" "+st.Then+" ", st.ThenStyle, method)
 	for i, o := range slices.Backward(below) {
 		name := bloom.Text(o.title).Style(st.Under).HoverStyle(st.UnderHover).Truncate().
 			ID(s.id.Sub("under").Sub(i)).
 			On(on.Click(func() tea.Cmd { cmd, _ := o.uncover(overlay.CloseButton); return cmd }))
-		least := min(ansi.StringWidth(o.title), leastTitle) + ansi.StringWidth(st.Then) + 2
+		least := min(method.StringWidth(o.title), leastTitle) + method.StringWidth(st.Then) + 2
 		parts = append(parts, bloom.Auto(bloom.Row(bloom.Auto(name), then)).Min(least).Collapsible(len(below)-i))
 	}
 	title := bloom.Auto(bloom.Text(s.title).Style(st.Title).Truncate())
 	if len(parts) > 0 {
-		title = title.Min(ansi.StringWidth(s.title))
+		title = title.Min(method.StringWidth(s.title))
 	}
 	return bloom.Row(append(parts, title)...)
 }
@@ -267,7 +267,7 @@ func (s *Sheet) rows(ctx bloom.Context, st *Styles, content, tail bloom.Child, h
 	}
 	rows, bottom := []bloom.Child{blank(st.Box.GetPaddingTop())}, blank(st.Box.GetPaddingBottom())
 	if header {
-		if title := s.heading(st); title != nil || tail != nil {
+		if title := s.heading(st, ctx.WidthMethod()); title != nil || tail != nil {
 			rows = append(rows,
 				bloom.Fixed(1, bloom.Row(bloom.Fill(title), bloom.Auto(tail), bloom.Fixed(max(padR-1, 0), nil))),
 				blank(1))

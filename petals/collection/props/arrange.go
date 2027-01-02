@@ -13,7 +13,6 @@ import (
 	"bloomfx.dev/petals/internal/match"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Arrangement is how an inspector lays out its categories.
@@ -141,18 +140,18 @@ func (m *Model) measure() {
 	m.sizes, m.described = sizes{}, false
 	for _, r := range m.rows {
 		m.described = m.described || r.help != ""
-		w := ansi.StringWidth(r.label)
+		w := m.method.StringWidth(r.label)
 		if r.tag != "" {
-			w += 1 + ansi.StringWidth(r.tag)
+			w += 1 + m.method.StringWidth(r.tag)
 		}
 		m.sizes.label = max(m.sizes.label, w)
 		if s := r.sec.root(); s != nil {
-			w += ansi.StringWidth(s.title + between)
+			w += m.method.StringWidth(s.title + between)
 		}
 		m.sizes.flat = max(m.sizes.flat, w)
-		m.sizes.key = max(m.sizes.key, ansi.StringWidth(r.key))
+		m.sizes.key = max(m.sizes.key, m.method.StringWidth(r.key))
 		if r.c.HasValue() {
-			m.sizes.def = max(m.sizes.def, min(ansi.StringWidth(r.text(r.def)), maxDefault))
+			m.sizes.def = max(m.sizes.def, min(m.method.StringWidth(r.text(r.def)), maxDefault))
 		}
 	}
 }

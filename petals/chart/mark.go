@@ -10,6 +10,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Mark is the data of a series, and how it's drawn. A [Plot] does the rest:
@@ -131,6 +132,7 @@ type Area struct {
 	faded  bool // another series is at the front
 	bars   *barGroup
 	styles *PlotStyles
+	method ansi.Method // how the terminal measures text, as of the last layout
 	scope  style.Scope // that the styles are for
 	hits   []hit
 	labels []label

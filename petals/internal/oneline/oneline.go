@@ -15,10 +15,10 @@ import (
 // x, where it was left, moved as little as possible to bring the caret into sight.
 // It's never past the end of the text, which matters after the text is set or the
 // input is resized.
-func Scroll(ed *textedit.Model, x, w int) int {
+func Scroll(ed *textedit.Model, x, w int, method ansi.Method) int {
 	line := ed.Line(0)
-	end := ansi.StringWidth(line) + 1 // one more, for the caret's cell past the text
-	caret := ansi.StringWidth(line[:min(ed.Cursor().Col, len(line))])
+	end := method.StringWidth(line) + 1 // one more, for the caret's cell past the text
+	caret := method.StringWidth(line[:min(ed.Cursor().Col, len(line))])
 	w = max(w, 1)
 	switch {
 	case end <= w:

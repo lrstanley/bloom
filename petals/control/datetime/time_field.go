@@ -435,7 +435,7 @@ func (m *TimeField) Layout(ctx bloom.Context) bloom.Child {
 	m.in.Intercept(m.handlers()...)
 	var zone bloom.Child
 	if len(m.zones) > 0 {
-		zone = m.zone(st)
+		zone = m.zone(st, ctx.WidthMethod())
 	}
 	focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
 	return labeled(m.in, m.label, &st.FieldStyles, focused, func(label string) bloom.Child {
@@ -445,7 +445,7 @@ func (m *TimeField) Layout(ctx bloom.Context) bloom.Child {
 }
 
 // zone returns the line with the zone, its offset, and the key that switches it.
-func (m *TimeField) zone(st *TimeFieldStyles) bloom.Child {
+func (m *TimeField) zone(st *TimeFieldStyles, method ansi.Method) bloom.Child {
 	name, offset := m.Zone().String(), m.offset()
 	if name == offset || name == "" {
 		name, offset = offset, "" // as for UTC
@@ -455,11 +455,11 @@ func (m *TimeField) zone(st *TimeFieldStyles) bloom.Child {
 		text = text.HoverStyle(style.Onto(st.ZoneHover, st.Zone))
 	}
 	// With little room, the key goes first, and then the offset.
-	parts := []bloom.Child{bloom.Auto(text).Min(min(ansi.StringWidth(name), 6))}
+	parts := []bloom.Child{bloom.Auto(text).Min(min(method.StringWidth(name), 6))}
 	add := func(s string, sty lipgloss.Style, priority int) {
 		s = " " + s
 		parts = append(parts, bloom.Auto(bloom.Text(s).Style(sty).NoWrap()).
-			Min(ansi.StringWidth(s)).Collapsible(priority))
+			Min(method.StringWidth(s)).Collapsible(priority))
 	}
 	if offset != "" {
 		add(offset, st.Offset, 2)

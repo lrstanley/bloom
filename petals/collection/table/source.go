@@ -61,16 +61,25 @@ func (m *Model[T]) measure() {
 		w := 0
 		if col.width == 0 {
 			for i := range n {
-				w = max(w, ansi.StringWidth(col.value(m.data[i])))
+				w = max(w, m.method.StringWidth(col.value(m.data[i])))
 			}
 			if col.footer != nil {
-				w = max(w, ansi.StringWidth(col.footer(m.data[:n])))
+				w = max(w, m.method.StringWidth(col.footer(m.data[:n])))
 			}
 		}
 		m.natural[c] = w
 	}
 	if m.nest != nil {
 		m.measureNest(n)
+	}
+}
+
+// measureWith measures the values again if the terminal measures text in another way
+// than it did in the last layout.
+func (m *Model[T]) measureWith(method ansi.Method) {
+	if method != m.method {
+		m.method = method
+		m.measure()
 	}
 }
 

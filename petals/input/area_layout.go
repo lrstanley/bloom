@@ -137,15 +137,18 @@ func (m *Area) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 			gutter += w
 		}
 		if m.prompt != nil {
-			prompt, fn := style.Onto(st.Prompt, ink), m.prompt
-			vp = vp.Gutter(m.promptWidth, func(row bloom.GutterRow) string {
+			prompt, fn, w := style.Onto(st.Prompt, ink), m.prompt, m.promptWidth
+			if m.promptText != "" {
+				w = ctx.WidthMethod().StringWidth(m.promptText)
+			}
+			vp = vp.Gutter(w, func(row bloom.GutterRow) string {
 				s := fn(row)
 				if s == "" {
 					return ""
 				}
 				return prompt.Render(s)
 			})
-			gutter += m.promptWidth
+			gutter += w
 		}
 		cur := st.Cursor
 		if !m.disabled {

@@ -14,6 +14,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/input/editor"
+	"bloomfx.dev/petals/input/editor/internal/columns"
 )
 
 type pos = bloom.Pos
@@ -44,6 +45,9 @@ func (t text) at(p pos) rune {
 	r, _ := utf8.DecodeRuneInString(s[p.Col:])
 	return r
 }
+
+// columnsOf returns where the characters of the text are drawn, until it changes.
+func columnsOf(e *editor.Editor) columns.Columns { return columns.Of(e.View(), e.Frame()) }
 
 func (t text) end(line int) pos { return pos{Line: line, Col: len(t.Text(line))} }
 
@@ -261,13 +265,16 @@ func (t text) find(p pos, c string, n int, back bool) (pos, bool) {
 }
 
 // aim keeps the column of p to go up and down in.
-func (k *Keys) aim(t text, p pos) {
+func (k *Keys) aim(e *editor.Editor, p pos) {
+	if k.goal >= 0 {
+		return
+	}
+	t, cols := text{e.Buffer()}, columnsOf(e)
 	switch {
-	case k.goal >= 0:
 	case t.at(p) == '\t' && (!k.mode.visual() || k.anchor.Before(p)):
-		k.goal = t.Column(t.Next(p)) - 1 // a tab has the caret at its end
+		k.goal = cols.Column(t.Next(p)) - 1 // a tab has the caret at its end
 	default:
-		k.goal = t.Column(p)
+		k.goal = cols.Column(p)
 	}
 }
 
@@ -294,8 +301,9 @@ func (k *Keys) motion(e *editor.Editor, c *command) (motion, bool) {
 		if !ok {
 			return motion{}, false
 		}
-		k.aim(t, p)
-		return motion{to: t.AtColumn(line, k.goal), lines: true, goal: true}, true
+		k.aim(e, p)
+		cols := columnsOf(e)
+		return motion{to: cols.At(line, k.goal), lines: true, goal: true}, true
 	}
 	lineAt := func(line int) motion {
 		line, _ = folded(e, min(max(line, 0), t.Len()-1))
@@ -343,7 +351,8 @@ func (k *Keys) motion(e *editor.Editor, c *command) (motion, bool) {
 		}
 		return motion{to: t.Prev(pos{Line: line, Col: len(s)}), past: true}, true
 	case "|":
-		return motion{to: t.AtColumn(p.Line, n-1)}, true
+		cols := columnsOf(e)
+		return motion{to: cols.At(p.Line, n-1)}, true
 	case "w", "W":
 		return repeat(func(p pos) pos { return t.wordForward(p, c.key == "W") }), true
 	case "b", "B":

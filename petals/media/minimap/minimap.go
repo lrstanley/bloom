@@ -14,7 +14,6 @@ import (
 	"bloomfx.dev/petals/chart"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Marks is a group of lines to mark on a [Map], such as the errors in a log.
@@ -215,7 +214,7 @@ func (m *Map) Legend() bloom.Child {
 			glyph, look := st.mark(g)
 			// The space keeps it apart from the one before, or from the line of a border.
 			s := " " + glyph + strconv.Itoa(len(g.Lines))
-			parts = append(parts, bloom.Auto(bloom.Text(s).Style(look).NoWrap()).Min(ansi.StringWidth(s)).Collapsible(i+1))
+			parts = append(parts, bloom.Auto(bloom.Text(s).Style(look).NoWrap()).Min(ctx.WidthMethod().StringWidth(s)).Collapsible(i+1))
 		}
 		if len(parts) > 0 {
 			parts = append(parts, bloom.Fixed(1, bloom.Text(" "))) // over the line of the border

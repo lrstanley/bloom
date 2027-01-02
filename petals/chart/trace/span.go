@@ -87,6 +87,8 @@ type graph struct {
 	kids, off []int32
 
 	first, last, least float64 // in nanoseconds
+
+	method ansi.Method // how the terminal measures text, as of the last layout
 }
 
 // of returns the spans that span i made, in order.
@@ -96,7 +98,7 @@ func (g *graph) of(i int32) []int32 { return g.kids[g.off[i]:g.off[i+1]] }
 func (g *graph) tops() []int32 { return g.of(int32(len(g.spans))) } //nolint:gosec // it's a count of spans
 
 // newGraph links the spans. Lanes are in the order that they first come in.
-func newGraph(spans []Span) *graph {
+func newGraph(spans []Span, method ansi.Method) *graph {
 	g := &graph{spans: make([]entry, len(spans))}
 	byKey := make(map[string]int32, len(spans))
 	for i := range spans {
@@ -110,18 +112,26 @@ func newGraph(spans []Span) *graph {
 		e.Span, e.given, e.lane = spans[i], int32(i), -1 //nolint:gosec // it's a count of spans
 		e.Duration = max(e.Duration, 0)
 		e.label = safe.Line(e.Name)
-		e.wide = ansi.StringWidth(e.label)
 		e.parent = -1
 		if p, ok := byKey[e.Parent]; ok && e.Parent != "" {
 			e.parent = p
 		}
 	}
+	g.measure(method)
 	g.nest()
 	g.name()
 	g.sort()
 	g.family()
 	g.add()
 	return g
+}
+
+// measure works out how wide the names of the spans are.
+func (g *graph) measure(method ansi.Method) {
+	g.method = method
+	for i := range g.spans {
+		g.spans[i].wide = method.StringWidth(g.spans[i].label)
+	}
 }
 
 // nest works out how deep each span is. A span that made itself, through others or not, has none

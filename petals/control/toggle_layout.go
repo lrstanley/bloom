@@ -30,6 +30,7 @@ import (
 // Layout doesn't change the toggle. The handlers it makes do, when they run.
 func (t *Toggle) Layout(ctx bloom.Context) bloom.Child {
 	st := t.styles.In(ctx)
+	method := ctx.WidthMethod()
 	focused := drawfocus.Visible(ctx, t.Focused(), t.focus)
 	mk := st.Marks.Mark(t.status)
 	dim := t.disabled || mk.Dim
@@ -37,9 +38,9 @@ func (t *Toggle) Layout(ctx bloom.Context) bloom.Child {
 
 	var mark strings.Builder
 	if st.Look.Switch() {
-		t.track(&mark, &st, dim, focused && !labeled)
+		t.track(&mark, &st, dim, focused && !labeled, method)
 	} else {
-		t.box(&mark, &st, dim, focused && !labeled)
+		t.box(&mark, &st, dim, focused && !labeled, method)
 	}
 	var label bloom.Child
 	if labeled {
@@ -54,7 +55,7 @@ func (t *Toggle) Layout(ctx bloom.Context) bloom.Child {
 		}
 		head = append(head, bloom.Auto(bloom.Text(mark.String()).NoWrap()))
 	} else {
-		indent = st.markWidth()
+		indent = st.markWidth(method)
 		if labeled || t.detail != "" {
 			mark.WriteString(strings.Repeat(" ", st.Gap))
 			indent += st.Gap
@@ -154,19 +155,19 @@ func (t *Toggle) markStyle(st *ToggleStyles, dim bool) lipgloss.Style {
 
 // box draws a checkbox's mark into sb, padded to the width of the widest
 // mark. If focus is set, it shows the focus on the mark.
-func (t *Toggle) box(sb *strings.Builder, st *ToggleStyles, dim, focus bool) {
+func (t *Toggle) box(sb *strings.Builder, st *ToggleStyles, dim, focus bool, method ansi.Method) {
 	mark := t.markText(st)
 	ms := t.markStyle(st, dim)
 	if focus {
 		ms = style.Focused(ms)
 	}
-	sb.WriteString(ms.Render(padTo(mark, st.markWidth())))
+	sb.WriteString(ms.Render(padTo(mark, st.markWidth(method), method)))
 }
 
 // track draws a switch into sb: its two ends, and the rail between them
 // with the knob at its current place. If focus is set, it shows the focus
 // on the switch.
-func (t *Toggle) track(sb *strings.Builder, st *ToggleStyles, dim, focus bool) {
+func (t *Toggle) track(sb *strings.Builder, st *ToggleStyles, dim, focus bool, method ansi.Method) {
 	rail := t.markStyle(st, dim)
 	knob := st.KnobOff
 	switch {
@@ -201,7 +202,7 @@ func (t *Toggle) track(sb *strings.Builder, st *ToggleStyles, dim, focus bool) {
 		sb.WriteString(left.Render(st.Open))
 	}
 	if st.Look == OnOff {
-		t.word(sb, st, rail, knob)
+		t.word(sb, st, rail, knob, method)
 	} else {
 		t.rail(sb, st, rail, ahead, knob)
 	}
@@ -249,13 +250,13 @@ func (t *Toggle) rail(sb *strings.Builder, st *ToggleStyles, rail, ahead, knob l
 
 // word draws the well of [OnOff], the fill its word slides across, with the
 // word at its current place. The word's fill starts a cell before its text.
-func (t *Toggle) word(sb *strings.Builder, st *ToggleStyles, well, word lipgloss.Style) {
+func (t *Toggle) word(sb *strings.Builder, st *ToggleStyles, well, word lipgloss.Style, method ansi.Method) {
 	x := int(math.Round(t.knobAt() * float64(st.Width)))
 	if x > 0 {
 		sb.WriteString(well.Render(strings.Repeat(" ", x)))
 	}
 	s := t.markText(st)
-	n := st.wordWidth() - ansi.StringWidth(s)
+	n := st.wordWidth(method) - method.StringWidth(s)
 	sb.WriteString(word.Render(strings.Repeat(" ", n-n/2) + s + strings.Repeat(" ", n/2)))
 	if r := st.Width - x; r > 0 {
 		sb.WriteString(well.Render(strings.Repeat(" ", r)))

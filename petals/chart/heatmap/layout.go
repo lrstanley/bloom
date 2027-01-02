@@ -10,7 +10,6 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/petals/internal/drawfocus"
-	"github.com/charmbracelet/x/ansi"
 )
 
 const (
@@ -53,7 +52,7 @@ func (m *Model) dims(st *Styles, avail bloom.Size) dims {
 	size := m.data.size()
 	d := dims{units: 1, cell: image.Pt(2, 1), labels: m.labels, head: m.heads}
 	if size.X == 0 || size.Y == 0 || m.fit.empty {
-		d.w, d.h = min(ansi.StringWidth(m.empty), avail.W), min(1, avail.H)
+		d.w, d.h = min(m.method.StringWidth(m.empty), avail.W), min(1, avail.H)
 		d.off = m.drawn.off // for when there are values again
 		return d
 	}
@@ -229,7 +228,7 @@ func (m *Model) legendWidth(look Look) int {
 	low, high := m.ends()
 	for _, s := range []string{low, high} {
 		if s != "" {
-			w += ansi.StringWidth(s) + 1
+			w += m.method.StringWidth(s) + 1
 		}
 	}
 	return w
@@ -256,11 +255,15 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	if ctx.Width() <= 0 || ctx.Height() <= 0 {
 		return nil
 	}
+	if method := ctx.WidthMethod(); method != m.method {
+		m.method = method
+		m.measure()
+	}
 	st := m.styles.Ref(ctx)
 	d := m.dims(st, ctx.Size())
 	m.drawn = d
 	p := &painter{
-		m: m, st: st, dims: d, look: st.look(), mixes: st.mixes(), method: ctx.WidthMethod(),
+		m: m, st: st, dims: d, look: st.look(), mixes: st.mixes(), method: m.method,
 		focused: drawfocus.Shown(ctx, m.Focused(), m.focus),
 	}
 	p.over, p.hovered = m.over()

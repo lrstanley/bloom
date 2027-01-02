@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
@@ -28,6 +29,7 @@ const trackGap = 2
 type numberParts struct {
 	value, left            int
 	buttons, suffix, track bool
+	method                 ansi.Method // how the terminal measures text
 }
 
 // Layout implements [bloom.Child]. It lays out the field with the number and
@@ -43,19 +45,19 @@ func (m *Number) Layout(ctx bloom.Context) bloom.Child {
 	box, ink, labelStyle := st.State(focused, invalid, m.disabled)
 	edged := box.GetBorderTopSize() > 0
 
-	room := ctx.Width()
+	room, method := ctx.Width(), ctx.WidthMethod()
 	if m.label != "" && !edged {
-		room -= ansi.StringWidth(m.label) + 1
+		room -= method.StringWidth(m.label) + 1
 	}
 	least := 0 // the least width inside the frame, for a label on the top edge
 	if m.label != "" && edged {
-		least = ansi.StringWidth(m.label) + 4 // with a space and a bit of the edge on either side
+		least = method.StringWidth(m.label) + 4 // with a space and a bit of the edge on either side
 		if st.Stepper == Stacked {
-			least += ansi.StringWidth(st.More)
+			least += method.StringWidth(st.More)
 		}
 	}
 	shown := m.shown()
-	p := m.fits(st, box, least, ansi.StringWidth(shown), room)
+	p := m.fits(st, box, least, method.StringWidth(shown), room, method)
 
 	parts := make([]bloom.Child, 0, 6)
 	add := func(c bloom.Child) { parts = append(parts, bloom.Auto(c)) }
@@ -82,7 +84,7 @@ func (m *Number) Layout(ctx bloom.Context) bloom.Child {
 				stack = append(stack, m.button(st, ink, dir))
 				return
 			}
-			at := -ansi.StringWidth(s) - box.GetBorderRightSize()
+			at := -method.StringWidth(s) - box.GetBorderRightSize()
 			b := m.button(st, lipgloss.NewStyle().Background(bg), dir)
 			edges = append(edges, func(n bloom.BoxNode) bloom.BoxNode { return n.EdgeAt(side, at, b) })
 		}
@@ -108,7 +110,7 @@ func (m *Number) Layout(ctx bloom.Context) bloom.Child {
 	field = m.keyed(field.ID(m.id), func() []key.Handler { return m.handlers(ctx.Frame, st.Stepper == Arrows) })
 
 	line := []bloom.Child{bloom.Auto(field)}
-	if mark := " " + st.Mark; invalid && st.Mark != "" && ansi.StringWidth(mark) <= p.left {
+	if mark := " " + st.Mark; invalid && st.Mark != "" && method.StringWidth(mark) <= p.left {
 		line = append(line, bloom.Auto(bloom.Text(mark).Style(st.MarkStyle).NoWrap()))
 	}
 	rows := []bloom.Child{bloom.Auto(bloom.Row(line...).Align(bloom.Center))}
@@ -127,22 +129,22 @@ func (m *Number) shown() string {
 // fits returns which parts fit in room, for a field with frame box. The
 // inside of the frame gets at least least cells, if there's room. What's shown
 // of the number is shown cells wide.
-func (m *Number) fits(st *NumberStyles, box lipgloss.Style, least, shown, room int) numberParts {
-	p := numberParts{value: m.width, buttons: true, suffix: true}
+func (m *Number) fits(st *NumberStyles, box lipgloss.Style, least, shown, room int, method ansi.Method) numberParts {
+	p := numberParts{value: m.width, buttons: true, suffix: true, method: method}
 	bounded := m.lo > -maxWhole && m.hi < maxWhole && m.lo < m.hi
 	switch {
 	case p.value > 0:
 	case bounded:
 		low, high := m.grouped(m.text(m.fit(m.lo))), m.grouped(m.text(m.fit(m.hi)))
-		p.value = max(shown, ansi.StringWidth(low), ansi.StringWidth(high))
+		p.value = max(shown, method.StringWidth(low), method.StringWidth(high))
 	default:
 		p.value = max(shown, st.MinWidth)
 	}
 	p.track = m.track > 0 && bounded
 
-	buttons := ansi.StringWidth(st.Less) + ansi.StringWidth(st.More)
+	buttons := method.StringWidth(st.Less) + method.StringWidth(st.More)
 	if st.Stepper == Stacked {
-		buttons = max(ansi.StringWidth(st.Less), ansi.StringWidth(st.More))
+		buttons = max(method.StringWidth(st.Less), method.StringWidth(st.More))
 		if box.GetBorderTopSize() > 0 && box.GetBorderBottomSize() > 0 {
 			buttons = 0 // they're on the borders
 		}
@@ -151,9 +153,9 @@ func (m *Number) fits(st *NumberStyles, box lipgloss.Style, least, shown, room i
 		w := st.Indent + p.value + 1 // one more, for the caret past the number
 		if p.suffix {
 			if m.suffix != "" {
-				w += ansi.StringWidth(m.suffix) + 1
+				w += method.StringWidth(m.suffix) + 1
 			}
-			w += ansi.StringWidth(st.Hint)
+			w += method.StringWidth(st.Hint)
 		}
 		if p.buttons {
 			w += buttons
@@ -193,21 +195,21 @@ func (m *Number) number(st *NumberStyles, ink lipgloss.Style, shown string, p nu
 
 	// The suffix stays next to the number, so the room that's left over goes
 	// around the two of them.
-	free := max(p.value-ansi.StringWidth(shown), 0)
+	free := max(p.value-p.method.StringWidth(shown), 0)
 	before := int(float64(free) * min(max(float64(st.Align), 0), 1))
 	w, lead, tail := p.value-free, st.Indent+before, free-before
 
 	parts := []bloom.Child{blank(lead)}
 	drafting := m.drafting()
 	if drafting {
-		parts = append(parts, bloom.Fixed(w+1, m.viewport(st.Cursor, ink, m.scrolled(w+1), focused, nil)))
+		parts = append(parts, bloom.Fixed(w+1, m.viewport(st.Cursor, ink, m.scrolled(w+1, p.method), focused, nil)))
 	} else {
 		sty := st.Value
 		if focused {
 			sty = st.ValueFocused
 		}
-		cut := ansi.Truncate(shown, w, "…")
-		parts = append(parts, text(cut, sty), blank(w-ansi.StringWidth(cut)+1))
+		cut := fit.Clip(shown, w, "…", p.method)
+		parts = append(parts, text(cut, sty), blank(w-p.method.StringWidth(cut)+1))
 	}
 	if p.suffix && m.suffix != "" {
 		parts = append(parts, text(m.suffix, st.Suffix))
@@ -222,7 +224,7 @@ func (m *Number) number(st *NumberStyles, ink lipgloss.Style, shown string, p nu
 	case drafting:
 		return node
 	}
-	return node.On(on.Drag(m.scrub), on.ClickAt(func(e on.Event) tea.Cmd { m.edit(e.X - lead); return nil }))
+	return node.On(on.Drag(m.scrub), on.ClickAt(func(e on.Event) tea.Cmd { m.edit(e.X-lead, p.method); return nil }))
 }
 
 // ignored is the handler of the parts of a disabled number. Pressing them does

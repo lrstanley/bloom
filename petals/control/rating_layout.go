@@ -17,7 +17,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. It draws the symbols, the score and the
@@ -26,6 +25,7 @@ import (
 //
 // Layout doesn't change the rating. The handlers it makes do, when they run.
 func (m *Rating) Layout(ctx bloom.Context) bloom.Child {
+	m.method = ctx.WidthMethod()
 	st := m.styles.Ref(ctx)
 	focused := drawfocus.Visible(ctx, m.Focused(), m.focus)
 
@@ -43,13 +43,13 @@ func (m *Rating) Layout(ctx bloom.Context) bloom.Child {
 			}),
 		)
 	}
-	parts := []bloom.Child{bloom.Auto(symbols).Min(ansi.StringWidth(row))}
+	parts := []bloom.Child{bloom.Auto(symbols).Min(m.method.StringWidth(row))}
 	add := func(s string, sty lipgloss.Style, w, priority int) {
 		if m.disabled {
 			sty = st.Disabled
 		}
-		w = max(w, ansi.StringWidth(s))
-		parts = append(parts, bloom.Auto(bloom.Text(sty.Render(padTo(s, w))).NoWrap()).Min(w).Collapsible(priority))
+		w = max(w, m.method.StringWidth(s))
+		parts = append(parts, bloom.Auto(bloom.Text(sty.Render(padTo(s, w, m.method))).NoWrap()).Min(w).Collapsible(priority))
 	}
 	if m.showValue {
 		sty := st.Value
@@ -99,14 +99,14 @@ func (m *Rating) textWidth() int {
 	}
 	w := 0
 	for v := 0.0; v <= float64(m.most); v += m.step() {
-		w = max(w, ansi.StringWidth(m.text(v)))
+		w = max(w, m.method.StringWidth(m.text(v)))
 	}
 	return w
 }
 
 // space returns how many cells there are between the symbols.
 func (m *Rating) space(st *RatingStyles) int {
-	if m.half && st.Glyphs.width() == 1 {
+	if m.half && st.Glyphs.width(m.method) == 1 {
 		return max(st.Space, 1)
 	}
 	return max(st.Space, 0)
@@ -116,7 +116,7 @@ func (m *Rating) space(st *RatingStyles) int {
 // the symbol there, or the last one before it. With half steps, the first
 // half of a wide symbol, or the space before a narrow one, is half of it.
 func (m *Rating) scoreAt(st *RatingStyles, x int) float64 {
-	w := st.Glyphs.width()
+	w := st.Glyphs.width(m.method)
 	stride := w + m.space(st)
 	i, in := max(x, 0)/stride, max(x, 0)%stride
 	v := float64(i + 1)
@@ -144,7 +144,7 @@ func (m *Rating) symbols(st *RatingStyles, focused bool) string {
 		value, shown = math.Round(value), math.Round(shown)
 	}
 	glyphs := [...]string{st.Glyphs.Empty, st.Glyphs.Half, st.Glyphs.Full}
-	w := st.Glyphs.width()
+	w := st.Glyphs.width(m.method)
 	space := strings.Repeat(" ", m.space(st))
 
 	var sb strings.Builder
@@ -162,7 +162,7 @@ func (m *Rating) symbols(st *RatingStyles, focused bool) string {
 		if focused {
 			sty = style.Focused(sty)
 		}
-		s := padTo(glyphs[n], w)
+		s := padTo(glyphs[n], w, m.method)
 		if i < m.most-1 {
 			s += space
 		}

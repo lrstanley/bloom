@@ -142,6 +142,6 @@ func (s *BreadcrumbsStyles) look(cs crumbState) lipgloss.Style {
 }
 
 // downWidth returns the width of the "▾" of a crumb, with the padding after it.
-func (s *BreadcrumbsStyles) downWidth() int {
-	return ansi.StringWidth(s.Down) + s.Idle.GetPaddingRight()
+func (s *BreadcrumbsStyles) downWidth(method ansi.Method) int {
+	return method.StringWidth(s.Down) + s.Idle.GetPaddingRight()
 }

@@ -84,7 +84,7 @@ func TestStatChange(t *testing.T) {
 		"not a number":         {math.NaN(), 100, MoreIsBetter, ""},
 		"from no number":       {100, math.Inf(1), MoreIsBetter, ""},
 	} {
-		c := NewStat("", tt.now).Compare(tt.before, "").Goal(tt.goal).changeText(&st)
+		c := NewStat("", tt.now).Compare(tt.before, "").Goal(tt.goal).changeText(&st, ansi.GraphemeWidth)
 		if c.text != tt.want {
 			t.Errorf("%s: got %q, want %q", name, c.text, tt.want)
 		}
@@ -111,7 +111,7 @@ func TestStatChangeTone(t *testing.T) {
 		{2, NeitherIsBetter, sc.Muted()},
 		{1, MoreIsBetter, sc.Muted()},
 	} {
-		got := NewStat("", tt.now).Compare(1, "").Goal(tt.goal).changeText(&st)
+		got := NewStat("", tt.now).Compare(1, "").Goal(tt.goal).changeText(&st, ansi.GraphemeWidth)
 		if got.style.GetForeground() != tt.want.GetForeground() {
 			t.Errorf("1 to %v, %v is better: got %v, want %v", tt.now, tt.goal, got.style.GetForeground(), tt.want.GetForeground())
 		}

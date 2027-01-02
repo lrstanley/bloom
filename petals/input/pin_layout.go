@@ -9,6 +9,7 @@ import (
 
 	"bloomfx.dev/petals/input/textedit"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/fx"
@@ -31,13 +32,14 @@ func (m *PIN) Layout(ctx bloom.Context) bloom.Child {
 	invalid := shaking || m.ShowsErr()
 	_, _, labelStyle := st.State(focused, invalid, m.disabled)
 
-	row, w := m.row(&st, ctx.Width(), focused, invalid, shaking)
+	method := ctx.WidthMethod()
+	row, w := m.row(&st, ctx.Width(), focused, invalid, shaking, method)
 	var cells bloom.Child = m.keyed(bloom.Box(lipgloss.NewStyle(), row).ID(m.id), m.handlers)
 	if shaking && st.Shake.Move {
 		cells = bloom.Transition(t, cells, fx.Shake{Amount: 2, Times: 3})
 	}
 	line := []bloom.Child{bloom.Auto(cells)}
-	if mark := " " + st.Mark; invalid && st.Mark != "" && w+ansi.StringWidth(mark) <= ctx.Width() {
+	if mark := " " + st.Mark; invalid && st.Mark != "" && w+method.StringWidth(mark) <= ctx.Width() {
 		line = append(line, bloom.Auto(bloom.Text(mark).Style(st.MarkStyle).NoWrap()))
 	}
 
@@ -55,8 +57,8 @@ func (m *PIN) Layout(ctx bloom.Context) bloom.Child {
 // row returns the cells for a width of room, and w, how wide they are. If they
 // don't fit, the gaps go first and then the separators. In less room than
 // that, only the cells up to the current one that fit are shown.
-func (m *PIN) row(st *PINStyles, room int, focused, invalid, shaking bool) (cells bloom.Child, w int) {
-	caret := ansi.StringWidth(m.ed.Line(0)[:m.ed.Cursor().Col]) // each is one cell wide
+func (m *PIN) row(st *PINStyles, room int, focused, invalid, shaking bool, method ansi.Method) (cells bloom.Child, w int) {
+	caret := ansi.StringWidth(m.ed.Line(0)[:m.ed.Cursor().Col]) // counts them, since each grapheme is one cell wide
 	current := min(caret, m.cells-1)
 
 	each := max(st.Width, 1) + st.Field.GetHorizontalFrameSize()
@@ -66,7 +68,7 @@ func (m *PIN) row(st *PINStyles, room int, focused, invalid, shaking bool) (cell
 	}
 	gap := max(st.Gap, 0)
 	width := func() int {
-		return m.cells*each + seps*ansi.StringWidth(st.Separator) + (m.cells-1+seps)*gap
+		return m.cells*each + seps*method.StringWidth(st.Separator) + (m.cells-1+seps)*gap
 	}
 	if width() > room {
 		gap = 0
@@ -77,9 +79,9 @@ func (m *PIN) row(st *PINStyles, room int, focused, invalid, shaking bool) (cell
 	first, last := 0, m.cells
 	w = width()
 	if w > room {
-		fit := max(room/each, 1)
-		first = max(current-fit+1, 0)
-		last = min(first+fit, m.cells)
+		n := max(room/each, 1)
+		first = max(current-n+1, 0)
+		last = min(first+n, m.cells)
 		w = (last - first) * each
 	}
 
@@ -103,7 +105,7 @@ func (m *PIN) row(st *PINStyles, room int, focused, invalid, shaking bool) (cell
 		// While the cells shake, none is current. They may show a code that was
 		// turned away, which the caret isn't in.
 		at := focused && !shaking && i == current
-		parts = append(parts, bloom.Auto(m.cell(st, i, char, at, caret > i, invalid)))
+		parts = append(parts, bloom.Auto(m.cell(st, i, char, at, caret > i, invalid, method)))
 	}
 	return bloom.Row(parts...).Gap(gap).Align(bloom.Center), w
 }
@@ -111,7 +113,7 @@ func (m *PIN) row(st *PINStyles, room int, focused, invalid, shaking bool) (cell
 // cell returns cell i, which holds char, or nothing if char is "". With at,
 // it's the current cell and has the cursor, which goes after the character if
 // the caret is past the cell.
-func (m *PIN) cell(st *PINStyles, i int, char string, at, past, invalid bool) bloom.Child {
+func (m *PIN) cell(st *PINStyles, i int, char string, at, past, invalid bool, method ansi.Method) bloom.Child {
 	box, ink, _ := st.State(at, invalid, m.disabled)
 	sty := ink
 	switch {
@@ -124,8 +126,8 @@ func (m *PIN) cell(st *PINStyles, i int, char string, at, past, invalid bool) bl
 	// Pad the character itself rather than the box, so that a cell marked by
 	// an underline or reverse video is marked all the way across.
 	w := max(st.Width, 1)
-	char = ansi.Truncate(char, w, "")
-	pad := w - ansi.StringWidth(char)
+	char = fit.Clip(char, w, "", method)
+	pad := w - method.StringWidth(char)
 	text := bloom.Text(strings.Repeat(" ", pad/2) + char + strings.Repeat(" ", pad-pad/2)).Style(sty).NoWrap()
 	if at {
 		cur := st.Cursor

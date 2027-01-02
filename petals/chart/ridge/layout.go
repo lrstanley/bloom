@@ -92,8 +92,16 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	if ctx.Width() <= 0 || ctx.Height() <= 0 {
 		return nil
 	}
+	if method := ctx.WidthMethod(); method != m.method {
+		m.method, m.labels = method, 0
+		for i := range m.entries {
+			e := &m.entries[i]
+			e.width = method.StringWidth(e.label)
+			m.labels = max(m.labels, e.width)
+		}
+	}
 	st, now := m.styles.Ref(ctx), m.now()
-	p := &painter{dims: m.dims(st, ctx.Size()), Method: ctx.WidthMethod(), m: m, st: st, look: m.lookOf(st)}
+	p := &painter{dims: m.dims(st, ctx.Size()), Method: m.method, m: m, st: st, look: m.lookOf(st)}
 	m.drawn = p.dims
 	m.place(p, now)
 
@@ -159,16 +167,19 @@ func (m *Model) tipFor(p *painter) bloom.Child {
 	}
 	name, value := 0, 0
 	for _, l := range lines {
-		name, value = max(name, ansi.StringWidth(l.name)), max(value, ansi.StringWidth(l.value))
+		name, value = max(name, m.method.StringWidth(l.name)), max(value, m.method.StringWidth(l.value))
 	}
 	var rows []bloom.Child
 	if p.point.e.label != "" {
 		rows = append(rows, bloom.Text(st.TipTitle.Render(p.point.e.label)))
 	}
-	pad := lipgloss.NewStyle().Width(name + 2)
-	right := lipgloss.NewStyle().Width(value).Align(lipgloss.Right)
+	// in returns a style that puts s in w cells. Lip Gloss measures s with [ansi.GraphemeWidth].
+	in := func(s string, w int) lipgloss.Style {
+		return lipgloss.NewStyle().Width(w + ansi.StringWidth(s) - m.method.StringWidth(s))
+	}
 	for _, l := range lines {
-		rows = append(rows, bloom.Text(pad.Inherit(st.TipName).Render(l.name)+right.Inherit(st.TipValue).Render(l.value)))
+		rows = append(rows, bloom.Text(in(l.name, name+2).Inherit(st.TipName).Render(l.name)+
+			in(l.value, value).Align(lipgloss.Right).Inherit(st.TipValue).Render(l.value)))
 	}
 	return bloom.Column(rows...)
 }

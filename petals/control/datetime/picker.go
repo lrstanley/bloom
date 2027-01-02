@@ -38,7 +38,7 @@ type Picker struct {
 
 	label, placeholder string
 	layout             string // how a date is written
-	wide               int    // the width of the widest date in that layout
+	wide               [2]int // the width of the widest date in that layout, by [ansi.Method]
 	clearable          bool
 	required, shown    bool // shown: the error shows, because Check was called
 	disabled           bool
@@ -46,6 +46,7 @@ type Picker struct {
 	styles styled.Styles[PickerStyles]
 	look   Look
 	drawn  PickerStyles // the styles of the layout drawn last
+	method ansi.Method  // how the terminal measures text, as of the last layout
 	keys   key.Keys[PickerKeyMap]
 
 	focus   *bloom.Focus
@@ -122,13 +123,15 @@ func (m *Picker) Placeholder(s string) *Picker { m.placeholder = s; return m }
 // Format sets how the field writes a date, as a layout of [time.Time.Format].
 // The default is "2 Jan 2006".
 func (m *Picker) Format(layout string) *Picker {
-	m.layout, m.wide = layout, 0
+	m.layout, m.wide = layout, [2]int{}
 	// The names of the months and the days all have their own width. The last
 	// week of each month has every weekday, and days of two digits.
 	for i := range 12 {
 		for d := range 7 {
-			w := ansi.StringWidth(NewDate(2000, time.January+time.Month(i), 22+d).Format(layout))
-			m.wide = max(m.wide, w)
+			s := NewDate(2000, time.January+time.Month(i), 22+d).Format(layout)
+			for _, method := range [...]ansi.Method{ansi.WcWidth, ansi.GraphemeWidth} {
+				m.wide[method] = max(m.wide[method], method.StringWidth(s))
+			}
 		}
 	}
 	return m
@@ -394,13 +397,13 @@ func (m *Picker) Update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool) {
 func (m *Picker) Measure(avail bloom.Size) bloom.Size {
 	st := m.styles.Get()
 	box, _, _ := st.State(false, m.ShowsErr(), m.disabled)
-	w := m.wide
+	w := m.wide[m.method]
 	if m.cal.ranges {
-		w = 2*w + ansi.StringWidth(st.Arrow)
+		w = 2*w + m.method.StringWidth(st.Arrow)
 	}
-	w = max(w, ansi.StringWidth(m.placeholder)) + box.GetHorizontalFrameSize()
+	w = max(w, m.method.StringWidth(m.placeholder)) + box.GetHorizontalFrameSize()
 	beside := func(show bool, s string) {
-		if n := ansi.StringWidth(s); show && n > 0 {
+		if n := m.method.StringWidth(s); show && n > 0 {
 			w += 1 + n
 		}
 	}
@@ -408,7 +411,7 @@ func (m *Picker) Measure(avail bloom.Size) bloom.Size {
 	beside(m.ShowsErr(), st.Mark)
 	beside(true, st.Icon)
 	if m.label != "" && box.GetBorderTopSize() == 0 {
-		w += ansi.StringWidth(m.label) + 1
+		w += m.method.StringWidth(m.label) + 1
 	}
 	h := 1 + box.GetVerticalFrameSize()
 	if m.ShowsErr() {
@@ -425,7 +428,7 @@ func (m *Picker) Measure(avail bloom.Size) bloom.Size {
 func (m *Picker) Layout(ctx bloom.Context) bloom.Child {
 	// The popover draws with the styles of this layout, so that they are built
 	// only once.
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	st := &m.drawn
 	open := m.pop.IsOpen()
 	focused := open || drawfocus.Visible(ctx, m.Focused(), m.focus)
@@ -439,7 +442,7 @@ func (m *Picker) Layout(ctx bloom.Context) bloom.Child {
 	side := func(t bloom.TextNode, s string, sty lipgloss.Style) {
 		if s != "" {
 			t = t.Style(style.Onto(sty, ink)).NoWrap()
-			parts = append(parts, bloom.Auto(t).Min(1+ansi.StringWidth(s)))
+			parts = append(parts, bloom.Auto(t).Min(1+m.method.StringWidth(s)))
 		}
 	}
 	if m.clears() {

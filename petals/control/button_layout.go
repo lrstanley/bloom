@@ -43,7 +43,7 @@ func (b *Button) Layout(ctx bloom.Context) bloom.Child {
 	if st.Open != "" {
 		sb.WriteString(lk.Bracket.Render(st.Open))
 	}
-	b.face(&sb, st, lk, m, k)
+	b.face(&sb, st, lk, m, k, ctx.WidthMethod())
 	if st.Close != "" {
 		sb.WriteString(lk.Bracket.Render(st.Close))
 	}
@@ -137,7 +137,7 @@ func (b *Button) drag(e on.Event) tea.Cmd {
 // label, and the fill of a hold growing across it. m is where the key's
 // letter is in the label, and k is the key as text, to draw after the label.
 // k is empty if there is no key to draw there.
-func (b *Button) face(sb *strings.Builder, st *ButtonStyles, lk *ButtonLook, m mnemonic, k string) {
+func (b *Button) face(sb *strings.Builder, st *ButtonStyles, lk *ButtonLook, m mnemonic, k string, method ansi.Method) {
 	faceStyle := lk.Face
 	padL, padR := faceStyle.GetPaddingLeft(), faceStyle.GetPaddingRight()
 	faceStyle = faceStyle.UnsetPadding()
@@ -168,13 +168,13 @@ func (b *Button) face(sb *strings.Builder, st *ButtonStyles, lk *ButtonLook, m m
 	}
 	switch {
 	case b.glyph != "" && spinner != "":
-		add(padTo(spinner, ansi.StringWidth(b.glyph))+gap, nil)
+		add(padTo(spinner, method.StringWidth(b.glyph), method)+gap, nil)
 	case b.glyph != "":
 		add(b.glyph+gap, nil)
 	case spinner != "":
 		// There's no glyph to replace, so the spinner is drawn in the middle
 		// of the label's cells, in place of its text.
-		label = center(spinner, ansi.StringWidth(label))
+		label = center(spinner, method.StringWidth(label), method)
 	}
 
 	if m.ok && label == b.label {
@@ -202,29 +202,29 @@ func (b *Button) face(sb *strings.Builder, st *ButtonStyles, lk *ButtonLook, m m
 	// over the hold's track. Both keep the face's attributes, for example
 	// bold, but not its colors.
 	fill, rest := faceStyle, faceStyle
-	cut := -1
+	edge := -1
 	if b.held() {
 		ink := faceStyle.UnsetForeground().UnsetBackground().UnsetReverse()
 		fill, rest = style.Onto(st.HoldFill, ink), style.Onto(st.HoldTrack, ink)
 		w := 0
 		for _, p := range parts {
-			w += ansi.StringWidth(p.s)
+			w += method.StringWidth(p.s)
 		}
-		cut = int(math.Round(b.Holding() * float64(w)))
+		edge = int(math.Round(b.Holding() * float64(w)))
 	}
 
 	x := 0
 	for _, p := range parts {
-		pw := ansi.StringWidth(p.s)
+		pw := method.StringWidth(p.s)
 		switch {
-		case cut < 0 || x+pw <= cut:
+		case edge < 0 || x+pw <= edge:
 			render(sb, p, fill)
-		case x >= cut:
+		case x >= edge:
 			render(sb, p, rest)
 		default:
-			n := cut - x
-			render(sb, part{ansi.Cut(p.s, 0, n), p.over, p.pad}, fill)
-			render(sb, part{ansi.Cut(p.s, n, pw), p.over, p.pad}, rest)
+			n := edge - x
+			render(sb, part{cut(p.s, 0, n, method), p.over, p.pad}, fill)
+			render(sb, part{cut(p.s, n, pw, method), p.over, p.pad}, rest)
 		}
 		x += pw
 	}

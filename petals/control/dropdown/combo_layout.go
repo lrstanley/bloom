@@ -15,7 +15,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. It draws the field, which is a text
@@ -27,7 +26,7 @@ import (
 func (m *Combo[T]) Layout(ctx bloom.Context) bloom.Child {
 	// The menu and the input draw with the styles of this layout, so that
 	// they are built only once.
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	m.in.Intercept(m.handlers()...)
 	// The menu may have closed since the ghost text was set, for example on
 	// a click outside it.
@@ -58,10 +57,11 @@ type comboBody[T comparable] struct{ m *Combo[T] }
 func (b comboBody[T]) Measure(avail bloom.Size) bloom.Size {
 	m := b.m
 	st := &m.drawn
-	w, h := m.wide.rowWidth(&st.List, markWidth(st.List.Rows.Chosen)), 1
+	check := markWidth(m.method, st.List.Rows.Chosen)
+	w, h := m.wide.rowWidth(&st.List, check, m.method), 1
 	// marks is the width of what a row has besides its text: its lead,
 	// padding and check.
-	marks := (&widths{}).rowWidth(&st.List, markWidth(st.List.Rows.Chosen))
+	marks := (&widths{}).rowWidth(&st.List, check, m.method)
 	if n := m.list.Len(); n > 0 {
 		rows := n
 		if st.MenuRows > 0 {
@@ -69,16 +69,16 @@ func (b comboBody[T]) Measure(avail bloom.Size) bloom.Size {
 		}
 		h = menubox.RowsTall(rows, st.List.Rows.Gap) + m.wide.hintLines(&st.MenuStyles)
 		if m.loading {
-			w = max(w, marks+ansi.StringWidth(m.spinner.Text())+2)
+			w = max(w, marks+m.method.StringWidth(m.spinner.Text())+2)
 		}
 		if t := m.createText(); t != "" {
-			w = max(w, marks+ansi.StringWidth(t))
+			w = max(w, marks+m.method.StringWidth(t))
 		}
 		if m.loadErr != nil {
-			w = max(w, marks+ansi.StringWidth(m.loadErr.Error()))
+			w = max(w, marks+m.method.StringWidth(m.loadErr.Error()))
 		}
 	} else {
-		w = max(w, ansi.StringWidth(m.empty)+2)
+		w = max(w, m.method.StringWidth(m.empty)+2)
 	}
 	w += st.Menu.GetHorizontalFrameSize()
 	h = min(h+st.Menu.GetVerticalFrameSize(), avail.H)
@@ -103,7 +103,7 @@ func (b comboBody[T]) Layout(ctx bloom.Context) bloom.Child {
 	if n := m.wide.hintLines(&st.MenuStyles); n > 0 {
 		var hint bloom.Child
 		if o := m.option(m.cursor()); o != nil {
-			hint = hintLine(o.Hint, &st.List, st.Hint, n)
+			hint = hintLine(o.Hint, &st.List, st.Hint, n, m.method)
 		}
 		parts = append(parts, bloom.Fixed(n, hint))
 	}

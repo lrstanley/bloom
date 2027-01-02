@@ -62,9 +62,11 @@
 //
 // # Widths
 //
-// The width in the details is what [ansi.StringWidth] says, which bloom lays text out
-// with. If most glyphs of the set have another, it's in the color of a warning, because
-// such a glyph moves what comes after it. Terminals and fonts don't agree on every glyph.
+// The width in the details is how many cells the glyph takes in the user's terminal, which
+// bloom lays text out with (see [bloom.Context.WidthMethod]). If most glyphs of the set have
+// another, it's in the color of a warning, because such a glyph moves what comes after it.
+// Terminals and fonts don't agree on every glyph. The grid's columns are as wide as the
+// widest glyph, and emoji made of several characters take many cells in some terminals.
 //
 // A space shows as "␣", and a character that can't be seen as "▯". A mark that goes on
 // the character before it is shown on "◌". What's picked is the character alone.
@@ -131,5 +133,5 @@
 // [key.Run]: https://pkg.go.dev/bloomfx.dev/bloom/key#Run
 // [style.Scope]: https://pkg.go.dev/bloomfx.dev/bloom/style#Scope
 // [bloom.Root.Update]: https://pkg.go.dev/bloomfx.dev/bloom#Root.Update
-// [ansi.StringWidth]: https://pkg.go.dev/github.com/charmbracelet/x/ansi#StringWidth
+// [bloom.Context.WidthMethod]: https://pkg.go.dev/bloomfx.dev/bloom#Context.WidthMethod
 package glyphs

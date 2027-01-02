@@ -166,8 +166,8 @@ func (m *Model[T]) moveOnto(k string) (tea.Cmd, bool) {
 }
 
 // arrowWidth returns the width of the arrow that marks rows that can open.
-func (s *Styles) arrowWidth() int {
-	return max(ansi.StringWidth(s.Rows.Expanded), ansi.StringWidth(s.Rows.Collapsed))
+func (s *Styles) arrowWidth(method ansi.Method) int {
+	return max(method.StringWidth(s.Rows.Expanded), method.StringWidth(s.Rows.Collapsed))
 }
 
 // under returns what the collection draws under a row. In the table's own
@@ -204,7 +204,7 @@ func (m *Model[T]) details(cr collection.Row) bloom.Child {
 		return nil
 	}
 	return bloom.Row(
-		bloom.Fixed(max(m.laid.gutter-m.drawn.arrowWidth(), 0), nil),
+		bloom.Fixed(max(m.laid.gutter-m.drawn.arrowWidth(m.method), 0), nil),
 		bloom.Fill(bloom.Box(m.drawn.Detail, c)),
 	).On(m.rightClick(TargetRow, cr.Key, e, -1))
 }

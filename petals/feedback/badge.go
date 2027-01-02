@@ -102,7 +102,7 @@ func (b *Badge) Layout(ctx bloom.Context) bloom.Child {
 			tip = strconv.Itoa(b.count)
 		}
 	}
-	row := bloom.Row(b.styles.Ref(ctx).parts(text)...)
+	row := bloom.Row(b.styles.Ref(ctx).parts(text, ctx.WidthMethod())...)
 	if tip != "" {
 		row = row.Tooltip(tip).NoTooltip() // in place of the cut text
 	}
@@ -170,8 +170,8 @@ func filled(sc style.Scope, face lipgloss.Style) bool {
 func (s *BadgeStyles) ink() lipgloss.Style { return s.Face.UnsetPadding() }
 
 // fixed returns text, already styled, which keeps its width.
-func fixed(text string) bloom.SlotNode {
-	return bloom.Fixed(ansi.StringWidth(text), bloom.Text(text).NoWrap())
+func fixed(text string, method ansi.Method) bloom.SlotNode {
+	return bloom.Fixed(method.StringWidth(text), bloom.Text(text).NoWrap())
 }
 
 // before returns what goes before the text on the face, which is the bracket
@@ -201,6 +201,6 @@ func (s *BadgeStyles) label(text string) bloom.Child {
 }
 
 // parts returns the face with text on it, and what goes on either side.
-func (s *BadgeStyles) parts(text string) []bloom.Child {
-	return []bloom.Child{fixed(s.before()), s.label(text), fixed(s.after())}
+func (s *BadgeStyles) parts(text string, method ansi.Method) []bloom.Child {
+	return []bloom.Child{fixed(s.before(), method), s.label(text), fixed(s.after(), method)}
 }

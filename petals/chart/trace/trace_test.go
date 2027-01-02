@@ -81,7 +81,7 @@ func TestArrange(t *testing.T) {
 		},
 	}
 	for name, tt := range tests {
-		s := arrange(newGraph(tt.spans), tt.look, none)
+		s := arrange(newGraph(tt.spans, ansi.GraphemeWidth), tt.look, none)
 		if got := rowsOf(s); got != tt.want {
 			t.Errorf("%s: got %q, want %q", name, got, tt.want)
 		}
@@ -93,7 +93,7 @@ func TestRowsDoNotOverlap(t *testing.T) {
 	t.Parallel()
 	for name, spans := range map[string][]Span{"many": many(5000), "request": request(), "steps": steps()} {
 		for _, look := range Looks() {
-			s := arrange(newGraph(spans), look, none)
+			s := arrange(newGraph(spans, ansi.GraphemeWidth), look, none)
 			n := 0
 			for i := range s.rows {
 				r := &s.rows[i]
@@ -123,7 +123,7 @@ func TestSelf(t *testing.T) {
 		{Parent: "a", Name: "b", Start: 20 * ms, Duration: 20 * ms}, // at the same time
 		{Parent: "a", Name: "c", Start: 90 * ms, Duration: 50 * ms}, // ends after it
 		{Parent: "a", Name: "d", Start: 200 * ms, Duration: 5 * ms}, // starts after it
-	})
+	}, ansi.GraphemeWidth)
 	if got := g.spans[g.index["a"]].self; got != 60*ms {
 		t.Errorf("it worked %v itself", got)
 	}
@@ -181,7 +181,7 @@ func TestBlocks(t *testing.T) {
 // TestBlocksStayTheSame checks that a block has the same spans wherever the chart is.
 func TestBlocksStayTheSame(t *testing.T) {
 	t.Parallel()
-	s := arrange(newGraph(many(3000)), Lanes, none)
+	s := arrange(newGraph(many(3000), ansi.GraphemeWidth), Lanes, none)
 	for _, size := range []float64{1, 0.2, 0.03} {
 		v := camera.View{Size: s.whole.Size * size}
 		first := map[string]bool{}

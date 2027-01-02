@@ -200,7 +200,9 @@ func starts(line string) bool {
 	}
 }
 
-// Rows returns how many rows [Prose.Part] has in all for a text w columns wide, drawn on sc.
+// Rows returns how many rows [Prose.Part] has in all for a text w columns wide, drawn on sc. It
+// measures text as the terminal did when a Part was last laid out (see
+// [bloom.Context.WidthMethod]), and with ansi.WcWidth before that.
 func (p *Prose) Rows(sc style.Scope, w int) int {
 	v := p.v
 	v.laid.st, v.looks = p.styles.On(sc)
@@ -221,10 +223,14 @@ func (p *Prose) width(w int) int {
 func (p *Prose) Part(from, to int) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		v, l := p.v, &p.v.laid
+		v.method = ctx.WidthMethod()
+		if to <= from {
+			return bloom.Fixed(0, nil)
+		}
 		// A layout can try other widths, and the whole text would be measured again for each.
 		p.Rows(ctx.Theme(), max(l.w, 1))
-		if l.n == 0 || to <= from {
-			return bloom.Fixed(max(to-from, 0), nil)
+		if l.n == 0 {
+			return bloom.Fixed(to-from, nil)
 		}
 		w := l.w
 		first := min(l.at(from), l.n-1)

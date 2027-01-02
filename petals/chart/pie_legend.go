@@ -8,12 +8,13 @@ import (
 	"image"
 	"math"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/petals/internal/fit"
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -48,9 +49,9 @@ func (m *Pie) table() pieTable {
 		}
 		e := pieEntry{of: i, name: s.Label, value: m.format(s.value()), share: s.Percent()}
 		t.rows = append(t.rows, e)
-		t.name = max(t.name, ansi.StringWidth(e.name))
-		t.value = max(t.value, ansi.StringWidth(e.value))
-		t.share = max(t.share, ansi.StringWidth(e.share))
+		t.name = max(t.name, m.method.StringWidth(e.name))
+		t.value = max(t.value, m.method.StringWidth(e.value))
+		t.share = max(t.share, m.method.StringWidth(e.share))
 	}
 	return t
 }
@@ -119,25 +120,21 @@ func (m *Pie) arrange(st *PieStyles, w, h int) bloom.FlexNode {
 	case LegendRight:
 		return m.withTable(st, pens, t, w, h, most)
 	case LegendTop, LegendBottom:
-		named, all := t.rows, m.wrapped(st, pens, &t, w)
-		wrap := func(n int) bloom.Child { return bloom.Wrap(all[:n]...).Gap(st.LegendGap, 0) }
-		names := wrap(len(all))
-		rows := bloom.Measure(w, unlimited, names).H
+		named := t.rows
+		all, sizes := m.wrapped(st, pens, &t, w)
+		n, rows := flow(sizes, st.LegendGap, w, unlimited)
 		g := ringFor(st, min(most, 2*(h-rows)))
 		if st.Look == Strip {
 			if rows > h-1 {
-				fit := sort.Search(len(all), func(i int) bool {
-					return bloom.Measure(w, unlimited, wrap(i+1)).H >= h
-				})
-				named, rows = t.rows[:fit], h-1
-				names = wrap(fit)
+				n, _ = flow(sizes, st.LegendGap, w, h-1)
+				named, rows = t.rows[:n], h-1
 			}
 			g = ring{cols: most, rows: 1}
 		}
 		if g.cols < minPie && st.Look != Strip || rows <= 0 {
 			break
 		}
-		above, below := bloom.Fixed(g.rows, m.pie(st, pens, g, named)), bloom.Fixed(rows, names)
+		above, below := bloom.Fixed(g.rows, m.pie(st, pens, g, named)), bloom.Fixed(rows, bloom.Wrap(all[:n]...).Gap(st.LegendGap, 0))
 		if place == LegendTop {
 			above, below = below, above
 		}
@@ -221,9 +218,9 @@ func (m *Pie) lines(st *PieStyles, pens []Pen, t *pieTable, n int) bloom.Child {
 			bloom.Fixed(t.name, bloom.Text(e.name).Style(look.Name).Truncate()),
 		}
 		if t.value > 0 {
-			cells = append(cells, bloom.Fixed(rowGap+t.value, bloom.Text(pad(e.value, rowGap+t.value)).Style(look.Value).NoWrap()))
+			cells = append(cells, bloom.Fixed(rowGap+t.value, bloom.Text(pad(e.value, rowGap+t.value, m.method)).Style(look.Value).NoWrap()))
 		}
-		cells = append(cells, bloom.Fixed(rowGap+t.share, bloom.Text(pad(e.share, rowGap+t.share)).Style(look.Share).NoWrap()))
+		cells = append(cells, bloom.Fixed(rowGap+t.share, bloom.Text(pad(e.share, rowGap+t.share, m.method)).Style(look.Share).NoWrap()))
 		rows = append(rows, bloom.Fixed(1, m.name(e.of, bloom.Box(look.Fill.Padding(0, 1), bloom.Row(cells...)))))
 	}
 	if more := len(t.rows) - len(shown); more > 0 && n > 0 {
@@ -233,23 +230,46 @@ func (m *Pie) lines(st *PieStyles, pens []Pen, t *pieTable, n int) bloom.Child {
 }
 
 // pad puts spaces before s, so that it's w cells wide.
-func pad(s string, w int) string {
-	return strings.Repeat(" ", max(w-ansi.StringWidth(s), 0)) + s
+func pad(s string, w int, method ansi.Method) string {
+	return strings.Repeat(" ", max(w-method.StringWidth(s), 0)) + s
 }
 
-// wrapped returns the names for a legend whose lines have several of them, in w cells.
-func (m *Pie) wrapped(st *PieStyles, pens []Pen, t *pieTable, w int) []bloom.Child {
-	names := make([]bloom.Child, 0, len(t.rows))
+// flow returns how many boxes a [bloom.Wrap] has room for in w×h cells, and how many rows
+// they take.
+func flow(sizes []bloom.Size, gap, w, h int) (n, rows int) {
+	above, x := 0, 0
+	for i, s := range sizes {
+		if i > 0 && x+gap+s.W > w {
+			above, x = rows, 0
+		} else if i > 0 {
+			x += gap
+		}
+		x += s.W
+		if max(rows, above+s.H) > h {
+			return i, rows
+		}
+		rows = max(rows, above+s.H)
+	}
+	return len(sizes), rows
+}
+
+// wrapped returns the names for a legend whose lines have several of them, in w cells, and
+// their sizes.
+func (m *Pie) wrapped(st *PieStyles, pens []Pen, t *pieTable, w int) (names []bloom.Child, sizes []bloom.Size) {
+	names, sizes = make([]bloom.Child, 0, len(t.rows)), make([]bloom.Size, 0, len(t.rows))
 	for _, e := range t.rows {
 		look := m.rowOf(st, e.of)
 		text := st.key(pens[e.of]) + " " + look.Name.Render(e.name) + " " + look.Value.Render(e.value) + " " + look.Share.Render(e.share)
-		node := bloom.Text(ansi.Truncate(text, w, ellipsis)).NoWrap()
-		if ansi.StringWidth(text) > w {
+		short := fit.Clip(text, w, ellipsis, m.method)
+		node := bloom.Text(short).NoWrap()
+		if m.method.StringWidth(text) > w {
 			node = node.Tooltip(ansi.Strip(text))
 		}
 		names = append(names, m.name(e.of, bloom.Box(look.Fill, node)))
+		cols, rows := canvas.Measure(short, m.method)
+		sizes = append(sizes, bloom.Size{W: cols + look.Fill.GetHorizontalFrameSize(), H: rows + look.Fill.GetVerticalFrameSize()})
 	}
-	return names
+	return names, sizes
 }
 
 // pie returns the circle or the strip at g, with a box for the slice that's pointed at if
@@ -323,9 +343,9 @@ func (m *Pie) middle(st *PieStyles, g ring, legend bool) (middle bloom.LayerNode
 	// Several lines keep a cell away from the ring. One alone needn't, as the ring is
 	// straight there.
 	room := func(rows int) int { return g.room(rows) - 2*min(rows-1, 1) }
-	fits := func(text string, rows int) bool { return text != "" && ansi.StringWidth(text) <= room(rows) }
+	fits := func(text string, rows int) bool { return text != "" && m.method.StringWidth(text) <= room(rows) }
 	label := func(rows int) bloom.Child {
-		return bloom.Text(ansi.Truncate(s.Label, room(rows), ellipsis)).Style(st.CenterLabel).NoWrap()
+		return bloom.Text(fit.Clip(s.Label, room(rows), ellipsis, m.method)).Style(st.CenterLabel).NoWrap()
 	}
 	labeled := func(rows int) bool { return fits(s.Label, rows) || s.Label != "" && room(rows) >= minName }
 	bold := func(text string) bloom.Child { return bloom.Text(text).Style(st.CenterValue).NoWrap() }

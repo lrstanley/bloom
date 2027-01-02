@@ -24,6 +24,7 @@ import (
 	"bloomfx.dev/petals/internal/match"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // mode is a page that opens when the first page's query starts with prefix.
@@ -72,7 +73,8 @@ type Model struct {
 	root   *bloom.Root
 	styles styled.Styles[Styles]
 	shape  Shape
-	drawn  Styles // the styles of the last layout
+	drawn  Styles      // the styles of the last layout
+	method ansi.Method // how the terminal measures text, as of the last layout
 	keys   key.Keys[KeyMap]
 	own    map[string]bool // the IDs of the bindings in keys
 

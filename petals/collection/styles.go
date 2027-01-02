@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Styles is how a collection's rows look, around the content that
@@ -138,8 +139,10 @@ var (
 
 // Indent returns the lines in the indent of row r, up to its arrow. It is as
 // wide as Pipe for each of the row's ancestors. It is empty at the top level,
-// and for a Guide that draws no lines.
-func (g Guide) Indent(r Row) string {
+// and for a Guide that draws no lines. Pipe is measured with [ansi.GraphemeWidth].
+func (g Guide) Indent(r Row) string { return g.indent(&r, ansi.GraphemeWidth) }
+
+func (g Guide) indent(r *Row, method ansi.Method) string {
 	if r.Depth == 0 || (g.Tee == "" && g.Elbow == "") {
 		return ""
 	}
@@ -148,7 +151,7 @@ func (g Guide) Indent(r Row) string {
 		if r.Continues(d) {
 			b.WriteString(g.Pipe)
 		} else {
-			b.WriteString(strings.Repeat(" ", lipgloss.Width(g.Pipe)))
+			b.WriteString(strings.Repeat(" ", method.StringWidth(g.Pipe)))
 		}
 	}
 	b.WriteString(pick(r.Last(), g.Elbow, g.Tee))

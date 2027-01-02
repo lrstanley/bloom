@@ -9,6 +9,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"bloomfx.dev/petals/internal/fit"
+
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
@@ -45,20 +47,25 @@ func render(sb *strings.Builder, p part, base lipgloss.Style) {
 }
 
 // padTo returns s with spaces after it, to a width of w cells.
-func padTo(s string, w int) string {
-	if n := w - ansi.StringWidth(s); n > 0 {
+func padTo(s string, w int, method ansi.Method) string {
+	if n := w - method.StringWidth(s); n > 0 {
 		return s + strings.Repeat(" ", n)
 	}
 	return s
 }
 
 // center returns s centered in w cells, padded with spaces on both sides.
-func center(s string, w int) string {
-	n := w - ansi.StringWidth(s)
+func center(s string, w int, method ansi.Method) string {
+	n := w - method.StringWidth(s)
 	if n <= 0 {
 		return s
 	}
 	return strings.Repeat(" ", n/2) + s + strings.Repeat(" ", n-n/2)
+}
+
+// cut returns the cells [a, b) of s.
+func cut(s string, a, b int, method ansi.Method) string {
+	return method.TruncateLeft(fit.Clip(s, b, "", method), a, "")
 }
 
 // mnemonic is the position in a label of its key's letter, for a button's

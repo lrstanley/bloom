@@ -165,7 +165,7 @@ func (m *Model[T]) measureNest(n int) {
 			m.nest.widths = append(m.nest.widths, 0)
 		}
 		w := &m.nest.widths[depths[i]]
-		*w = max(*w, ansi.StringWidth(m.cols[0].value(m.data[i])))
+		*w = max(*w, m.method.StringWidth(m.cols[0].value(m.data[i])))
 	}
 }
 
@@ -354,7 +354,7 @@ func (m *Model[T]) treeCell(st *Styles, r *collection.Row, c *Cell[T], w int, fi
 	}
 	kids := []bloom.Child{bloom.Fixed(pad, nil)}
 	if indent > 0 {
-		kids = append(kids, bloom.Fixed(indent, bloom.Text(st.Rows.Guide.Indent(*r)).Style(style.Onto(guide, fill)).NoWrap()))
+		kids = append(kids, bloom.Fixed(indent, bloom.Text(guides(st.Rows.Guide, r, m.method)).Style(style.Onto(guide, fill)).NoWrap()))
 	}
 	if arrow > 0 {
 		var mark bloom.Child
@@ -368,6 +368,20 @@ func (m *Model[T]) treeCell(st *Styles, r *collection.Row, c *Cell[T], w int, fi
 		kids = append(kids, bloom.Fixed(arrow, mark))
 	}
 	return bloom.Box(fill, bloom.Row(append(kids, bloom.Fill(text))...))
+}
+
+// guides returns the lines of g in the indent of row r, as [collection.Guide.Indent]
+// does, with Pipe measured by method.
+func guides(g collection.Guide, r *collection.Row, method ansi.Method) string {
+	if r.Depth == 0 || (g.Tee == "" && g.Elbow == "") {
+		return ""
+	}
+	var b strings.Builder
+	for d := 1; d < r.Depth; d++ {
+		b.WriteString(pick(r.Continues(d), g.Pipe, strings.Repeat(" ", method.StringWidth(g.Pipe))))
+	}
+	b.WriteString(pick(r.Last(), g.Elbow, g.Tee))
+	return b.String()
 }
 
 // guided reports whether the table draws guides in the first column.
@@ -390,7 +404,7 @@ func (m *Model[T]) guideGap(r *collection.Row) bloom.Child {
 	indent, arrow := m.treeRoom(r.Depth, max(s.w-2*pad, 0))
 	var b strings.Builder
 	for d := 1; d <= r.Depth; d++ {
-		b.WriteString(pick(r.Continues(d), st.Rows.Guide.Pipe, strings.Repeat(" ", ansi.StringWidth(st.Rows.Guide.Pipe))))
+		b.WriteString(pick(r.Continues(d), st.Rows.Guide.Pipe, strings.Repeat(" ", m.method.StringWidth(st.Rows.Guide.Pipe))))
 	}
 	var down bloom.Child
 	if r.Expanded {

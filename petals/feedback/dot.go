@@ -133,7 +133,7 @@ func (d *Dot) Layout(ctx bloom.Context) bloom.Child {
 	if d.live {
 		d.metronome().laidOut(lasts)
 	}
-	parts := []bloom.Child{fixed(glyph)}
+	parts := []bloom.Child{fixed(glyph, ctx.WidthMethod())}
 	text := ""
 	if d.label != "" {
 		text = st.Label.Render(d.label)

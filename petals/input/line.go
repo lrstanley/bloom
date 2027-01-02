@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/fit"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -45,6 +46,7 @@ type lineDrawing struct {
 	clear    func() tea.Cmd // clears the value, or nil if there's none
 	handlers func() []key.Handler
 	mouse    []on.Handler // go on the field's node
+	method   ansi.Method  // how the terminal measures text
 }
 
 // linePart is a short text beside the value, for example a button.
@@ -63,14 +65,14 @@ func (m *line) oneLine(
 	st *Styles, ink lipgloss.Style, focused bool, ghost string, accept func(frame func() *bloom.Frame) tea.Cmd,
 ) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		pos := m.scrolled(ctx.Width())
+		w, method := ctx.Width(), ctx.WidthMethod()
+		pos := m.scrolled(w, method)
 		vp := m.marked(m.viewport(st.Cursor, ink, pos, focused, nil), st, ctx.Theme(), ink)
 		s, sty := m.placeholder, st.Placeholder
 		if !m.ed.Empty() {
 			s, sty = ghost, st.Ghost
 		}
-		x := ansi.StringWidth(m.ed.Line(0)) - pos.X
-		w := ctx.Width()
+		x := method.StringWidth(m.ed.Line(0)) - pos.X
 		if s == "" || x < 0 || x >= w {
 			return vp
 		}
@@ -78,7 +80,7 @@ func (m *line) oneLine(
 		// background, so give the text the field's background. When the caret is
 		// at the end of the value, the layer's first cell covers it, so draw the
 		// cursor on the layer's text.
-		node := bloom.Text(ansi.Truncate(s, w-x, "…")).Style(style.Onto(sty, ink)).NoWrap()
+		node := bloom.Text(fit.Clip(s, w-x, "…", method)).Style(style.Onto(sty, ink)).NoWrap()
 		if focused && m.ed.AtEnd() {
 			c := st.Cursor
 			c.X, c.Y = 0, 0
@@ -104,7 +106,7 @@ func (m *line) draw(st *Styles, d lineDrawing) bloom.Child {
 	parts := make([]bloom.Child, 0, 7+len(d.parts))
 	side := func(t bloom.TextNode, s string, sty lipgloss.Style, priority int) bloom.SlotNode {
 		t = t.Style(style.Onto(sty, d.ink)).NoWrap()
-		return bloom.Auto(t).Min(ansi.StringWidth(s)).Collapsible(priority)
+		return bloom.Auto(t).Min(d.method.StringWidth(s)).Collapsible(priority)
 	}
 	if m.prefix != "" {
 		s := m.prefix + " "

@@ -72,7 +72,7 @@ func edged(st *Styles) bool { return st.Frame.GetBorderTop() && st.Frame.GetBord
 
 // Layout implements [bloom.Child].
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
-	m.drawn, m.frame, m.part = m.styles.In(ctx), ctx.Frame, nil
+	m.drawn, m.frame, m.part, m.method = m.styles.In(ctx), ctx.Frame, nil, ctx.WidthMethod()
 	st := &m.drawn
 	hs := m.handlers() // first, as it brings the keys of the query up to date
 
@@ -149,7 +149,7 @@ func (m *Model) results(ctx bloom.Context) bloom.Child {
 // padded returns c in line with the text of the rows.
 func (m *Model) padded(c bloom.Child) bloom.Child {
 	st := &m.drawn.Rows
-	return bloom.Row(bloom.Fixed(ansi.StringWidth(st.Lead)+st.Pad, nil), bloom.Fill(c), bloom.Fixed(st.Pad, nil))
+	return bloom.Row(bloom.Fixed(m.method.StringWidth(st.Lead)+st.Pad, nil), bloom.Fill(c), bloom.Fixed(st.Pad, nil))
 }
 
 // list returns the rows with their scrollbar, or the text that says there are none. In
@@ -209,16 +209,16 @@ func (m *Model) queryRow() bloom.Child {
 		count = grouped(m.rows.Len()) + "/" + count
 	}
 	parts := []bloom.Child{
-		bloom.Fixed(ansi.StringWidth(st.Prompt)+1, bloom.Text(st.Prompt).Style(st.PromptStyle).NoWrap()),
+		bloom.Fixed(m.method.StringWidth(st.Prompt)+1, bloom.Text(st.Prompt).Style(st.PromptStyle).NoWrap()),
 		bloom.Fill(m.in).Min(8),
 	}
 	if m.Loading() {
 		parts = append(parts, bloom.Auto(m.spinner).Collapsible(1), bloom.Fixed(1, nil).Collapsible(1))
 	}
 	if s := m.markCount(); s != "" && !edged(st) {
-		parts = append(parts, fit.Sep(" "+s+" ", st.Marked).Collapsible(2))
+		parts = append(parts, fit.Sep(" "+s+" ", st.Marked, m.method).Collapsible(2))
 	}
-	return bloom.Row(append(parts, fit.Sep("  "+count+" ", st.Count).Collapsible(3))...)
+	return bloom.Row(append(parts, fit.Sep("  "+count+" ", st.Count, m.method).Collapsible(3))...)
 }
 
 // Row is a result as it's drawn. Its Index is that of the item, among all those of the finder.
@@ -284,7 +284,7 @@ func (m *Model) row(cr collection.Row) bloom.Child {
 			gs = r.Ink.Muted
 		}
 	}
-	w := max(ansi.StringWidth(st.Mark), ansi.StringWidth(st.Markable)) + 1
+	w := max(m.method.StringWidth(st.Mark), m.method.StringWidth(st.Markable)) + 1
 	cell := bloom.Box(r.Fill, bloom.Text(glyph).Style(style.Onto(gs, r.Fill)).NoWrap()).On(r.MarkHandlers()...)
 	return bloom.Row(bloom.Fixed(w, cell), bloom.Fill(content))
 }
@@ -310,11 +310,11 @@ func (m *Model) Content(r Row) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		w, side := ctx.Width(), 0
 		if detail != "" {
-			if side = ansi.StringWidth(detail) + 2; w < leastSide || w-side < leastText {
+			if side = m.method.StringWidth(detail) + 2; w < leastSide || w-side < leastText {
 				side = 0
 			}
 		}
-		text, pos := clip(r.Text, r.Matches, w-side)
+		text, pos := clip(r.Text, r.Matches, w-side, m.method)
 		node := bloom.Text(collection.Highlight(text, pos, base, r.Ink.Match)).Style(base).NoWrap()
 		if text != r.Text {
 			node = node.Tooltip(r.Text)
@@ -328,8 +328,8 @@ func (m *Model) Content(r Row) bloom.Child {
 
 // clip returns text cut to w cells, and where pos, the matches in it, are in that.
 // It's cut at its end, and at its start too if the last match wouldn't show otherwise.
-func clip(text string, pos []int, w int) (cut string, kept []int) {
-	total := ansi.StringWidth(text)
+func clip(text string, pos []int, w int, method ansi.Method) (cut string, kept []int) {
+	total := method.StringWidth(text)
 	if w <= 0 || total <= w {
 		return text, pos
 	}
@@ -337,17 +337,17 @@ func clip(text string, pos []int, w int) (cut string, kept []int) {
 	from, lead := 0, ""
 	if len(pos) > 0 {
 		last := pos[len(pos)-1]
-		end := ansi.StringWidth(text[:last]) + 2 // the cell after the match, if it's wide
+		end := method.StringWidth(text[:last]) + 2 // the cell after the match, if it's wide
 		if end > w-1 {
 			// Show a little of what's after the match too.
 			right, room := min(total, end+w/4), w-1
 			if right < total {
 				room-- // for the dots at its end
 			}
-			lead, from = dots, len(ansi.Truncate(text, max(right-room, 0), ""))
+			lead, from = dots, len(fit.Clip(text, max(right-room, 0), "", method))
 		}
 	}
-	cut = ansi.Truncate(text[from:], w-ansi.StringWidth(lead), dots)
+	cut = fit.Clip(text[from:], w-method.StringWidth(lead), dots, method)
 	until := len(text)
 	if cut != text[from:] {
 		until = from + len(strings.TrimSuffix(cut, dots))
@@ -373,7 +373,7 @@ func (m *Model) previewPane(bloom.Context) bloom.Child {
 	pad := bloom.Fixed(1, nil)
 	title := []bloom.Child{pad, bloom.Auto(bloom.Text(p.got.Title).Style(st.PreviewTitle).Truncate())}
 	if p.got.Detail != "" {
-		title = append(title, fit.Sep("  "+p.got.Detail, st.PreviewDetail).Collapsible(1))
+		title = append(title, fit.Sep("  "+p.got.Detail, st.PreviewDetail, m.method).Collapsible(1))
 	}
 	var body bloom.Child
 	switch {

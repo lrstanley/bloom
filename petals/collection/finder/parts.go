@@ -34,7 +34,7 @@ type Parts struct {
 // Of the finder's [Styles], the parts only use those for what they draw: Rows, Input,
 // Scanning, and those of the preview.
 func (m *Model) Parts(ctx bloom.Context) *Parts {
-	m.drawn, m.frame, m.part = m.styles.In(ctx), ctx.Frame, nil
+	m.drawn, m.frame, m.part, m.method = m.styles.In(ctx), ctx.Frame, nil, ctx.WidthMethod()
 	return &Parts{
 		Matches: m.Matches(), Items: m.Len(), Loading: m.Loading(), Err: m.err,
 		Focused: m.detached || drawfocus.Shown(ctx, m.Focused(), m.focus),

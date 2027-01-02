@@ -19,6 +19,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Change is a setting whose value the user changed or reset.
@@ -85,6 +86,7 @@ type Model struct {
 	// What's shown, which refresh makes.
 	entries []entry
 	sizes   sizes
+	method  ansi.Method // how the terminal measures text, as of the last layout
 	// described is whether anything has a description, for the footer.
 	described bool
 	hits      map[*Section]int // how many of its settings the search found

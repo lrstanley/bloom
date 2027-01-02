@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/petals/internal/redraw"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // PieLook is what a [Pie] is drawn as.
@@ -121,10 +122,11 @@ type Pie struct {
 	selected int // or -1
 	pointer  piePointer
 
-	glide glides // the fractions of the slices
-	lift  lifts  // how far each slice sticks out
-	now   func() time.Time
-	drawn drawnPie
+	glide  glides // the fractions of the slices
+	lift   lifts  // how far each slice sticks out
+	now    func() time.Time
+	drawn  drawnPie
+	method ansi.Method // how the terminal measures text, as of the last layout
 }
 
 // piePointer is where the pointer is: on a name in the legend, or a cell of the circle.

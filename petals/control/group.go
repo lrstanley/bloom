@@ -133,7 +133,7 @@ func (g *Group) Update(msg tea.Msg) (tea.Cmd, bool) {
 // [Toggle.Trailing], they're indented by two cells.
 func (g *Group) Layout(ctx bloom.Context) bloom.Child {
 	st := g.all.styles.In(ctx)
-	indent := st.markWidth() + st.Gap
+	indent := st.markWidth(ctx.WidthMethod()) + st.Gap
 	if g.all.trailing {
 		indent = 2
 	}

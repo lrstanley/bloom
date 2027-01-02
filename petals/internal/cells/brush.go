@@ -5,6 +5,7 @@
 package cells
 
 import (
+	"bloomfx.dev/petals/internal/fit"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -31,7 +32,7 @@ func (b *Brush) Text(scr uv.Screen, in uv.Rectangle, x, y, w int, s string, st u
 		return
 	}
 	if b.Method.StringWidth(s) > w {
-		s = b.Method.Truncate(s, w, "…")
+		s = fit.Clip(s, w, "…", b.Method)
 	}
 	at := 0
 	for s != "" {

@@ -13,7 +13,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/safe"
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Ridge is how values are spread at one moment, or for one of some things to compare.
@@ -156,7 +155,7 @@ func (e *entry) now(t float64) *curve {
 func (m *Model) add(r Ridge) {
 	r.Values = slices.Clone(r.Values)
 	e := entry{Ridge: r, seq: m.next, turn: m.next, label: safe.Line(r.Label), curve: newCurve(r.Values)}
-	e.width = ansi.StringWidth(e.label)
+	e.width = m.method.StringWidth(e.label)
 	for _, v := range e.curve.values {
 		e.total += v
 	}

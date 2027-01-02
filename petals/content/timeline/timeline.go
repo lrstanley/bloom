@@ -55,8 +55,9 @@ type Model struct {
 	look    Look
 	density Density
 	boxed   bool
-	drawn   Styles // the styles of the last layout, which its rows are drawn with
-	bodyW   int    // how wide a body was in the last layout, or 0 before there's one
+	drawn   Styles      // the styles of the last layout, which its rows are drawn with
+	bodyW   int         // how wide a body was in the last layout, or 0 before there's one
+	method  ansi.Method // how the terminal measures text, as of the last layout
 	keys    key.Keys[KeyMap]
 
 	exact   bool
@@ -497,7 +498,7 @@ func (m *Model) foldable(i int) bool {
 		return true
 	}
 	first, more := firstLine(e.Body)
-	return first != "" && (more || !m.drawn.Preview || m.bodyW > 0 && ansi.StringWidth(first) > m.bodyW)
+	return first != "" && (more || !m.drawn.Preview || m.bodyW > 0 && m.method.StringWidth(first) > m.bodyW)
 }
 
 // longLine is how many bytes of a body's first line are looked at while it's

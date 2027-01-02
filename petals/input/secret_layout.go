@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
@@ -34,7 +35,7 @@ func (m *Secret) Layout(ctx bloom.Context) bloom.Child {
 	box, ink, label := st.State(focused, m.ShowsErr(), m.disabled)
 	km := m.km()
 	d := lineDrawing{
-		box: box, ink: ink, label: label,
+		box: box, ink: ink, label: label, method: ctx.WidthMethod(),
 		text:     m.text(st, ink, focused, revealed),
 		parts:    m.parts(st, km, focused, revealed),
 		clear:    func() tea.Cmd { m.clicked(); return m.clear(ctx.Frame) },
@@ -107,20 +108,20 @@ func (m *Secret) parts(st *SecretStyles, km *SecretKeyMap, focused, revealed boo
 // always after the mask, wherever it is in the value.
 func (m *Secret) text(st *SecretStyles, ink lipgloss.Style, focused, revealed bool) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		w := ctx.Width()
+		w, method := ctx.Width(), ctx.WidthMethod()
 		if revealed && !m.ed.Empty() {
-			return m.viewport(st.Cursor, ink, m.scrolled(w), focused, m.extend)
+			return m.viewport(st.Cursor, ink, m.scrolled(w, method), focused, m.extend)
 		}
 		var s string
 		cur := st.Cursor
 		sty := st.Mask
 		switch {
 		case m.ed.Empty():
-			s, sty = ansi.Truncate(m.placeholder, w, "…"), st.Placeholder
+			s, sty = fit.Clip(m.placeholder, w, "…", method), st.Placeholder
 		default:
 			var grows bool
-			s, grows = m.masked(w-1, focused)
-			cur.X = ansi.StringWidth(s)
+			s, grows = m.masked(w-1, focused, method)
+			cur.X = method.StringWidth(s)
 			if !grows && m.now().Before(m.editedUntil) {
 				sty = st.MaskEdited
 			}
@@ -139,17 +140,17 @@ func (m *Secret) text(st *SecretStyles, ink lipgloss.Style, focused, revealed bo
 // masked returns the mask in at most w cells, and whether it changes with each
 // character that's typed or deleted. It does once the user edits the value,
 // and has room for another one.
-func (m *Secret) masked(w int, focused bool) (s string, grows bool) {
+func (m *Secret) masked(w int, focused bool, method ansi.Method) (s string, grows bool) {
 	// A paste-only value comes in one piece, so there's no typing to show.
 	if m.fixedMask || m.pasteOnly || !focused || m.editState() != editNew {
-		return ansi.Truncate(m.mask, w, ""), false
+		return fit.Clip(m.mask, w, "", method), false
 	}
 	dot, _ := ansi.FirstGraphemeCluster(m.mask, ansi.GraphemeWidth)
 	if strings.ReplaceAll(m.mask, dot, "") != "" {
 		dot = secretDot // the mask is a text, as SecretLabel is
 	}
-	s = ansi.Truncate(strings.Repeat(dot, min(m.ed.Count(), max(w, 0))), w, "")
-	return s, ansi.StringWidth(s) < w
+	s = fit.Clip(strings.Repeat(dot, min(m.ed.Count(), max(w, 0))), w, "", method)
+	return s, method.StringWidth(s) < w
 }
 
 // meter returns the strength meter. While the value is empty, all its steps

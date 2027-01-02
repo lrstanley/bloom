@@ -763,13 +763,15 @@ func readClipboard() tea.Cmd { return tea.ReadClipboard }
 
 // Column returns how many cells p is from the start of its line, counting a
 // tab as one cell. Up and down keep to this column when there's no
-// [Model.SetRows].
+// [Model.SetRows]. The model doesn't know the terminal, so it measures with
+// [ansi.GraphemeWidth].
 func (m *Model) Column(p Pos) int {
 	p = m.clamp(p)
 	return cellWidth(m.Line(p.Line)[:p.Col])
 }
 
-// cellWidth returns how many cells s takes, counting a tab as one cell.
+// cellWidth returns how many cells s takes with [ansi.GraphemeWidth], counting a tab
+// as one cell.
 func cellWidth(s string) int {
 	return ansi.StringWidth(s) + strings.Count(s, "\t")
 }

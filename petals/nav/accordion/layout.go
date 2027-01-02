@@ -77,7 +77,7 @@ const minTitle = 8
 func (a *Accordion) header(st *Styles, s *Section, focused bool) bloom.Child {
 	lk := st.header(s.disabled, focused, s.hovered)
 	row := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		name, least := s.name(st, lk)
+		name, least := s.name(st, lk, ctx.WidthMethod())
 		pad := lk.Row.GetHorizontalFrameSize()
 		if !st.onLine() {
 			end := s.fit(ctx, least+pad)
@@ -106,18 +106,18 @@ func (a *Accordion) header(st *Styles, s *Section, focused bool) bloom.Child {
 }
 
 // name returns the mark and the title of s, and the fewest cells they take.
-func (s *Section) name(st *Styles, lk *HeaderLook) (parts []bloom.Child, least int) {
+func (s *Section) name(st *Styles, lk *HeaderLook, method ansi.Method) (parts []bloom.Child, least int) {
 	mark := st.Closed
 	if s.IsOpen() {
 		mark = st.Opened
 	}
-	w := max(ansi.StringWidth(st.Opened), ansi.StringWidth(st.Closed))
+	w := max(method.StringWidth(st.Opened), method.StringWidth(st.Closed))
 	if w > 0 {
 		parts = append(parts, bloom.Fixed(w, bloom.Text(mark).Style(lk.Mark).NoWrap()), bloom.Fixed(1, nil))
 		w++
 	}
 	parts = append(parts, bloom.Auto(bloom.Text(s.title).Style(lk.Title).Truncate()))
-	return parts, w + min(ansi.StringWidth(s.title), minTitle)
+	return parts, w + min(method.StringWidth(s.title), minTitle)
 }
 
 // fit returns what's at the end of the header of s, each with a space before it, but
@@ -139,7 +139,7 @@ func (s *Section) fit(ctx bloom.Context, taken int) []bloom.Child {
 }
 
 // space returns a space that's drawn, so that a line doesn't show through it.
-func space() bloom.Child { return fit.Sep(" ", lipgloss.NewStyle()) }
+func space() bloom.Child { return bloom.Fixed(1, bloom.Text(" ").NoWrap()) }
 
 // events returns the mouse handlers of the header of s.
 func (a *Accordion) events(s *Section) []on.Handler {

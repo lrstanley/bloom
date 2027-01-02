@@ -177,3 +177,42 @@ func TestWidthSwitchLayers(t *testing.T) {
 		}
 	}
 }
+
+// remembers is a component that is as wide as its text, measured as in its last
+// layout, since a Measurer isn't told how.
+type remembers struct {
+	text   string
+	method ansi.Method
+}
+
+func (c *remembers) Measure(Size) Size { return Size{c.method.StringWidth(c.text), 1} }
+
+func (c *remembers) Layout(ctx Context) Child {
+	c.method = ctx.WidthMethod()
+	return Text(c.text)
+}
+
+func TestWidthSwitchRemeasures(t *testing.T) {
+	t.Parallel()
+
+	r, c := New(), &remembers{text: "❤️❤️"}
+	view := func() string { return ansi.Strip(r.ViewSize(8, 1, Row(Auto(c), Fixed(1, Text("|")))).Content) }
+	view()
+	cmd := r.Update(unicodeCore(ansi.ModeSet))
+	view() // c is still measured as before here, and learns of the change
+	quiet := false
+	for _, msg := range drain(cmd) {
+		if _, ok := msg.(QuietMsg); ok {
+			quiet = true
+		}
+	}
+	if !quiet {
+		t.Error("no second frame was asked for")
+	}
+	if got, want := view(), "❤️❤️|   "; got != want {
+		t.Errorf("the second frame is %q, want %q", got, want)
+	}
+	if len(drain(r.Update(unicodeCore(ansi.ModeReset)))) > 0 {
+		t.Error("a report that changes nothing asked for another frame")
+	}
+}

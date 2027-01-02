@@ -44,11 +44,12 @@ func (g Glyph) CodePoints() string {
 // Bytes returns the bytes of the glyph in UTF-8, such as "e2 94 83".
 func (g Glyph) Bytes() string { return fmt.Sprintf("% x", g.Text) }
 
-// Width returns how many cells the glyph takes. It's 0 for a mark that goes on the
-// character before it, and for a character that doesn't show.
+// Width returns how many cells the glyph takes, by [ansi.GraphemeWidth]. It's 0 for a
+// mark that goes on the character before it, and for a character that doesn't show.
 //
 // The terminal has the last word on it. Most agree on single characters, and fewer
-// do on those made of several.
+// do on those made of several. The picker lays the glyphs out by
+// [bloom.Context.WidthMethod], so the width in its details can be another.
 func (g Glyph) Width() int { return ansi.StringWidth(g.Text) }
 
 // Set is glyphs that belong together, such as a block of Unicode. The text of each

@@ -463,7 +463,7 @@ func (s *Model) Layout(ctx bloom.Context, st *Styles, k *Keys, hs []key.Handler,
 	case s.Rows.Len() == 0 && around.Placeholder != nil:
 		body = around.Placeholder
 	case s.Rows.Len() == 0:
-		body = s.emptyView(st, &k.Clear)
+		body = s.emptyView(st, &k.Clear, ctx.WidthMethod())
 	case bar && !edgeBar:
 		body = bloom.Row(bloom.Fill(body), bloom.Fixed(1, s.scrollbar(ctx, st.Rows.Scrollbar, nil)))
 	}
@@ -499,10 +499,10 @@ func (s *Model) Layout(ctx bloom.Context, st *Styles, k *Keys, hs []key.Handler,
 	if around.Joins != nil {
 		labels := [2]int{}
 		if edged && title != "" {
-			labels[0] = ansi.StringWidth(" " + title + " ")
+			labels[0] = ctx.WidthMethod().StringWidth(" " + title + " ")
 		}
 		if edged && count != "" {
-			labels[1] = ansi.StringWidth(" " + count + " ")
+			labels[1] = ctx.WidthMethod().StringWidth(" " + count + " ")
 		}
 		node = s.join(node, frame, &around, lead, ctx.Width(), labels)
 	}
@@ -668,7 +668,7 @@ func (s *Model) Count() string {
 // program's own view if it has one. Otherwise it's text, and what to do about
 // it. If the filter matched nothing, that says that clearKey clears the
 // filter.
-func (s *Model) emptyView(st *Styles, clearKey *key.Binding) bloom.Child {
+func (s *Model) emptyView(st *Styles, clearKey *key.Binding, method ansi.Method) bloom.Child {
 	if s.EmptyView != nil {
 		if view := s.EmptyView(s.query()); view != nil {
 			return view
@@ -682,7 +682,7 @@ func (s *Model) emptyView(st *Styles, clearKey *key.Binding) bloom.Child {
 			hint = clearKey.HelpKey() + " clears the filter"
 		}
 	}
-	pad := st.Rows.Pad + lipgloss.Width(st.Rows.Lead)
+	pad := st.Rows.Pad + method.StringWidth(st.Rows.Lead)
 	lines := []bloom.Child{bloom.Fixed(1, text.Truncate())}
 	if hint != "" {
 		lines = append(lines, bloom.Auto(bloom.Text(hint).Style(st.Hint)))

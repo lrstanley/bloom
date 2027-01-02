@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/petals/internal/safe"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Point is a place on a ridge.
@@ -60,11 +61,12 @@ type Model struct {
 	ramp   func(style.Scope) chart.Ramp
 
 	entries []entry
-	next    int     // the seq of the next one
-	newest  int     // the seq of the one at the front when they were last replaced
-	peak    float64 // the highest value, or most
-	labels  int     // how wide the labels are
-	spread  float64 // how many more places there were before To
+	next    int         // the seq of the next one
+	newest  int         // the seq of the one at the front when they were last replaced
+	peak    float64     // the highest value, or most
+	labels  int         // how wide the labels are
+	method  ansi.Method // how the terminal measures text, as of the last layout
+	spread  float64     // how many more places there were before To
 
 	axis      chart.Scale
 	fit       chart.Scale // axis with a range

@@ -66,11 +66,12 @@ func (k *Keys) leave(e *editor.Editor) {
 		}
 		if len(s.block) > 0 && typed != "" && !strings.Contains(typed, "\n") {
 			var edits []bloom.Edit
+			cols := columnsOf(e)
 			for _, l := range s.block {
-				at, pad := t.AtColumn(l, s.col), ""
+				at, pad := cols.At(l, s.col), ""
 				if s.end && s.col == endGoal {
 					at = t.end(l)
-				} else if w := t.Column(at); w < s.col {
+				} else if w := cols.Column(at); w < s.col {
 					if !s.end {
 						continue // the line is shorter than the block
 					}

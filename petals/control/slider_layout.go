@@ -49,6 +49,7 @@ func trackIn(room int) int {
 //
 // Layout doesn't change the slider. The handlers it makes do, when they run.
 func (m *Slider) Layout(ctx bloom.Context) bloom.Child {
+	m.method = ctx.WidthMethod()
 	st := m.styles.Ref(ctx)
 	focused := drawfocus.Visible(ctx, m.Focused(), m.focus)
 
@@ -93,15 +94,15 @@ func (m *Slider) Layout(ctx bloom.Context) bloom.Child {
 func (m *Slider) across(st *SliderStyles, focused bool, label, value string, valueW int) bloom.FlexNode {
 	var parts []bloom.Child
 	if m.label != "" {
-		label = padTo(label, m.labelWidth)
-		parts = append(parts, bloom.Auto(bloom.Text(label).NoWrap()).Min(ansi.StringWidth(label)).Collapsible(2))
+		label = padTo(label, m.labelWidth, m.method)
+		parts = append(parts, bloom.Auto(bloom.Text(label).NoWrap()).Min(m.method.StringWidth(label)).Collapsible(2))
 	}
 	track := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		n := trackIn(ctx.Width())
 		line := m.track(st, focused, n)
 		rows := []bloom.Child{m.sliding(bloom.Text(strings.Join(line, "")).NoWrap(), st, n, 0)}
 		if ts := m.ticksIn(n); len(ts) > 0 {
-			rows = append(rows, m.ticking(bloom.Text(ticksAcross(st, ts, n)).NoWrap(), ts, n))
+			rows = append(rows, m.ticking(bloom.Text(ticksAcross(st, ts, n, m.method)).NoWrap(), ts, n))
 		}
 		return bloom.Column(rows...)
 	})
@@ -111,7 +112,7 @@ func (m *Slider) across(st *SliderStyles, focused bool, label, value string, val
 		parts = append(parts, bloom.Fill(track).Min(minTrack))
 	}
 	if value != "" {
-		value = strings.Repeat(" ", max(valueW-ansi.StringWidth(value), 0)) + value
+		value = strings.Repeat(" ", max(valueW-m.method.StringWidth(value), 0)) + value
 		parts = append(parts, bloom.Auto(bloom.Text(value).NoWrap()).Min(valueW).Collapsible(1))
 	}
 	return bloom.Row(parts...).Gap(st.Gap)
@@ -121,10 +122,10 @@ func (m *Slider) across(st *SliderStyles, focused bool, label, value string, val
 // ticks to its right, and the label. A track without ticks is in the middle,
 // and can be dragged from anywhere beside it. value is given valueW cells.
 func (m *Slider) down(st *SliderStyles, focused bool, label, value string, valueW int) bloom.FlexNode {
-	w := max(ansi.StringWidth(label), valueW, 1)
+	w := max(m.method.StringWidth(label), valueW, 1)
 	var parts []bloom.Child
 	if value != "" {
-		parts = append(parts, bloom.Auto(bloom.Text(center(value, w)).NoWrap()).Min(1).Collapsible(1))
+		parts = append(parts, bloom.Auto(bloom.Text(center(value, w, m.method)).NoWrap()).Min(1).Collapsible(1))
 	}
 	track := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		n := trackIn(ctx.Height())
@@ -138,7 +139,7 @@ func (m *Slider) down(st *SliderStyles, focused bool, label, value string, value
 			)
 		}
 		for i := range line {
-			line[i] = center(line[i], w)
+			line[i] = center(line[i], w, m.method)
 		}
 		return m.sliding(bloom.Text(strings.Join(line, "\n")).NoWrap(), st, n, (w-1)/2)
 	})
@@ -148,7 +149,7 @@ func (m *Slider) down(st *SliderStyles, focused bool, label, value string, value
 		parts = append(parts, bloom.Fill(track).Min(minTrack))
 	}
 	if m.label != "" {
-		parts = append(parts, bloom.Auto(bloom.Text(center(label, w)).NoWrap()).Min(1).Collapsible(2))
+		parts = append(parts, bloom.Auto(bloom.Text(center(label, w, m.method)).NoWrap()).Min(1).Collapsible(2))
 	}
 	return bloom.Column(parts...)
 }
@@ -165,11 +166,11 @@ func (m *Slider) readout() string {
 // readoutWidth returns the width kept for the readout, so that the track
 // doesn't change its length as the value changes.
 func (m *Slider) readoutWidth() int {
-	w := max(ansi.StringWidth(m.text(m.lo)), ansi.StringWidth(m.text(m.hi)))
+	w := max(m.method.StringWidth(m.text(m.lo)), m.method.StringWidth(m.text(m.hi)))
 	if m.ranged {
 		w = 2*w + 1
 	}
-	return max(w, ansi.StringWidth(m.readout()))
+	return max(w, m.method.StringWidth(m.readout()))
 }
 
 // sliding returns node, which holds a track n cells long, with the handler
@@ -412,7 +413,7 @@ func abs(n int) int { return max(n, -n) }
 
 // ticksAcross draws ts under a track n cells long: a row of marks, and a row
 // with the labels that fit.
-func ticksAcross(st *SliderStyles, ts []tick, n int) string {
+func ticksAcross(st *SliderStyles, ts []tick, n int, method ansi.Method) string {
 	marks := []rune(strings.Repeat(" ", n))
 	mark := []rune(st.Across.Tick)
 	for _, t := range ts {
@@ -421,7 +422,7 @@ func ticksAcross(st *SliderStyles, ts []tick, n int) string {
 		}
 	}
 
-	labels := placeLabels(ts, n)
+	labels := placeLabels(ts, n, method)
 	var sb strings.Builder
 	x := 0
 	for _, l := range labels {
@@ -451,10 +452,10 @@ type tickLabel struct {
 // that fits and still shows the last. If no such spacing fits, for example
 // because the ticks aren't evenly spaced, it shows the first, the last, and
 // each between them that has room.
-func placeLabels(ts []tick, n int) []tickLabel {
+func placeLabels(ts []tick, n int, method ansi.Method) []tickLabel {
 	var labels []tickLabel
 	put := func(t tick) bool {
-		w := ansi.StringWidth(t.label)
+		w := method.StringWidth(t.label)
 		if w == 0 {
 			return true
 		}

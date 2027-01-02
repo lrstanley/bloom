@@ -10,6 +10,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/parts"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -60,16 +61,16 @@ func (s *Split) Layout(ctx bloom.Context) bloom.Child {
 	rows := []bloom.Child{bloom.Fixed(1, bloom.Row(bar))}
 	switch s.legend {
 	case LegendWrap:
-		rows = append(rows, bloom.Auto(s.wrapped(st, entries, ctx.Width())))
+		rows = append(rows, bloom.Auto(s.wrapped(st, entries, ctx.Width(), ctx.WidthMethod())))
 	case LegendList:
-		rows = append(rows, s.list(st, entries)...)
+		rows = append(rows, s.list(st, entries, ctx.WidthMethod())...)
 	case LegendNone:
 	}
 	return bloom.Column(rows...)
 }
 
 // wrapped returns the legend with as many names to a line of w cells as fit.
-func (s *Split) wrapped(st *SplitStyles, entries []entry, w int) bloom.Child {
+func (s *Split) wrapped(st *SplitStyles, entries []entry, w int, method ansi.Method) bloom.Child {
 	names := make([]bloom.Child, 0, len(entries))
 	for i := range entries {
 		e := &entries[i]
@@ -77,18 +78,18 @@ func (s *Split) wrapped(st *SplitStyles, entries []entry, w int) bloom.Child {
 			continue
 		}
 		name := e.swatch.Style.Render(e.swatch.Glyph) + " " + st.Label.Render(e.label) + " " + st.Value.Render(e.value)
-		names = append(names, bloom.Text(ansi.Truncate(name, w, "…")).NoWrap().Tooltip(e.tip()))
+		names = append(names, bloom.Text(fit.Clip(name, w, "…", method)).NoWrap().Tooltip(e.tip()))
 	}
 	return bloom.Wrap(names...).Gap(st.LegendGap, 0)
 }
 
 // list returns the lines of the legend with one name each, with the values in
 // a column.
-func (s *Split) list(st *SplitStyles, entries []entry) []bloom.Child {
+func (s *Split) list(st *SplitStyles, entries []entry, method ansi.Method) []bloom.Child {
 	labelW, valueW := 0, 0
 	for i := range entries {
 		if e := &entries[i]; e.label != "" {
-			labelW, valueW = max(labelW, ansi.StringWidth(e.label)), max(valueW, ansi.StringWidth(e.value))
+			labelW, valueW = max(labelW, method.StringWidth(e.label)), max(valueW, method.StringWidth(e.value))
 		}
 	}
 	rows := make([]bloom.Child, 0, len(entries))
@@ -97,7 +98,7 @@ func (s *Split) list(st *SplitStyles, entries []entry) []bloom.Child {
 		if e.label == "" {
 			continue
 		}
-		pad := strings.Repeat(" ", valueW-ansi.StringWidth(e.value))
+		pad := strings.Repeat(" ", valueW-method.StringWidth(e.value))
 		rows = append(rows, bloom.Fixed(1, bloom.Row(
 			bloom.Fixed(1, bloom.Text(e.swatch.Style.Render(e.swatch.Glyph)).NoWrap()),
 			bloom.Fill(bloom.Text(e.label).Style(st.Label).Truncate()).Max(labelW),

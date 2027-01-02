@@ -62,8 +62,8 @@ type RatingGlyphs struct {
 }
 
 // width returns how many cells wide each symbol is.
-func (g RatingGlyphs) width() int {
-	return max(ansi.StringWidth(g.Full), ansi.StringWidth(g.Half), ansi.StringWidth(g.Empty), 1)
+func (g RatingGlyphs) width(method ansi.Method) int {
+	return max(method.StringWidth(g.Full), method.StringWidth(g.Half), method.StringWidth(g.Empty), 1)
 }
 
 // RatingStyles holds how a [Rating] looks. Make one for a look and a tone

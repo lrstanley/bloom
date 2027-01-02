@@ -367,7 +367,7 @@ func (j *job) update(p *program, msg tea.Msg) tea.Cmd {
 		if j.done {
 			return p.end(j.err, left...)
 		}
-		text := j.s.render(j.s.cols, left...)
+		text := j.s.renderBy(p.method, j.s.cols, left...)
 		started, ran := j.next(p)
 		// The next step runs once this one is written, so that they stay in order.
 		return tea.Batch(started, tea.Sequence(tea.Println(text), ran))

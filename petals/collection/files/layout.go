@@ -46,13 +46,13 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	body := m.body(ctx, st, w)
 	parts := make([]bloom.Child, 0, 3)
 	if h >= headerHeight {
-		parts = append(parts, bloom.Fixed(1, m.header(st, w)))
+		parts = append(parts, bloom.Fixed(1, m.header(st, w, ctx.WidthMethod())))
 	} else {
 		body = m.menu.Attach(body) // there's no "★" for it to open under
 	}
 	parts = append(parts, bloom.Fill(body))
 	if h >= statusHeight {
-		parts = append(parts, bloom.Fixed(1, bloom.Row(bloom.Fixed(1, nil), bloom.Fill(m.status(st)), bloom.Fixed(1, nil))))
+		parts = append(parts, bloom.Fixed(1, bloom.Row(bloom.Fixed(1, nil), bloom.Fill(m.status(st, ctx.WidthMethod())), bloom.Fixed(1, nil))))
 	}
 
 	node := bloom.Box(frame, bloom.Column(parts...)).ID(m.id)
@@ -70,7 +70,7 @@ func (m *Model) body(ctx bloom.Context, st *Styles, w int) bloom.Child {
 	if m.jump != nil {
 		return m.jump
 	}
-	divider := bloom.Fixed(ansi.StringWidth(st.Divider), bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+	divider := bloom.Fixed(ctx.WidthMethod().StringWidth(st.Divider), bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		return bloom.Text(strings.TrimSuffix(strings.Repeat(st.Divider+"\n", max(ctx.Height(), 1)), "\n")).Style(st.DividerStyle).NoWrap()
 	}))
 	preview := m.look != Single && !m.noPreview && w >= previewWidth
@@ -176,13 +176,13 @@ func (m *Model) toggles() []toggle {
 
 // header returns the breadcrumbs, and as many of the chips as two thirds of w
 // cells have room for.
-func (m *Model) header(st *Styles, w int) bloom.Child {
+func (m *Model) header(st *Styles, w int, method ansi.Method) bloom.Child {
 	k := m.keys.Get()
 	row := []bloom.Child{bloom.Fill(m.crumbs)}
 	room := w * 2 / 3
 	anchored := false
 	add := func(label string, lit bool, press func() tea.Cmd) {
-		cw := ansi.StringWidth(label) + 2
+		cw := method.StringWidth(label) + 2
 		if room -= cw; room < 0 {
 			return
 		}
@@ -227,7 +227,7 @@ func (m *Model) header(st *Styles, w int) bloom.Child {
 }
 
 // status returns the line under the panes.
-func (m *Model) status(st *Styles) bloom.Child {
+func (m *Model) status(st *Styles, method ansi.Method) bloom.Child {
 	if m.jump != nil {
 		if m.jump.Len() < m.most {
 			return nil // the finder says how many there are
@@ -240,7 +240,7 @@ func (m *Model) status(st *Styles) bloom.Child {
 		if m.size > 0 {
 			text += " · " + feedback.Bytes(float64(m.size))
 		}
-		parts = append(parts, bloom.Fixed(ansi.StringWidth(text)+2, bloom.Text(text).Style(st.Marked).NoWrap()))
+		parts = append(parts, bloom.Fixed(method.StringWidth(text)+2, bloom.Text(text).Style(st.Marked).NoWrap()))
 	}
 	if l := m.dirs[m.dir]; l != nil && l.err != "" && len(l.entries) > 0 {
 		text := "not all of it could be read: " + l.err

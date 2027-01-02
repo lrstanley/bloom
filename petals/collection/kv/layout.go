@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/petals/internal/drawfocus"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
@@ -85,6 +86,7 @@ func (g *grid) find(i int) (row, col int, ok bool) {
 // drawing holds what the items of a list share while it's laid out.
 type drawing struct {
 	st     *Styles
+	method ansi.Method
 	labelW int
 	cur    int     // the item drawn under the cursor, or -1
 	pens   [4]*pen // for each state of a row, made when it's first needed
@@ -118,7 +120,8 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.Ref(ctx)
 	g := m.grid(st.ColumnGap, ctx.Width())
 	colW := (g.width - st.ColumnGap*(g.cols-1)) / g.cols
-	d := drawing{st: st, labelW: m.labels(colW), cur: -1}
+	method := ctx.WidthMethod()
+	d := drawing{st: st, method: method, labelW: m.labels(colW, method), cur: -1}
 	if drawfocus.Shown(ctx, m.Focused(), m.focus) {
 		d.cur = m.at()
 	}
@@ -167,11 +170,11 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 }
 
 // labels returns how wide the labels are in a column w cells wide.
-func (m *Model) labels(w int) int {
+func (m *Model) labels(w int, method ansi.Method) int {
 	n := m.labelWidth
 	for i := range m.items {
 		if !m.items[i].heading {
-			n = max(n, ansi.StringWidth(m.items[i].Label))
+			n = max(n, method.StringWidth(m.items[i].Label))
 		}
 	}
 	return min(n, max(w*2/5, 0))
@@ -180,7 +183,7 @@ func (m *Model) labels(w int) int {
 // heading draws the title of a group, and the rule after it.
 func (m *Model) heading(d *drawing, title string, w int) bloom.Child {
 	text := bloom.Text(d.st.Heading.Render(title)).Truncate()
-	if w >= unbounded || d.st.Rule == "" || w <= ansi.StringWidth(title)+1 {
+	if w >= unbounded || d.st.Rule == "" || w <= d.method.StringWidth(title)+1 {
 		return bloom.Fixed(1, text)
 	}
 	rule := bloom.Rule(lipgloss.Border{Top: d.st.Rule}).Style(d.st.RuleStyle)
@@ -196,7 +199,7 @@ func (m *Model) row(d *drawing, i, w int) bloom.Child {
 
 	var cells []bloom.Child
 	if d.labelW > 0 {
-		label, pad := p.Label.Render(it.Label), p.gap(d.labelW-ansi.StringWidth(it.Label))
+		label, pad := p.Label.Render(it.Label), p.gap(d.labelW-d.method.StringWidth(it.Label))
 		if st.LabelsRight {
 			label = pad + label
 		} else {
@@ -218,12 +221,12 @@ func (m *Model) row(d *drawing, i, w int) bloom.Child {
 	// row, so that the value never moves.
 	var over bloom.Child
 	switch copied := m.copied == it.Key && m.now().Before(m.copiedUntil); {
-	case copied && room < 2+ansi.StringWidth(st.Copied):
+	case copied && room < 2+d.method.StringWidth(st.Copied):
 		// It takes the clicks there, which would press a button that it covers.
 		over = bloom.Box(p.fill, bloom.Text(p.gap(1)+p.Done.Render(st.Copied)).NoWrap()).On(m.click(it.Key))
 	case copied:
 		cells = append(cells, bloom.Text(p.gap(2)+p.Done.Render(st.Copied)).NoWrap())
-	case (cursor || hovered) && m.copies(it) && room >= 2+ansi.StringWidth(st.CopyHint):
+	case (cursor || hovered) && m.copies(it) && room >= 2+d.method.StringWidth(st.CopyHint):
 		cells = append(cells, bloom.Text(p.gap(2)+p.Hint.Render(st.CopyHint)).NoWrap())
 	}
 
@@ -251,8 +254,9 @@ func (m *Model) value(d *drawing, it *Item, p *pen, w int) (cells []bloom.Child,
 		text = shown(st, it, p, wrap)
 	}
 
-	tail, tailW := m.buttons(d, it, p, lipgloss.Width(text), w)
-	textW := min(lipgloss.Width(text), max(w-tailW, 0))
+	textW, _ := canvas.Measure(text, d.method)
+	tail, tailW := m.buttons(d, it, p, textW, w)
+	textW = min(textW, max(w-tailW, 0))
 	node := bloom.Text(text)
 	if !wrap {
 		node = node.Truncate()
@@ -277,7 +281,7 @@ func (m *Model) buttons(d *drawing, it *Item, p *pen, textW, w int) (cells []blo
 	if m.Revealed(k) {
 		label, sty = d.st.Hide, p.ButtonHide
 	}
-	width = gap + ansi.StringWidth(label)
+	width = gap + d.method.StringWidth(label)
 	if w-width < min(textW, leastValue) {
 		return nil, 0
 	}
@@ -288,7 +292,7 @@ func (m *Model) buttons(d *drawing, it *Item, p *pen, textW, w int) (cells []blo
 	}
 	if left := m.left(k); left > 0 {
 		s := d.st.Countdown + strconv.Itoa(left) + "s"
-		if n := gap + ansi.StringWidth(s); textW+width+n <= w {
+		if n := gap + d.method.StringWidth(s); textW+width+n <= w {
 			cells = append(cells, bloom.Fixed(gap, nil), bloom.Text(s).Style(sty).NoWrap())
 			width += n
 		}

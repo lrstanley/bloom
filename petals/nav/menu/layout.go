@@ -58,7 +58,7 @@ func (m *Model) over(child bloom.Child, bind func(bloom.BoxNode) bloom.BoxNode) 
 		// The rows draw with the styles of this layout, so that they are made
 		// only once.
 		if m.IsOpen() {
-			m.drawn = m.styles.In(ctx)
+			m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 		}
 		m.frame = ctx.Frame
 		base := bind(bloom.Box(lipgloss.NewStyle(), child).ID(m.base()))
@@ -91,7 +91,7 @@ func (s source) Item(j int) collection.Item {
 		// The collection draws headings itself, without the space that the
 		// rows draw at their left edge.
 		rows := &s.m.drawn.Rows
-		text = strings.Repeat(" ", ansi.StringWidth(rows.Lead)+rows.Pad) + text
+		text = strings.Repeat(" ", s.m.method.StringWidth(rows.Lead)+rows.Pad) + text
 	}
 	return collection.Item{
 		Key: strconv.Itoa(j), Text: text, Inert: it.inert,
@@ -103,19 +103,19 @@ func (s source) Item(j int) collection.Item {
 // the space after each.
 type columns struct{ mark, icon int }
 
-func (l *level) columns(st *Styles) columns {
+func (l *level) columns(st *Styles, method ansi.Method) columns {
 	var c columns
 	for i := range l.items {
 		it := &l.items[i]
 		switch it.Kind {
 		case Action:
 		case Check:
-			c.mark = max(c.mark, ansi.StringWidth(st.CheckOn)+1, ansi.StringWidth(st.CheckOff)+1)
+			c.mark = max(c.mark, method.StringWidth(st.CheckOn)+1, method.StringWidth(st.CheckOff)+1)
 		case Radio:
-			c.mark = max(c.mark, ansi.StringWidth(st.RadioOn)+1, ansi.StringWidth(st.RadioOff)+1)
+			c.mark = max(c.mark, method.StringWidth(st.RadioOn)+1, method.StringWidth(st.RadioOff)+1)
 		}
 		if it.Icon != "" {
-			c.icon = max(c.icon, ansi.StringWidth(it.Icon)+1)
+			c.icon = max(c.icon, method.StringWidth(it.Icon)+1)
 		}
 	}
 	return c
@@ -143,27 +143,27 @@ type body struct {
 // Measure implements [bloom.Measurer]. The size fits every item in full, up
 // to the MaxWidth of the styles.
 func (b body) Measure(avail bloom.Size) bloom.Size {
-	st, l := &b.m.drawn, b.m.levels[b.i]
-	cols := l.columns(st)
+	st, l, method := &b.m.drawn, b.m.levels[b.i], b.m.method
+	cols := l.columns(st, method)
 	w := 0
 	for i := range l.items {
 		it := &l.items[i]
-		n := ansi.StringWidth(it.Label)
+		n := method.StringWidth(it.Label)
 		if !it.inert {
 			mk := st.Marks.Mark(it.Status)
-			n += cols.mark + cols.icon + ansi.StringWidth(mk.Prefix)
+			n += cols.mark + cols.icon + method.StringWidth(mk.Prefix)
 			if why := reason(it); why != "" {
-				n += 2 + ansi.StringWidth(why)
+				n += 2 + method.StringWidth(why)
 			}
-			if end := ansi.StringWidth(ending(st, it, lipgloss.NewStyle(), nil)); end > 0 {
+			if end := method.StringWidth(ending(st, it, lipgloss.NewStyle(), nil)); end > 0 {
 				n += st.Gap + end
 			}
 		}
 		w = max(w, n)
 	}
-	w += ansi.StringWidth(st.Rows.Lead) + 2*st.Rows.Pad
+	w += method.StringWidth(st.Rows.Lead) + 2*st.Rows.Pad
 	if l.title != "" {
-		w = max(w, ansi.StringWidth(l.title)+st.Title.GetHorizontalFrameSize())
+		w = max(w, method.StringWidth(l.title)+st.Title.GetHorizontalFrameSize())
 	}
 	w += st.Box.GetHorizontalFrameSize()
 	h := min(l.height(st)+st.Box.GetVerticalFrameSize(), avail.H)
@@ -197,7 +197,7 @@ func (b body) seamed() bool {
 func (b body) Layout(ctx bloom.Context) bloom.Child {
 	m := b.m
 	st, l := &m.drawn, m.levels[b.i]
-	l.cols = l.columns(st)
+	l.cols = l.columns(st, m.method)
 	bar := func() bloom.ScrollbarNode {
 		bs := st.Rows.Scrollbar
 		if _, unset := bs.ThumbStyle.GetForeground().(lipgloss.NoColor); unset {
@@ -303,7 +303,7 @@ func (m *Model) row(l *level, r collection.Row) bloom.Child {
 	}
 
 	leadStyle := style.Onto(pick(strong, st.Rows.LeadStyle, st.Rows.LeadBlurred), pick(r.Fill.GetReverse(), lipgloss.NewStyle(), r.Fill))
-	if w := ansi.StringWidth(st.Rows.Lead); w > 0 {
+	if w := m.method.StringWidth(st.Rows.Lead); w > 0 {
 		lead := bloom.Text(pick(lit, st.Rows.Lead, "")).Style(leadStyle).NoWrap()
 		// It's opaque, so that a fill in reverse video doesn't cover it.
 		cells = append(cells, bloom.Fixed(w, bloom.Box(lipgloss.NewStyle(), lead).Opaque()))
@@ -339,7 +339,7 @@ func (m *Model) row(l *level, r collection.Row) bloom.Child {
 	if mk := st.Marks.Mark(it.Status); mk.Prefix != "" {
 		label = style.Onto(mk.PrefixStyle, fill).Render(mk.Prefix) + label
 	}
-	cells = append(cells, bloom.Auto(bloom.Text(label).Style(base).Truncate()).Min(min(ansi.StringWidth(label), 12)))
+	cells = append(cells, bloom.Auto(bloom.Text(label).Style(base).Truncate()).Min(min(m.method.StringWidth(label), 12)))
 	if why := reason(it); why != "" {
 		cells = append(cells, bloom.Auto(bloom.Text("  "+why).Style(style.Onto(st.Why, fill)).Truncate()))
 	}
@@ -350,7 +350,7 @@ func (m *Model) row(l *level, r collection.Row) bloom.Child {
 	}
 	if end := ending(st, it, fill, over); end != "" {
 		cell(st.Gap, "", fill)
-		cell(ansi.StringWidth(end), end, fill)
+		cell(m.method.StringWidth(end), end, fill)
 	}
 	cell(st.Rows.Pad, "", fill)
 

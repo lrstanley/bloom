@@ -364,7 +364,7 @@ func TestShimmer(t *testing.T) {
 		st.Shimmer = time.Second
 		label := "Thinking about it"
 		// Halfway through, the band is in the middle of the label.
-		got := shimmer(&st, label, st.Shimmer/2)
+		got := shimmer(&st, label, st.Shimmer/2, ansi.GraphemeWidth)
 		if ansi.Strip(got) != label {
 			t.Errorf("%s: the text changed: %q", name, ansi.Strip(got))
 		}
@@ -375,7 +375,7 @@ func TestShimmer(t *testing.T) {
 			t.Errorf("%s: no bright band in the middle: %q", name, got)
 		}
 		// At the start, the band hasn't reached the label.
-		if start := shimmer(&st, label, 0); start != st.Dull.Render(label) {
+		if start := shimmer(&st, label, 0, ansi.GraphemeWidth); start != st.Dull.Render(label) {
 			t.Errorf("%s: a band at the start: %q", name, start)
 		}
 	}
@@ -463,10 +463,10 @@ func TestSpinnerReverse(t *testing.T) {
 	// A quarter of the way through, the band is near the start of the label,
 	// or near its end if reversed.
 	early := fwd.Shimmer / 4
-	if at := bandAt(shimmer(&fwd, label, early)); at < 0 || at > 4 {
+	if at := bandAt(shimmer(&fwd, label, early, ansi.GraphemeWidth)); at < 0 || at > 4 {
 		t.Errorf("forward, the band is at %d, want it near the start", at)
 	}
-	if at := bandAt(shimmer(&rev, label, early)); at < 10 {
+	if at := bandAt(shimmer(&rev, label, early, ansi.GraphemeWidth)); at < 10 {
 		t.Errorf("reversed, the band is at %d, want it near the end", at)
 	}
 }

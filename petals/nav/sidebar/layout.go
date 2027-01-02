@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/handle"
 	"bloomfx.dev/petals/internal/match"
 	tea "charm.land/bubbletea/v2"
@@ -28,7 +29,7 @@ import (
 func (s *Sidebar[T]) Beside(page bloom.Child) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		st := s.styles.Ref(ctx)
-		s.frame, s.size.narrow = ctx.Frame, false
+		s.frame, s.method, s.size.narrow = ctx.Frame, ctx.WidthMethod(), false
 		total := ctx.Width()
 		if total <= 0 || total >= noLimit {
 			w := s.Width()
@@ -157,7 +158,7 @@ func (s *Sidebar[T]) boxed(ctx bloom.Context, st *Styles, rail, beside bool) blo
 		return box
 	}
 	if rail {
-		icon := centered(s.initial(), s.iconWidth())
+		icon := centered(s.initial(), s.iconWidth(), s.method)
 		return box.Edge(bloom.Top, bloom.Start, bloom.Text(" "+st.Title.Render(icon)+" ").NoWrap())
 	}
 	return box.Edge(bloom.Top, bloom.Start, bloom.Row(
@@ -186,7 +187,7 @@ func (s *Sidebar[T]) heading() string {
 
 func (s *Sidebar[T]) initial() string {
 	if s.title.icon == "" {
-		return initial(s.title.text)
+		return initial(s.title.text, s.method)
 	}
 	return s.title.icon
 }
@@ -226,7 +227,7 @@ func (s *Sidebar[T]) named() bool { return s.title.icon != "" || s.title.text !=
 // Use [Sidebar.Beside] for one that the user can resize.
 func (s *Sidebar[T]) Layout(ctx bloom.Context) bloom.Child {
 	st := s.styles.Ref(ctx)
-	s.frame, s.peek.on = ctx.Frame, false
+	s.frame, s.method, s.peek.on = ctx.Frame, ctx.WidthMethod(), false
 	s.size.narrow = ctx.Width() > 0 && ctx.Width() < s.size.least
 	return bloom.Row(bloom.Fill(s.boxed(ctx, st, s.size.at.rail || s.size.narrow, false))).Keys(s.anywhereKeys()...)
 }
@@ -449,7 +450,7 @@ func (s *Sidebar[T]) scroll(first, last, by int) tea.Cmd {
 // top returns the title, which lines up with the items.
 func (p *painter[T]) top() bloom.Child {
 	if p.rail {
-		return bloom.Text("  " + p.st.Title.Render(centered(p.initial(), p.icon))).NoWrap()
+		return bloom.Text("  " + p.st.Title.Render(centered(p.initial(), p.icon, p.method))).NoWrap()
 	}
 	return bloom.Row(bloom.Fixed(2, nil), bloom.Fill(bloom.Text(p.heading()).Style(p.st.Title).Truncate()))
 }
@@ -505,7 +506,7 @@ func (p *painter[T]) header(r *row[T]) bloom.Child {
 		if !p.IsSectionOpen(sec.Title) {
 			mark = p.st.Closed
 		}
-		parts = append(parts, bloom.Fixed(1+cells(mark), bloom.Text(" "+mark).Style(look.UnsetUnderline()).NoWrap()))
+		parts = append(parts, bloom.Fixed(1+p.method.StringWidth(mark), bloom.Text(" "+mark).Style(look.UnsetUnderline()).NoWrap()))
 	}
 	parts = append(parts, bloom.Fill(nil))
 	if it := loudest(behind); it != nil {
@@ -539,7 +540,7 @@ func (p *painter[T]) more(r *row[T]) bloom.Child {
 		if loud != nil {
 			mark = onFill(lk, p.st.badge(loud.Tone, lk)).Render(p.st.Dot)
 		}
-		text := lead + label.Render(centered(p.st.Rest, p.icon)) + mark
+		text := lead + label.Render(centered(p.st.Rest, p.icon, p.method)) + mark
 		node, open := p.anchor(r, bloom.Text(text).NoWrap())
 		if open {
 			return node
@@ -666,13 +667,13 @@ func (p *painter[T]) item(r *row[T]) bloom.Child {
 	lead.WriteString(p.bar(lk, active))
 	used := 2
 	for _, w := range r.indent {
-		guide := ansi.Truncate(p.st.Guide, w, "")
-		lead.WriteString(onFill(lk, p.st.GuideStyle).Render(guide) + lk.Row.Render(spaces(w-ansi.StringWidth(guide))))
+		guide := fit.Clip(p.st.Guide, w, "", p.method)
+		lead.WriteString(onFill(lk, p.st.GuideStyle).Render(guide) + lk.Row.Render(spaces(w-p.method.StringWidth(guide))))
 		used += w
 	}
 	if r.icons > 0 {
 		lead.WriteString(onFill(lk, lk.Icon.UnsetUnderline()).Render(it.Icon) +
-			lk.Row.Render(spaces(r.icons-ansi.StringWidth(it.Icon)+1)))
+			lk.Row.Render(spaces(r.icons-p.method.StringWidth(it.Icon)+1)))
 		used += r.icons + 1
 	}
 
@@ -685,9 +686,9 @@ func (p *painter[T]) item(r *row[T]) bloom.Child {
 			hint = "" // they're in its place
 		}
 		// least is how much of the label stays before the badge and the key go.
-		least, arrowW := min(ansi.StringWidth(label), 8), 0
+		least, arrowW := min(p.method.StringWidth(label), 8), 0
 		if arrow != "" {
-			arrowW = ansi.StringWidth(arrow) + 1
+			arrowW = p.method.StringWidth(arrow) + 1
 		}
 		room := ctx.Width() - used - arrowW - 1
 		if ctx.Width() <= 0 || ctx.Width() >= noLimit {
@@ -697,7 +698,7 @@ func (p *painter[T]) item(r *row[T]) bloom.Child {
 			w := actsW
 			for _, s := range []string{badge, hint} {
 				if s != "" {
-					w += ansi.StringWidth(s) + 1
+					w += p.method.StringWidth(s) + 1
 				}
 			}
 			return w
@@ -714,7 +715,7 @@ func (p *painter[T]) item(r *row[T]) bloom.Child {
 		if least+end() > room {
 			acts, actsW = nil, 0
 		}
-		name := min(ansi.StringWidth(label), max(room-end(), 0))
+		name := min(p.method.StringWidth(label), max(room-end(), 0))
 		parts := []bloom.Child{
 			bloom.Text(lead.String()).NoWrap(),
 			bloom.Fixed(name, p.label(it, lk)),
@@ -779,12 +780,12 @@ func (p *painter[T]) railItem(r *row[T]) bloom.Child {
 	lk, active := p.looks(r)
 	icon := it.Icon
 	if icon == "" {
-		icon = initial(it.name())
+		icon = initial(it.name(), p.method)
 	}
 	badge, tone := p.badgeOf(r)
 	mark := p.st.mark(badge)
-	text := p.bar(lk, active) + onFill(lk, lk.Icon).Render(centered(icon, p.icon)) +
-		onFill(lk, p.st.badge(tone, lk)).Render(mark) + lk.Row.Render(spaces(1-ansi.StringWidth(mark)))
+	text := p.bar(lk, active) + onFill(lk, lk.Icon).Render(centered(icon, p.icon, p.method)) +
+		onFill(lk, p.st.badge(tone, lk)).Render(mark) + lk.Row.Render(spaces(1-p.method.StringWidth(mark)))
 
 	node, open := p.anchor(r, bloom.Text(text).NoWrap())
 	if open {
@@ -816,15 +817,14 @@ func (s *Styles) mark(badge string) string {
 }
 
 // initial returns the first letter of text.
-func initial(text string) string { return ansi.Truncate(strings.ToUpper(text), 1, "") }
-
-// centered returns s in the middle of w cells.
-func centered(s string, w int) string {
-	room := max(w-ansi.StringWidth(s), 0)
-	return spaces(room/2) + s + spaces(room-room/2)
+func initial(text string, method ansi.Method) string {
+	return fit.Clip(strings.ToUpper(text), 1, "", method)
 }
 
-// cells returns how many cells s takes.
-func cells(s string) int { return ansi.StringWidth(s) }
+// centered returns s in the middle of w cells.
+func centered(s string, w int, method ansi.Method) string {
+	room := max(w-method.StringWidth(s), 0)
+	return spaces(room/2) + s + spaces(room-room/2)
+}
 
 func spaces(n int) string { return strings.Repeat(" ", max(n, 0)) }

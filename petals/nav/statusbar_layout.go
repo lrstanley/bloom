@@ -55,11 +55,13 @@ func (p *placed) least() int {
 
 // textWidth returns the width of s on one line, where each line break is drawn
 // as a space.
-func textWidth(s string) int { return ansi.StringWidth(s) + strings.Count(s, "\n") }
+func textWidth(s string, method ansi.Method) int {
+	return method.StringWidth(s) + strings.Count(s, "\n")
+}
 
 // place returns the segments to show, from left to right, before any give
 // way. sc is what their children are drawn with.
-func (b *StatusBar) place(st *StatusBarStyles, sc style.Scope, width int) []placed {
+func (b *StatusBar) place(st *StatusBarStyles, sc style.Scope, width int, method ansi.Method) []placed {
 	items := make([]placed, 0, len(b.segments[left])+len(b.segments[center])+len(b.segments[right]))
 	for in := left; in <= right; in++ {
 		for i := range b.segments[in] {
@@ -67,7 +69,7 @@ func (b *StatusBar) place(st *StatusBarStyles, sc style.Scope, width int) []plac
 			if seg.Hidden {
 				continue
 			}
-			p := placed{seg: seg, in: in, id: seg.ID, textW: textWidth(seg.Text), shortW: textWidth(seg.Short)}
+			p := placed{seg: seg, in: in, id: seg.ID, textW: textWidth(seg.Text, method), shortW: textWidth(seg.Short, method)}
 			if p.id == "" && seg.OnClick != nil {
 				p.id = b.id.Sub(int(in)).Sub(i)
 			}
@@ -90,7 +92,7 @@ func (b *StatusBar) place(st *StatusBarStyles, sc style.Scope, width int) []plac
 
 // least returns the width that the segments not left out need, cut as far as
 // they can be.
-func (s *StatusBarStyles) least(items []placed) int {
+func (s *StatusBarStyles) least(items []placed, method ansi.Method) int {
 	var prev *placed
 	w := 0
 	for i := range items {
@@ -99,17 +101,17 @@ func (s *StatusBarStyles) least(items []placed) int {
 		case p.gone:
 			continue
 		case prev == nil:
-			w += s.join(nil, p).w
+			w += s.join(nil, p, method).w
 		case prev.in == p.in:
-			w += s.join(prev, p).w
+			w += s.join(prev, p, method).w
 		default:
-			w += s.join(prev, nil).w + s.Gap + s.join(nil, p).w
+			w += s.join(prev, nil, method).w + s.Gap + s.join(nil, p, method).w
 		}
 		w += p.least()
 		prev = p
 	}
 	if prev != nil {
-		w += s.join(prev, nil).w
+		w += s.join(prev, nil, method).w
 	}
 	return w
 }
@@ -138,19 +140,19 @@ func yields(items []placed) []int {
 
 // fitSegments shortens items, and leaves them out, until they fit in width
 // cells. It then sets the width of each. It returns those left, in order.
-func (s *StatusBarStyles) fitSegments(items []placed, width int) []placed {
+func (s *StatusBarStyles) fitSegments(items []placed, width int, method ansi.Method) []placed {
 	if len(items) == 0 {
 		return items
 	}
 	order := yields(items)
-	need := s.least(items)
+	need := s.least(items, method)
 	for _, i := range order {
 		if need <= width {
 			break
 		}
 		if p := &items[i]; p.shortW > 0 && p.shortW < p.textW {
 			p.short = true
-			need = s.least(items)
+			need = s.least(items, method)
 		}
 	}
 	for _, i := range order[:len(order)-1] {
@@ -158,7 +160,7 @@ func (s *StatusBarStyles) fitSegments(items []placed, width int) []placed {
 			break
 		}
 		items[i].gone = true
-		need = s.least(items)
+		need = s.least(items, method)
 	}
 	// Give the room that's left to the segments that were cut, those that
 	// give way last first.
@@ -190,8 +192,9 @@ func (s *StatusBarStyles) fitSegments(items []placed, width int) []placed {
 func (b *StatusBar) Layout(ctx bloom.Context) bloom.Child {
 	st := b.styles.In(ctx)
 	sc := ctx.Theme().Theme().On(st.Layer)
+	method := ctx.WidthMethod()
 	width := max(ctx.Width()-st.Bar.GetHorizontalFrameSize(), 0)
-	items := st.fitSegments(b.place(&st, sc, width), width)
+	items := st.fitSegments(b.place(&st, sc, width, method), width, method)
 
 	var rows [right + 1][]bloom.Child
 	var widths [right + 1]int
@@ -209,7 +212,7 @@ func (b *StatusBar) Layout(ctx bloom.Context) bloom.Child {
 			widths[p.in] += j.w
 		}
 		if i == 0 || items[i-1].in != p.in {
-			add(st.join(nil, p))
+			add(st.join(nil, p, method))
 		}
 		rows[p.in] = append(rows[p.in], b.node(p, sc))
 		widths[p.in] += p.w
@@ -217,7 +220,7 @@ func (b *StatusBar) Layout(ctx bloom.Context) bloom.Child {
 		if i+1 < len(items) && items[i+1].in == p.in {
 			next = &items[i+1]
 		}
-		add(st.join(p, next))
+		add(st.join(p, next, method))
 	}
 
 	// The space around the center is in slots that fill it, in proportion to
@@ -311,8 +314,8 @@ type joint struct {
 
 // join returns what goes between p and next, neighbors in one section. Either
 // is nil past an end of the section, where a fill has only the bar beside it.
-func (s *StatusBarStyles) join(p, next *placed) joint {
-	draw := func(glyph string, st lipgloss.Style) joint { return joint{glyph, st, ansi.StringWidth(glyph)} }
+func (s *StatusBarStyles) join(p, next *placed, method ansi.Method) joint {
+	draw := func(glyph string, st lipgloss.Style) joint { return joint{glyph, st, method.StringWidth(glyph)} }
 	filled, nextFilled := p != nil && p.filled, next != nil && next.filled
 	end := p == nil || next == nil
 	in := cmp.Or(next, p).in

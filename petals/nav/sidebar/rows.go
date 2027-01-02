@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"bloomfx.dev/bloom"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // rowKind is what a row of a sidebar shows.
@@ -107,10 +108,10 @@ func (s *Sidebar[T]) moving(rail bool, st *Styles) shape[T] {
 }
 
 // iconsWidth returns how many cells the icons of items need.
-func iconsWidth[T comparable](items []Item[T]) int {
+func iconsWidth[T comparable](items []Item[T], method ansi.Method) int {
 	w := 0
 	for i := range items {
-		w = max(w, cells(items[i].Icon))
+		w = max(w, method.StringWidth(items[i].Icon))
 	}
 	return w
 }
@@ -244,7 +245,7 @@ func (s *Sidebar[T]) itemRows(sec *Section[T], items []*Item[T], icons int, inde
 		if icons > 0 {
 			step = icons + 1
 		}
-		in := s.itemRows(sec, refs(it.Items), iconsWidth(it.Items), slices.Concat(indent, []int{step}), sh)
+		in := s.itemRows(sec, refs(it.Items), iconsWidth(it.Items, s.method), slices.Concat(indent, []int{step}), sh)
 		rows = append(rows, part(in, shown)...)
 	}
 	return rows

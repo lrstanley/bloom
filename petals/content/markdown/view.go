@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/petals/internal/safe"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Side is where in a [View] its contents are.
@@ -102,7 +103,8 @@ type View struct {
 	focus   *bloom.Focus
 	focused bool
 
-	laid laid
+	laid   laid
+	method ansi.Method // how the terminal measures text, as of the last layout
 }
 
 // pos is what's at the top of the view: line row of the block, when that was of lines tall.

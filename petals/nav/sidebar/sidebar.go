@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/petals/internal/unfold"
 	"bloomfx.dev/petals/nav/menu"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // GoMsg says that the user went to another page. The sidebar sends it when
@@ -65,9 +66,10 @@ type Sidebar[T comparable] struct {
 	size size
 	peek peek
 
-	scope style.Scope         // what the items were last drawn on
-	frame func() *bloom.Frame // the frame on screen, as of the last layout
-	now   func() time.Time
+	scope  style.Scope         // what the items were last drawn on
+	frame  func() *bloom.Frame // the frame on screen, as of the last layout
+	method ansi.Method         // how the terminal measures text, as of the last layout
+	now    func() time.Time
 }
 
 // New returns a sidebar of sections, in the [Bar] look with a [Divided] frame. No page is the current one until

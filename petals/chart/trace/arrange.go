@@ -12,7 +12,6 @@ import (
 
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/camera"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // box is a bar: a span, or with [Flame], all of the spans that were made the same way.
@@ -115,7 +114,7 @@ func (s *scene) lanes(folded func(int32) bool) {
 	}
 	for l, of := range by {
 		lane := int32(l) //nolint:gosec // there are fewer than spans
-		s.side = max(s.side, marker+ansi.StringWidth(g.lanes[l]))
+		s.side = max(s.side, marker+g.method.StringWidth(g.lanes[l]))
 		base := len(s.rows)
 		if folded(lane) {
 			s.rows = append(s.rows, row{lane: lane, first: true, folded: true, kids: true, summary: true, boxes: of})

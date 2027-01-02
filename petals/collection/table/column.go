@@ -174,7 +174,7 @@ type Cell[T any] struct {
 // with pad cells of padding on either side. natural is the width of its
 // widest value. user is the width the user set, or 0 for none, and fixes all
 // three. A maximum of 0 means there is none.
-func (c *Column[T]) trackFor(natural, user, pad int) (basis, lo, hi int) {
+func (c *Column[T]) trackFor(natural, user, pad int, method ansi.Method) (basis, lo, hi int) {
 	w := natural
 	if c.width > 0 {
 		w = c.width
@@ -190,7 +190,7 @@ func (c *Column[T]) trackFor(natural, user, pad int) (basis, lo, hi int) {
 	case c.min > 0:
 		lo = min(c.min, w)
 	case c.width == 0:
-		lo = min(w, max(ansi.StringWidth(c.title), 3))
+		lo = min(w, max(method.StringWidth(c.title), 3))
 	}
 	hi = 0
 	if c.max > 0 {

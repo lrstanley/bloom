@@ -15,31 +15,32 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
-// columns holds the widths of the parts of a row before its content. It is
-// worked out once per layout.
+// columns holds the widths of the parts of a row before its content, as
+// measured with method. It is worked out once per layout.
 type columns struct {
 	lead, check, indent, branch int
+	method                      ansi.Method
 }
 
-func (m *Model) columns(st *Styles) columns {
-	var c columns
-	c.lead = lipgloss.Width(st.Lead)
+func (m *Model) columns(st *Styles, method ansi.Method) columns {
+	c := columns{lead: method.StringWidth(st.Lead), method: method}
 	switch m.mode {
 	case SelectMultiple:
-		if w := max(lipgloss.Width(st.Check), lipgloss.Width(st.Partial), lipgloss.Width(st.Uncheck)); w > 0 {
+		if w := max(method.StringWidth(st.Check), method.StringWidth(st.Partial), method.StringWidth(st.Uncheck)); w > 0 {
 			c.check = w + 1
 		}
 	case SelectSingle:
-		if w := lipgloss.Width(st.Chosen); w > 0 {
+		if w := method.StringWidth(st.Chosen); w > 0 {
 			c.check = w + 1
 		}
 	case SelectNone:
 	}
 	if !m.flat {
-		c.indent = lipgloss.Width(st.Indent)
-		if w := max(lipgloss.Width(st.Expanded), lipgloss.Width(st.Collapsed)); w > 0 {
+		c.indent = method.StringWidth(st.Indent)
+		if w := max(method.StringWidth(st.Expanded), method.StringWidth(st.Collapsed)); w > 0 {
 			c.branch = w + 1
 		}
 	}
@@ -57,7 +58,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	m.laid = laid{ctx: ctx, glide: st.Glide, mixes: st.mixes()}
 	var body bloom.Child
 	if m.count() == 0 {
-		body = bloom.Text(strings.Repeat(" ", st.Pad+lipgloss.Width(st.Lead)) + m.empty).Style(st.Note).Truncate()
+		body = bloom.Text(strings.Repeat(" ", st.Pad+ctx.WidthMethod().StringWidth(st.Lead)) + m.empty).Style(st.Note).Truncate()
 	} else {
 		if m.gridded() {
 			// How many columns there are depends on the width the list gets.
@@ -87,7 +88,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 // list lays out the lines in sight, each with up to across rows. A grid's are width
 // cells wide.
 func (m *Model) list(ctx bloom.Context, st *Styles, across, width int) bloom.ListNode {
-	cols := m.columns(st)
+	cols := m.columns(st, ctx.WidthMethod())
 	step := cmp.Or(m.wheelStep, ctx.WheelStep())
 	if m.gridded() {
 		step = max(m.wheelStep, 1)
@@ -198,7 +199,7 @@ func (m *Model) rowNode(ctx bloom.Context, st *Styles, cols columns, j int, focu
 			node = m.inertFn(row)
 		}
 		if node == nil {
-			node = m.inert(st, &it)
+			node = m.inert(st, cols, &it)
 		}
 		if lit > 0 {
 			over := bloom.Box(pick(focused, st.Cursor, st.CursorBlurred), node)
@@ -332,7 +333,7 @@ func (m *Model) rowBox(ctx bloom.Context, st *Styles, cols columns, j int, r *Ro
 			if fill.GetReverse() {
 				under = lipgloss.NewStyle()
 			}
-			lead = leadOf(st.Lead, st.LeadTail, style.Onto(pick(r.Focused, st.LeadStyle, st.LeadBlurred), under))
+			lead = leadOf(st.Lead, st.LeadTail, cols, style.Onto(pick(r.Focused, st.LeadStyle, st.LeadBlurred), under))
 		}
 		cells = append(cells, bloom.Fixed(cols.lead, lead))
 	}
@@ -392,8 +393,8 @@ func (m *Model) beside(st *Styles, cols columns, r *Row, j int) []bloom.Child {
 		under, arrow = m.below(r, j)
 	}
 	return append(cells,
-		bloom.Fixed(cols.indent*r.Depth, lines(under, r.Depth, cols.indent, st.Guide, st.GuideStyle)),
-		bloom.Fixed(cols.branch, lines(arrow, 1, cols.branch, st.Guide, st.GuideStyle)),
+		bloom.Fixed(cols.indent*r.Depth, lines(under, r.Depth, cols.indent, st.Guide, st.GuideStyle, cols.method)),
+		bloom.Fixed(cols.branch, lines(arrow, 1, cols.branch, st.Guide, st.GuideStyle, cols.method)),
 	)
 }
 
@@ -408,10 +409,10 @@ func (m *Model) treeCells(ctx bloom.Context, st *Styles, cols columns, r *Row, f
 		under, arrow = m.below(r, j)
 	}
 	if r.Depth > 0 && cols.indent > 0 {
-		cells = append(cells, bloom.Fixed(cols.indent*r.Depth, tall(m.guides(st, r, fill), under, r.Depth, cols.indent, st.Guide, gs)))
+		cells = append(cells, bloom.Fixed(cols.indent*r.Depth, tall(m.guides(st, r, fill, cols.method), under, r.Depth, cols.indent, st.Guide, gs, cols.method)))
 	}
 	if cols.branch > 0 {
-		cells = append(cells, bloom.Fixed(cols.branch, tall(m.arrow(ctx, st, r, fill, j), arrow, 1, cols.branch, st.Guide, gs)))
+		cells = append(cells, bloom.Fixed(cols.branch, tall(m.arrow(ctx, st, r, fill, j), arrow, 1, cols.branch, st.Guide, gs, cols.method)))
 	}
 	return cells
 }
@@ -447,31 +448,32 @@ func (m *Model) below(r *Row, j int) (indent, arrow uint64) {
 
 // tall returns a cell with first on its first line, and the guides' lines on
 // the lines below it (see [down]).
-func tall(first bloom.Child, goes uint64, n, w int, g Guide, ls lipgloss.Style) bloom.Child {
+func tall(first bloom.Child, goes uint64, n, w int, g Guide, ls lipgloss.Style, method ansi.Method) bloom.Child {
 	if goes == 0 {
 		return first
 	}
-	return bloom.Column(bloom.Fixed(1, first), bloom.Fill(down{goes: goes, n: n, w: w, pipe: g.Pipe, ls: ls}))
+	return bloom.Column(bloom.Fixed(1, first), bloom.Fill(down{goes: goes, n: n, w: w, pipe: g.Pipe, ls: ls, method: method}))
 }
 
 // lines returns a cell with the guides' lines on every line of it (see
 // [down]).
-func lines(goes uint64, n, w int, g Guide, ls lipgloss.Style) bloom.Child {
+func lines(goes uint64, n, w int, g Guide, ls lipgloss.Style, method ansi.Method) bloom.Child {
 	if goes == 0 {
 		return nil
 	}
-	return down{goes: goes, n: n, w: w, pipe: g.Pipe, ls: ls}
+	return down{goes: goes, n: n, w: w, pipe: g.Pipe, ls: ls, method: method}
 }
 
 // down draws a guide's vertical line in each of n columns of width w whose
 // bit is set in goes. It is as tall as the space it's given. It asks for no
 // height of its own, so it's built only for a row taller than one line, and
-// for the gaps between rows.
+// for the gaps between rows. It also draws the cursor's lead down such a row.
 type down struct {
-	goes uint64
-	n, w int
-	pipe string
-	ls   lipgloss.Style
+	goes   uint64
+	n, w   int
+	pipe   string
+	ls     lipgloss.Style
+	method ansi.Method
 }
 
 // Measure implements [bloom.Measurer]. It returns the width, and no height.
@@ -489,7 +491,7 @@ func (d down) Layout(ctx bloom.Context) bloom.Child {
 	for i := range d.n {
 		if i < 64 && d.goes&(1<<i) != 0 {
 			line.WriteString(pipe)
-			line.WriteString(strings.Repeat(" ", max(d.w-lipgloss.Width(pipe), 0)))
+			line.WriteString(strings.Repeat(" ", max(d.w-d.method.StringWidth(pipe), 0)))
 		} else {
 			line.WriteString(blank)
 		}
@@ -499,24 +501,23 @@ func (d down) Layout(ctx bloom.Context) bloom.Child {
 }
 
 // leadOf returns the cursor's lead, drawn in ls. glyph goes on the row's
-// first line, and tail goes down any lines after it. tail is drawn as the
-// left border of an empty box, which asks for no height of its own. The lead is
-// opaque, so that a fill in reverse video doesn't cover it.
-func leadOf(glyph, tail string, ls lipgloss.Style) bloom.Child {
+// first line, and tail goes down any lines after it, without asking for a height
+// of its own. The lead is opaque, so that a fill in reverse video doesn't cover it.
+func leadOf(glyph, tail string, cols columns, ls lipgloss.Style) bloom.Child {
 	first := bloom.Fixed(1, bloom.Text(glyph).Style(ls))
 	if tail == "" {
 		return bloom.Box(lipgloss.NewStyle(), bloom.Column(first)).Opaque()
 	}
-	b := lipgloss.NewStyle().Border(lipgloss.Border{Left: tail}, false, false, false, true).
-		BorderForeground(ls.GetForeground()).BorderBackground(ls.GetBackground())
-	return bloom.Box(lipgloss.NewStyle(), bloom.Column(first, bloom.Fill(bloom.Box(b, nil)))).Opaque()
+	ts := lipgloss.NewStyle().Foreground(ls.GetForeground()).Background(ls.GetBackground())
+	rest := down{goes: 1, n: 1, w: cols.lead, pipe: tail, ls: ts, method: cols.method}
+	return bloom.Box(lipgloss.NewStyle(), bloom.Column(first, bloom.Fill(rest))).Opaque()
 }
 
 // inert lays out a row that isn't an item, which is a heading or a
 // separator.
-func (m *Model) inert(st *Styles, it *Item) bloom.Child {
+func (m *Model) inert(st *Styles, cols columns, it *Item) bloom.Child {
 	if it.Text != "" {
-		pad := strings.Repeat(" ", st.Pad+lipgloss.Width(st.Lead))
+		pad := strings.Repeat(" ", st.Pad+cols.lead)
 		return bloom.Text(pad + it.Text).Style(st.Heading).Truncate()
 	}
 	return bloom.Rule(lipgloss.Border{Top: st.SeparatorChar}).Style(st.Separator)
@@ -558,11 +559,11 @@ func (m *Model) check(ctx bloom.Context, st *Styles, r *Row, fill lipgloss.Style
 
 // guides returns the lines of a tree in the indent of row r, drawn on fill,
 // or nil without a [Guide].
-func (m *Model) guides(st *Styles, r *Row, fill lipgloss.Style) bloom.Child {
+func (m *Model) guides(st *Styles, r *Row, fill lipgloss.Style, method ansi.Method) bloom.Child {
 	if !guided(st) {
 		return nil
 	}
-	return bloom.Text(st.Guide.Indent(*r)).Style(style.Onto(m.guideStyle(st, r), fill)).NoWrap()
+	return bloom.Text(st.Guide.indent(r, method)).Style(style.Onto(m.guideStyle(st, r), fill)).NoWrap()
 }
 
 // guideStyle returns the style of row r's guides.

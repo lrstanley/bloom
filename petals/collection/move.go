@@ -316,7 +316,7 @@ func (m *Model) moveDone(e on.Event) tea.Cmd {
 // indented to depth.
 func (m *Model) marker(st *Styles, cols columns, t dropTarget, depth int) bloom.Child {
 	ch := st.SeparatorChar
-	if lipgloss.Width(ch) == 0 {
+	if cols.method.StringWidth(ch) == 0 {
 		ch = "─"
 	}
 	line := bloom.Rule(lipgloss.Border{Top: ch}).Style(st.Drop)

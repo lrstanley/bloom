@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // DismissedMsg is sent when a toast starts to go, with the reason.
@@ -107,7 +108,8 @@ type Stack struct {
 	waiting []*item // for room on screen, oldest first
 	seq     int
 
-	drawn *Styles // the styles last drawn or shown with, which ticks read
+	drawn  *Styles     // the styles last drawn or shown with, which ticks read
+	method ansi.Method // how the terminal measures text, as of the last layout
 
 	entered bool // the focus is in the stack, after [Stack.Enter]
 	hovered bool // the pointer is over the stack

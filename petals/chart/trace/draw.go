@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/camera"
 	"bloomfx.dev/petals/internal/cells"
+	"bloomfx.dev/petals/internal/fit"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -351,7 +352,7 @@ func (p *painter) words(o *box, sh *shade, from, to int) (name, took writing, se
 		return name, took, seen
 	}
 	if wide > room {
-		label = p.Method.Truncate(label, room, "…")
+		label = fit.Clip(label, room, "…", p.Method)
 	} else if room > wide+2 {
 		if t := readable(o.total); room >= wide+2+ansi.StringWidth(t) {
 			took = writing{t, to - 1 - ansi.StringWidth(t)}
@@ -579,7 +580,7 @@ func (p *painter) tally(scr uv.Screen, in uv.Rectangle, r *row, b block, from, t
 		name := p.m.scene.g.spans[first.span].label
 		if left := w - ansi.StringWidth(text) - 1; left >= leastName+1 {
 			if p.Method.StringWidth(name) > left {
-				name = p.Method.Truncate(name, left, "…")
+				name = fit.Clip(name, left, "…", p.Method)
 			}
 			text = name + " " + text
 		}

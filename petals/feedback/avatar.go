@@ -12,6 +12,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/styled"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -108,12 +109,15 @@ func AvatarTone(name string) style.Tone {
 	return avatarTones[h.Sum32()%uint32(len(avatarTones))]
 }
 
-// Initials returns the initials of name, at most two cells wide. They are the
-// first letters of its first and last words, in upper case, or the first two
-// letters of a single word. An address counts up to its "@", a handle such as
-// "@mika" counts after it, and a single word is split at dots, dashes and underscores. If name has no letters or digits,
-// Initials returns "?".
-func Initials(name string) string {
+// Initials returns the initials of name, at most two cells wide, as measured
+// with [ansi.GraphemeWidth]. They are the first letters of its first and last
+// words, in upper case, or the first two letters of a single word. An address
+// counts up to its "@", a handle such as "@mika" counts after it, and a single
+// word is split at dots, dashes and underscores. If name has no letters or
+// digits, Initials returns "?".
+func Initials(name string) string { return initials(name, ansi.GraphemeWidth) }
+
+func initials(name string, method ansi.Method) string {
 	name, _, _ = strings.Cut(strings.TrimPrefix(ansi.Strip(name), "@"), "@")
 	other := func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) && !unicode.IsMark(r) }
 	var words []string
@@ -130,7 +134,7 @@ func Initials(name string) string {
 	}
 	letters := func(s string, n int) string {
 		var sb strings.Builder
-		for g := range graphemes(s) {
+		for g := range graphemes(s, method) {
 			if n == 0 {
 				break
 			}
@@ -143,21 +147,21 @@ func Initials(name string) string {
 	if len(words) > 1 {
 		out = letters(words[0], 1) + letters(words[len(words)-1], 1)
 	}
-	return ansi.Truncate(out, 2, "")
+	return fit.Clip(out, 2, "", method)
 }
 
 // Layout implements [bloom.Child]. The avatar is one line at its natural size.
 func (a *Avatar) Layout(ctx bloom.Context) bloom.Child {
-	st := a.styles.Ref(ctx)
-	initials := a.initials
-	if initials == "" {
-		initials = Initials(a.name)
+	st, method := a.styles.Ref(ctx), ctx.WidthMethod()
+	text := a.initials
+	if text == "" {
+		text = initials(a.name, method)
 	}
-	parts := []bloom.Child{fixed(st.before() + st.ink().Render(initials) + st.after())}
+	parts := []bloom.Child{fixed(st.before()+st.ink().Render(text)+st.after(), method)}
 	tip := a.name
 	if a.presence != NoPresence {
 		m := st.mark(a.presence)
-		parts = append(parts, fixed(strings.Repeat(" ", max(st.Gap, 0))+m.Style.Render(m.Glyph)))
+		parts = append(parts, fixed(strings.Repeat(" ", max(st.Gap, 0))+m.Style.Render(m.Glyph), method))
 		tip = strings.TrimPrefix(tip+", "+a.presence.String(), ", ")
 	}
 	row := bloom.Row(parts...)

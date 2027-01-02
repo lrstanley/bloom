@@ -11,7 +11,6 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // History is a [Mark] that fills what's under its values, for how something went
@@ -350,10 +349,10 @@ func (h *History) label(a *Area) {
 			}
 		}
 		a.Label(float64(a.w-1), y, bloom.End, text, st)
-		cols -= ansi.StringWidth(text)
+		cols -= a.method.StringWidth(text)
 	}
 	if v, ok := peak(s.ys[from:to]); ok {
-		if text := "peak " + a.YScale.Text(v) + " "; ansi.StringWidth(text) <= cols {
+		if text := "peak " + a.YScale.Text(v) + " "; a.method.StringWidth(text) <= cols {
 			a.Label(0, y, bloom.Start, text, a.styles.Label)
 		}
 	}

@@ -175,7 +175,7 @@ func (p *painter[T]) actions(acts []Action, lk *RowLook, lit bool) (nodes []bloo
 			node = node.Tooltip(a.Label)
 		}
 		nodes = append(nodes, bloom.Text(lk.Row.Render(" ")).NoWrap(), node)
-		width += 1 + cells(a.Icon)
+		width += 1 + p.method.StringWidth(a.Icon)
 	}
 	return nodes, width
 }

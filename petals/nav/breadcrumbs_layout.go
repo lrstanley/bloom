@@ -17,14 +17,14 @@ import (
 )
 
 // width returns the width of crumb i, with its icon, its padding and its "▾".
-func (b *Breadcrumbs[T]) width(i int, st *BreadcrumbsStyles) int {
+func (b *Breadcrumbs[T]) width(i int, st *BreadcrumbsStyles, method ansi.Method) int {
 	c := &b.crumbs[i]
-	w := st.Idle.GetHorizontalPadding() + textWidth(c.name())
+	w := st.Idle.GetHorizontalPadding() + textWidth(c.name(), method)
 	if c.Icon != "" {
-		w += textWidth(c.Icon) + 1
+		w += textWidth(c.Icon, method) + 1
 	}
 	if c.Siblings != nil {
-		w += st.downWidth()
+		w += st.downWidth(method)
 	}
 	return w
 }
@@ -69,13 +69,14 @@ func foldCrumbs(ws []int, sep, more, width int) (from, to int) {
 func (b *Breadcrumbs[T]) Layout(ctx bloom.Context) bloom.Child {
 	st := b.styles.In(ctx)
 	b.frame = ctx.Frame
+	method := ctx.WidthMethod()
 
 	ws := make([]int, len(b.crumbs))
 	for i := range ws {
-		ws[i] = b.width(i, &st)
+		ws[i] = b.width(i, &st, method)
 	}
-	sepW := ansi.StringWidth(st.Sep)
-	moreW := st.Fold.GetHorizontalPadding() + ansi.StringWidth(st.More)
+	sepW := method.StringWidth(st.Sep)
+	moreW := st.Fold.GetHorizontalPadding() + method.StringWidth(st.More)
 	from, to := foldCrumbs(ws, sepW, moreW, ctx.Width())
 
 	at := unset
@@ -105,7 +106,7 @@ func (b *Breadcrumbs[T]) Layout(ctx bloom.Context) bloom.Child {
 				}
 				w = max(min(w, ctx.Width()), 1)
 			}
-			add(w, b.crumb(&st, i, at == i))
+			add(w, b.crumb(&st, i, at == i, method))
 		}
 	}
 
@@ -171,7 +172,7 @@ func (b *Breadcrumbs[T]) more(st *BreadcrumbsStyles, from, to int, focused bool)
 
 // crumb returns crumb i, with its "▾" if it has siblings. If the crumb can't be
 // gone to, as the current place can't, a click anywhere on it lists them.
-func (b *Breadcrumbs[T]) crumb(st *BreadcrumbsStyles, i int, focused bool) bloom.Child {
+func (b *Breadcrumbs[T]) crumb(st *BreadcrumbsStyles, i int, focused bool, method ansi.Method) bloom.Child {
 	c := &b.crumbs[i]
 	links, menu := b.links(i), c.Siblings != nil
 	open := b.menu.IsOpen() && b.menuAt == i
@@ -204,7 +205,7 @@ func (b *Breadcrumbs[T]) crumb(st *BreadcrumbsStyles, i int, focused bool) bloom
 	case b.hover.i == i && (!links || b.hover.down):
 		arrow = style.Onto(st.DownHover, text.UnsetUnderline())
 	}
-	down := bloom.Fixed(st.downWidth(), bloom.Text(st.Down+strings.Repeat(" ", lk.GetPaddingRight())).Style(arrow).NoWrap()).
+	down := bloom.Fixed(st.downWidth(method), bloom.Text(st.Down+strings.Repeat(" ", lk.GetPaddingRight())).Style(arrow).NoWrap()).
 		On(on.Click(func() tea.Cmd { return b.toggle(i) }), b.over(crumbPart{i: i, down: true}))
 	return b.attach(i, bloom.Row(name, down))
 }

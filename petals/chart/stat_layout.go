@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
-	"bloomfx.dev/petals/internal/fit"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -25,26 +24,26 @@ type statText struct {
 	w     int
 }
 
-func newStatText(text string, st lipgloss.Style) statText {
-	return statText{text: text, style: st, w: ansi.StringWidth(text)}
+func newStatText(text string, st lipgloss.Style, method ansi.Method) statText {
+	return statText{text: text, style: st, w: method.StringWidth(text)}
 }
 
 // slot returns the text in a slot of its width.
 func (t *statText) slot() bloom.SlotNode {
-	return fit.Sep(t.text, t.style)
+	return bloom.Fixed(t.w, bloom.Text(t.text).Style(t.style).NoWrap())
 }
 
 // statTexts are the texts of a stat, but for its value. Each can be "".
 type statTexts struct{ label, change, against, period statText }
 
-func (s *Stat) texts(st *StatStyles) statTexts {
+func (s *Stat) texts(st *StatStyles, method ansi.Method) statTexts {
 	t := statTexts{
-		label:  newStatText(s.label, st.Label),
-		period: newStatText(s.period, st.Period),
-		change: s.changeText(st),
+		label:  newStatText(s.label, st.Label, method),
+		period: newStatText(s.period, st.Period, method),
+		change: s.changeText(st, method),
 	}
 	if t.change.w > 0 {
-		t.against = newStatText(s.against, st.Against)
+		t.against = newStatText(s.against, st.Against, method)
 	}
 	return t
 }
@@ -56,7 +55,7 @@ func (s *Stat) changed() (by float64, ok bool) {
 }
 
 // changeText returns how much the value changed.
-func (s *Stat) changeText(st *StatStyles) statText {
+func (s *Stat) changeText(st *StatStyles, method ansi.Method) statText {
 	by, ok := s.changed()
 	if !ok {
 		return statText{}
@@ -84,7 +83,7 @@ func (s *Stat) changeText(st *StatStyles) statText {
 	if glyph != "" {
 		glyph += " "
 	}
-	return newStatText(glyph+text+mark, own)
+	return newStatText(glyph+text+mark, own, method)
 }
 
 // changePercent writes how much of before by is. Small ones have a decimal.
@@ -125,7 +124,7 @@ func (s *Stat) header(st *StatStyles, look StatLook) int {
 
 // plan returns how the stat is drawn in w×h cells: in look, or if there's no room for that,
 // in a smaller one.
-func (s *Stat) plan(st *StatStyles, look StatLook, w, h int) statPlan {
+func (s *Stat) plan(st *StatStyles, look StatLook, w, h int, method ansi.Method) statPlan {
 	around := st.Box.GetVerticalFrameSize() + s.header(st, look)
 	p := statPlan{look: look, w: max(w-st.Box.GetHorizontalFrameSize(), 0)}
 	room := max(h-around, 0) // under the label
@@ -138,7 +137,7 @@ func (s *Stat) plan(st *StatStyles, look StatLook, w, h int) statPlan {
 		}
 		p.digits = s.digits.Measure(bloom.Size{W: p.w, H: max(room-change, 0)})
 		if p.digits.H <= 1 {
-			return s.plan(st, StatCompact, w, h)
+			return s.plan(st, StatCompact, w, h, method)
 		}
 		rows := p.digits.H + change
 		if s.trend != nil {
@@ -150,7 +149,7 @@ func (s *Stat) plan(st *StatStyles, look StatLook, w, h int) statPlan {
 		p.height = around + rows + p.blank
 		return p
 	case StatCompact:
-		p.digits = bloom.Size{W: ansi.StringWidth(s.digits.Text()), H: 1}
+		p.digits = bloom.Size{W: method.StringWidth(s.digits.Text()), H: 1}
 		if room == 0 || p.w < p.digits.W { // a frame would cut the value
 			break
 		}
@@ -164,7 +163,7 @@ func (s *Stat) plan(st *StatStyles, look StatLook, w, h int) statPlan {
 		return p
 	case StatInline:
 	}
-	return statPlan{look: StatInline, w: w, digits: bloom.Size{W: ansi.StringWidth(s.digits.Text()), H: 1}, height: 1}
+	return statPlan{look: StatInline, w: w, digits: bloom.Size{W: method.StringWidth(s.digits.Text()), H: 1}, height: 1}
 }
 
 // trendLeast returns the width that the trend needs in a frame.
@@ -172,9 +171,9 @@ func (s *Stat) trendLeast() int { return max(s.trend.width, minSpark) }
 
 // least returns the width that a stat in look needs to show its value, its change and its
 // label.
-func (s *Stat) least(st *StatStyles, look StatLook) int {
-	t, gap := s.texts(st), max(st.Gap, 0)
-	p := s.plan(st, look, unlimited, unlimited)
+func (s *Stat) least(st *StatStyles, look StatLook, method ansi.Method) int {
+	t, gap := s.texts(st, method), max(st.Gap, 0)
+	p := s.plan(st, look, unlimited, unlimited, method)
 	beside := func(texts ...*statText) int {
 		w := 0
 		for _, o := range texts {
@@ -240,7 +239,8 @@ func (t statTile) Layout(ctx bloom.Context) bloom.Child { return t.s.tile(ctx, t
 // tile lays out the stat in look, or a smaller one.
 func (s *Stat) tile(ctx bloom.Context, look StatLook) bloom.Child {
 	st := s.styles.Ref(ctx)
-	p, t := s.plan(st, look, ctx.Width(), ctx.Height()), s.texts(st)
+	method := ctx.WidthMethod()
+	p, t := s.plan(st, look, ctx.Width(), ctx.Height(), method), s.texts(st, method)
 	if p.look == StatInline {
 		return s.inline(ctx, st, &p, &t)
 	}
@@ -361,10 +361,10 @@ func (s *Stat) compact(st *StatStyles, p *statPlan, t *statTexts, hide func(*sta
 func (s *Stat) inline(ctx bloom.Context, st *StatStyles, p *statPlan, t *statTexts) bloom.Child {
 	trend := 0
 	if s.trend != nil {
-		trend = fit.Size(ctx.Theme(), 0, 1, s.trend).W
+		own := s.trend.styles.Ref(ctx)
+		trend = s.trend.labeled(own, ctx.WidthMethod())
 		if s.trend.width == 0 { // its labels keep their room
-			own := s.trend.styles.Get()
-			trend -= max(s.trend.natural(&own)-inlineTrend, 0)
+			trend -= max(s.trend.natural(own)-inlineTrend, 0)
 		}
 	}
 	const label, change, against, spark, period = 0, 1, 2, 3, 4

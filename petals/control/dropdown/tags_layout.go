@@ -30,6 +30,7 @@ import (
 func (m *Tags) Layout(ctx bloom.Context) bloom.Child {
 	m.drawn = m.styles.In(ctx)
 	st, c := &m.drawn, m.combo
+	c.method = ctx.WidthMethod()
 	invalid := m.ShowsErr()
 	focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
 	box, ink, labelStyle := st.Input.State(focused, invalid, m.IsDisabled())
@@ -50,7 +51,7 @@ func (m *Tags) Layout(ctx bloom.Context) bloom.Child {
 	beside := func(s string, sty lipgloss.Style, priority int) {
 		s = " " + s
 		parts = append(parts, bloom.Auto(bloom.Text(s).Style(style.Onto(sty, ink)).NoWrap()).
-			Min(ansi.StringWidth(s)).Collapsible(priority))
+			Min(c.method.StringWidth(s)).Collapsible(priority))
 	}
 	count, countStyle := m.count(st)
 	if m.counter && !edged {
@@ -124,9 +125,9 @@ func (m *Tags) face(t *tag) *feedback.TagStyles {
 }
 
 // tagWidth returns how wide a tag with text s is in st.
-func tagWidth(s string, st *feedback.TagStyles) int {
+func tagWidth(s string, st *feedback.TagStyles, method ansi.Method) int {
 	b := &st.Idle
-	return ansi.StringWidth(b.Open+s+st.Mark+b.Close) + st.Gap + b.Face.GetHorizontalPadding()
+	return method.StringWidth(b.Open+s+st.Mark+b.Close) + st.Gap + b.Face.GetHorizontalPadding()
 }
 
 // flow returns the tags and the input on as many lines as they need. The input
@@ -134,7 +135,7 @@ func tagWidth(s string, st *feedback.TagStyles) int {
 // room that its text needs.
 func (m *Tags) flow(ink lipgloss.Style) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		room := ctx.Width()
+		room, method := ctx.Width(), ctx.WidthMethod()
 		if room <= 0 { // drawn at its natural size
 			room = math.MaxInt
 		}
@@ -158,12 +159,12 @@ func (m *Tags) flow(ink lipgloss.Style) bloom.Child {
 				line = append(line, bloom.Fixed(w, c))
 			}
 		}
-		text := ansi.StringWidth(m.Text()) + 1 // one more for the caret
+		text := method.StringWidth(m.Text()) + 1 // one more for the caret
 		for i, t := range m.tags {
 			if i == m.at {
 				put(m.input(ink), text, false)
 			}
-			put(m.chip(t), tagWidth(t.text, m.face(t)), false)
+			put(m.chip(t), tagWidth(t.text, m.face(t), method), false)
 		}
 		if m.at >= len(m.tags) {
 			put(m.input(ink), text, true)

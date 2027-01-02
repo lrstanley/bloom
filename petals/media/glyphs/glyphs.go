@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Model is a picker of glyphs: a grid of them in sets, with a search, tabs to go
@@ -49,6 +50,7 @@ type Model struct {
 	boxed     bool
 	drawn     Styles // the styles of the last layout
 	keys      key.Keys[KeyMap]
+	method    ansi.Method // how the terminal measures text, as of the last layout
 	nameWidth int
 	noTabs    bool
 	noDetails bool
@@ -129,7 +131,7 @@ func (m *Model) SetSets(sets ...Set) *Model {
 		n += len(sets[i].Glyphs) + 1
 	}
 	all := make([]item, 0, n)
-	m.total, m.widest, m.toned = 0, 1, false
+	m.total, m.toned = 0, false
 	for i := range sets {
 		s := &sets[i]
 		m.total += len(s.Glyphs)
@@ -137,23 +139,16 @@ func (m *Model) SetSets(sets ...Set) *Model {
 		if len(sets) > 1 {
 			all = append(all, item{set: i, key: prefix})
 		}
-		from, counts := len(all), map[int]int{}
 		for j := range s.Glyphs {
 			g := &s.Glyphs[j]
 			it := item{plain: g, set: i, key: prefix + g.Text}
 			it.tone(m.tone)
 			all = append(all, it)
-			counts[it.width]++
-			m.widest = max(m.widest, it.width)
 			m.toned = m.toned || g.Toned != nil
-		}
-		// A glyph as wide as most in its set is no surprise, such as an emoji.
-		for j := from; j < len(all); j++ {
-			w := all[j].width
-			all[j].odd = w != 1 && counts[w]*2 <= len(s.Glyphs)
 		}
 	}
 	m.src = &source{all: all, sets: sets}
+	m.measure()
 	from := ""
 	if cur != nil {
 		from = cur.key
@@ -176,7 +171,29 @@ func (m *Model) SetTone(t Tone) *Model {
 			it.tone(t)
 		}
 	}
+	m.measure()
 	return m
+}
+
+// measure works out how many cells each glyph takes, and which take more than most.
+func (m *Model) measure() {
+	m.widest = 1
+	counts := make([]map[int]int, len(m.sets)) // how many glyphs of each set have a width
+	for i := range counts {
+		counts[i] = map[int]int{}
+	}
+	for i := range m.src.all {
+		if it := &m.src.all[i]; it.glyph != nil {
+			it.width = m.method.StringWidth(it.glyph.Text)
+			m.widest = max(m.widest, it.width)
+			counts[it.set][it.width]++
+		}
+	}
+	// A glyph as wide as most in its set is no surprise, such as an emoji.
+	for i := range m.src.all {
+		it := &m.src.all[i]
+		it.odd = it.width != 1 && counts[it.set][it.width]*2 <= len(m.sets[it.set].Glyphs)
+	}
 }
 
 // Tone returns the skin tone.

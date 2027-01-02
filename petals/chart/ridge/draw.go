@@ -15,7 +15,6 @@ import (
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/cells"
 	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // painter draws the ridges, as they are in scene.
@@ -476,7 +475,7 @@ func (p *painter) drawAxis(scr uv.Screen, area uv.Rectangle) {
 		ticks := m.fit.Ticks(n)
 		end, fits := math.MinInt, true
 		for _, t := range ticks {
-			w := ansi.StringWidth(t.Label)
+			w := p.Method.StringWidth(t.Label)
 			x := int(m.fit.At(t.Value)*float64(p.body.Dx()-1)) - (w-1)/2
 			if t.Label != "" && x <= end {
 				fits = false

@@ -103,7 +103,7 @@ func TestRow(t *testing.T) {
 					want = y
 				}
 			}
-			if got := Row(&bloom.Buffer{}, line, at, columns); got != want {
+			if got := Row(&bloom.Buffer{}, line, at, columns, ansi.GraphemeWidth); got != want {
 				t.Fatalf("%q in %d columns: byte %d is on row %d, and not %d", line, columns, at, want, got)
 			}
 		}

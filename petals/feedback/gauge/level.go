@@ -47,6 +47,6 @@ func (l *Levels) at(lim limit.Limits, f float64) *Level {
 
 // markWidth returns the cells to keep for the marks, so that the bars don't
 // change their width when a value passes a threshold.
-func (l *Levels) markWidth() int {
-	return max(ansi.StringWidth(l.Calm.Mark), ansi.StringWidth(l.Warn.Mark), ansi.StringWidth(l.Danger.Mark))
+func (l *Levels) markWidth(method ansi.Method) int {
+	return max(method.StringWidth(l.Calm.Mark), method.StringWidth(l.Warn.Mark), method.StringWidth(l.Danger.Mark))
 }

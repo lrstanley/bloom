@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/petals/internal/shell"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // SelectionMode is how many rows of a table can be selected.
@@ -97,9 +98,10 @@ type Model[T any] struct {
 
 	styles styled.Styles[Styles]
 	look   looks
-	drawn  Styles // the styles of the layout drawn last
-	sizes  Sizes  // the room around the values that the columns were placed with
-	laid   plan   // the columns as the layout drawn last placed them
+	drawn  Styles      // the styles of the layout drawn last
+	sizes  Sizes       // the room around the values that the columns were placed with
+	laid   plan        // the columns as the layout drawn last placed them
+	method ansi.Method // how the terminal measures text, as of the last layout
 	// custom is set when the last layout drawn was the program's own, built
 	// from [Model.Parts]. row is how that layout draws a row.
 	custom bool
@@ -163,7 +165,7 @@ func New[T any](cols ...Column[T]) *Model[T] {
 	m.styles = styled.New(func(sc style.Scope) Styles { return StylesFor(sc, m.look.mark, m.look.density) }).
 		Finish(m.look.finish)
 	m.drawn = m.st()
-	m.sizes = m.drawn.sizes(m.mode, false, false)
+	m.sizes = m.drawn.sizes(m.mode, false, false, m.method)
 	// The table places the rows' scrollbar itself, on its frame's border. It
 	// also draws each row's lead and check in its own gutter, so the header and
 	// the footer line up with the rows.

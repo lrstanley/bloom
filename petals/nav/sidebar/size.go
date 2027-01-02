@@ -10,7 +10,6 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/petals/internal/handle"
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // noLimit is the least space that stands for no limit, as in a [bloom.Scroll].
@@ -177,14 +176,14 @@ func (s *Sidebar[T]) fits(total int) bool { return s.room(total) >= s.size.least
 
 // iconWidth returns how many cells the rail has for an icon.
 func (s *Sidebar[T]) iconWidth() int {
-	return max(1, ansi.StringWidth(s.title.icon), s.iconsWidth())
+	return max(1, s.method.StringWidth(s.title.icon), s.iconsWidth())
 }
 
 // iconsWidth returns how many cells the icons outside a branch need.
 func (s *Sidebar[T]) iconsWidth() int {
 	w := 0
 	for i := range s.sections {
-		w = max(w, iconsWidth(s.sections[i].Items))
+		w = max(w, iconsWidth(s.sections[i].Items, s.method))
 	}
 	return w
 }

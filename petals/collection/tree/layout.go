@@ -13,7 +13,6 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. In the tree's frame, it lays out the
@@ -23,7 +22,7 @@ import (
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	// The rows are drawn with the styles of this layout, which are built
 	// once for it.
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	st, k := m.drawn.shell(), m.keys.Get().shell()
 	return m.sh.Layout(ctx, &st, &k, m.handlers(), shell.Around{})
 }
@@ -106,12 +105,12 @@ func (m *Model) Content(r Row) bloom.Child {
 			ic = is(it.Tone)
 		}
 		g := it.Icon + " "
-		line = append(line, bloom.Fixed(ansi.StringWidth(g), bloom.Text(g).Style(style.Onto(ic, fillOf(r.Row))).NoWrap()))
+		line = append(line, bloom.Fixed(m.method.StringWidth(g), bloom.Text(g).Style(style.Onto(ic, fillOf(r.Row))).NoWrap()))
 	}
 	// The text keeps at least 12 cells, or its full width if that's less,
 	// while the other parts give way.
 	text := bloom.Text(collection.Highlight(it.Text, r.Matches, base, r.Ink.Match)).Style(base).Truncate()
-	line = append(line, bloom.Auto(text).Min(min(ansi.StringWidth(it.Text), 12)))
+	line = append(line, bloom.Auto(text).Min(min(m.method.StringWidth(it.Text), 12)))
 
 	detail, ds := it.Detail, r.Ink.Muted
 	switch {
@@ -133,12 +132,12 @@ func (m *Model) Content(r Row) bloom.Child {
 	}
 	if r.Inside > 0 && r.Branch && !r.Expanded {
 		mk := "  " + strconv.Itoa(r.Inside) + " marked"
-		line = append(line, bloom.Fixed(ansi.StringWidth(mk), bloom.Text(mk).Style(style.Onto(st.Marked, fillOf(r.Row))).NoWrap()))
+		line = append(line, bloom.Fixed(m.method.StringWidth(mk), bloom.Text(mk).Style(style.Onto(st.Marked, fillOf(r.Row))).NoWrap()))
 	}
 	line = append(line, bloom.Space())
 	if it.Hint != "" {
 		h := "  " + it.Hint
-		line = append(line, bloom.Fixed(ansi.StringWidth(h), bloom.Text(h).Style(r.Ink.Muted).NoWrap()))
+		line = append(line, bloom.Fixed(m.method.StringWidth(h), bloom.Text(h).Style(r.Ink.Muted).NoWrap()))
 	}
 	return bloom.Row(line...)
 }

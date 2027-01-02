@@ -673,7 +673,7 @@ func (c *Canvas) Draw(scr uv.Screen, area image.Rectangle) {
 //
 // [bloom.View]: https://pkg.go.dev/bloomfx.dev/bloom#View
 func (c *Canvas) View() string {
-	cells := canvas.New(c.cols, c.rows, ansi.GraphemeWidth)
+	cells := canvas.New(c.cols, c.rows, ansi.GraphemeWidth) // its glyphs are one cell wide to any method
 	c.Draw(cells, cells.Bounds())
 	return cells.Render()
 }

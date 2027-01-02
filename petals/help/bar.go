@@ -242,21 +242,21 @@ type itemPart struct {
 
 // Layout implements [bloom.Child].
 func (m *Bar) Layout(ctx bloom.Context) bloom.Child {
-	st := m.styles.In(ctx)
+	st, method := m.styles.In(ctx), ctx.WidthMethod()
 	hints, end, ok := m.hints()
 
 	items := make([]barItem, len(hints))
 	for i, h := range hints {
-		items[i] = st.item(h)
+		items[i] = st.item(h, method)
 	}
 	var more barItem
 	if ok {
-		more = st.item(Hint{Binding: end, Active: true})
+		more = st.item(Hint{Binding: end, Active: true}, method)
 	}
 	var dropped []Hint
-	if width := ctx.Width() - st.Bar.GetHorizontalFrameSize(); st.total(items, more) > width {
-		more = st.moreItem(end, ok)
-		items, dropped = st.drop(items, more, width)
+	if width := ctx.Width() - st.Bar.GetHorizontalFrameSize(); st.total(items, more, method) > width {
+		more = st.moreItem(end, ok, method)
+		items, dropped = st.drop(items, more, width, method)
 	}
 
 	parts := make([]bloom.Child, 0, 2*len(items)+1)
@@ -285,8 +285,8 @@ func (m *Bar) Layout(ctx bloom.Context) bloom.Child {
 
 // total returns the width of items with separators between them, followed by
 // more, unless more is empty.
-func (st *BarStyles) total(items []barItem, more barItem) int {
-	sep := ansi.StringWidth(st.Sep)
+func (st *BarStyles) total(items []barItem, more barItem, method ansi.Method) int {
+	sep := method.StringWidth(st.Sep)
 	w := 0
 	for _, it := range items {
 		w += it.w + sep
@@ -301,7 +301,7 @@ func (st *BarStyles) total(items []barItem, more barItem) int {
 // The lowest weight goes first. Among equal weights, dimmed hints go first,
 // and then the last first. It returns the items kept, in order, and the
 // hints left out.
-func (st *BarStyles) drop(items []barItem, more barItem, width int) (kept []barItem, dropped []Hint) {
+func (st *BarStyles) drop(items []barItem, more barItem, width int, method ansi.Method) (kept []barItem, dropped []Hint) {
 	order := make([]int, len(items))
 	for i := range order {
 		order[i] = i
@@ -319,8 +319,8 @@ func (st *BarStyles) drop(items []barItem, more barItem, width int) (kept []barI
 		}
 		return b - a
 	})
-	sep := ansi.StringWidth(st.Sep)
-	total := st.total(items, more)
+	sep := method.StringWidth(st.Sep)
+	total := st.total(items, more, method)
 	gone := make([]bool, len(items))
 	for _, i := range order {
 		if total <= width {
@@ -341,7 +341,7 @@ func (st *BarStyles) drop(items []barItem, more barItem, width int) (kept []barI
 }
 
 // item returns h drawn as a hint of the bar.
-func (st *BarStyles) item(h Hint) barItem {
+func (st *BarStyles) item(h Hint, method ansi.Method) barItem {
 	fs := &st.Hints
 	mk := fs.Mark(h.Status)
 	it := barItem{h: h}
@@ -378,9 +378,9 @@ func (st *BarStyles) item(h Hint) barItem {
 		label = fs.LabelDim
 	}
 	add(label.Render(h.Label), "")
-	it.w = ansi.StringWidth(it.text)
+	it.w = method.StringWidth(it.text)
 	if st.segmented() {
-		it.w += st.Segment.GetHorizontalFrameSize() + 2 + ansi.StringWidth(st.Arrow)
+		it.w += st.Segment.GetHorizontalFrameSize() + 2 + method.StringWidth(st.Arrow)
 	}
 	return it
 }
@@ -388,12 +388,12 @@ func (st *BarStyles) item(h Hint) barItem {
 // moreItem returns the last item of the bar while some hints are left out.
 // With ok set, it's the hint of end, the binding the bar ends with.
 // Otherwise it's the mark that says hints are missing.
-func (st *BarStyles) moreItem(end key.Binding, ok bool) barItem {
+func (st *BarStyles) moreItem(end key.Binding, ok bool, method ansi.Method) barItem {
 	if !ok {
-		return barItem{text: st.SepStyle.Render(st.MoreMark), w: ansi.StringWidth(st.MoreMark)}
+		return barItem{text: st.SepStyle.Render(st.MoreMark), w: method.StringWidth(st.MoreMark)}
 	}
 	end.Label = st.More
-	return st.item(Hint{Binding: end, Active: true})
+	return st.item(Hint{Binding: end, Active: true}, method)
 }
 
 // segmented reports whether hints are drawn as segments.

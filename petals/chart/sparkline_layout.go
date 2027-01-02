@@ -113,13 +113,14 @@ func (s *Sparkline) natural(st *SparklineStyles) int {
 type sparkText struct {
 	text  string
 	style lipgloss.Style
+	w     int
 	least int // the cells it takes, even if it's shorter
 }
 
-func (t *sparkText) width() int { return max(ansi.StringWidth(t.text), t.least) }
+func (t *sparkText) width() int { return max(t.w, t.least) }
 
 // texts returns the labels.
-func (s *Sparkline) texts(st *SparklineStyles, sp *sparkSpan) []sparkText {
+func (s *Sparkline) texts(st *SparklineStyles, sp *sparkSpan, method ansi.Method) []sparkText {
 	ys := s.data.ys
 	if s.labels == 0 || len(ys) == 0 {
 		return nil
@@ -134,16 +135,17 @@ func (s *Sparkline) texts(st *SparklineStyles, sp *sparkSpan) []sparkText {
 		if glyph != "" {
 			glyph += " "
 		}
-		return sparkText{text: glyph + sp.y.Text(v) + mark, style: own}
+		text := glyph + sp.y.Text(v) + mark
+		return sparkText{text: text, style: own, w: method.StringWidth(text)}
 	}
 	out := make([]sparkText, 0, len(sparkLabels))
 	if s.labels&SparkLast != 0 {
 		t := write(ys[len(ys)-1], "", st.Value)
 		if sp.high >= 0 {
 			// The width of the sparkline shouldn't change as often as that of its value does.
-			t.least = max(ansi.StringWidth(sp.y.Text(ys[sp.high])), ansi.StringWidth(sp.y.Text(ys[sp.low])))
+			t.least = max(method.StringWidth(sp.y.Text(ys[sp.high])), method.StringWidth(sp.y.Text(ys[sp.low])))
 			if s.limits != (limit.Limits{}) {
-				t.least += max(ansi.StringWidth(st.WarnMark), ansi.StringWidth(st.DangerMark))
+				t.least += max(method.StringWidth(st.WarnMark), method.StringWidth(st.DangerMark))
 			}
 		}
 		out = append(out, t)
@@ -157,12 +159,22 @@ func (s *Sparkline) texts(st *SparklineStyles, sp *sparkSpan) []sparkText {
 	return out
 }
 
+// labeled returns how many cells the values and their labels need.
+func (s *Sparkline) labeled(st *SparklineStyles, method ansi.Method) int {
+	sp, w := fitSpark(s.y, s.data.ys, s.lowest), s.natural(st)
+	texts := s.texts(st, &sp, method)
+	for i := range texts {
+		w += max(st.Gap, 0) + texts[i].width()
+	}
+	return w
+}
+
 // Layout implements [bloom.Child]. The labels are at the end of the last row.
 func (s *Sparkline) Layout(ctx bloom.Context) bloom.Child {
 	st := s.styles.Ref(ctx)
 	sp := fitSpark(s.y, s.data.ys, s.lowest)
 	trace := &sparkTrace{s: s, st: st, sp: sp}
-	texts := s.texts(st, &sp)
+	texts := s.texts(st, &sp, ctx.WidthMethod())
 
 	least, slot := min(s.natural(st), minSpark), bloom.Fill(trace)
 	if s.width > 0 {
@@ -182,7 +194,7 @@ func (s *Sparkline) Layout(ctx bloom.Context) bloom.Child {
 			tip = strings.Join(rest, "  ")
 			break
 		}
-		pad := strings.Repeat(" ", w-ansi.StringWidth(t.text))
+		pad := strings.Repeat(" ", w-t.w)
 		label := bloom.Text(pad + t.style.Render(t.text)).NoWrap()
 		parts = append(parts, bloom.Fixed(w, label).Align(bloom.End))
 	}
@@ -232,7 +244,7 @@ func (t *sparkTrace) draw(w, h int) string {
 	case SparkWins:
 	}
 	if d.cells == nil {
-		d.cells = canvas.New(w, h, ansi.GraphemeWidth)
+		d.cells = canvas.New(w, h, ansi.GraphemeWidth) // its glyphs are one cell wide to any method
 	}
 	d.cells.Resize(w, h)
 	d.dots.Draw(d.cells, d.cells.Bounds())

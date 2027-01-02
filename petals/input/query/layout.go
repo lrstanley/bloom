@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/input/textedit"
 	"bloomfx.dev/petals/internal/drawfocus"
+	textfit "bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/match"
 	"bloomfx.dev/petals/internal/menubox"
 	"bloomfx.dev/petals/internal/oneline"
@@ -43,7 +44,7 @@ type side struct {
 //
 // Layout doesn't change the query. The handlers it makes do, when they run.
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	st := &m.drawn
 	focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
 	err := m.query.Err
@@ -56,7 +57,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	room := ctx.Width()
 	before := m.label != "" && !edged
 	if before {
-		room -= ansi.StringWidth(m.label) + 1
+		room -= m.method.StringWidth(m.label) + 1
 	}
 	room -= box.GetHorizontalFrameSize()
 
@@ -117,7 +118,7 @@ func (m *Model) sides(st *Styles, ink lipgloss.Style, invalid, edged bool) []sid
 		if !m.disabled {
 			t = t.On(on.Down(m.press))
 		}
-		out = append(out, side{t, ansi.StringWidth(s), 2, true})
+		out = append(out, side{t, m.method.StringWidth(s), 2, true})
 	}
 	if st.Input.Clear != "" && !m.disabled && !m.ed.Empty() {
 		s := " " + st.Input.Clear
@@ -125,16 +126,16 @@ func (m *Model) sides(st *Styles, ink lipgloss.Style, invalid, edged bool) []sid
 			bloom.Text(s).Style(style.Onto(st.Input.ClearStyle, ink)).NoWrap().
 				HoverStyle(style.Onto(st.Input.ClearHover, ink)).
 				On(on.Click(func() tea.Cmd { m.ed.SetValue(""); return tea.Batch(m.Focus(), m.after(true)) })),
-			ansi.StringWidth(s), 3, false,
+			m.method.StringWidth(s), 3, false,
 		})
 	}
 	if m.counted && !edged {
 		s := " " + m.count(st, ink)
-		out = append(out, side{bloom.Text(s).Style(ink).NoWrap(), ansi.StringWidth(s), 1, false})
+		out = append(out, side{bloom.Text(s).Style(ink).NoWrap(), m.method.StringWidth(s), 1, false})
 	}
 	if invalid && st.Input.Mark != "" {
 		s := " " + st.Input.Mark
-		out = append(out, side{bloom.Text(s).Style(style.Onto(st.Input.MarkStyle, ink)).NoWrap(), ansi.StringWidth(s), 4, false})
+		out = append(out, side{bloom.Text(s).Style(style.Onto(st.Input.MarkStyle, ink)).NoWrap(), m.method.StringWidth(s), 4, false})
 	}
 	return out
 }
@@ -173,7 +174,7 @@ func (m *Model) press() tea.Cmd { return tea.Batch(m.Focus(), m.Open()) }
 
 // text returns the text of the field in w cells, or while there's none, the placeholder.
 func (m *Model) text(st *Styles, ink lipgloss.Style, focused bool, w int) bloom.Child {
-	m.pos = bloom.ViewportPos{X: oneline.Scroll(m.ed, m.pos.X, w)}
+	m.pos = bloom.ViewportPos{X: oneline.Scroll(m.ed, m.pos.X, w, m.method)}
 	vp := bloom.Viewport(m.ed.Buffer()).ID(m.id.Sub("text")).At(m.pos).Style(ink).
 		Marks(func(int, string) []bloom.Mark { return m.marks(st) }).
 		SelectionText(m.ed.CopyText).
@@ -194,7 +195,7 @@ func (m *Model) hinted(st *Styles, ink lipgloss.Style, vp bloom.ViewportNode, fo
 	if m.placeholder == "" || !m.ed.Empty() {
 		return vp
 	}
-	node := bloom.Text(ansi.Truncate(m.placeholder, w, "…")).Style(style.Onto(st.Input.Placeholder, ink)).NoWrap()
+	node := bloom.Text(textfit.Clip(m.placeholder, w, "…", m.method)).Style(style.Onto(st.Input.Placeholder, ink)).NoWrap()
 	if focused {
 		// The placeholder covers the caret, so the cursor goes on it.
 		cur := st.Input.Cursor
@@ -279,13 +280,13 @@ func (m *Model) marks(st *Styles) []bloom.Mark {
 // text is at x in the field, in w cells, and the field is h rows tall.
 func (m *Model) anchor(st *Styles, x, w, h int) {
 	line := m.ed.Line(0)
-	at := ansi.StringWidth(line[:min(m.place.from, len(line))]) - m.pos.X
+	at := m.method.StringWidth(line[:min(m.place.from, len(line))]) - m.pos.X
 	x += min(max(at, 0), w-1)
-	m.menu.At(image.Rect(x, 0, x+1, h)).Shift(-st.Menu.GetBorderLeftSize() - st.Menu.GetPaddingLeft() - inset(&st.List))
+	m.menu.At(image.Rect(x, 0, x+1, h)).Shift(-st.Menu.GetBorderLeftSize() - st.Menu.GetPaddingLeft() - m.inset(&st.List))
 }
 
 // inset returns how many cells go before the text of a row.
-func inset(st *list.Styles) int { return ansi.StringWidth(st.Rows.Lead) + st.Rows.Pad }
+func (m *Model) inset(st *list.Styles) int { return m.method.StringWidth(st.Rows.Lead) + st.Rows.Pad }
 
 // listStyles returns the styles of the menu's rows. While enter wouldn't take the suggestion, the
 // cursor's row is drawn as in a list without focus.
@@ -300,16 +301,22 @@ func (m *Model) listStyles() list.Styles {
 }
 
 // widths are those of the widest of the suggestions, whether or not they match what's typed, so
-// that the menu keeps its width as they get fewer.
-type widths struct{ text, detail, count int }
+// that the menu keeps its width as they get fewer. Those of texts are by [ansi.Method], since the
+// terminal's can change while the menu is open.
+type widths struct {
+	text, detail [2]int
+	count        int
+}
 
 func (w *widths) add(text, detail string, count int) {
-	// A cell takes at least a byte, so most of many values don't have to be measured.
-	if len(text) > w.text {
-		w.text = max(w.text, ansi.StringWidth(text))
-	}
-	if len(detail) > w.detail {
-		w.detail = max(w.detail, ansi.StringWidth(detail))
+	for _, method := range [...]ansi.Method{ansi.WcWidth, ansi.GraphemeWidth} {
+		// A cell takes at least a byte, so most of many values don't have to be measured.
+		if len(text) > w.text[method] {
+			w.text[method] = max(w.text[method], method.StringWidth(text))
+		}
+		if len(detail) > w.detail[method] {
+			w.detail[method] = max(w.detail[method], method.StringWidth(detail))
+		}
 	}
 	if count > 0 {
 		w.count = max(w.count, len(strconv.Itoa(count)))
@@ -322,22 +329,23 @@ func (m *Model) row(r list.Row) bloom.Child {
 	if r.Index >= len(m.rows) {
 		return nil
 	}
-	s, w := &m.rows[r.Index], m.wide
+	s, count := &m.rows[r.Index], m.wide.count
+	title, detail := m.wide.text[m.method], m.wide.detail[m.method]
 	base := r.TextStyle()
 	text := bloom.Text(match.Highlight(s.text, s.pos, base, r.Ink.Match)).Style(base).Truncate()
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		room := ctx.Width()
 		parts := make([]bloom.Child, 0, 3)
 		var end bloom.Child
-		if w.count > 0 {
-			end = bloom.Fixed(w.count+2, bloom.Text(pad(strconv.Itoa(s.count), w.count+2)).
+		if count > 0 {
+			end = bloom.Fixed(count+2, bloom.Text(pad(strconv.Itoa(s.count), count+2)).
 				Style(style.Onto(m.drawn.Number, base)).NoWrap())
-			room -= w.count + 2
+			room -= count + 2
 		}
-		if w.detail == 0 || room < w.text+4 {
+		if detail == 0 || room < title+4 {
 			parts = append(parts, bloom.Fill(text))
 		} else {
-			parts = append(parts, bloom.Fixed(w.text+2, text),
+			parts = append(parts, bloom.Fixed(title+2, text),
 				bloom.Fill(bloom.Text(s.detail).Style(r.Ink.Muted).Truncate()))
 		}
 		if end != nil {
@@ -347,8 +355,8 @@ func (m *Model) row(r list.Row) bloom.Child {
 	})
 }
 
-// pad returns s with spaces before it to fill w cells.
-func pad(s string, w int) string { return strings.Repeat(" ", max(w-ansi.StringWidth(s), 0)) + s }
+// pad returns s, a number, with spaces before it to fill w cells.
+func pad(s string, w int) string { return strings.Repeat(" ", max(w-len(s), 0)) + s }
 
 // body is the content of the menu. It's as big as what's in it.
 type body struct{ m *Model }
@@ -356,25 +364,25 @@ type body struct{ m *Model }
 // Measure implements [bloom.Measurer].
 func (b body) Measure(avail bloom.Size) bloom.Size {
 	m, st := b.m, &b.m.drawn
-	w := m.wide.text
-	if m.wide.detail > 0 {
-		w += 2 + m.wide.detail
+	w := m.wide.text[m.method]
+	if detail := m.wide.detail[m.method]; detail > 0 {
+		w += 2 + detail
 	}
 	if m.wide.count > 0 {
 		w += 2 + m.wide.count
 	}
 	for _, s := range append(m.hints(), m.none()) {
-		w = max(w, ansi.StringWidth(s))
+		w = max(w, m.method.StringWidth(s))
 	}
 	if m.place.field != nil {
 		// The menu keeps its width once the line with the operators goes away.
-		w = max(w, ansi.StringWidth(operators(m.place.field)))
+		w = max(w, m.method.StringWidth(operators(m.place.field)))
 	}
 	if len(m.rows) > 0 {
 		// On the border, it has a space on either side.
-		w = max(w, ansi.StringWidth(m.foot(lipgloss.NewStyle(), lipgloss.NewStyle()))+2)
+		w = max(w, m.method.StringWidth(m.foot(lipgloss.NewStyle(), lipgloss.NewStyle()))+2)
 	}
-	w += 2*st.List.Rows.Pad + ansi.StringWidth(st.List.Rows.Lead) + st.Menu.GetHorizontalFrameSize()
+	w += 2*st.List.Rows.Pad + m.method.StringWidth(st.List.Rows.Lead) + st.Menu.GetHorizontalFrameSize()
 	h := min(m.tall(st)+m.under(st)+st.Menu.GetVerticalFrameSize(), avail.H)
 	if m.barBeside(st, h) {
 		w++
@@ -421,7 +429,7 @@ func (m *Model) none() string {
 // Layout implements [bloom.Child].
 func (b body) Layout(ctx bloom.Context) bloom.Child {
 	m, st := b.m, &b.m.drawn
-	in := inset(&st.List)
+	in := m.inset(&st.List)
 	line := func(s string, sty lipgloss.Style) bloom.Child {
 		return bloom.Fixed(1, bloom.Row(bloom.Fixed(in, nil), bloom.Fill(bloom.Text(s).Style(sty).Truncate())))
 	}

@@ -38,6 +38,7 @@ type belowKey struct {
 	width      int
 	messages   Messages
 	tab        int
+	method     ansi.Method
 }
 
 // MessagesBelow sets whether messages go below their line, and not after the end of it. All
@@ -51,7 +52,8 @@ func (v *View) messagesBelow(width int) *below {
 		*b = below{}
 		return b
 	}
-	k := belowKey{rev: v.buf.Rev(), made: v.made, width: width, messages: v.messages, line: -1, tab: v.buf.TabWidth()}
+	method := v.drawn.method
+	k := belowKey{rev: v.buf.Rev(), made: v.made, width: width, messages: v.messages, line: -1, tab: v.buf.TabWidth(), method: method}
 	if v.messages == CaretMessages {
 		k.line = v.sel.Head.Line
 	}
@@ -64,16 +66,29 @@ func (v *View) messagesBelow(width int) *below {
 		if d.Message == "" || k.line >= 0 && d.From.Line != k.line {
 			continue
 		}
-		indent := min(v.buf.Column(d.From), max(width/2, 0)) // below what it's about, if there's room
-		n := note{text: wrapMessage(d, width-indent-2), indent: indent, tone: d.Tone}
+		indent := min(v.column(d.From, method), max(width/2, 0)) // below what it's about, if there's room
+		n := note{text: wrapMessage(d, width-indent-2, method), indent: indent, tone: d.Tone}
 		b.notes = append(b.notes, n)
 		b.insets = append(b.insets, bloom.Inset{After: d.From.Line, Rows: strings.Count(n.text, "\n") + 1})
 	}
 	return b
 }
 
+// column is [bloom.Buffer.Column] for how the terminal measures text.
+func (v *View) column(p bloom.Pos, method ansi.Method) int {
+	if method == ansi.GraphemeWidth {
+		return v.buf.Column(p)
+	}
+	p = v.buf.Clamp(p)
+	var before bloom.Buffer
+	before.SetLiteral(true)
+	before.SetTabWidth(v.buf.TabWidth())
+	before.SetLines(v.buf.Text(p.Line)[:p.Col])
+	return before.Widest(method)
+}
+
 // wrapMessage returns a message wrapped to width, with where it's from at the end.
-func wrapMessage(d *Diagnostic, width int) string {
+func wrapMessage(d *Diagnostic, width int, method ansi.Method) string {
 	lines := strings.Split(strings.TrimRight(d.Message, "\n"), "\n")
 	for i := range lines {
 		lines[i] = safe.Line(strings.ReplaceAll(lines[i], "\t", "    "))
@@ -82,7 +97,7 @@ func wrapMessage(d *Diagnostic, width int) string {
 	if from != "" {
 		lines[len(lines)-1] += " (" + from + ")"
 	}
-	return ansi.Wrap(strings.Join(lines, "\n"), max(width, 1), "")
+	return method.Wrap(strings.Join(lines, "\n"), max(width, 1), "")
 }
 
 // showBelow returns what inset i shows, for a text that starts after gutter columns.

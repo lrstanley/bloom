@@ -21,6 +21,7 @@ import (
 	"bloomfx.dev/petals/media/minimap"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // View shows code. Make one with [New].
@@ -126,10 +127,11 @@ type drawn struct {
 	covered  int                 // how many columns of the text's end the minimap is over
 	view     func() *bloom.Frame // returns the frame on screen
 	// code are the styles of the code, made to be read on the background bg.
-	code syntax.Styles
-	st   *Styles
-	sc   style.Scope
-	bg   color.Color
+	code   syntax.Styles
+	st     *Styles
+	sc     style.Scope
+	bg     color.Color
+	method ansi.Method // how the terminal measures text
 }
 
 // New returns a view of text, with line numbers and the default styles and keys.

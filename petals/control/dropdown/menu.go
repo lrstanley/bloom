@@ -17,33 +17,54 @@ import (
 
 // widths holds the width of the widest of each of the options' texts. It's
 // used to size a field and its menu, and to line the details up in a column.
+// It's kept for both methods, because a field in a form is measured with
+// [bloom.Measure] and then drawn in each frame, and they can differ.
 type widths struct {
-	label, detail, why, group int
-	hints                     bool // whether any option has a hint
+	by    [2]textWidths // by the [ansi.Method] they're measured with
+	hints bool          // whether any option has a hint
 }
+
+// textWidths holds the widths that one [ansi.Method] finds.
+type textWidths struct{ label, detail, why, group int }
 
 // add widens w to fit an option with these texts.
 func (w *widths) add(label, detail, why, group string, disabled, hint bool) {
-	w.label = max(w.label, ansi.StringWidth(label))
-	w.group = max(w.group, ansi.StringWidth(group))
 	w.hints = w.hints || hint
+	labels, groups := widthsOf(label), widthsOf(group)
+	var details, whys [2]int
 	if disabled && why != "" {
 		// The reason it can't be picked shows in place of its detail.
-		w.why = max(w.why, ansi.StringWidth(why))
+		whys = widthsOf(why)
 	} else {
-		w.detail = max(w.detail, ansi.StringWidth(detail))
+		details = widthsOf(detail)
 	}
+	for i := range w.by {
+		b := &w.by[i]
+		b.label, b.group = max(b.label, labels[i]), max(b.group, groups[i])
+		b.detail, b.why = max(b.detail, details[i]), max(b.why, whys[i])
+	}
+}
+
+// widthsOf returns the width of s by each [ansi.Method].
+func widthsOf(s string) [2]int {
+	for i := range len(s) {
+		if s[i] < ' ' || s[i] > '~' {
+			return [2]int{ansi.WcWidth: ansi.WcWidth.StringWidth(s), ansi.GraphemeWidth: ansi.GraphemeWidth.StringWidth(s)}
+		}
+	}
+	return [2]int{len(s), len(s)}
 }
 
 // columns returns the widths of the widest label and the widest detail, for
 // lining the details up in a column. A reason an option can't be picked
 // counts as a detail, with locked before it.
-func (w *widths) columns(locked string) (label, detail int) {
-	detail = w.detail
-	if w.why > 0 {
-		detail = max(detail, ansi.StringWidth(locked)+w.why)
+func (w *widths) columns(locked string, method ansi.Method) (label, detail int) {
+	b := &w.by[method]
+	detail = b.detail
+	if b.why > 0 {
+		detail = max(detail, method.StringWidth(locked)+b.why)
 	}
-	return w.label, detail
+	return b.label, detail
 }
 
 // rowWidth returns the width of a row of the options as rs draws it. That
@@ -51,25 +72,25 @@ func (w *widths) columns(locked string) (label, detail int) {
 // padding and what goes before the label: the cursor's lead, and the marks,
 // which are marks cells wide. If a group's heading is wider, it returns the
 // heading's width.
-func (w *widths) rowWidth(rs *list.Styles, marks int) int {
-	label, detail := w.columns(rs.Rows.Locked)
+func (w *widths) rowWidth(rs *list.Styles, marks int, method ansi.Method) int {
+	label, detail := w.columns(rs.Rows.Locked, method)
 	n := label
 	if detail > 0 {
 		n += 2 + detail
 	}
-	n += ansi.StringWidth(rs.Rows.Lead) + 2*rs.Rows.Pad + marks
-	if w.group > 0 {
-		n = max(n, ansi.StringWidth(rs.Rows.Lead)+rs.Rows.Pad+w.group)
+	n += method.StringWidth(rs.Rows.Lead) + 2*rs.Rows.Pad + marks
+	if group := w.by[method].group; group > 0 {
+		n = max(n, method.StringWidth(rs.Rows.Lead)+rs.Rows.Pad+group)
 	}
 	return n
 }
 
 // markWidth returns how many cells a row's mark takes up, with the space after
 // it. glyphs are those that can be drawn there.
-func markWidth(glyphs ...string) int {
+func markWidth(method ansi.Method, glyphs ...string) int {
 	n := 0
 	for _, g := range glyphs {
-		n = max(n, ansi.StringWidth(g))
+		n = max(n, method.StringWidth(g))
 	}
 	if n == 0 {
 		return 0
@@ -104,8 +125,8 @@ func optionRow[T comparable](o *Option[T], r collection.Row, pos []int, w *width
 	if detail == "" {
 		return title
 	}
-	labelW, detailW := w.columns(locked)
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		labelW, detailW := w.columns(locked, ctx.WidthMethod())
 		// The labels keep the full width of their column while the details
 		// fit beside it. When there's less room, the label column shrinks,
 		// but not below half the width.
@@ -121,11 +142,11 @@ func optionRow[T comparable](o *Option[T], r collection.Row, pos []int, w *width
 // aligned with the options' labels as rs draws them. It wraps at words to at
 // most n lines. If it doesn't fit, the last line is cut with "…", and the
 // hint's tooltip shows the whole text.
-func hintLine(text string, rs *list.Styles, hs lipgloss.Style, n int) bloom.Child {
+func hintLine(text string, rs *list.Styles, hs lipgloss.Style, n int, method ansi.Method) bloom.Child {
 	if text == "" {
 		return nil
 	}
-	pad := ansi.StringWidth(rs.Rows.Lead) + rs.Rows.Pad
+	pad := method.StringWidth(rs.Rows.Lead) + rs.Rows.Pad
 	return bloom.Row(bloom.Fixed(pad, nil), bloom.Fill(fit.Lines(text, hs, n)), bloom.Fixed(rs.Rows.Pad, nil))
 }
 

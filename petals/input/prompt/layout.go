@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/safe"
 
 	"bloomfx.dev/bloom"
@@ -21,7 +22,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. It draws the composer as tall as what's in it, so put
@@ -30,7 +30,7 @@ import (
 //
 // Layout doesn't change the message. The handlers it makes do, when they run.
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	st := &m.drawn
 	parts := make([]bloom.Child, 0, 3)
 	if len(m.queue) > 0 {
@@ -51,13 +51,13 @@ type part struct {
 }
 
 // label returns a part that says s, which can be styled already.
-func label(s string, st lipgloss.Style) part {
-	return part{bloom.Text(s).Style(st).NoWrap(), ansi.StringWidth(s) + st.GetHorizontalFrameSize()}
+func (m *Model) label(s string, st lipgloss.Style) part {
+	return part{bloom.Text(s).Style(st).NoWrap(), m.method.StringWidth(s) + st.GetHorizontalFrameSize()}
 }
 
 // button returns a part that says s, and runs fn when it's clicked.
-func button(s string, st, hover lipgloss.Style, fn func() tea.Cmd) part {
-	p := label(s, st)
+func (m *Model) button(s string, st, hover lipgloss.Style, fn func() tea.Cmd) part {
+	p := m.label(s, st)
 	p.node = bloom.Text(s).Style(st).NoWrap().HoverStyle(hover).On(on.Click(fn))
 	return p
 }
@@ -75,7 +75,7 @@ func (m *Model) field(ctx bloom.Context, st *Styles, focused bool) bloom.Child {
 	edgeWide := ctx.Width() - box.GetHorizontalBorderSize() - 2
 
 	m.area.Intercept(m.handlers()...)
-	marker := ansi.StringWidth(st.Marker)
+	marker := m.method.StringWidth(st.Marker)
 	m.mark(st, ink)
 	m.area.Placeholder(m.hint(wide - marker))
 	m.area.HideScrollbar(box.GetBorderRightSize() > 0)
@@ -153,7 +153,7 @@ func (m *Model) mark(st *Styles, ink lipgloss.Style) {
 		sty = st.MarkerStyle(m.tone())
 	}
 	first, rest := style.Onto(sty, ink).Render(st.Marker), style.Onto(sty, ink).Render(st.MarkerRest)
-	m.area.PromptFunc(ansi.StringWidth(st.Marker), func(row bloom.GutterRow) string {
+	m.area.PromptFunc(m.method.StringWidth(st.Marker), func(row bloom.GutterRow) string {
 		if row.Line == 0 && !row.Continued {
 			return first
 		}
@@ -167,7 +167,7 @@ func (m *Model) hint(w int) string {
 	if m.rows > 1 {
 		return m.placeholder
 	}
-	return ansi.Truncate(m.placeholder, max(w, 1), "…")
+	return fit.Clip(m.placeholder, max(w, 1), "…", m.method)
 }
 
 // line returns start and end at either end of a row, with space cells between parts.
@@ -191,6 +191,9 @@ func (m *Model) anchor(ctx bloom.Context, st *Styles) {
 			h = max(r.Dy(), 1)
 		}
 	}
+	if m.menu.IsOpen() && m.complete.source >= 0 {
+		m.place(ctx.Frame()) // the word can have moved, for example if the text is measured another way
+	}
 	x := min(m.x, max(ctx.Width()-1, 0))
 	m.menu.At(image.Rect(x, 0, x+1, h)).
 		Shift(-st.Menu.GetBorderLeftSize() - st.Menu.GetPaddingLeft() - m.inset(st))
@@ -205,7 +208,7 @@ func (m *Model) partsAt(st *Styles, at Place, fill lipgloss.Style, room int, edg
 		if edged {
 			sty = sty.Padding(0, 1)
 		}
-		return label(s, sty)
+		return m.label(s, sty)
 	}
 	pad, space := 0, 1
 	if edged {
@@ -246,7 +249,7 @@ func (m *Model) partsAt(st *Styles, at Place, fill lipgloss.Style, room int, edg
 	}
 	noted := false
 	if s := m.noteText(); pl.Note == at && s != "" && room > pad { // more important than the counter
-		p := text(ansi.Truncate(s, room-pad, "…"), st.Note)
+		p := text(fit.Clip(s, room-pad, "…", m.method), st.Note)
 		start, noted = append(start, p), true
 		room -= p.w + space
 	}
@@ -269,7 +272,7 @@ func (m *Model) badgePart(st *Styles, fill lipgloss.Style) part {
 	}
 	s := safe.Line(m.badge)
 	sty := style.Onto(st.Badge, fill).Padding(st.Badge.GetPadding())
-	p := label(s, sty)
+	p := m.label(s, sty)
 	t := bloom.Text(s).Style(sty).Truncate()
 	if m.onBadge != nil && !m.IsDisabled() {
 		t = t.HoverStyle(style.Onto(st.BadgeHover, fill).Padding(st.Badge.GetPadding())).
@@ -319,16 +322,16 @@ func (m *Model) modeParts(st *Styles, fill lipgloss.Style) []part {
 			}
 			if st.OneMode && len(m.modes) > 1 && !m.IsDisabled() {
 				hover := style.Onto(st.ModeHover, fill)
-				out[i] = button(s, sty, hover, func() tea.Cmd { return tea.Batch(m.Focus(), m.pickMode((i+1)%len(m.modes))) })
+				out[i] = m.button(s, sty, hover, func() tea.Cmd { return tea.Batch(m.Focus(), m.pickMode((i+1)%len(m.modes))) })
 				continue
 			}
 		}
 		if i == m.mode || m.IsDisabled() {
-			out[i] = label(s, sty)
+			out[i] = m.label(s, sty)
 			continue
 		}
 		hover := style.Onto(st.ModeHover, fill).Padding(st.ModeOff.GetPadding())
-		out[i] = button(s, sty, hover, func() tea.Cmd { return tea.Batch(m.Focus(), m.pickMode(i)) })
+		out[i] = m.button(s, sty, hover, func() tea.Cmd { return tea.Batch(m.Focus(), m.pickMode(i)) })
 	}
 	return out
 }
@@ -358,18 +361,18 @@ func (m *Model) buttons(st *Styles, fill lipgloss.Style) []part {
 	var out []part
 	switch blank := m.blank(); {
 	case m.busy && !blank:
-		out = append(out, button(name(km.Submit, "queue"), st.Send, st.SendHover, press(m.Submit)))
+		out = append(out, m.button(name(km.Submit, "queue"), st.Send, st.SendHover, press(m.Submit)))
 	case m.busy:
 	case !blank:
-		out = append(out, button(name(km.Submit, ""), st.Send, st.SendHover, press(m.Submit)))
+		out = append(out, m.button(name(km.Submit, ""), st.Send, st.SendHover, press(m.Submit)))
 	case len(m.queue) > 0:
-		out = append(out, button(name(km.Submit, "send next"), st.Send, st.SendHover, press(m.Submit)))
+		out = append(out, m.button(name(km.Submit, "send next"), st.Send, st.SendHover, press(m.Submit)))
 	default:
 		off := style.Onto(st.SendOff, fill).Padding(st.SendOff.GetPadding())
-		out = append(out, label(name(km.Submit, ""), off))
+		out = append(out, m.label(name(km.Submit, ""), off))
 	}
 	if m.busy {
-		out = append(out, button(name(km.Stop, ""), st.Stop, st.StopHover, press(m.Stop)))
+		out = append(out, m.button(name(km.Stop, ""), st.Stop, st.StopHover, press(m.Stop)))
 	}
 	return out
 }
@@ -387,7 +390,7 @@ func (m *Model) hints(st *Styles, fill lipgloss.Style, room int) string {
 		if out != "" {
 			s = out + what.Render(" · ") + s
 		}
-		if ansi.StringWidth(s) > room {
+		if m.method.StringWidth(s) > room {
 			return false
 		}
 		out = s
@@ -436,13 +439,13 @@ func (m *Model) attachments(st *Styles, ink lipgloss.Style, w int) bloom.Child {
 	for i, a := range m.attached {
 		s := " " + strings.TrimSpace(cmp.Or(a.Mark, st.AttachmentMark)+" "+safe.Line(a.Name)) + " "
 		if m.IsDisabled() {
-			out[i] = bloom.Row(bloom.Fixed(min(ansi.StringWidth(s), w), bloom.Text(s).Style(face).Truncate()))
+			out[i] = bloom.Row(bloom.Fixed(min(m.method.StringWidth(s), w), bloom.Text(s).Style(face).Truncate()))
 			continue
 		}
 		rm := st.Remove + " "
-		rmw := ansi.StringWidth(rm)
+		rmw := m.method.StringWidth(rm)
 		out[i] = bloom.Row(
-			bloom.Fixed(min(ansi.StringWidth(s), max(w-rmw, 1)), bloom.Text(s).Style(face).Truncate()),
+			bloom.Fixed(min(m.method.StringWidth(s), max(w-rmw, 1)), bloom.Text(s).Style(face).Truncate()),
 			bloom.Fixed(rmw, bloom.Text(rm).Style(style.Onto(st.RemoveStyle, face)).NoWrap().
 				HoverStyle(style.Onto(st.RemoveHover, face)).
 				On(on.Click(func() tea.Cmd { m.Detach(i); return m.Focus() }))),
@@ -479,7 +482,7 @@ func (m *Model) queued(st *Styles) bloom.Child {
 		rows = append(rows, bloom.Row(
 			bloom.Fixed(numbers, number),
 			bloom.Fill(text.HoverStyle(st.QueueHover).On(on.Click(func() tea.Cmd { return tea.Batch(m.editQueued(i), m.Focus()) }))),
-			bloom.Fixed(ansi.StringWidth(st.Remove)+1, bloom.Text(" "+st.Remove).Style(st.RemoveStyle).HoverStyle(st.RemoveHover).
+			bloom.Fixed(m.method.StringWidth(st.Remove)+1, bloom.Text(" "+st.Remove).Style(st.RemoveStyle).HoverStyle(st.RemoveHover).
 				On(on.Click(func() tea.Cmd { m.unqueue(i); return m.Focus() }))),
 		))
 	}

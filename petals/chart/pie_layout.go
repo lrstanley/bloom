@@ -326,6 +326,7 @@ func (m *Pie) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.Ref(ctx)
 	m.drawn.focused = drawfocus.Visible(ctx, m.Focused(), m.focus)
 	m.raise(st.Grow, false)
+	m.method = ctx.WidthMethod()
 
 	var node bloom.FlexNode
 	if m.total > 0 {

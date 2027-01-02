@@ -37,7 +37,7 @@ func (v *View) Flow() *Flow {
 	f.foldedFiles, f.foldedHunks, f.open = map[string]struct{}{}, map[uint64]struct{}{}, map[gap]struct{}{}
 	f.styles, f.shared, f.drawn = nil, v.styles.Share(), drawn{}
 	f.focused, f.focus, f.reading = false, nil, nil
-	return (&Flow{v: &f, w: 1, method: ansi.GraphemeWidth}).SetFiles()
+	return (&Flow{v: &f, w: 1}).SetFiles()
 }
 
 // SetFiles shows other files.
@@ -47,7 +47,9 @@ func (f *Flow) SetFiles(files ...File) *Flow {
 	return f
 }
 
-// Rows returns how many rows [Flow.Part] has in all in w columns.
+// Rows returns how many rows [Flow.Part] has in all in w columns. It measures text as the
+// terminal did when a Part was last laid out (see [bloom.Context.WidthMethod]), and with
+// [ansi.WcWidth] before that.
 func (f *Flow) Rows(w int) int {
 	f.w = max(w, 1)
 	t, _, _ := f.table()
@@ -68,9 +70,12 @@ func (f *Flow) Part(from, to int) bloom.Child {
 	v := f.v
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		f.method = ctx.WidthMethod()
+		if to <= from {
+			return bloom.Fixed(0, nil)
+		}
 		t, split, _ := f.table()
 		v.at, v.top = At{File: -1, Hunk: -1}, t.place(from) // no header is the current one
-		rows := max(to-from, 0)
+		rows := to - from
 		// A layout can try other widths, and the lines would be wrapped again for each.
 		return bloom.Fixed(rows, bloom.Row(bloom.Fixed(f.w, v.body(ctx, v.restyled(ctx), split, bloom.Size{W: f.w, H: rows}))))
 	})
@@ -103,7 +108,7 @@ func (f *Flow) RowOf(i int) int {
 		return row
 	}
 	file := &f.v.files[m.file]
-	return row + seek.Row(f.v.buffer(), file.clean(file.Hunks[m.hunk].Lines[m.line].Text), m.start, columns)
+	return row + seek.Row(f.v.buffer(), file.clean(file.Hunks[m.hunk].Lines[m.line].Text), m.start, columns, f.method)
 }
 
 // match returns match i. It looks no further than that one.

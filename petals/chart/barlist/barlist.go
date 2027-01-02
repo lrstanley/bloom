@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // MoveMsg is sent when the user moves the cursor to another item, unless [Model.OnMove] is
@@ -67,6 +68,7 @@ type Model struct {
 	// labels and values are how wide those that show are, and tones which tones they have.
 	labels, values int
 	tones          [8]bool
+	method         ansi.Method // how the terminal measures text, as of the last layout
 
 	over  bool // the pointer is over the list, so the ranks hold
 	since time.Time

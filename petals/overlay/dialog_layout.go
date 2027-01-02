@@ -135,7 +135,7 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 
 	// The title is on the box's edge, which gives it no room of its own. This
 	// row of no height makes the box wide enough for it and for the input.
-	least := ansi.StringWidth(d.title) + 2
+	least := ctx.WidthMethod().StringWidth(d.title) + 2
 	if d.input != nil {
 		least = max(least, minInput)
 	}
@@ -163,7 +163,7 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	if body != nil || d.input != nil {
 		blank(1, dropGap)
 	}
-	keep(d.buttonRow(sc, w))
+	keep(d.buttonRow(sc, w, ctx.WidthMethod()))
 	blank(st.Box.GetPaddingBottom(), dropPadding)
 
 	if body != nil {
@@ -175,13 +175,18 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 
 // buttonRow returns the buttons at the right of a row w cells wide, or one
 // under the other if they don't fit in it.
-func (d *Dialog) buttonRow(sc style.Scope, w int) bloom.Child {
+func (d *Dialog) buttonRow(sc style.Scope, w int, method ansi.Method) bloom.Child {
 	bs := d.Buttons()
 	buttons := make([]bloom.Child, len(bs))
 	for i, b := range bs {
 		buttons[i] = b
 	}
-	if row := bloom.Row(buttons...).Gap(2); len(bs) == 1 || fit.Size(sc, 0, 1, row).W <= w {
+	// The row is measured by grapheme, but the labels can take fewer cells on the screen.
+	wider := ansi.GraphemeWidth.StringWidth(d.cancelLabel) - method.StringWidth(d.cancelLabel)
+	for _, a := range d.actions {
+		wider += ansi.GraphemeWidth.StringWidth(a.label) - method.StringWidth(a.label)
+	}
+	if row := bloom.Row(buttons...).Gap(2); len(bs) == 1 || fit.Size(sc, 0, 1, row).W-wider <= w {
 		return bloom.Column(bloom.Auto(row).Align(bloom.End))
 	}
 	for i, b := range buttons {

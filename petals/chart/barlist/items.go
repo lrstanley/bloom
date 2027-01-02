@@ -17,7 +17,6 @@ import (
 	"bloomfx.dev/petals/internal/redraw"
 	"bloomfx.dev/petals/internal/safe"
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Item is a row of a [Model].
@@ -309,22 +308,31 @@ func (m *Model) sort(places map[string]int) {
 
 // load writes the items that show, and gives them to the collection.
 func (m *Model) load() {
-	m.labels, m.values, m.tones = 0, 0, [8]bool{}
+	m.tones = [8]bool{}
 	for i := range m.shown() {
 		e := &m.entries[i]
 		e.label, e.value = safe.Line(e.Text), "–"
 		if !math.IsNaN(e.Value) {
 			e.value = safe.Line(m.format(e.Value))
 		}
-		m.labels = max(m.labels, ansi.StringWidth(e.label))
-		m.values = max(m.values, ansi.StringWidth(e.value))
 		m.tones[int(e.Tone)%len(m.tones)] = true
 	}
+	m.size()
 	m.rows.SetSource(rows{m})
 	if !m.placed && !m.rows.Focused() && !m.scrolled() && len(m.entries) > 0 {
 		// No one has seen the cursor yet, so it doesn't go along with its item, which could
 		// take the top of the list out of sight.
 		m.rows.SetCursor(m.entries[0].key())
+	}
+}
+
+// size works out how wide the labels and the values that show are.
+func (m *Model) size() {
+	m.labels, m.values = 0, 0
+	for i := range m.shown() {
+		e := &m.entries[i]
+		m.labels = max(m.labels, m.method.StringWidth(e.label))
+		m.values = max(m.values, m.method.StringWidth(e.value))
 	}
 }
 

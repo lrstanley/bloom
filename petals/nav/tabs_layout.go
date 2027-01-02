@@ -40,15 +40,15 @@ func (t *Tabs[T]) stateOf(i int, focused bool) tabState {
 // markW returns the width of tab i's mark, or 0 if it has none. The close
 // mark and the modified mark share the same cells, so a tab with both takes
 // the wider.
-func (t *Tabs[T]) markW(i int, st *TabsStyles) int {
+func (t *Tabs[T]) markW(i int, st *TabsStyles, method ansi.Method) int {
 	tab := &t.tabs[i]
 	switch {
 	case tab.Closable && tab.Modified:
-		return max(ansi.StringWidth(st.Close), ansi.StringWidth(st.Modified))
+		return max(method.StringWidth(st.Close), method.StringWidth(st.Modified))
 	case tab.Closable:
-		return ansi.StringWidth(st.Close)
+		return method.StringWidth(st.Close)
 	case tab.Modified:
-		return ansi.StringWidth(st.Modified)
+		return method.StringWidth(st.Modified)
 	}
 	return 0
 }
@@ -56,22 +56,22 @@ func (t *Tabs[T]) markW(i int, st *TabsStyles) int {
 // width returns the width of tab i when drawn in lk. It counts the padding,
 // label, badge and mark, and the room for Before and After on either side,
 // such as a folder's sides.
-func (t *Tabs[T]) width(i int, st *TabsStyles, lk TabLook) int {
+func (t *Tabs[T]) width(i int, st *TabsStyles, lk TabLook, method ansi.Method) int {
 	tab := &t.tabs[i]
-	w := lk.Box.GetPaddingLeft() + lk.Box.GetPaddingRight() + ansi.StringWidth(tab.name())
+	w := lk.Box.GetPaddingLeft() + lk.Box.GetPaddingRight() + method.StringWidth(tab.name())
 	if tab.Badge != "" {
-		w += 1 + ansi.StringWidth(tab.Badge)
+		w += 1 + method.StringWidth(tab.Badge)
 	}
-	if mw := t.markW(i, st); mw > 0 {
+	if mw := t.markW(i, st, method); mw > 0 {
 		w += 1 + mw
 	}
-	return w + ansi.StringWidth(st.Before) + ansi.StringWidth(st.After)
+	return w + method.StringWidth(st.Before) + method.StringWidth(st.After)
 }
 
 // face draws tab i in state s as one row. The row has Before and After, such
 // as a folder's sides, the padding, the label, the badge, and the mark. A
 // click on the mark of a closable tab asks to close the tab.
-func (t *Tabs[T]) face(i int, st *TabsStyles, s tabState) bloom.Child {
+func (t *Tabs[T]) face(i int, st *TabsStyles, s tabState, method ansi.Method) bloom.Child {
 	tab := &t.tabs[i]
 	lk := st.look(s)
 	box := lk.Box.UnsetPadding()
@@ -82,7 +82,7 @@ func (t *Tabs[T]) face(i int, st *TabsStyles, s tabState) bloom.Child {
 	// the mark, and tail is what follows them. Down a sidebar, the label
 	// fills the row, which puts end at the far side.
 	var head, end, tail strings.Builder
-	if n := ansi.StringWidth(st.Before); n > 0 {
+	if n := method.StringWidth(st.Before); n > 0 {
 		if s.active {
 			head.WriteString(lk.Ends.Render(st.Before))
 		} else {
@@ -101,7 +101,7 @@ func (t *Tabs[T]) face(i int, st *TabsStyles, s tabState) bloom.Child {
 	}
 
 	var mark bloom.Child
-	if mw := t.markW(i, st); mw > 0 {
+	if mw := t.markW(i, st, method); mw > 0 {
 		end.WriteString(spaces(1))
 		glyph, ms := st.Close, st.CloseStyle
 		switch {
@@ -112,7 +112,7 @@ func (t *Tabs[T]) face(i int, st *TabsStyles, s tabState) bloom.Child {
 		case lk.PlainBadge:
 			ms = ink
 		}
-		text := style.Onto(ms, box).Render(padTo(glyph, mw))
+		text := style.Onto(ms, box).Render(padTo(glyph, mw, method))
 		if tab.Closable {
 			mark = bloom.Text(text).NoWrap().On(
 				on.Click(func() tea.Cmd { return t.Close(i) }),
@@ -132,7 +132,7 @@ func (t *Tabs[T]) face(i int, st *TabsStyles, s tabState) bloom.Child {
 	}
 
 	tail.WriteString(spaces(lk.Box.GetPaddingRight()))
-	if n := ansi.StringWidth(st.After); n > 0 {
+	if n := method.StringWidth(st.After); n > 0 {
 		if s.active {
 			tail.WriteString(lk.Ends.Render(st.After))
 		} else {
@@ -148,7 +148,7 @@ func (t *Tabs[T]) face(i int, st *TabsStyles, s tabState) bloom.Child {
 		// and show all of it in its tooltip.
 		text := head.String()
 		parts = append(parts, bloom.Fill(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-			if n := ctx.Width() - ansi.StringWidth(text); n > 0 {
+			if n := ctx.Width() - method.StringWidth(text); n > 0 {
 				return bloom.Text(text + spaces(n)).NoWrap()
 			}
 			return bloom.Text(text).Truncate()
@@ -303,7 +303,7 @@ func fit(ws []int, active, width, gap, lead, trail, markL, markR int) (first, la
 
 // across lays the tabs out in a row, for every look but [Vertical].
 func (t *Tabs[T]) across(ctx bloom.Context, st *TabsStyles, focused bool) bloom.Child {
-	n := len(t.tabs)
+	n, method := len(t.tabs), ctx.WidthMethod()
 	if n == 0 {
 		return t.decorate(st, nil)
 	}
@@ -318,10 +318,10 @@ func (t *Tabs[T]) across(ctx bloom.Context, st *TabsStyles, focused bool) bloom.
 	}
 	ws := make([]int, n)
 	for i := range t.tabs {
-		ws[i] = t.width(i, st, st.Idle)
+		ws[i] = t.width(i, st, st.Idle, method)
 	}
 	markGap := max(st.Gap, 1)
-	prevW, nextW := ansi.StringWidth(st.Prev), ansi.StringWidth(st.Next)
+	prevW, nextW := method.StringWidth(st.Prev), method.StringWidth(st.Next)
 	first, last := fit(ws, t.active, ctx.Width(), st.Gap, lead, extra, prevW+markGap, nextW+markGap)
 
 	pieces := make([]piece, 0, 2*(last-first)+6)
@@ -335,7 +335,7 @@ func (t *Tabs[T]) across(ctx bloom.Context, st *TabsStyles, focused bool) bloom.
 	// it, for a gap between two tabs.
 	spacer := func(n int, sep bool) {
 		if n > 0 {
-			add(piece{node: bloom.Text(t.gap(st, n, sep)).NoWrap(), w: n, tab: -1})
+			add(piece{node: bloom.Text(t.gap(st, n, sep, method)).NoWrap(), w: n, tab: -1})
 		}
 	}
 	spacer(lead, false)
@@ -348,7 +348,7 @@ func (t *Tabs[T]) across(ctx bloom.Context, st *TabsStyles, focused bool) bloom.
 			spacer(st.Gap, true)
 		}
 		s := t.stateOf(i, focused)
-		add(piece{node: t.face(i, st, s), w: t.width(i, st, st.look(s)), tab: i})
+		add(piece{node: t.face(i, st, s, method), w: t.width(i, st, st.look(s), method), tab: i})
 	}
 	if last < n-1 {
 		spacer(markGap, false)
@@ -359,8 +359,8 @@ func (t *Tabs[T]) across(ctx bloom.Context, st *TabsStyles, focused bool) bloom.
 
 // gap returns n cells of space. If sep is set, it has the separator in the
 // middle, unless the separator is wider than n.
-func (t *Tabs[T]) gap(st *TabsStyles, n int, sep bool) string {
-	sw := ansi.StringWidth(st.Separator)
+func (t *Tabs[T]) gap(st *TabsStyles, n int, sep bool, method ansi.Method) string {
+	sw := method.StringWidth(st.Separator)
 	if !sep || sw == 0 || sw > n {
 		return strings.Repeat(" ", n)
 	}
@@ -463,7 +463,7 @@ func indicator(st *TabsStyles, w int) bloom.Child {
 // tabs as fit in the height around the active one. Each side that has more
 // gets a row that says how many.
 func (t *Tabs[T]) down(ctx bloom.Context, st *TabsStyles, focused bool) bloom.Child {
-	n := len(t.tabs)
+	n, method := len(t.tabs), ctx.WidthMethod()
 	if n == 0 {
 		return nil
 	}
@@ -473,7 +473,7 @@ func (t *Tabs[T]) down(ctx bloom.Context, st *TabsStyles, focused bool) bloom.Ch
 	}
 	first, last := fit(ones, t.active, ctx.Height(), 0, 0, 0, 1, 1)
 	glide := glides(st)
-	iw := ansi.StringWidth(st.IndicatorChar)
+	iw := method.StringWidth(st.IndicatorChar)
 
 	rows := make([]bloom.Child, 0, last-first+3)
 	more := func(s string, count, from, dir int) {
@@ -499,7 +499,7 @@ func (t *Tabs[T]) down(ctx bloom.Context, st *TabsStyles, focused bool) bloom.Ch
 		}
 		row := bloom.Row(
 			bloom.Fixed(iw, mark),
-			bloom.Fill(bloom.Box(lk.Box.UnsetPadding(), t.face(i, st, s))),
+			bloom.Fill(bloom.Box(lk.Box.UnsetPadding(), t.face(i, st, s, method))),
 		)
 		rows = append(rows, bloom.Fixed(1, row).ID(t.id.Sub(i)).On(t.events(i)...).Tooltip(t.tip(i)))
 	}
@@ -517,8 +517,8 @@ func (t *Tabs[T]) down(ctx bloom.Context, st *TabsStyles, focused bool) bloom.Ch
 }
 
 // padTo returns s with spaces added after it, up to a width of w cells.
-func padTo(s string, w int) string {
-	if n := w - ansi.StringWidth(s); n > 0 {
+func padTo(s string, w int, method ansi.Method) string {
+	if n := w - method.StringWidth(s); n > 0 {
 		return s + strings.Repeat(" ", n)
 	}
 	return s

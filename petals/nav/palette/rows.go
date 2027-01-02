@@ -16,7 +16,6 @@ import (
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/feedback"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // The keys of the rows that aren't commands. A command's row has the key "c"
@@ -284,7 +283,7 @@ func (m *Model) row(r list.Row) bloom.Child {
 		title = style.Onto(mk.PrefixStyle, fill).Render(mk.Prefix) + title
 	}
 	line := make([]bloom.Child, 0, 4)
-	line = append(line, bloom.Auto(bloom.Text(title).Style(base).Truncate()).Min(min(ansi.StringWidth(c.Title), 12)))
+	line = append(line, bloom.Auto(bloom.Text(title).Style(base).Truncate()).Min(min(m.method.StringWidth(c.Title), 12)))
 
 	detail, ds := c.Detail, r.Ink.Muted
 	if !c.runs() {
@@ -311,7 +310,7 @@ func (m *Model) row(r list.Row) bloom.Child {
 		end += style.Onto(st.PageMarkStyle, fill).Render(" " + st.PageMark)
 	}
 	if end != "" {
-		line = append(line, bloom.Fixed(ansi.StringWidth(end), bloom.Text(end).Style(fill)))
+		line = append(line, bloom.Fixed(m.method.StringWidth(end), bloom.Text(end).Style(fill)))
 	}
 	row := bloom.Row(line...)
 	if tip := feedback.Tip(c.Status, c.Why); tip != "" {

@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/petals/internal/bars"
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/cells"
+	"bloomfx.dev/petals/internal/fit"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -381,7 +382,7 @@ func (s strip) bar(scr uv.Screen, in uv.Rectangle, i int) {
 		if at, width = p.room(e); width >= min(e.wide, leastName) {
 			name = e.label
 			if p.Method.StringWidth(name) > width {
-				name = p.Method.Truncate(name, width, "…")
+				name = fit.Clip(name, width, "…", p.Method)
 			}
 		}
 	}

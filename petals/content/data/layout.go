@@ -16,7 +16,6 @@ import (
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. It lays out the explorer in its frame: the
@@ -25,7 +24,7 @@ import (
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	// The rows are drawn with the styles of this layout, which are built once
 	// for it.
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	m.inks = inks{}
 	m.frame = ctx.Frame
 	st, k := m.drawn.shell(), m.keys.Get().shell()
@@ -65,10 +64,10 @@ func (m *Model) pathLine(n *node) bloom.Child {
 // make way for the path, and then the label does. The path folds last.
 func (m *Model) pathCells(width int, crumbs []nav.Crumb[string]) bloom.Child {
 	st := &m.drawn
-	pad := lipgloss.Width(st.Rows.Lead) + st.Rows.Pad
+	pad := m.method.StringWidth(st.Rows.Lead) + st.Rows.Pad
 	room := width - pad - st.Rows.Pad
 	for i := range crumbs {
-		room -= ansi.StringWidth(crumbs[i].Label)
+		room -= m.method.StringWidth(crumbs[i].Label)
 	}
 	const label, gap = "path ", 2
 
@@ -79,8 +78,8 @@ func (m *Model) pathCells(width int, crumbs []nav.Crumb[string]) bloom.Child {
 		if click != nil {
 			c = c.On(on.Click(click))
 		}
-		end = append(end, bloom.Fixed(ansi.StringWidth(s), c))
-		wide += ansi.StringWidth(s)
+		end = append(end, bloom.Fixed(m.method.StringWidth(s), c))
+		wide += m.method.StringWidth(s)
 	}
 	copied := m.copied != "" && m.now().Before(m.copiedUntil)
 	if copied {
@@ -154,16 +153,16 @@ func (m *Model) content(r collection.Row) bloom.Child {
 	}
 	line := make([]bloom.Child, 0, 4)
 	cell := func(s string, ls lipgloss.Style) {
-		if n := ansi.StringWidth(s); n > 0 {
+		if n := m.method.StringWidth(s); n > 0 {
 			line = append(line, bloom.Fixed(n, bloom.Text(s).Style(ls).NoWrap()))
 		}
 	}
 	level := st.Guide.Pipe
 	if level == "" {
-		level = strings.Repeat(" ", lipgloss.Width(st.Indent))
+		level = strings.Repeat(" ", m.method.StringWidth(st.Indent))
 	}
 	cell(strings.Repeat(level, r.Depth), style.Onto(guide, r.Fill))
-	mark, wide := "", max(ansi.StringWidth(st.Expanded), ansi.StringWidth(st.Collapsed))
+	mark, wide := "", max(m.method.StringWidth(st.Expanded), m.method.StringWidth(st.Collapsed))
 	switch {
 	case at.closer || !r.Branch:
 	case r.Expanded:
@@ -172,7 +171,7 @@ func (m *Model) content(r collection.Row) bloom.Child {
 		mark = st.Collapsed
 	}
 	if wide > 0 {
-		cell(mark+strings.Repeat(" ", wide+1-ansi.StringWidth(mark)), style.Onto(arrow, r.Fill))
+		cell(mark+strings.Repeat(" ", wide+1-m.method.StringWidth(mark)), style.Onto(arrow, r.Fill))
 	}
 
 	if at.closer {
@@ -189,7 +188,7 @@ func (m *Model) content(r collection.Row) bloom.Child {
 	count := "  " + countOf(at.of.of)
 	return bloom.Row(append(
 		line, bloom.Auto(text),
-		bloom.Fixed(ansi.StringWidth(count), bloom.Text(count).Style(w.ink.Count).NoWrap()),
+		bloom.Fixed(m.method.StringWidth(count), bloom.Text(count).Style(w.ink.Count).NoWrap()),
 		bloom.Space(),
 	)...)
 }

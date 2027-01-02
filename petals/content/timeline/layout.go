@@ -11,10 +11,10 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/shell"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 const (
@@ -34,7 +34,7 @@ const (
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	// The rows are drawn with the styles of this layout, which are built once
 	// for it.
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	st, k := m.drawn.shell(), m.keys.Get().shell()
 	return m.sh.Layout(ctx, &st, &k, m.handlers(), shell.Around{})
 }
@@ -82,7 +82,7 @@ func (m *Model) day(r collection.Row) bloom.Child {
 	mark := bloom.Text(line).Style(st.LineStyle).NoWrap()
 	label := bloom.Text(name(t, now)).Style(st.Day).Truncate()
 	tip := t.Format("Monday, 2 January 2006")
-	pad := st.Rows.Pad + lipgloss.Width(st.Rows.Lead)
+	pad := st.Rows.Pad + m.method.StringWidth(st.Rows.Lead)
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		p := st.place(ctx.Width() - pad - st.Rows.Pad)
 		if p.narrow {
@@ -202,7 +202,7 @@ func (m *Model) clock(e *Event) string {
 		text = Ago(t, now)
 	}
 	if w := m.drawn.TimeWidth; w > 0 {
-		return ansi.Truncate(text, w, "…")
+		return fit.Clip(text, w, "…", m.method)
 	}
 	return text
 }
@@ -239,7 +239,7 @@ func (m *Model) event(r *collection.Row, i int, p *pen, w int, left, timed bool)
 		}
 	}
 	if timed {
-		w -= ansi.StringWidth(m.clock(e)) + 1
+		w -= m.method.StringWidth(m.clock(e)) + 1
 	}
 	head := m.sentence(r, e, p, w-after)
 	if after > 0 {
@@ -307,7 +307,7 @@ func (m *Model) sentence(r *collection.Row, e *Event, p *pen, w int) []bloom.Chi
 		}
 		parts[i] += highlight(s, r.Matches, at, inks[i], p.Match)
 		at += len(s)
-		widths[i] = ansi.StringWidth(parts[i])
+		widths[i] = m.method.StringWidth(parts[i])
 		total += widths[i]
 	}
 	head, target, note := widths[0]+widths[1], widths[2], widths[3]
@@ -382,6 +382,6 @@ func (m *Model) moreRow(p *pen) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		return bloom.Fixed(1, bloom.Row(bloom.Fixed(st.place(ctx.Width()).rail, nil),
 			bloom.Fixed(railW, side(mark, false)), bloom.Auto(text.Truncate()),
-			bloom.Fixed(ansi.StringWidth(retry), bloom.Text(retry).Style(p.Failed).NoWrap()), bloom.Space()))
+			bloom.Fixed(m.method.StringWidth(retry), bloom.Text(retry).Style(p.Failed).NoWrap()), bloom.Space()))
 	})
 }

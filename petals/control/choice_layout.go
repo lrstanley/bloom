@@ -44,6 +44,7 @@ func (c *Choice[T]) stateOf(i, cursor int, focused bool) optionState {
 //
 // Layout doesn't change the choice. The handlers it makes do, when they run.
 func (c *Choice[T]) Layout(ctx bloom.Context) bloom.Child {
+	c.method = ctx.WidthMethod()
 	st := c.styles.In(ctx)
 	// With none chosen, the focus is drawn on the first option that can
 	// be chosen.
@@ -144,7 +145,7 @@ func (c *Choice[T]) label(i int, st *ChoiceStyles, lk OptionLook) string {
 
 // list lays out radios or cards, down or across.
 func (c *Choice[T]) list(st *ChoiceStyles, cursor int, focused bool) bloom.Child {
-	markW := max(ansi.StringWidth(st.On), ansi.StringWidth(st.Off))
+	markW := max(c.method.StringWidth(st.On), c.method.StringWidth(st.Off))
 	indent := 0
 	if markW > 0 {
 		indent = markW + 1
@@ -157,7 +158,7 @@ func (c *Choice[T]) list(st *ChoiceStyles, cursor int, focused bool) bloom.Child
 	if st.Look == Cards && across {
 		frame := st.Idle.Box.GetHorizontalFrameSize()
 		for _, o := range c.opts {
-			w := max(indent+ansi.StringWidth(o.Label), indent+widest(o.Detail))
+			w := max(indent+c.method.StringWidth(o.Label), indent+widest(o.Detail, c.method))
 			cardW = max(cardW, w+frame)
 		}
 	}
@@ -173,7 +174,7 @@ func (c *Choice[T]) list(st *ChoiceStyles, cursor int, focused bool) bloom.Child
 			if s.chosen {
 				mark = st.On
 			}
-			head = append(head, bloom.Auto(bloom.Text(lk.Mark.Render(padTo(mark, markW))+" ").NoWrap()))
+			head = append(head, bloom.Auto(bloom.Text(lk.Mark.Render(padTo(mark, markW, c.method))+" ").NoWrap()))
 		}
 		head = append(head, bloom.Fill(bloom.Text(c.label(i, st, lk)).Truncate()))
 		rows := []bloom.Child{bloom.Row(head...)}
@@ -207,10 +208,10 @@ func (c *Choice[T]) list(st *ChoiceStyles, cursor int, focused bool) bloom.Child
 }
 
 // widest returns the width of the widest line of s.
-func widest(s string) int {
+func widest(s string, method ansi.Method) int {
 	w := 0
 	for line := range strings.SplitSeq(s, "\n") {
-		w = max(w, ansi.StringWidth(line))
+		w = max(w, method.StringWidth(line))
 	}
 	return w
 }
@@ -237,7 +238,7 @@ func (c *Choice[T]) bar(st *ChoiceStyles, cursor int, focused bool) bloom.FlexNo
 	for i := range c.opts {
 		if i > 0 && st.Gap > 0 {
 			var sb strings.Builder
-			paint(&sb, part{s: strings.Repeat(" ", st.Gap), pad: true}, xs[i]-st.Gap, t0, t1, thumb, ink(st.Idle))
+			paint(&sb, part{s: strings.Repeat(" ", st.Gap), pad: true}, xs[i]-st.Gap, t0, t1, thumb, ink(st.Idle), c.method)
 			parts = append(parts, bloom.Text(sb.String()).NoWrap())
 		}
 		// Draw the chosen option as any other here. paint draws the thumb's
@@ -263,8 +264,8 @@ func (c *Choice[T]) bar(st *ChoiceStyles, cursor int, focused bool) bloom.FlexNo
 			if p.s == "" {
 				continue
 			}
-			paint(&sb, p, x, t0, t1, thumb, out)
-			x += ansi.StringWidth(p.s)
+			paint(&sb, p, x, t0, t1, thumb, out, c.method)
+			x += c.method.StringWidth(p.s)
 		}
 		tip, open := c.why(i)
 		parts = append(parts, bloom.Text(sb.String()).NoWrap().On(c.events(i)...).Tooltip(tip).TooltipOpen(open))
@@ -281,7 +282,7 @@ func (c *Choice[T]) bar(st *ChoiceStyles, cursor int, focused bool) bloom.FlexNo
 func (c *Choice[T]) cycle(st *ChoiceStyles, focused bool) bloom.Child {
 	w := 0
 	for _, o := range c.opts {
-		w = max(w, ansi.StringWidth(o.Label))
+		w = max(w, c.method.StringWidth(o.Label))
 	}
 	var lk OptionLook
 	label, tip, open := "", "", false
@@ -292,7 +293,7 @@ func (c *Choice[T]) cycle(st *ChoiceStyles, focused bool) bloom.Child {
 	} else {
 		lk = st.look(optionState{disabled: c.disabled, focused: focused})
 	}
-	label = center(label, w)
+	label = center(label, w, c.method)
 
 	arrow := func(s string, dir int) bloom.Child {
 		if s == "" {
@@ -318,8 +319,8 @@ func (c *Choice[T]) cycle(st *ChoiceStyles, focused bool) bloom.Child {
 // paint draws p, whose first cell is x cells from the start of the bar.
 // The parts of p in cells [t0, t1) are drawn in the style in, and the rest
 // in out.
-func paint(sb *strings.Builder, p part, x, t0, t1 int, in, out lipgloss.Style) {
-	w := ansi.StringWidth(p.s)
+func paint(sb *strings.Builder, p part, x, t0, t1 int, in, out lipgloss.Style, method ansi.Method) {
+	w := method.StringWidth(p.s)
 	// cuts holds where to split p, relative to its start: its two ends, and
 	// any edge of the thumb between them.
 	cuts := []int{0}
@@ -338,6 +339,6 @@ func paint(sb *strings.Builder, p part, x, t0, t1 int, in, out lipgloss.Style) {
 		if x+a >= t0 && x+a < t1 {
 			base = in
 		}
-		render(sb, part{s: ansi.Cut(p.s, a, b), over: p.over, pad: p.pad}, base)
+		render(sb, part{s: cut(p.s, a, b, method), over: p.over, pad: p.pad}, base)
 	}
 }

@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // screen draws a plot over and over, and gives it input.
@@ -436,7 +437,7 @@ func TestTipText(t *testing.T) {
 		5:       "10:15\n1200\n   9",
 		3:       "10…\n12…\n   ",
 	} {
-		got := tipText(&st, "10:15", rows, w)
+		got := tipText(&st, "10:15", rows, w, ansi.GraphemeWidth)
 		if w == 3 {
 			got = got[:strings.LastIndex(got, "\n")]
 			want = want[:strings.LastIndex(want, "\n")]
@@ -532,7 +533,7 @@ func TestPlotShapes(t *testing.T) {
 
 	// Names line up after keys of different widths.
 	rows := []tipRow{{"● ", "a", "1"}, {"━━ ", "b", "2"}}
-	if got, want := tipText(&PlotStyles{}, "", rows, 40), "●  a  1\n━━ b  2"; got != want {
+	if got, want := tipText(&PlotStyles{}, "", rows, 40, ansi.GraphemeWidth), "●  a  1\n━━ b  2"; got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 

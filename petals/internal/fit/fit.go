@@ -27,23 +27,23 @@ func Size(sc style.Scope, w, h int, c bloom.Child) bloom.Size {
 
 // Lead returns the first parts of a row, which are glyph in st and a space, and
 // the cells they take. It returns none if glyph is "".
-func Lead(glyph string, st lipgloss.Style) (parts []bloom.Child, width int) {
+func Lead(glyph string, st lipgloss.Style, method ansi.Method) (parts []bloom.Child, width int) {
 	if glyph == "" {
 		return nil, 0
 	}
-	return []bloom.Child{Sep(glyph, st), bloom.Fixed(1, nil)}, ansi.StringWidth(glyph) + 1
+	return []bloom.Child{Sep(glyph, st, method), bloom.Fixed(1, nil)}, method.StringWidth(glyph) + 1
 }
 
 // Lines is text in st, wrapped at words to at most n lines. If it doesn't fit,
 // the last line is cut with "…", and the whole text shows as its tooltip.
 func Lines(text string, st lipgloss.Style, n int) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		w := max(ctx.Width(), 1)
-		lines := strings.Split(ansi.Wrap(text, w, ""), "\n")
+		w, method := max(ctx.Width(), 1), ctx.WidthMethod()
+		lines := strings.Split(method.Wrap(text, w, ""), "\n")
 		if len(lines) <= n {
 			return bloom.Text(strings.Join(lines, "\n")).Style(st).NoWrap()
 		}
-		lines[n-1] = ansi.Truncate(strings.Join(lines[n-1:], " "), w, "…")
+		lines[n-1] = Clip(strings.Join(lines[n-1:], " "), w, "…", method)
 		return bloom.Text(strings.Join(lines[:n], "\n")).Style(st).NoWrap().Tooltip(text)
 	})
 }
@@ -66,9 +66,10 @@ type Line struct {
 
 // Layout implements [bloom.Child].
 func (l Line) Layout(ctx bloom.Context) bloom.Child {
-	titleW, least := ansi.StringWidth(l.Title), min(ansi.StringWidth(l.Text), minText)
+	method := ctx.WidthMethod()
+	titleW, least := method.StringWidth(l.Title), min(method.StringWidth(l.Text), minText)
 	taken := Size(ctx.Theme(), 0, 1, bloom.Row(slices.Concat(l.Lead, l.End)...)).W
-	fits := ctx.Width() <= 0 || taken+titleW+ansi.StringWidth(l.Sep)+least <= ctx.Width()
+	fits := ctx.Width() <= 0 || taken+titleW+method.StringWidth(l.Sep)+least <= ctx.Width()
 	title := bloom.Text(l.Title).Style(l.TitleStyle).Truncate()
 	text := bloom.Text(l.Text).Style(l.TextStyle).Truncate()
 	parts := slices.Clone(l.Lead)
@@ -78,7 +79,7 @@ func (l Line) Layout(ctx bloom.Context) bloom.Child {
 	case l.Text == "":
 		parts = append(parts, bloom.Auto(title))
 	case fits:
-		parts = append(parts, bloom.Fixed(titleW, title), Sep(l.Sep, l.SepStyle), bloom.Auto(text))
+		parts = append(parts, bloom.Fixed(titleW, title), Sep(l.Sep, l.SepStyle, method), bloom.Auto(text))
 	default:
 		parts = append(parts, bloom.Auto(title.Tooltip(l.Title+l.Sep+l.Text)))
 	}
@@ -86,6 +87,6 @@ func (l Line) Layout(ctx bloom.Context) bloom.Child {
 }
 
 // Sep returns s in st, in a slot that keeps its width.
-func Sep(s string, st lipgloss.Style) bloom.SlotNode {
-	return bloom.Fixed(ansi.StringWidth(s), bloom.Text(s).Style(st).NoWrap())
+func Sep(s string, st lipgloss.Style, method ansi.Method) bloom.SlotNode {
+	return bloom.Fixed(method.StringWidth(s), bloom.Text(s).Style(st).NoWrap())
 }

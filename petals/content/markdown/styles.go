@@ -10,6 +10,7 @@ import (
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/content/code/syntax"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Look is how much color a document has.
@@ -197,8 +198,9 @@ func level[T any](list []T, i int) (out T) {
 	return out
 }
 
-// size is what of the styles changes how tall a block is.
+// size is what of the styles changes how tall a block is, and how the terminal measures text.
 type size struct {
+	method           ansi.Method
 	marks, rules     string
 	code, image      string
 	codeW, codeH     int
@@ -208,9 +210,10 @@ type size struct {
 	tabLine          string
 }
 
-func (s *Styles) size() size {
+func (s *Styles) size(method ansi.Method) size {
 	z := size{
-		code: s.CodeMark, image: s.ImageMark, copy: max(lipgloss.Width(s.CopyText), lipgloss.Width(s.CopiedText)),
+		method: method,
+		code:   s.CodeMark, image: s.ImageMark, copy: max(method.StringWidth(s.CopyText), method.StringWidth(s.CopiedText)),
 		codeW: s.CodeBlock.GetHorizontalFrameSize(), codeH: s.CodeBlock.GetVerticalFrameSize(),
 		cellPad: s.Table.Pad, tabRule: len(s.Table.Rule), tabLine: s.Table.Separator,
 	}

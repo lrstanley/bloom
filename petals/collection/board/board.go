@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Model is a kanban board: cards in columns, with a cursor over them, that the user moves
@@ -73,6 +74,7 @@ type Model struct {
 	// after them how many lines there are. fresh is set until the frame that came of it
 	// has been looked at (see [Model.sync]).
 	drawn  Styles
+	method ansi.Method // how the terminal measures text
 	starts []int
 	frame  func() *bloom.Frame
 	fresh  bool

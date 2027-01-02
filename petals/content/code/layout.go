@@ -15,12 +15,12 @@ import (
 	"bloomfx.dev/petals/content/code/syntax"
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/safe"
 	"bloomfx.dev/petals/media/minimap"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 )
 
 const (
@@ -48,7 +48,7 @@ func (v *View) Layout(ctx bloom.Context) bloom.Child {
 		d.code = st.Code
 		clear(d.marks.looks)
 	}
-	d.view = ctx.Frame
+	d.view, d.method = ctx.Frame, ctx.WidthMethod()
 	v.match(v.caret && focused)
 	v.scope(v.caret && v.guides != NoGuides)
 	v.findSame(v.caret && v.same && v.sel.Empty())
@@ -304,7 +304,7 @@ func (v *View) gutters(vp bloom.ViewportNode, st *Styles) (_ bloom.ViewportNode,
 		if l := v.lineOf(line); l >= toneLine {
 			look = style.Onto(look, d.lineLook(l))
 		}
-		return look.Render(s + strings.Repeat(" ", max(w-ansi.StringWidth(s), 0)))
+		return look.Render(s + strings.Repeat(" ", max(w-d.method.StringWidth(s), 0)))
 	}
 	if len(v.problems) > 0 {
 		add(2, func(row bloom.GutterRow) string {
@@ -409,25 +409,25 @@ func (v *View) lineEnd(line, width int) string {
 	}
 	if v.space == AllWhitespace {
 		out.WriteString(draw(st.LineEnd, st.Whitespace))
-		width -= ansi.StringWidth(st.LineEnd)
+		width -= d.method.StringWidth(st.LineEnd)
 	}
 	if s := v.foldText(line); s != "" {
-		s = ansi.Truncate(s, max(width, 0), "…")
+		s = fit.Clip(s, max(width, 0), "…", d.method)
 		out.WriteString(draw(s, st.Folded))
-		width -= ansi.StringWidth(s)
+		width -= d.method.StringWidth(s)
 	}
 	width-- // so that it doesn't touch what's at the end
 	if s := v.message(line, width, &under); s != "" {
 		out.WriteString(s)
-		width -= ansi.StringWidth(s)
+		width -= d.method.StringWidth(s)
 	}
 	if v.blame == nil || v.blameAt == CaretBlame && line != v.sel.Head.Line {
 		return out.String()
 	}
 	const gap = 3
 	if s := safe.Line(v.blame(line)); s != "" && width >= gap+messageMin {
-		s = ansi.Truncate(s, width-gap, "…")
-		out.WriteString(draw(strings.Repeat(" ", width-ansi.StringWidth(s)), lipgloss.NewStyle()) + draw(s, st.Blame))
+		s = fit.Clip(s, width-gap, "…", d.method)
+		out.WriteString(draw(strings.Repeat(" ", width-d.method.StringWidth(s)), lipgloss.NewStyle()) + draw(s, st.Blame))
 	}
 	return out.String()
 }
@@ -458,7 +458,7 @@ func (v *View) message(line, width int, under *lipgloss.Style) string {
 		}
 		look = look.Foreground(style.Readable(fg, bg, syntax.Contrast))
 	}
-	return style.Onto(lipgloss.NewStyle(), *under).Render("  ") + style.Onto(look, *under).Render(ansi.Truncate(msg, width-2, "…"))
+	return style.Onto(lipgloss.NewStyle(), *under).Render("  ") + style.Onto(look, *under).Render(fit.Clip(msg, width-2, "…", d.method))
 }
 
 // mapMarks gives the minimap the lines with matches and diagnostics.

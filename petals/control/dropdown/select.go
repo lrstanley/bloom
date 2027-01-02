@@ -23,6 +23,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Option is one of the options of a [Select], a [Combo] or a [MultiSelect]
@@ -133,6 +134,7 @@ type Select[T comparable] struct {
 	styles  styled.Styles[SelectStyles]
 	look    Look
 	drawn   SelectStyles // the styles of the layout drawn last
+	method  ansi.Method  // how the terminal measures text, as of the last layout
 	keys    key.Keys[SelectKeyMap]
 	rowKeys key.Keys[collection.KeyMap]
 

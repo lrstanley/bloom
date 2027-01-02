@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func TestTyping(t *testing.T) {
@@ -454,7 +455,7 @@ func TestClip(t *testing.T) {
 		{"layer", []int{4}, 1, "…", ""},
 		{"layer", []int{4}, 0, "layer", "r"},
 	} {
-		got, pos := clip(tt.text, tt.pos, tt.w)
+		got, pos := clip(tt.text, tt.pos, tt.w, ansi.GraphemeWidth)
 		var at strings.Builder
 		for _, p := range pos {
 			r, _ := utf8.DecodeRuneInString(got[p:])

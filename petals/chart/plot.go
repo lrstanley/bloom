@@ -15,7 +15,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Axes is a set of the lines that a [Plot] draws. Combine them with |.
@@ -172,7 +171,7 @@ func NewPlot(series ...Series) *Plot {
 		now:    time.Now,
 	}
 	m.drawn.lit = -1
-	m.drawn.cells = canvas.New(0, 0, ansi.GraphemeWidth)
+	m.drawn.cells = canvas.New(0, 0, m.drawn.area.method)
 	m.drawn.area.Canvas = NewCanvas(0, 0, Braille)
 	m.styles = styled.New(func(sc style.Scope) PlotStyles { return PlotStylesFor(sc, m.marker) })
 	return m

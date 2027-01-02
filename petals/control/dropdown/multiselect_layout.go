@@ -45,9 +45,9 @@ const (
 func (m *MultiSelect[T]) Measure(avail bloom.Size) bloom.Size {
 	st := m.styles.Get()
 	box, _, _ := st.State(false, m.ShowsErr(), m.disabled)
-	w := m.wide.label
+	w := m.wide.by[m.method].label
 	if !m.listed() {
-		w += tagWidth("", &st.Tag)
+		w += tagWidth("", &st.Tag, m.method)
 	}
 	if m.ordered {
 		w += m.placeWidth() + 1
@@ -56,16 +56,16 @@ func (m *MultiSelect[T]) Measure(avail bloom.Size) bloom.Size {
 		w = n*w + (n-1)*m.gap(&st)
 	}
 	if n := len(m.opts); n > 2 && !m.hide {
-		w += 1 + badgeWidth(more(n-2), &st.More)
+		w += 1 + badgeWidth(more(n-2), &st.More, m.method)
 	}
-	w = max(w, ansi.StringWidth(m.placeholder))
+	w = max(w, m.method.StringWidth(m.placeholder))
 	if m.hide {
 		w = max(w, m.lineWidth(m.picks, avail.W, &st))
 	}
 	inner := w
 	w += box.GetHorizontalFrameSize()
 	beside := func(s string) {
-		if n := ansi.StringWidth(s); n > 0 {
+		if n := m.method.StringWidth(s); n > 0 {
 			w += 1 + n
 		}
 	}
@@ -77,7 +77,7 @@ func (m *MultiSelect[T]) Measure(avail bloom.Size) bloom.Size {
 		beside(st.Arrow)
 	}
 	if m.label != "" && box.GetBorderTopSize() == 0 {
-		w += ansi.StringWidth(m.label) + 1
+		w += m.method.StringWidth(m.label) + 1
 	}
 	h := 1 + box.GetVerticalFrameSize()
 	if m.hide {
@@ -99,7 +99,7 @@ func (m *MultiSelect[T]) Measure(avail bloom.Size) bloom.Size {
 func (m *MultiSelect[T]) Layout(ctx bloom.Context) bloom.Child {
 	// The menu and the tags draw with the styles of this layout, so that they are
 	// built only once.
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	st := &m.drawn
 	m.km()
 	open := m.menu.IsOpen()
@@ -111,7 +111,7 @@ func (m *MultiSelect[T]) Layout(ctx bloom.Context) bloom.Child {
 	beside := func(s string, sty lipgloss.Style) {
 		if s != "" {
 			s = " " + s
-			parts = append(parts, bloom.Auto(bloom.Text(s).Style(style.Onto(sty, ink)).NoWrap()).Min(ansi.StringWidth(s)))
+			parts = append(parts, bloom.Auto(bloom.Text(s).Style(style.Onto(sty, ink)).NoWrap()).Min(m.method.StringWidth(s)))
 		}
 	}
 	if m.ShowsErr() {
@@ -160,8 +160,8 @@ func (m *MultiSelect[T]) Layout(ctx bloom.Context) bloom.Child {
 func more(n int) string { return "+" + strconv.Itoa(n) }
 
 // badgeWidth returns how wide a badge with text s is in st.
-func badgeWidth(s string, st *feedback.BadgeStyles) int {
-	return ansi.StringWidth(st.Open+s+st.Close) + st.Face.GetHorizontalPadding()
+func badgeWidth(s string, st *feedback.BadgeStyles, method ansi.Method) int {
+	return method.StringWidth(st.Open+s+st.Close) + st.Face.GetHorizontalPadding()
 }
 
 // face returns the styles in st of the tag of option o.
@@ -221,10 +221,10 @@ func (m *MultiSelect[T]) pickWidth(o int, st *MultiSelectStyles) int {
 		w = 1 + len(strconv.Itoa(m.place[o])) // with the space after it
 	}
 	if m.listed() {
-		return w + ansi.StringWidth(m.opts[o].Label)
+		return w + m.method.StringWidth(m.opts[o].Label)
 	}
 	face := m.face(o, st)
-	return w + tagWidth(m.opts[o].Label, &face)
+	return w + tagWidth(m.opts[o].Label, &face, m.method)
 }
 
 // lineWidth returns how wide the options in picks are on one line. It stops at the
@@ -279,7 +279,7 @@ func (m *MultiSelect[T]) fit(room int) int {
 			break
 		}
 		rest := len(m.picks) - i - 1
-		if rest == 0 || used+1+badgeWidth(more(rest), &m.drawn.More) <= room {
+		if rest == 0 || used+1+badgeWidth(more(rest), &m.drawn.More, m.method) <= room {
 			n = i + 1
 		}
 	}
@@ -310,7 +310,7 @@ func (m *MultiSelect[T]) picked(ink lipgloss.Style) bloom.Child {
 		cut := 0 // the room for an option that's cut
 		if n == 0 {
 			if cut = room; len(m.picks) > 1 {
-				cut -= 1 + badgeWidth(more(len(m.picks)-1), &st.More)
+				cut -= 1 + badgeWidth(more(len(m.picks)-1), &st.More, m.method)
 			}
 			if cut < minPick && len(m.picks) > 1 {
 				return m.moreBadge(0, room)
@@ -353,8 +353,8 @@ func (m *MultiSelect[T]) tags(picks []int, cut int, ink lipgloss.Style) []bloom.
 		}
 		if m.ordered {
 			s := m.placeText(o, ink)
-			line = append(line, bloom.Fixed(ansi.StringWidth(s), bloom.Text(s).NoWrap()))
-			w -= ansi.StringWidth(s)
+			line = append(line, bloom.Fixed(m.method.StringWidth(s), bloom.Text(s).NoWrap()))
+			w -= m.method.StringWidth(s)
 		}
 		// It's opaque, so that a tag stands out from a field in reverse video.
 		line = append(line, bloom.Fixed(w, bloom.Box(lipgloss.NewStyle(), m.chips[o]).Opaque()))
@@ -393,7 +393,7 @@ func (m *MultiSelect[T]) moreBadge(n, room int) bloom.Child {
 	text := more(len(rest))
 	if n == 0 {
 		text = strconv.Itoa(len(rest))
-		if s := text + " picked"; badgeWidth(s, &m.drawn.More) <= room {
+		if s := text + " picked"; badgeWidth(s, &m.drawn.More, m.method) <= room {
 			text = s
 		}
 	}
@@ -424,20 +424,20 @@ func (b multiBody[T]) Measure(avail bloom.Size) bloom.Size {
 	rs := &st.List.Rows
 	marks := m.indent()
 	if !m.hide {
-		marks = markWidth(rs.Check, rs.Uncheck, rs.Partial)
+		marks = markWidth(m.method, rs.Check, rs.Uncheck, rs.Partial)
 		if m.ordered {
 			marks += m.placeWidth() + 1
 		}
 	}
-	w := m.wide.rowWidth(&st.List, marks)
+	w := m.wide.rowWidth(&st.List, marks, m.method)
 	side := m.inset() + rs.Pad
 	total := len(m.opts)
 	w = max(w,
-		side+m.searchWidth()+ansi.StringWidth(m.count(total))+2+ansi.StringWidth(named(m.km().All, true)),
-		side+ansi.StringWidth(m.hint(false, false)+" · "+named(m.km().None, true)),
+		side+m.searchWidth()+m.method.StringWidth(m.count(total))+2+m.method.StringWidth(named(m.km().All, true)),
+		side+m.method.StringWidth(m.hint(false, false)+" · "+named(m.km().None, true)),
 	)
 	if m.hide {
-		w = max(w, side+ansi.StringWidth(m.hint(true, false)+" · "+named(m.km().None, true)))
+		w = max(w, side+m.method.StringWidth(m.hint(true, false)+" · "+named(m.km().None, true)))
 	}
 	n := max(m.tall, 1) // at least one, for what it says when it's empty
 	if st.MenuRows > 0 {
@@ -463,7 +463,7 @@ func (b multiBody[T]) Layout(ctx bloom.Context) bloom.Child {
 		var hint bloom.Child
 		if r, ok := m.rows.Cursor(); ok {
 			if o := index(r.Item.Key); o >= 0 {
-				hint = hintLine(m.opts[o].Hint, &st.List, st.Hint, st.HintLines)
+				hint = hintLine(m.opts[o].Hint, &st.List, st.Hint, st.HintLines, m.method)
 			}
 		}
 		parts = append(parts, bloom.Fixed(n, hint))
@@ -498,7 +498,7 @@ func (m *MultiSelect[T]) rowStyles() collection.Styles {
 // indent returns how many cells go before the options in a menu without check
 // boxes, to set them off from the headings of their groups.
 func (m *MultiSelect[T]) indent() int {
-	if m.hide && m.wide.group > 0 {
+	if m.hide && m.wide.by[m.method].group > 0 {
 		return 2
 	}
 	return 0
@@ -508,7 +508,7 @@ func (m *MultiSelect[T]) indent() int {
 // lines up with.
 func (m *MultiSelect[T]) inset() int {
 	rs := &m.drawn.List.Rows
-	return ansi.StringWidth(rs.Lead) + rs.Pad
+	return m.method.StringWidth(rs.Lead) + rs.Pad
 }
 
 // headLines is how many lines the menu has over the options.
@@ -545,7 +545,7 @@ func (m *MultiSelect[T]) searchWidth() int {
 	if !m.searchable {
 		return 0
 	}
-	return ansi.StringWidth(m.drawn.SearchMark) + 1 + minSearch + 2
+	return m.method.StringWidth(m.drawn.SearchMark) + 1 + minSearch + 2
 }
 
 // count returns how many of n picked options the menu says there are.
@@ -580,8 +580,8 @@ func (m *MultiSelect[T]) action(b key.Binding, keyed, can bool, fn func() tea.Cm
 
 // whole returns a slot for t that a row drops rather than cuts. Those with the
 // lowest priority go first.
-func whole(t bloom.TextNode, priority int) bloom.SlotNode {
-	return bloom.Auto(t.NoWrap()).Min(ansi.StringWidth(t.String())).Collapsible(priority)
+func whole(t bloom.TextNode, priority int, method ansi.Method) bloom.SlotNode {
+	return bloom.Auto(t.NoWrap()).Min(method.StringWidth(t.String())).Collapsible(priority)
 }
 
 // head returns the line at the top of the menu.
@@ -590,7 +590,7 @@ func (m *MultiSelect[T]) head() bloom.Child {
 	line := []bloom.Child{bloom.Fixed(m.inset(), nil)}
 	if m.searchable {
 		if st.SearchMark != "" {
-			line = append(line, whole(bloom.Text(st.SearchMark+" ").Style(st.Search.Prefix), 3))
+			line = append(line, whole(bloom.Text(st.SearchMark+" ").Style(st.Search.Prefix), 3, m.method))
 		}
 		var search bloom.Child = m.search
 		if m.sel >= 0 {
@@ -606,14 +606,14 @@ func (m *MultiSelect[T]) head() bloom.Child {
 		counter = st.Search.CounterFull
 	}
 	count := m.count(len(m.picks))
-	line = append(line, whole(bloom.Text(count).Style(counter), 2))
+	line = append(line, whole(bloom.Text(count).Style(counter), 2, m.method))
 	if !m.searchable {
 		line = append(line, bloom.Space())
 	}
 	// The button keeps its width when it's dim, so that the count stays in place.
 	all := bloom.Row(bloom.Space(), bloom.Auto(m.action(m.km().All, true, m.canAll, m.all, lipgloss.NewStyle())))
 	return bloom.Row(append(line,
-		bloom.Fixed(2+ansi.StringWidth(named(m.km().All, true)), all).Collapsible(1),
+		bloom.Fixed(2+m.method.StringWidth(named(m.km().All, true)), all).Collapsible(1),
 		bloom.Fixed(st.List.Rows.Pad, nil),
 	)...)
 }
@@ -652,8 +652,8 @@ func (m *MultiSelect[T]) foot(fill lipgloss.Style) []bloom.Child {
 	space := func() bloom.Child { return bloom.Fixed(1, bloom.Text(" ").Style(fill).NoWrap()) }
 	none := bloom.Row(space(), bloom.Auto(m.action(km.None, keyed, m.canNone, m.none, fill)), space())
 	return []bloom.Child{
-		whole(bloom.Text(" "+m.hint(m.sel >= 0, m.typesSpace())+" ·").Style(keys), 1),
-		bloom.Auto(none).Min(2 + ansi.StringWidth(named(km.None, keyed && m.canNone))).Collapsible(2),
+		whole(bloom.Text(" "+m.hint(m.sel >= 0, m.typesSpace())+" ·").Style(keys), 1, m.method),
+		bloom.Auto(none).Min(2 + m.method.StringWidth(named(km.None, keyed && m.canNone))).Collapsible(2),
 	}
 }
 

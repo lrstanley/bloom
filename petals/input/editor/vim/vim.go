@@ -386,21 +386,26 @@ func (k *Keys) span(e *editor.Editor) (first, last int) {
 
 // block returns what a block selects on a line: one range, or none outside of it.
 func (k *Keys) block(e *editor.Editor) func(line int) []bloom.Range {
-	t := text{e.Buffer()}
+	t, cols := text{e.Buffer()}, columnsOf(e)
 	first, last := k.span(e)
 	left, right := k.columns(e)
+	frame := e.Frame()
 	return func(line int) []bloom.Range {
 		if line < first || line > last {
 			return nil
 		}
+		if f := e.Frame(); f != frame { // it can measure another way
+			frame, cols = f, columnsOf(e)
+			left, right = k.columns(e)
+		}
 		end := t.end(line)
-		from, to := t.AtColumn(line, left), end
+		from, to := cols.At(line, left), end
 		if right != endGoal {
-			if to = t.AtColumn(line, right); to != end {
+			if to = cols.At(line, right); to != end {
 				to = t.Next(to)
 			}
 		}
-		if t.Column(from) < left { // the line is shorter
+		if cols.Column(from) < left { // the line is shorter
 			from = to
 		}
 		return []bloom.Range{{Anchor: from, Head: to}}
@@ -409,8 +414,8 @@ func (k *Keys) block(e *editor.Editor) func(line int) []bloom.Range {
 
 // columns returns the first column of a block and the last.
 func (k *Keys) columns(e *editor.Editor) (left, right int) {
-	t := text{e.Buffer()}
-	a, b := t.Column(t.Clamp(k.anchor)), t.Column(k.head(e))
+	cols := columnsOf(e)
+	a, b := cols.Column(k.anchor), cols.Column(k.head(e))
 	if k.goal == endGoal {
 		return min(a, b), endGoal
 	}
@@ -423,7 +428,7 @@ func (k *Keys) enterVisual(e *editor.Editor, m Mode) {
 		k.leaveVisual(e)
 		return
 	case Normal:
-		k.aim(text{e.Buffer()}, k.head(e))
+		k.aim(e, k.head(e))
 		k.anchor = k.head(e)
 	case Insert, Replace, Visual, VisualLine, VisualBlock:
 	}

@@ -12,7 +12,6 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. In the list's frame, it lays out the
@@ -22,7 +21,7 @@ import (
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	// The rows are drawn with the styles of this layout, which are built
 	// once for it.
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	st, k := m.drawn.shell(), m.keys.Get().shell()
 	return m.sh.Layout(ctx, &st, &k, m.handlers(), shell.Around{})
 }
@@ -74,7 +73,7 @@ func (m *Model) Content(r Row) bloom.Child {
 	// The title keeps at least 12 cells, or its full width if that's less,
 	// while the other parts give way.
 	line := make([]bloom.Child, 0, 5)
-	line = append(line, bloom.Auto(title).Min(min(ansi.StringWidth(it.Title), 12)))
+	line = append(line, bloom.Auto(title).Min(min(m.method.StringWidth(it.Title), 12)))
 	if it.Badge != "" {
 		bs := st.Badge
 		if r.Cursor && r.Focused {
@@ -88,7 +87,7 @@ func (m *Model) Content(r Row) bloom.Child {
 		// carry.
 		fill := lipgloss.NewStyle().Background(r.Ink.Text.GetBackground()).Reverse(r.Ink.Text.GetReverse())
 		b := " " + it.Badge
-		line = append(line, bloom.Fixed(ansi.StringWidth(b), bloom.Text(b).Style(style.Onto(badge, fill))))
+		line = append(line, bloom.Fixed(m.method.StringWidth(b), bloom.Text(b).Style(style.Onto(badge, fill))))
 	}
 	if detail != "" && m.detailLines == 0 {
 		line = append(line, bloom.Auto(bloom.Text("  "+detail).Style(ds).Truncate()))
@@ -96,7 +95,7 @@ func (m *Model) Content(r Row) bloom.Child {
 	line = append(line, bloom.Space())
 	if it.Hint != "" {
 		h := "  " + it.Hint
-		line = append(line, bloom.Fixed(ansi.StringWidth(h), bloom.Text(h).Style(ds)))
+		line = append(line, bloom.Fixed(m.method.StringWidth(h), bloom.Text(h).Style(ds)))
 	}
 	row := bloom.Row(line...)
 	if m.detailLines == 0 || detail == "" {

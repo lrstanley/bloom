@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // The thumbs of a [Slider]. A slider for one value has only the end.
@@ -87,6 +88,7 @@ type Slider struct {
 	grab    grab
 	glide   [2]anim.Value // where each thumb is drawn, while it's on its way to its value
 	clock   []anim.Option // replaces the clock of glide in tests
+	method  ansi.Method   // how the terminal measures text, as of the last layout
 
 	onChange func(SliderMsg) tea.Cmd
 }

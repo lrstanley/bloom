@@ -23,6 +23,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Display is how a [MultiSelect] shows the options picked in its field.
@@ -95,6 +96,7 @@ type MultiSelect[T comparable] struct {
 	styles  styled.Styles[MultiSelectStyles]
 	look    Look
 	drawn   MultiSelectStyles // the styles of the layout drawn last
+	method  ansi.Method       // how the terminal measures text, as of the last layout
 	keys    key.Keys[MultiSelectKeyMap]
 	rowKeys key.Keys[collection.KeyMap]
 

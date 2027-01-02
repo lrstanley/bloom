@@ -11,6 +11,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/feedback"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/limit"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -37,7 +38,7 @@ type written struct {
 
 // write returns the value of meter i. Its mark takes marks cells, even if it
 // has none.
-func (m *Meters) write(st *MetersStyles, i, marks int) written {
+func (m *Meters) write(st *MetersStyles, i, marks int, method ansi.Method) written {
 	it := &m.meters[i]
 	w := written{text: m.format(it.Value, it.most()), style: st.Value, level: st.Levels.at(m.limitsOf(it), it.fraction())}
 	mark := ""
@@ -47,7 +48,7 @@ func (m *Meters) write(st *MetersStyles, i, marks int) written {
 			w.style = w.style.Foreground(c)
 		}
 	}
-	w.text += mark + strings.Repeat(" ", max(marks-ansi.StringWidth(mark), 0))
+	w.text += mark + strings.Repeat(" ", max(marks-method.StringWidth(mark), 0))
 	return w
 }
 
@@ -70,16 +71,16 @@ func (s *MetersStyles) bars(l *Level) feedback.ProgressStyles {
 // widths returns the width of the widest label, and of the widest value that
 // there is or that a full meter would have. marks is the part of it that's for
 // marks.
-func (m *Meters) widths(st *MetersStyles) (label, value, marks int) {
+func (m *Meters) widths(st *MetersStyles, method ansi.Method) (label, value, marks int) {
 	limited := false
 	for i := range m.meters {
 		it := &m.meters[i]
 		limited = limited || m.limitsOf(it) != limit.Limits{}
-		label = max(label, ansi.StringWidth(it.Label))
-		value = max(value, ansi.StringWidth(m.format(it.Value, it.most())), ansi.StringWidth(m.format(it.most(), it.most())))
+		label = max(label, method.StringWidth(it.Label))
+		value = max(value, method.StringWidth(m.format(it.Value, it.most())), method.StringWidth(m.format(it.most(), it.most())))
 	}
 	if limited {
-		marks = st.Levels.markWidth()
+		marks = st.Levels.markWidth(method)
 	}
 	if !m.values {
 		return label, 0, marks
@@ -89,8 +90,8 @@ func (m *Meters) widths(st *MetersStyles) (label, value, marks int) {
 
 // columns is widths for rows that are w cells wide. To keep the bars, labels are
 // cut first. Then the values are left out, and then the labels.
-func (m *Meters) columns(st *MetersStyles, w int) (label, value, marks int) {
-	label, value, marks = m.widths(st)
+func (m *Meters) columns(st *MetersStyles, w int, method ansi.Method) (label, value, marks int) {
+	label, value, marks = m.widths(st, method)
 	short := min(label, minLabel)
 	room := w - max(m.length, minBar)
 	lead := short
@@ -112,18 +113,18 @@ func (m *Meters) columns(st *MetersStyles, w int) (label, value, marks int) {
 // Layout implements [bloom.Child]. In little room, it leaves out the values
 // first, and then the labels.
 func (m *Meters) Layout(ctx bloom.Context) bloom.Child {
-	st := m.styles.Ref(ctx)
+	st, method := m.styles.Ref(ctx), ctx.WidthMethod()
 	if len(m.meters) == 0 {
 		return nil
 	}
 	if m.vertical {
 		return m.uprights(ctx, st)
 	}
-	labelW, valueW, marks := m.columns(st, ctx.Width())
+	labelW, valueW, marks := m.columns(st, ctx.Width(), method)
 	rows := make([]bloom.Child, 0, len(m.meters))
 	for i := range m.meters {
 		it := &m.meters[i]
-		val := m.write(st, i, marks)
+		val := m.write(st, i, marks, method)
 		parts := make([]bloom.Child, 0, 3)
 		if labelW > 0 {
 			parts = append(parts, bloom.Fixed(labelW, bloom.Text(it.Label).Style(st.Label).Truncate()))
@@ -138,7 +139,7 @@ func (m *Meters) Layout(ctx bloom.Context) bloom.Child {
 		}
 		parts = append(parts, slot)
 		if valueW > 0 {
-			pad := strings.Repeat(" ", max(valueW-ansi.StringWidth(val.text), 0))
+			pad := strings.Repeat(" ", max(valueW-method.StringWidth(val.text), 0))
 			parts = append(parts, bloom.Fixed(valueW, bloom.Text(pad+val.style.Render(val.text)).NoWrap()))
 		}
 		rows = append(rows, bloom.Fixed(1, bloom.Row(parts...).Gap(st.Gap)))
@@ -148,7 +149,8 @@ func (m *Meters) Layout(ctx bloom.Context) bloom.Child {
 
 // uprights lays out vertical meters.
 func (m *Meters) uprights(ctx bloom.Context, st *MetersStyles) bloom.Child {
-	labelW, valueW, marks := m.widths(st)
+	method := ctx.WidthMethod()
+	labelW, valueW, marks := m.widths(st, method)
 	n, bar, gap := len(m.meters), max(st.ColumnWidth, 1), max(st.ColumnGap, 0)
 	need := func(w int) int { return n*w + (n-1)*gap }
 	w := max(bar, labelW, valueW)
@@ -167,7 +169,7 @@ func (m *Meters) uprights(ctx bloom.Context, st *MetersStyles) bloom.Child {
 	cols := make([]bloom.Child, 0, n)
 	for i := range m.meters {
 		it := &m.meters[i]
-		val := m.write(st, i, marks)
+		val := m.write(st, i, marks, method)
 		styles, shown := st.bars(val.level), m.glide.at(i)
 		column := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 			h := within(ctx.Height(), max(m.length, naturalUpright))
@@ -179,11 +181,11 @@ func (m *Meters) uprights(ctx bloom.Context, st *MetersStyles) bloom.Child {
 		}
 		parts := make([]bloom.Child, 0, 3)
 		if valueW > 0 {
-			parts = append(parts, bloom.Fixed(1, middle(w, val.style.Render(strings.TrimRight(val.text, " ")))))
+			parts = append(parts, bloom.Fixed(1, middle(w, val.style.Render(strings.TrimRight(val.text, " ")), method)))
 		}
 		parts = append(parts, slot)
 		if labelW > 0 {
-			parts = append(parts, bloom.Fixed(1, middle(w, st.Label.Render(ansi.Truncate(it.Label, w, "…")))))
+			parts = append(parts, bloom.Fixed(1, middle(w, st.Label.Render(fit.Clip(it.Label, w, "…", method)), method)))
 		}
 		cols = append(cols, bloom.Fixed(w, bloom.Column(parts...)).
 			Tooltip(strings.TrimSpace(it.Label+" "+strings.TrimSpace(val.text))))
@@ -192,8 +194,8 @@ func (m *Meters) uprights(ctx bloom.Context, st *MetersStyles) bloom.Child {
 }
 
 // middle places s, which may have styles, in the middle of w cells.
-func middle(w int, s string) bloom.Child {
-	return bloom.Text(strings.Repeat(" ", max(w-ansi.StringWidth(s), 0)/2) + s).NoWrap()
+func middle(w int, s string, method ansi.Method) bloom.Child {
+	return bloom.Text(strings.Repeat(" ", max(w-method.StringWidth(s), 0)/2) + s).NoWrap()
 }
 
 // upright draws a bar h cells high that fills from the bottom, in the middle of

@@ -20,6 +20,7 @@ import (
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/content/code/lang"
 	"bloomfx.dev/petals/content/code/syntax"
+	"bloomfx.dev/petals/internal/fit"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -44,6 +45,7 @@ type cache struct {
 	at                 paintKey
 	drawn              bloom.Child
 	probeW, probeLooks int
+	probeMethod        ansi.Method
 	// tall is how tall the block is in a width and with styles of a size.
 	tall, tallW int
 	tallSize    size
@@ -53,6 +55,7 @@ type cache struct {
 // paintKey is what a block looks different for.
 type paintKey struct {
 	i, w           int // the block's index and how wide it is
+	method         ansi.Method
 	looks          int // which styles
 	search, match  int // which search, and which of its matches in the block was gone to
 	current, hover int
@@ -61,10 +64,11 @@ type paintKey struct {
 
 // painter paints a block.
 type painter struct {
-	st    *Styles
-	looks int // which styles
-	b     *block
-	w     int
+	st     *Styles
+	looks  int // which styles
+	b      *block
+	w      int
+	method ansi.Method // how the terminal measures text
 	// probing makes each link go to its index, as in "#1", and the matches to "#m". So what
 	// is where shows once the block is laid out.
 	probing        bool
@@ -329,9 +333,9 @@ func levelOf[T any](list []T, t style.Tone) (out T) {
 func (p *painter) height() int {
 	switch p.b.Kind {
 	case Paragraph, Image:
-		return bloom.Measure(p.w, 0, bloom.Text(p.shown(false))).H
+		return p.textHeight(p.shown(false))
 	case Title:
-		h := bloom.Measure(p.w, 0, bloom.Text(p.shown(false))).H
+		h := p.textHeight(p.shown(false))
 		if level(p.st.HeadingRules, p.b.Level-1) != "" {
 			h++
 		}
@@ -340,17 +344,50 @@ func (p *painter) height() int {
 		return 1
 	case Code:
 		w, above, below := p.codeRoom()
-		return above + codeHeight(p.b.cache.counted(p.b.Text), w) + below
+		return above + codeHeight(p.b.cache.counted(p.b.Text), w, p.method) + below
 	case Table:
 		if p.stacks() {
-			return bloom.Measure(p.w, 0, bloom.Text(p.cards())).H
+			return p.textHeight(p.cards())
 		}
 		if h, ok := p.flat(); ok {
 			return h
 		}
-		return bloom.Measure(p.w, 0, p.grid()).H
+		// Drawing it takes longer than measuring it, and there's rarely a need for that.
+		if p.method == ansi.GraphemeWidth || alike(p.b.Text+p.st.ImageMark+p.st.CodeMark+p.st.Table.Separator) {
+			return bloom.Measure(p.w, 0, p.grid()).H
+		}
+		return strings.Count(p.table(), "\n") + 1
 	}
 	return 0
+}
+
+// alike reports whether text is as wide in every terminal (see [bloom.Context.WidthMethod]).
+func alike(s string) bool {
+	for s != "" {
+		if s[0] < utf8.RuneSelf && (len(s) == 1 || s[1] < utf8.RuneSelf) {
+			s = s[1:]
+			continue
+		}
+		c, w := ansi.FirstGraphemeCluster(s, ansi.WcWidth)
+		if w != ansi.StringWidth(c) {
+			return false
+		}
+		s = s[len(c):]
+	}
+	return true
+}
+
+// textHeight returns how many lines a [bloom.Text] with s, which has no tabs, is tall.
+func (p *painter) textHeight(s string) int {
+	if s == "" {
+		return 0
+	}
+	if len(s) <= p.w {
+		return strings.Count(s, "\n") + 1 // a cell takes at least a byte
+	}
+	var buf bloom.Buffer
+	buf.SetLines(s + "\n")                 // which only ends the last line
+	return codeHeight(&buf, p.w, p.method) // it wraps as a viewport does
 }
 
 // codeRoom returns how wide the code of a block is, and how many lines there are above and
@@ -378,14 +415,14 @@ func (p *painter) codeRow(m match) int {
 	from := strings.LastIndexByte(text[:m.from], '\n') + 1
 	w, row, _ := p.codeRoom()
 	if from > 0 {
-		row += codeHeight(codeBuffer(text[:from-1]), w)
+		row += codeHeight(codeBuffer(text[:from-1]), w, p.method)
 	}
 	line, _, _ := strings.Cut(text[from:], "\n")
 	one := painter{
 		st: p.st, b: &block{Text: line}, probing: true,
 		marks: []mark{{from: m.from - from, to: min(m.to-from, len(line))}},
 	}
-	return row + rowOf(canvas.Parse(bloom.Render(w, 0, bloom.Viewport(codeBuffer(one.lines(0))).Wrap(bloom.WrapWords)), ansi.GraphemeWidth), probeMatch)
+	return row + rowOf(canvas.Parse(p.render(w, bloom.Viewport(codeBuffer(one.lines(0))).Wrap(bloom.WrapWords)), p.method), probeMatch)
 }
 
 const (
@@ -422,15 +459,15 @@ func (c *cache) counted(text string) *bloom.Buffer {
 }
 
 // codeHeight returns how many lines the code in buf takes in w columns.
-func codeHeight(buf *bloom.Buffer, w int) (n int) {
+func codeHeight(buf *bloom.Buffer, w int, method ansi.Method) (n int) {
 	for i := range buf.Len() {
-		n += buf.RowsOf(i, w, bloom.WrapWords, ansi.GraphemeWidth)
+		n += buf.RowsOf(i, w, bloom.WrapWords, method)
 	}
 	return max(n, 1)
 }
 
 func (p *painter) copyWidth() int {
-	return max(ansi.StringWidth(p.st.CopyText), ansi.StringWidth(p.st.CopiedText))
+	return max(p.method.StringWidth(p.st.CopyText), p.method.StringWidth(p.st.CopiedText))
 }
 
 // code returns a block of code, with its language and a button to copy it on the first
@@ -655,7 +692,15 @@ func (p *painter) grid() *table.Model[row] {
 
 // table returns the block's table as text. A table in the program has a cursor and takes
 // the wheel, which one in a document shouldn't.
-func (p *painter) table() string { return bloom.Render(p.w, 0, p.grid()) }
+func (p *painter) table() string { return p.render(p.w, p.grid()) }
+
+// render is [bloom.Render] in w columns, for how the terminal measures text.
+func (p *painter) render(w int, c bloom.Child) string {
+	if p.method == ansi.GraphemeWidth {
+		return bloom.Render(w, 0, c)
+	}
+	return bloom.New(bloom.WithWidthMethod(p.method)).Render(w, 0, c)
+}
 
 // flat returns how tall the block's table is if no cell of it wraps, and whether that's so.
 // It doesn't make the table for that, which costs far more, and a document can have
@@ -666,16 +711,16 @@ func (p *painter) flat() (h int, ok bool) {
 	wide, marked := make([]int, b.cols), make([]int, b.cols)
 	for i := range b.cells {
 		c, text := i%b.cols, b.cells[i].text()
-		n, marks := ansi.StringWidth(text), 0
+		n, marks := p.method.StringWidth(text), 0
 		if strings.Contains(text, "\n") || n == 0 && text != "" || n < len(text) && len(b.cells[i].runs) > 1 {
 			return 0, false // it has lines, or characters that can join others but not across runs
 		}
 		for _, r := range b.cells[i].runs {
 			if r.look&image != 0 {
-				marks += ansi.StringWidth(st.ImageMark)
+				marks += p.method.StringWidth(st.ImageMark)
 			}
 			if r.look&codeSpan != 0 {
-				marks += 2 * ansi.StringWidth(st.CodeMark)
+				marks += 2 * p.method.StringWidth(st.CodeMark)
 			}
 		}
 		if i < b.cols {
@@ -683,7 +728,7 @@ func (p *painter) flat() (h int, ok bool) {
 		}
 		wide[c], marked[c] = max(wide[c], n), max(marked[c], n+marks)
 	}
-	sum := (b.cols - 1) * ansi.StringWidth(st.Table.Separator)
+	sum := (b.cols - 1) * p.method.StringWidth(st.Table.Separator)
 	for c := range wide {
 		if marked[c] > wide[c] || wide[c]+st.Table.Pad == 0 {
 			return 0, false
@@ -709,11 +754,11 @@ func (p *painter) columns() (least []int, ok bool) {
 	for i := range b.cells {
 		text := b.cells[i].text()
 		if i < b.cols {
-			words[i] = ansi.StringWidth(text)
+			words[i] = p.method.StringWidth(text)
 			continue
 		}
 		for w := range strings.FieldsSeq(text) {
-			words[i%b.cols] = max(words[i%b.cols], ansi.StringWidth(w))
+			words[i%b.cols] = max(words[i%b.cols], p.method.StringWidth(w))
 		}
 	}
 	for _, most := range [...]int{24, 16, 10} {
@@ -740,7 +785,7 @@ func (p *painter) cards() string {
 	titles := make([]string, b.cols)
 	for c := range titles {
 		if b.Rows[0][c] != "" {
-			titles[c] = ansi.Truncate(p.cell(&b.cells[c], head), max(p.w-2, 1), "…") + head.Render(":") + " "
+			titles[c] = fit.Clip(p.cell(&b.cells[c], head), max(p.w-2, 1), "…", p.method) + head.Render(":") + " "
 		}
 	}
 	for r := 1; r < len(b.Rows); r++ {

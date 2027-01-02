@@ -10,6 +10,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // screen is what a [program] shows: a question or work.
@@ -32,6 +33,7 @@ type program struct {
 	ui     *bloom.Root
 	focus  bloom.Focus
 	w, h   int
+	method ansi.Method // how the terminal measures text, as of the last layout
 	over   bool
 	err    error
 	left   string        // what's left of the screen
@@ -88,7 +90,7 @@ func (p *program) cancels() []key.Handler {
 // end leaves rows on the screen, and ends the program with err.
 func (p *program) end(err error, rows ...bloom.Child) tea.Cmd {
 	p.over, p.err = true, err
-	p.left = p.s.render(p.s.room(), rows...)
+	p.left = p.s.renderBy(p.method, p.s.room(), rows...)
 	return tea.Sequence(tea.Println(p.left), tea.Quit)
 }
 
@@ -123,7 +125,8 @@ func (p *program) View() tea.View {
 		return tea.NewView("")
 	}
 	w := min(p.w, max(p.s.st().Width, p.s.st().TimeWidth))
-	child := p.screen.layout(p, w, p.h)
+	screen := p.screen.layout(p, w, p.h)
+	child := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { p.method = ctx.WidthMethod(); return screen })
 	v := p.ui.ViewSize(w, min(bloom.Measure(w, 0, child).H, p.h), child)
 	v.MouseMode = tea.MouseModeNone
 	return v

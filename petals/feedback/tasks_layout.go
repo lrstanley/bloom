@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -37,6 +38,7 @@ type tasksDrawing struct {
 	nextChange
 
 	st      *TasksStyles
+	method  ansi.Method
 	level   anim.MotionLevel
 	now     time.Time
 	current *task // the failed task that the keys act on, if they reach it
@@ -68,8 +70,14 @@ type taskColumn struct {
 // Layout doesn't change any task.
 func (t *Tasks) Layout(ctx bloom.Context) bloom.Child {
 	st := t.styles.Ref(ctx)
+	if method := ctx.WidthMethod(); method != t.method {
+		t.method = method
+		for _, tk := range t.tasks {
+			tk.width = t.nameWidth(tk.Name, tk.Note)
+		}
+	}
 	n := t.count()
-	d := tasksDrawing{st: st, level: motion(st.Spinner.Motion), now: t.now(), running: n[TaskRunning] > 0}
+	d := tasksDrawing{st: st, method: t.method, level: motion(st.Spinner.Motion), now: t.now(), running: n[TaskRunning] > 0}
 	focused := t.onRetry != nil && drawfocus.Shown(ctx, t.Focused(), t.focus)
 	if focused {
 		d.current = t.current()
@@ -202,7 +210,7 @@ func (t *Tasks) summary(st *TasksStyles, n tally, w int) string {
 		return ""
 	}
 	long := n.String()
-	if ansi.StringWidth(long)+ansi.StringWidth(t.title)+4 > w {
+	if t.method.StringWidth(long)+t.method.StringWidth(t.title)+4 > w {
 		return st.Summary.Render(strconv.Itoa(n[TaskDone]) + "/" + strconv.Itoa(len(t.tasks)))
 	}
 	if n[TaskFailed] == 0 {
@@ -277,20 +285,20 @@ func (t *Tasks) latest(n int) []*task {
 // columns at the end are dropped until one is left. Then the names are cut,
 // then the bar shrinks, and then it goes too.
 func (t *Tasks) measure(d *tasksDrawing, shown []*task, w int) {
-	st := d.st
-	d.markW = max(st.Spinner.Spin.Width(), ansi.StringWidth(st.Spinner.Still), ansi.StringWidth(st.Waiting.Glyph),
-		ansi.StringWidth(st.Done.Glyph), ansi.StringWidth(st.Failed.Glyph), ansi.StringWidth(st.Overall.Glyph))
+	st, method := d.st, d.method
+	d.markW = max(st.Spinner.Spin.width(method), method.StringWidth(st.Spinner.Still), method.StringWidth(st.Waiting.Glyph),
+		method.StringWidth(st.Done.Glyph), method.StringWidth(st.Failed.Glyph), method.StringWidth(st.Overall.Glyph))
 	w = max(w-d.markW-st.Gap, 0)
 
 	// The names of all tasks count, so that the columns don't move as other
 	// tasks show.
-	d.nameW = max(ansi.StringWidth(t.overall), ansi.StringWidth(t.header))
+	d.nameW = max(method.StringWidth(t.overall), method.StringWidth(t.header))
 	for _, tk := range t.tasks {
 		d.nameW = max(d.nameW, tk.width)
 	}
 	for _, tk := range shown {
 		if tk.state == TaskDone {
-			d.sizeW = max(d.sizeW, ansi.StringWidth(t.amount(tk.bar)))
+			d.sizeW = max(d.sizeW, method.StringWidth(t.amount(tk.bar)))
 		}
 	}
 
@@ -314,17 +322,17 @@ func (t *Tasks) measure(d *tasksDrawing, shown []*task, w int) {
 		}
 		cw := c.Min
 		if t.header != "" {
-			cw = max(cw, ansi.StringWidth(c.Title))
+			cw = max(cw, method.StringWidth(c.Title))
 		} else if c.kind == columnETA {
 			cw += len(etaLabel)
 		}
 		for _, tk := range shown {
 			if tk.state == TaskRunning {
-				cw = max(cw, ansi.StringWidth(t.text(c, tk)))
+				cw = max(cw, method.StringWidth(t.text(c, tk)))
 			}
 		}
 		if t.overall != "" {
-			cw = max(cw, ansi.StringWidth(t.text(c, nil)))
+			cw = max(cw, method.StringWidth(t.text(c, nil)))
 		}
 		d.cols = append(d.cols, taskColumn{TaskColumn: c, w: cw})
 		others++
@@ -399,7 +407,7 @@ func (t *Tasks) text(c TaskColumn, tk *task) string {
 		}
 		return pick(t.header == "", etaLabel, "") + p.left()
 	case columnSize:
-		return p.count()
+		return p.count(t.method)
 	case columnElapsed:
 		if tk == nil {
 			return formatElapsed(t.took())
@@ -431,7 +439,7 @@ func (t *Tasks) cells(d *tasksDrawing, tk *task, bst *ProgressStyles) string {
 				still.Glint = 0
 				bst, level = &still, anim.Off
 			}
-			sb.WriteString(p.draw(bst, level, el, c.w, ""))
+			sb.WriteString(p.draw(bst, level, el, c.w, "", d.method))
 			continue
 		}
 		ink := bst.Detail
@@ -444,7 +452,7 @@ func (t *Tasks) cells(d *tasksDrawing, tk *task, bst *ProgressStyles) string {
 		}
 		text := t.text(c.TaskColumn, tk)
 		sb.WriteString(ink.Render(text))
-		padRight(&sb, c.w-ansi.StringWidth(text))
+		padRight(&sb, c.w-d.method.StringWidth(text))
 	}
 	return sb.String()
 }
@@ -456,9 +464,9 @@ func (d *tasksDrawing) titles(name string, state TaskState) bloom.Child {
 	var sb strings.Builder
 	padRight(&sb, d.markW+d.st.Gap)
 	title := func(s string, w int) {
-		s = ansi.Truncate(s, w, "…")
+		s = fit.Clip(s, w, "…", d.method)
 		sb.WriteString(s)
-		padRight(&sb, w-ansi.StringWidth(s))
+		padRight(&sb, w-d.method.StringWidth(s))
 	}
 	title(name, d.nameW)
 	if state == TaskRunning || state == TaskFailed {
@@ -475,7 +483,7 @@ func (d *tasksDrawing) titles(name string, state TaskState) bloom.Child {
 func (d *tasksDrawing) lead(glyph string) bloom.SlotNode {
 	var sb strings.Builder
 	sb.WriteString(glyph)
-	padRight(&sb, d.markW-ansi.StringWidth(glyph)+d.st.Gap)
+	padRight(&sb, d.markW-d.method.StringWidth(glyph)+d.st.Gap)
 	return bloom.Fixed(d.markW+d.st.Gap, bloom.Text(sb.String()).NoWrap())
 }
 
@@ -490,7 +498,7 @@ func (t *Tasks) row(d *tasksDrawing, tk *task) bloom.Child {
 	var glyph string
 	if tk.state == TaskRunning {
 		var lasts time.Duration
-		glyph, lasts = spinAt(&st.Spinner, d.level, d.now)
+		glyph, lasts = spinAt(&st.Spinner, d.level, d.now, d.method)
 		d.changesIn(lasts)
 	} else {
 		mark := st.mark(tk.state)
@@ -507,11 +515,11 @@ func (t *Tasks) row(d *tasksDrawing, tk *task) bloom.Child {
 	nameW, restW, need := d.nameW, d.restW, 0
 	switch tk.state {
 	case TaskWaiting:
-		need = ansi.StringWidth(tk.state.String())
+		need = d.method.StringWidth(tk.state.String())
 	case TaskDone:
-		need = ansi.StringWidth(took)
+		need = d.method.StringWidth(took)
 	case TaskFailed:
-		need = min(ansi.StringWidth(tk.err), leastResult)
+		need = min(d.method.StringWidth(tk.err), leastResult)
 	case TaskRunning:
 	}
 	if restW < need {
@@ -549,8 +557,8 @@ func (t *Tasks) amount(p *Progress) string {
 func (d *tasksDrawing) result(size string, sizeW int, took string, w int) bloom.Child {
 	text := pick(took == "", size, took)
 	if took != "" && sizeW > 0 {
-		both := size + strings.Repeat(" ", max(sizeW-ansi.StringWidth(size), 0)+nameGap) + took
-		text = pick(ansi.StringWidth(both) <= w, both, took)
+		both := size + strings.Repeat(" ", max(sizeW-d.method.StringWidth(size), 0)+nameGap) + took
+		text = pick(d.method.StringWidth(both) <= w, both, took)
 	}
 	return bloom.Text(d.st.Result.Render(text)).Truncate()
 }
@@ -561,7 +569,7 @@ func (d *tasksDrawing) result(size string, sizeW int, took string, w int) bloom.
 func (t *Tasks) failure(d *tasksDrawing, tk *task, w int) []bloom.Child {
 	st := d.st
 	why := bloom.Text(st.Error.Render(tk.err)).Truncate()
-	whyW := ansi.StringWidth(tk.err)
+	whyW := d.method.StringWidth(tk.err)
 	if t.onRetry == nil {
 		return []bloom.Child{bloom.Fill(why)}
 	}
@@ -569,11 +577,11 @@ func (t *Tasks) failure(d *tasksDrawing, tk *task, w int) []bloom.Child {
 	retry := pick(t.hovered == tk.Key, st.RetryHover, st.Retry).Render(b.Label)
 	most := w - nameGap - min(whyW, leastResult/2) // the width there is for retry
 	if tk == d.current {
-		if k := st.Kbd.Binding(b); k != "" && ansi.StringWidth(k+" "+retry) <= most {
+		if k := st.Kbd.Binding(b); k != "" && d.method.StringWidth(k+" "+retry) <= most {
 			retry = k + " " + retry
 		}
 	}
-	retryW := ansi.StringWidth(retry)
+	retryW := d.method.StringWidth(retry)
 	if retryW > most {
 		return []bloom.Child{bloom.Fill(why)}
 	}
@@ -613,7 +621,7 @@ func (t *Tasks) overallRow(d *tasksDrawing, state TaskState) bloom.Child {
 		rest = bloom.Text(st.Idle.Render(state.String())).Truncate()
 	case TaskDone:
 		size := pick(t.counts, "", t.amount(t.sum))
-		rest = d.result(size, pick(size == "", 0, max(d.sizeW, ansi.StringWidth(size))), "in "+stepTime(t.took(), false), d.restW)
+		rest = d.result(size, pick(size == "", 0, max(d.sizeW, d.method.StringWidth(size))), "in "+stepTime(t.took(), false), d.restW)
 	case TaskRunning, TaskFailed:
 		rest = bloom.Text(t.cells(d, nil, &st.OverallBar)).NoWrap()
 	}

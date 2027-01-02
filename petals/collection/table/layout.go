@@ -15,7 +15,6 @@ import (
 	"bloomfx.dev/petals/internal/shell"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. Inside the table's frame, it lays out the
@@ -29,6 +28,7 @@ func (m *Model[T]) Layout(ctx bloom.Context) bloom.Child {
 	// Work out this layout's styles and columns once here. The rows then draw
 	// with them.
 	m.drawn, m.custom = m.styles.In(ctx), false
+	m.measureWith(ctx.WidthMethod())
 	st := &m.drawn
 	sst, k := st.shell(), m.keys.Get().shell()
 
@@ -39,7 +39,7 @@ func (m *Model[T]) Layout(ctx bloom.Context) bloom.Child {
 	if !m.sh.NoScrollbar && m.rows.Len() > 0 && st.Frame.GetBorderRightSize() == 0 {
 		w--
 	}
-	m.settle(st.sizes(m.mode, m.detail != nil || m.grouped(), m.nested()), max(w, 0))
+	m.settle(st.sizes(m.mode, m.detail != nil || m.grouped(), m.nested(), m.method), max(w, 0))
 
 	around := shell.Around{Head: m.titles(st), HeadLines: 1}
 	if st.Rule != "" {
@@ -58,7 +58,7 @@ func (m *Model[T]) Layout(ctx bloom.Context) bloom.Child {
 	}
 	// The lines between columns continue under the last row, down to the
 	// footer.
-	if st.sepWidth() > 0 {
+	if st.sepWidth(m.method) > 0 {
 		around.Filler = m.filler(st)
 	}
 	if st.Join {
@@ -94,7 +94,7 @@ func (m *Model[T]) joins(st *Styles) *shell.Joins {
 	j := &shell.Joins{}
 	j.Left, j.Right, j.Top, j.Bottom = joins(frame)
 	j.UnderHead, j.OverFoot = st.Rule != "", st.Rule != ""
-	if sw := st.sepWidth(); sw > 0 {
+	if sw := st.sepWidth(m.method); sw > 0 {
 		for i := 1; i < len(m.laid.cols); i++ {
 			j.Columns = append(j.Columns, m.laid.cols[i].x-sw)
 		}
@@ -121,7 +121,7 @@ func (m *Model[T]) titles(st *Styles) bloom.Child {
 	// that side goes at the table's right edge.
 	if n := len(p.cols); p.right && n > 0 {
 		last := &p.cols[n-1]
-		if mw := ansi.StringWidth(st.MoreRight); p.width-(last.x+last.w) >= mw {
+		if mw := m.method.StringWidth(st.MoreRight); p.width-(last.x+last.w) >= mw {
 			return bloom.Row(bloom.Fill(line), bloom.Fixed(mw, m.more(st, st.MoreRight, 1)))
 		}
 	}
@@ -157,7 +157,7 @@ func (m *Model[T]) title(st *Styles, i int) bloom.Child {
 	if p.left && !s.pinned && (i == 0 || p.cols[i-1].pinned) {
 		lead = m.more(st, st.MoreLeft, -1)
 	}
-	if p.right && i == len(p.cols)-1 && !m.edges[s.c].Held() && p.width-(s.x+s.w) < ansi.StringWidth(st.MoreRight) {
+	if p.right && i == len(p.cols)-1 && !m.edges[s.c].Held() && p.width-(s.x+s.w) < m.method.StringWidth(st.MoreRight) {
 		tail = m.more(st, st.MoreRight, 1)
 	} else {
 		// A wider column can scroll the others, and the drag stays on this one by its ID.
@@ -181,7 +181,7 @@ func (m *Model[T]) more(st *Styles, glyph string, dir int) bloom.Child {
 // where it meets the lines between columns.
 func (m *Model[T]) rule(st *Styles, cross string) bloom.Child {
 	p := &m.laid
-	sw := st.sepWidth()
+	sw := st.sepWidth(m.method)
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		w := ctx.Width()
 		cells := make([]string, max(w, 0))
@@ -247,7 +247,7 @@ func (m *Model[T]) heading(st *Styles, r *collection.Row, e entry) bloom.Child {
 func (m *Model[T]) gutter(st *Styles, r *collection.Row, e entry, fill lipgloss.Style) bloom.Child {
 	rs := &st.Rows
 	parts := make([]bloom.Child, 0, 3)
-	if w := ansi.StringWidth(rs.Lead); w > 0 {
+	if w := m.method.StringWidth(rs.Lead); w > 0 {
 		var lead bloom.Child
 		if r.Cursor {
 			// A reverse video fill, used for example with 16 colors, would turn the
@@ -261,7 +261,7 @@ func (m *Model[T]) gutter(st *Styles, r *collection.Row, e entry, fill lipgloss.
 		}
 		parts = append(parts, bloom.Fixed(w, lead))
 	}
-	if cw := st.gutterWidth(m.mode) - ansi.StringWidth(rs.Lead); cw > 0 {
+	if cw := st.gutterWidth(m.mode, m.method) - m.method.StringWidth(rs.Lead); cw > 0 {
 		glyph, cs := rs.Chosen, rs.CheckStyle
 		switch {
 		case m.mode == SelectMultiple && r.Selected:
@@ -278,7 +278,7 @@ func (m *Model[T]) gutter(st *Styles, r *collection.Row, e entry, fill lipgloss.
 		}
 		parts = append(parts, bloom.Fixed(cw, bloom.Text(glyph).Style(style.Onto(cs, fill))))
 	}
-	if aw := m.laid.gutter - st.gutterWidth(m.mode); aw > 0 {
+	if aw := m.laid.gutter - st.gutterWidth(m.mode, m.method); aw > 0 {
 		var arrow bloom.Child
 		as := style.Onto(pick(r.Cursor && r.Focused, rs.CursorBranchStyle, rs.BranchStyle), fill).Align(lipgloss.Right)
 		switch {
@@ -441,7 +441,7 @@ func (m *Model[T]) footerLine(st *Styles) bloom.Child {
 	if p.gutter > 0 {
 		kids = append(kids, bloom.Fixed(p.gutter, nil))
 	}
-	sw := st.sepWidth()
+	sw := st.sepWidth(m.method)
 	counted := false
 	for i := 0; i < len(p.cols); i++ {
 		s := &p.cols[i]

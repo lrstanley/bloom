@@ -19,7 +19,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Measure implements [bloom.Measurer]. The width fits the widest option or
@@ -30,11 +29,11 @@ import (
 func (m *Select[T]) Measure(avail bloom.Size) bloom.Size {
 	st := m.st()
 	box, _, _ := st.State(false, m.ShowsErr(), m.disabled)
-	w := max(ansi.StringWidth(m.placeholder), m.wide.label) + box.GetHorizontalFrameSize()
+	w := max(m.method.StringWidth(m.placeholder), m.wide.by[m.method].label) + box.GetHorizontalFrameSize()
 	// beside adds the width of something drawn beside the value, with the
 	// space Layout draws before it.
 	beside := func(s string) {
-		if n := ansi.StringWidth(s); n > 0 {
+		if n := m.method.StringWidth(s); n > 0 {
 			w += 1 + n
 		}
 	}
@@ -47,13 +46,13 @@ func (m *Select[T]) Measure(avail bloom.Size) bloom.Size {
 	beside(strings.TrimSpace(st.Marks.Mark(m.status).Prefix))
 	if m.status.Runs() {
 		arrow := st.Arrow
-		if ansi.StringWidth(st.ArrowOpen) > ansi.StringWidth(arrow) {
+		if m.method.StringWidth(st.ArrowOpen) > m.method.StringWidth(arrow) {
 			arrow = st.ArrowOpen
 		}
 		beside(arrow)
 	}
 	if m.label != "" && box.GetBorderTopSize() == 0 {
-		w += ansi.StringWidth(m.label) + 1
+		w += m.method.StringWidth(m.label) + 1
 	}
 	h := 1 + box.GetVerticalFrameSize()
 	if m.ShowsErr() {
@@ -71,7 +70,7 @@ func (m *Select[T]) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.In(ctx)
 	// The menu draws with the styles of this layout, so that they are built
 	// only once.
-	m.drawn = st
+	m.drawn, m.method = st, ctx.WidthMethod()
 	m.km()
 	open := m.menu.IsOpen()
 	focused := open || drawfocus.Visible(ctx, m.Focused(), m.focus)
@@ -83,7 +82,7 @@ func (m *Select[T]) Layout(ctx bloom.Context) bloom.Child {
 	// all the way across.
 	parts := make([]bloom.Child, 0, 5)
 	side := func(t bloom.TextNode, s string, sty lipgloss.Style) bloom.SlotNode {
-		return bloom.Auto(t.Style(style.Onto(sty, ink)).NoWrap()).Min(ansi.StringWidth(s))
+		return bloom.Auto(t.Style(style.Onto(sty, ink)).NoWrap()).Min(m.method.StringWidth(s))
 	}
 	parts = append(parts, bloom.Fill(m.value(&st, ink)))
 	if m.clearable && m.chosen >= 0 && m.opens() && !open && st.Clear != "" {
@@ -176,7 +175,7 @@ type menuBody[T comparable] struct{ m *Select[T] }
 func (b menuBody[T]) Measure(avail bloom.Size) bloom.Size {
 	m := b.m
 	st := &m.drawn
-	rowW := m.wide.rowWidth(&st.List, markWidth(st.List.Rows.Chosen))
+	rowW := m.wide.rowWidth(&st.List, markWidth(m.method, st.List.Rows.Chosen), m.method)
 	rows := m.list.Len()
 	if st.MenuRows > 0 {
 		rows = min(rows, st.MenuRows)
@@ -271,7 +270,7 @@ func (m *Select[T]) hint(st *SelectStyles) bloom.Child {
 	if i < 0 {
 		return nil
 	}
-	return hintLine(m.opts[i].Hint, &st.List, st.Hint, st.HintLines)
+	return hintLine(m.opts[i].Hint, &st.List, st.Hint, st.HintLines, m.method)
 }
 
 // row returns an option's row in the menu. If the cursor is on the option,

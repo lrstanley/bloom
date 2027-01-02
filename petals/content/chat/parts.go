@@ -40,6 +40,7 @@ type view struct {
 	// run.
 	text, cut, command *flow
 	diff               *diff.Flow
+	method             ansi.Method // how the prose and the diff know that the terminal measures text
 }
 
 // segKind is what a part of a part is.
@@ -84,8 +85,8 @@ func (p *part) shown() (text string, done bool) {
 }
 
 // railWidth returns how wide what's before a message is.
-func (r *RoleStyles) railWidth() int {
-	return max(ansi.StringWidth(r.Rail.Text), ansi.StringWidth(r.Mark.Text))
+func (r *RoleStyles) railWidth(method ansi.Method) int {
+	return max(method.StringWidth(r.Rail.Text), method.StringWidth(r.Mark.Text))
 }
 
 // roleOf returns the styles of a message.
@@ -94,7 +95,7 @@ func (m *Model) roleOf(e *Entry) *RoleStyles { return &m.laid.st.Roles[min(e.rol
 // room returns how wide the parts of a message are in w columns.
 func (m *Model) room(e *Entry, w int) int {
 	r := m.roleOf(e)
-	return max(w-r.railWidth()-r.Panel.GetHorizontalFrameSize(), 1)
+	return max(w-r.railWidth(m.method)-r.Panel.GetHorizontalFrameSize(), 1)
 }
 
 // nameRows returns how many rows the name of a message has, with the gap over it.
@@ -143,7 +144,7 @@ func (m *Model) measure(e *Entry, i int, v *view) {
 	switch p.kind {
 	case textPart:
 		if v.prose == nil {
-			if v.prose, v.read = m.format(e.role), 0; v.prose == nil {
+			if v.prose, v.read, v.method = m.format(e.role), 0, ansi.WcWidth; v.prose == nil {
 				v.prose = newPlain()
 			}
 		}
@@ -153,7 +154,9 @@ func (m *Model) measure(e *Entry, i int, v *view) {
 		}
 		r := m.roleOf(e)
 		if p, ok := v.prose.(*plain); ok {
-			p.look = r.Text
+			p.look, p.method = r.Text, m.method
+		} else {
+			m.tell(v, v.prose.Part)
 		}
 		v.add(seg{kind: proseSeg, rows: v.prose.Rows(m.laid.sc.On(r.On), w)})
 	case reasoningPart:
@@ -170,6 +173,18 @@ func (m *Model) measure(e *Entry, i int, v *view) {
 		v.add(seg{kind: noticeSeg, rows: 1})
 	case widgetPart:
 		v.add(seg{kind: widgetSeg, rows: bloom.Measure(w, 0, p.own.Child).H})
+	}
+}
+
+// tell has the prose or the diff of v know how the terminal measures text. They only do from
+// being laid out, and have to be measured before that.
+func (m *Model) tell(v *view, part func(from, to int) bloom.Child) {
+	if v.method == m.method {
+		return
+	}
+	v.method = m.method
+	if c := part(0, 0); c != nil {
+		c.Layout(m.laid.ctx)
 	}
 }
 
@@ -194,7 +209,7 @@ func (m *Model) bar(w int) int {
 	if w < narrow {
 		return 0
 	}
-	return ansi.StringWidth(m.laid.st.Bar.Text)
+	return m.method.StringWidth(m.laid.st.Bar.Text)
 }
 
 func (m *Model) toolSegs(e *Entry, i int, v *view, w int) {
@@ -217,7 +232,7 @@ func (m *Model) toolSegs(e *Entry, i int, v *view, w int) {
 			v.command = newFlow(m.highlight("x.sh"))
 		}
 		v.command.set(t.Arg)
-		rows := v.command.rows(m.commandWidth(t, w))
+		rows := v.command.rows(m.commandWidth(t, w), m.method)
 		show, limit := rows, max(m.opts.CommandLines, 1)
 		if d < Preview {
 			show = 1
@@ -232,9 +247,10 @@ func (m *Model) toolSegs(e *Entry, i int, v *view, w int) {
 	if len(t.Diff) > 0 {
 		if dd := m.diffs(p); dd >= Preview {
 			if v.diff == nil {
-				v.diff = m.differ(hunks(t.Diff) > 1).Flow()
+				v.diff, v.method = m.differ(hunks(t.Diff) > 1).Flow(), ansi.WcWidth
 				v.diff.SetFiles(t.Diff...)
 			}
+			m.tell(v, v.diff.Part)
 			rows := v.diff.Rows(max(w-m.indent(w), 1))
 			show := rows
 			if limit := max(m.opts.DiffLines, 1); dd == Preview && rows > limit+1 {
@@ -309,7 +325,7 @@ func (m *Model) commandWidth(t *Tool, w int) int {
 	if w >= narrow {
 		button = m.copyWidth()
 	}
-	w = max(w-m.leadWidth()-ansi.StringWidth(clean(t.Name))-1, 1)
+	w = max(w-m.leadWidth()-m.method.StringWidth(clean(t.Name))-1, 1)
 	if w-noteRoom < noteRoom {
 		return max(w-button, 1)
 	}
@@ -319,12 +335,12 @@ func (m *Model) commandWidth(t *Tool, w int) int {
 // copyWidth returns how wide the button that copies something is, with what it says after.
 func (m *Model) copyWidth() int {
 	st := m.laid.st
-	return max(ansi.StringWidth(st.Copy.Text), ansi.StringWidth(st.Copied.Text))
+	return max(m.method.StringWidth(st.Copy.Text), m.method.StringWidth(st.Copied.Text))
 }
 
 // spills reports whether a command has more than a line.
 func (m *Model) spills(t *Tool, w int) bool {
-	return t.Kind == Run && (strings.Contains(strings.TrimRight(t.Arg, "\n"), "\n") || ansi.StringWidth(t.Arg) > m.commandWidth(t, w))
+	return t.Kind == Run && (strings.Contains(strings.TrimRight(t.Arg, "\n"), "\n") || m.method.StringWidth(t.Arg) > m.commandWidth(t, w))
 }
 
 // noteRoom is how much of a line is left for how a call went, how long it took, and the button
@@ -348,7 +364,7 @@ func (m *Model) textSegs(v *view, text string, h syntax.Highlighter, num, w int,
 			v.text = newFlow(h)
 		}
 		v.text.set(text)
-		rows := v.text.rows(w)
+		rows := v.text.rows(w, m.method)
 		if d >= Full || rows <= limit+1 {
 			v.add(seg{kind: outputSeg, rows: rows, flow: v.text, num: num})
 			return
@@ -364,7 +380,7 @@ func (m *Model) textSegs(v *view, text string, h syntax.Highlighter, num, w int,
 		v.cut = newFlow(h)
 	}
 	v.cut.set(part)
-	rows := v.cut.rows(w)
+	rows := v.cut.rows(w, m.method)
 	show := min(rows, limit)
 	if num > 0 {
 		num += before

@@ -129,7 +129,7 @@ func (m *Model) window(w int) window {
 // under them the cards in sight. It doesn't change the board, but for noting what it drew
 // with. The handlers it makes do, when they run.
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	m.frame, m.fresh = ctx.Frame, true
 	m.measure()
 	p := painter{m: m, st: &m.drawn, focused: drawfocus.Shown(ctx, m.Focused(), m.focus)}
@@ -409,7 +409,7 @@ func (m *Model) counted(col int) (string, lipgloss.Style) {
 // spineWidth returns how wide a collapsed column is.
 func (m *Model) spineWidth(col int) int {
 	text, _ := m.counted(col)
-	return max(ansi.StringWidth(m.drawn.Collapsed+" "+text)+m.drawn.Header.GetHorizontalFrameSize(), leastSpine)
+	return max(m.method.StringWidth(m.drawn.Collapsed+" "+text)+m.drawn.Header.GetHorizontalFrameSize(), leastSpine)
 }
 
 // header lays out the header of a column. A click on it collapses or expands the column.
@@ -421,7 +421,9 @@ func (p *painter) header(col, _ int) bloom.Child {
 		box = st.HeaderHover
 	}
 	fill := over(box)
-	ink := func(s string, in lipgloss.Style) bloom.SlotNode { return fit.Sep(s, style.Onto(in, fill)) }
+	ink := func(s string, in lipgloss.Style) bloom.SlotNode {
+		return fit.Sep(s, style.Onto(in, fill), m.method)
+	}
 
 	count, cs := m.counted(col)
 	title := st.Title
@@ -531,7 +533,9 @@ func (p *painter) heading(lane int) bloom.Child {
 		box = st.LaneHover
 	}
 	fill := over(box)
-	ink := func(s string, in lipgloss.Style) bloom.SlotNode { return fit.Sep(s, style.Onto(in, fill)) }
+	ink := func(s string, in lipgloss.Style) bloom.SlotNode {
+		return fit.Sep(s, style.Onto(in, fill), m.method)
+	}
 	return bloom.Auto(bloom.Box(box, bloom.Row(
 		ink(arrow+" ", st.Arrow),
 		bloom.Auto(bloom.Text(m.lanes[lane].Title).Style(style.Onto(title, fill)).Truncate()),
@@ -569,7 +573,7 @@ func (p *painter) spine(lane, col, width, at, h, total int) bloom.Child {
 	}
 	var rows []string
 	for rest := strings.ToUpper(m.columns[col].Title); rest != ""; {
-		g, w := ansi.FirstGraphemeCluster(rest, ansi.GraphemeWidth)
+		g, w := ansi.FirstGraphemeCluster(rest, m.method)
 		if g == "" {
 			break
 		}
@@ -693,7 +697,7 @@ func (m *Model) Content(c Card) bloom.Child {
 		title := bloom.Text(it.Title).Style(in).Truncate()
 		// The title keeps at least 12 cells, or its full width if that's less, while
 		// the labels give way.
-		least := min(ansi.StringWidth(it.Title), 12)
+		least := min(m.method.StringWidth(it.Title), 12)
 		return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 			who, whoWidth := m.assignee(&c)
 			about, width := m.labels(&c, ctx.Width()-least-1-whoWidth-min(whoWidth, 1))
@@ -745,7 +749,7 @@ func (m *Model) assignee(c *Card) (who bloom.Child, width int) {
 	}
 	text := m.drawn.AssigneeOpen + feedback.Initials(name) + m.drawn.AssigneeClose
 	in := m.tone(c, feedback.AvatarTone(name))
-	return bloom.Text(text).Style(in.Bold(true)).NoWrap().Tooltip(name), ansi.StringWidth(text)
+	return bloom.Text(text).Style(in.Bold(true)).NoWrap().Tooltip(name), m.method.StringWidth(text)
 }
 
 // labels returns the labels of c that fit in w cells, or the reason it's disabled, and how
@@ -755,7 +759,7 @@ func (m *Model) labels(c *Card, w int) (line bloom.Child, width int) {
 	it, st := &c.Item, &m.drawn
 	if it.Disabled && it.Reason != "" {
 		text := st.Locked + it.Reason
-		return bloom.Text(text).Style(c.Ink.Disabled).Truncate(), min(ansi.StringWidth(text), max(w, 0))
+		return bloom.Text(text).Style(c.Ink.Disabled).Truncate(), min(m.method.StringWidth(text), max(w, 0))
 	}
 	if w <= 0 || len(it.Labels) == 0 {
 		return nil, 0
@@ -772,10 +776,10 @@ func (m *Model) labels(c *Card, w int) (line bloom.Child, width int) {
 		if left := len(it.Labels) - i - 1; left > 0 {
 			room -= len(" +" + strconv.Itoa(left))
 		}
-		if i == 0 && room >= ansi.StringWidth(st.LabelMark)+4 {
-			text = ansi.Truncate(text, room, "…")
+		if i == 0 && room >= m.method.StringWidth(st.LabelMark)+4 {
+			text = fit.Clip(text, room, "…", m.method)
 		}
-		n := ansi.StringWidth(text)
+		n := m.method.StringWidth(text)
 		if n > room {
 			break
 		}

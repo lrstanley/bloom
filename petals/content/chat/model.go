@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/petals/content/diff"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Model shows a conversation. Make one with [New].
@@ -63,9 +64,10 @@ type Model struct {
 	tick   ticks
 	now    func() time.Time
 
-	laid  laid
-	frame uint64  // how many were laid out
-	kept  []*part // those with a view
+	laid   laid
+	method ansi.Method // how the terminal measures text, as of the last layout
+	frame  uint64      // how many were laid out
+	kept   []*part     // those with a view
 
 	find finder
 

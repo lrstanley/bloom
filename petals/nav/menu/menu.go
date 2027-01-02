@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/petals/internal/typeahead"
 	"bloomfx.dev/petals/overlay"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 const (
@@ -61,6 +62,7 @@ type Model struct {
 	lit    int            // how many of the levels, from the first, have a highlight
 	typed  typeahead.Buffer
 	hover  hover
+	method ansi.Method // how the terminal measures text, as of the last layout
 
 	frame func() *bloom.Frame // the frame on screen, as of the last layout
 	now   func() time.Time

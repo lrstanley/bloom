@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Display shows text in large letters or digits: a title, a clock, a counter
@@ -46,6 +47,8 @@ type Display struct {
 	change Morph
 	reveal anim.Value
 	loop   anim.Sequence
+
+	method ansi.Method // how the terminal measures text, as of the last layout
 }
 
 // NewDisplay returns a display of text in the default styles.
@@ -199,12 +202,23 @@ func (d *Display) frame() [3]float64 {
 // Measure implements [bloom.Measurer].
 func (d *Display) Measure(avail bloom.Size) bloom.Size {
 	st := d.styles.Get()
-	return d.node(&st).Measure(avail)
+	n := d.node(&st)
+	if _, f, _ := n.pick(avail); f != nil {
+		return n.Measure(avail)
+	}
+	// It's the plain text, which bloom measures by grapheme clusters here.
+	text := n.fallbackChild()
+	s := bloom.Measure(0, avail.H, text)
+	if t, ok := text.(bloom.TextNode); ok {
+		s.W += d.method.StringWidth(t.String()) - ansi.StringWidth(t.String())
+	}
+	return bloom.Size{W: min(s.W, avail.W), H: min(s.H, avail.H)}
 }
 
 // Layout implements [bloom.Child].
 func (d *Display) Layout(ctx bloom.Context) bloom.Child {
 	st := d.styles.In(ctx)
+	d.method = ctx.WidthMethod()
 	return d.node(&st)
 }
 

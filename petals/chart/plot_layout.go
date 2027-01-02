@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -190,7 +191,12 @@ func (m *Plot) body(ctx bloom.Context, st *PlotStyles, focused bool) bloom.Child
 	if w <= 0 || h <= 0 {
 		return nil
 	}
-	m.drawn.area.scope = ctx.Theme()
+	d := &m.drawn
+	if method := ctx.WidthMethod(); method != d.area.method {
+		d.area.method = method
+		d.cells = canvas.New(w, h, method)
+	}
+	d.area.scope = ctx.Theme()
 	m.draw(st, focused, w, h)
 	id := m.id.Sub("body")
 	node := bloom.Text(m.drawn.out).NoWrap().ID(id)
@@ -293,7 +299,7 @@ func (m *Plot) tipNode(st *PlotStyles) bloom.Child {
 		rows = append(rows, tipRow{lead: line.Render(m.drawn.signs.noteDown) + " ", name: n.text})
 	}
 	return bloom.Box(st.Tip, bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		return bloom.Text(tipText(st, title, rows, ctx.Width())).NoWrap()
+		return bloom.Text(tipText(st, title, rows, ctx.Width(), ctx.WidthMethod())).NoWrap()
 	}))
 }
 
@@ -303,12 +309,12 @@ type tipRow struct{ lead, name, value string }
 
 // tipText lines up rows under title. If they are wider than w, the names are
 // cut, so that the values can still be read.
-func tipText(st *PlotStyles, title string, rows []tipRow, w int) string {
+func tipText(st *PlotStyles, title string, rows []tipRow, w int, method ansi.Method) string {
 	names, values, leads, more := 0, 0, 0, st.Marker.signs().ellipsis
 	for _, r := range rows {
-		names = max(names, ansi.StringWidth(r.name))
-		values = max(values, ansi.StringWidth(r.value))
-		leads = max(leads, ansi.StringWidth(r.lead))
+		names = max(names, method.StringWidth(r.name))
+		values = max(values, method.StringWidth(r.value))
+		leads = max(leads, method.StringWidth(r.lead))
 	}
 	if leads+values > w {
 		leads = 0
@@ -319,17 +325,17 @@ func tipText(st *PlotStyles, title string, rows []tipRow, w int) string {
 	}
 	lines := make([]string, 0, len(rows)+1)
 	if title != "" {
-		lines = append(lines, ansi.Truncate(title, w, more))
+		lines = append(lines, fit.Clip(title, w, more, method))
 	}
 	for _, r := range rows {
-		name := ansi.Truncate(r.name, names, more)
-		pad := names - ansi.StringWidth(name) + gap + values - ansi.StringWidth(r.value)
+		name := fit.Clip(r.name, names, more, method)
+		pad := names - method.StringWidth(name) + gap + values - method.StringWidth(r.value)
 		if leads == 0 {
 			r.lead = ""
 		}
-		line := r.lead + strings.Repeat(" ", leads-ansi.StringWidth(r.lead)) + st.TipName.Render(name) + strings.Repeat(" ", pad) + st.TipValue.Render(r.value)
+		line := r.lead + strings.Repeat(" ", leads-method.StringWidth(r.lead)) + st.TipName.Render(name) + strings.Repeat(" ", pad) + st.TipValue.Render(r.value)
 		if leads+names+gap+values > w {
-			line = ansi.Truncate(line, w, more)
+			line = fit.Clip(line, w, more, method)
 		}
 		lines = append(lines, line)
 	}
@@ -501,6 +507,7 @@ func (m *Plot) settle(axis int, s *Scale, n, cells, dots int) {
 // far the y-axis reaches.
 func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 	d := &m.drawn
+	method := d.area.method
 	f := frame{axes: m.axes}
 	if !m.axesSet && d.main == 1 {
 		f.axes = f.axes&^GridY | GridX
@@ -540,10 +547,10 @@ func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 			// Long names make way for the bars. The box at the crosshair has all
 			// of a name.
 			for i := range f.ys {
-				f.ys[i].Label = ansi.Truncate(f.ys[i].Label, max(w/3, 1), d.signs.ellipsis)
+				f.ys[i].Label = fit.Clip(f.ys[i].Label, max(w/3, 1), d.signs.ellipsis, method)
 			}
 		}
-		left = widest(f.ys) + axisColumns
+		left = widest(f.ys, method) + axisColumns
 		if w-left < minWidth || rows < 2 {
 			f.axes &^= AxisY
 			left = 0
@@ -559,11 +566,11 @@ func (m *Plot) arrange(st *PlotStyles, w, h int) frame {
 		f.xs = fitTicks(*xs, most, func(ts []Tick) bool {
 			end := -labelGap
 			for _, t := range ts {
-				x := xs.labelStart(t, d.plot, across, w)
+				x := xs.labelStart(t, d.plot, across, w, method)
 				if x < end+labelGap {
 					return false
 				}
-				end = x + ansi.StringWidth(t.Label)
+				end = x + method.StringWidth(t.Label)
 			}
 			return true
 		})
@@ -602,7 +609,7 @@ func (m *Plot) valueScale(s Scale, n, cells int) Scale {
 		for _, v := range m.bars.farthest() {
 			need := 1
 			if m.bars.sideways {
-				need = ansi.StringWidth(nice.Text(v)) + 1
+				need = m.drawn.area.method.StringWidth(nice.Text(v)) + 1
 			}
 			if v != 0 {
 				nice = nice.room(v, need, cells)
@@ -612,10 +619,10 @@ func (m *Plot) valueScale(s Scale, n, cells int) Scale {
 	return nice
 }
 
-func widest(ts []Tick) int {
+func widest(ts []Tick, method ansi.Method) int {
 	w := 0
 	for _, t := range ts {
-		w = max(w, ansi.StringWidth(t.Label))
+		w = max(w, method.StringWidth(t.Label))
 	}
 	return w
 }
@@ -632,8 +639,8 @@ func (s Scale) tickCell(at float64, n, dots int) int {
 
 // labelStart returns where the label of a tick on the x-axis starts. It's
 // centered, but moved in from the sides of w cells.
-func (s Scale) labelStart(t Tick, plot image.Rectangle, dots, w int) int {
-	tw := ansi.StringWidth(t.Label)
+func (s Scale) labelStart(t Tick, plot image.Rectangle, dots, w int, method ansi.Method) int {
+	tw := method.StringWidth(t.Label)
 	at := s.At(t.Value)
 	x := s.tickCell(at, plot.Dx(), dots) - (tw-1)/2
 	if s.kind == categoryScale { // over the middle of its bars, which can be between cells
@@ -685,14 +692,14 @@ func (m *Plot) drawMarks(st *PlotStyles) {
 
 // put writes text at x, y in st, cut off at the edge of the plot.
 func (d *drawn) put(x, y int, text string, st lipgloss.Style) {
-	area := image.Rect(x, y, x+ansi.StringWidth(text), y+1).Intersect(d.cells.Bounds())
+	area := image.Rect(x, y, x+d.area.method.StringWidth(text), y+1).Intersect(d.cells.Bounds())
 	uv.NewStyledString(st.Render(text)).Draw(d.cells, area) // which clears the area first
 }
 
 // over is put for text over the marks. It keeps their color behind it, where
 // they fill the cell.
 func (d *drawn) over(x, y int, text string, st lipgloss.Style) {
-	for i := range ansi.StringWidth(text) {
+	for i := range d.area.method.StringWidth(text) {
 		var back color.Color
 		if c := d.cells.CellAt(x+i, y); c != nil {
 			if back = c.Style.Bg; c.Content == d.signs.full {
@@ -883,8 +890,8 @@ func (m *Plot) drawLabels(st *PlotStyles) {
 		if y < 0 || y >= p.Dy() || x < 0 || x >= p.Dx() {
 			continue
 		}
-		text := ansi.Truncate(l.text, p.Dx(), d.signs.ellipsis)
-		w := ansi.StringWidth(text)
+		text := fit.Clip(l.text, p.Dx(), d.signs.ellipsis, d.area.method)
+		w := d.area.method.StringWidth(text)
 		switch l.align {
 		case bloom.Center:
 			x -= (w - 1) / 2
@@ -895,8 +902,8 @@ func (m *Plot) drawLabels(st *PlotStyles) {
 		d.over(p.Min.X+max(min(x, p.Dx()-w), 0), p.Min.Y+y, text, l.style)
 	}
 	if len(d.area.hits) == 0 && d.area.XScale.empty && d.area.YScale.empty {
-		text := ansi.Truncate(m.empty, p.Dx(), d.signs.ellipsis)
-		d.put(p.Min.X+(p.Dx()-ansi.StringWidth(text))/2, p.Min.Y+(p.Dy()-1)/2, text, st.Empty)
+		text := fit.Clip(m.empty, p.Dx(), d.signs.ellipsis, d.area.method)
+		d.put(p.Min.X+(p.Dx()-d.area.method.StringWidth(text))/2, p.Min.Y+(p.Dy()-1)/2, text, st.Empty)
 	}
 }
 
@@ -913,7 +920,7 @@ func (m *Plot) drawAxes(st *PlotStyles, axis lipgloss.Style, f *frame, w, h int)
 		for _, t := range f.ys {
 			y := p.Min.Y + d.tickRow(t)
 			line.put(x, y, d.crossing(d.main == 0 && y-p.Min.Y == d.area.zero, d.signs.tickDown))
-			d.put(x-1-ansi.StringWidth(t.Label), y, t.Label, d.labelStyle(st, t, d.main == 1))
+			d.put(x-1-d.area.method.StringWidth(t.Label), y, t.Label, d.labelStyle(st, t, d.main == 1))
 		}
 	}
 	if f.axes.Has(AxisX) {
@@ -926,14 +933,14 @@ func (m *Plot) drawAxes(st *PlotStyles, axis lipgloss.Style, f *frame, w, h int)
 		}
 		for _, t := range f.xs {
 			line.put(p.Min.X+d.tickCol(t), y, d.crossing(d.main == 1 && d.tickCol(t) == d.area.zero, d.signs.tickAcross))
-			d.put(d.area.XScale.labelStart(t, p, d.area.Canvas.across, w), y+1, t.Label, d.labelStyle(st, t, d.main == 0))
+			d.put(d.area.XScale.labelStart(t, p, d.area.Canvas.across, w, d.area.method), y+1, t.Label, d.labelStyle(st, t, d.main == 0))
 		}
 	}
 	if f.yTitle {
-		d.put(0, 0, ansi.Truncate(m.yTitle, w, d.signs.ellipsis), st.Title)
+		d.put(0, 0, fit.Clip(m.yTitle, w, d.signs.ellipsis, d.area.method), st.Title)
 	}
 	if f.xTitle {
-		text := ansi.Truncate(m.xTitle, p.Dx(), d.signs.ellipsis)
-		d.put(p.Min.X+(p.Dx()-ansi.StringWidth(text))/2, h-1, text, st.Title)
+		text := fit.Clip(m.xTitle, p.Dx(), d.signs.ellipsis, d.area.method)
+		d.put(p.Min.X+(p.Dx()-d.area.method.StringWidth(text))/2, h-1, text, st.Title)
 	}
 }

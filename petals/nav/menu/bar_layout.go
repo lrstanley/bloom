@@ -24,13 +24,14 @@ func (b *MenuBar) Layout(ctx bloom.Context) bloom.Child {
 	}
 	st := b.styles.Ref(ctx)
 	width := ctx.Width() - st.Bar.GetHorizontalFrameSize()
-	n := b.fit(st, width)
+	method := ctx.WidthMethod()
+	n := b.fit(st, width, method)
 	at := b.place(b.at, n)
 
 	cells := make([]bloom.Child, 0, n+3)
 	add := func(i int) {
 		label, _ := b.label(st, i)
-		w := ansi.StringWidth(label) + st.Title.GetHorizontalFrameSize()
+		w := method.StringWidth(label) + st.Title.GetHorizontalFrameSize()
 		width -= w
 		// It's opaque, because on a bar in reverse video, a title is lit by not
 		// being reversed.
@@ -44,7 +45,7 @@ func (b *MenuBar) Layout(ctx bloom.Context) bloom.Child {
 		add(more)
 	}
 	cells = append(cells, bloom.Space())
-	if w := ansi.StringWidth(b.end) + st.End.GetHorizontalFrameSize(); b.end != "" && w <= width {
+	if w := method.StringWidth(b.end) + st.End.GetHorizontalFrameSize(); b.end != "" && w <= width {
 		cells = append(cells, bloom.Fixed(w, bloom.Text(b.end).Style(st.End).NoWrap()))
 	}
 	bar := bloom.Box(st.Bar, bloom.Row(cells...)).Keys(b.handlers()...).On(
@@ -60,13 +61,13 @@ func (b *MenuBar) Layout(ctx bloom.Context) bloom.Child {
 
 // fit returns how many titles fit in width cells, with a » after them if there
 // are more.
-func (b *MenuBar) fit(st *MenuBarStyles, width int) int {
+func (b *MenuBar) fit(st *MenuBarStyles, width int, method ansi.Method) int {
 	pad := st.Title.GetHorizontalFrameSize()
-	fold := ansi.StringWidth(st.More) + pad
+	fold := method.StringWidth(st.More) + pad
 	n, used := 0, 0 // how many fit with the » after them
 	for i := range b.items {
 		label, _ := b.label(st, i)
-		used += ansi.StringWidth(label) + pad
+		used += method.StringWidth(label) + pad
 		if used+fold <= width {
 			n = i + 1
 		}

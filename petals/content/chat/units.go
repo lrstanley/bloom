@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/redraw"
@@ -32,6 +33,7 @@ const (
 
 // laid is how the conversation was laid out last.
 type laid struct {
+	ctx    bloom.Context // for [Model.tell]
 	sc     style.Scope
 	st     *Styles
 	looks  int

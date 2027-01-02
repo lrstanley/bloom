@@ -13,7 +13,6 @@ import (
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/control/datetime"
 	"bloomfx.dev/petals/internal/safe"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Task is something to do, from one day to another.
@@ -144,7 +143,6 @@ func (m *Model) SetTasks(tasks ...Task) *Model {
 			e.Progress = 0
 		}
 		e.Progress = min(e.Progress, 1)
-		e.wide = ansi.StringWidth(e.label)
 		if e.planned {
 			r := e.Days()
 			e.from, e.to = dayOf(r.From), dayOf(r.To)+1
@@ -216,7 +214,7 @@ func (m *Model) arrange() {
 		groups[g] = append(groups[g], i)
 	}
 
-	m.rowsOf, m.labels, m.lines = nil, 0, 0
+	m.rowsOf, m.lines = nil, 0
 	for g, tasks := range groups {
 		head := -1
 		if g > 0 {
@@ -239,6 +237,7 @@ func (m *Model) arrange() {
 			m.add(row{key: e.key(), label: e.label, tasks: []int{i}})
 		}
 	}
+	m.measure()
 	m.bound()
 	m.connect()
 
@@ -269,13 +268,20 @@ func (m *Model) add(r row) int {
 		}
 	}
 	m.lines += r.lines
-	if r.group {
-		m.labels = max(m.labels, ansi.StringWidth(r.label))
-	} else {
-		m.labels = max(m.labels, m.tasks[r.tasks[0]].wide)
-	}
 	m.rowsOf = append(m.rowsOf, r)
 	return n
+}
+
+// measure works out how wide the names of the tasks and of the rows are.
+func (m *Model) measure() {
+	method := m.paint.Method
+	for i := range m.tasks {
+		m.tasks[i].wide = method.StringWidth(m.tasks[i].label)
+	}
+	m.labels = 0
+	for i := range m.rowsOf {
+		m.labels = max(m.labels, method.StringWidth(m.rowsOf[i].label))
+	}
 }
 
 // stack sorts the tasks of a row, and puts each on the first line that's free by the day it

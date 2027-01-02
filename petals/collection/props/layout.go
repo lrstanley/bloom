@@ -6,6 +6,7 @@ package props
 
 import (
 	"strconv"
+	"strings"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
@@ -16,7 +17,6 @@ import (
 	"bloomfx.dev/petals/internal/match"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 const (
@@ -43,6 +43,10 @@ const (
 // Layout doesn't change the inspector. The handlers it makes do, when they run.
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	st := m.styles.Ref(ctx)
+	if method := ctx.WidthMethod(); method != m.method {
+		m.method = method
+		m.measure()
+	}
 	if m.rowKeys.Sync() {
 		m.applyKeys()
 	}
@@ -136,7 +140,7 @@ func (m *Model) toolbar(st *Styles, w int, titled bool) bloom.Child {
 	}
 	if info != nil {
 		// The search keeps its width while there's a shorter note in place of the count.
-		left := max(ansi.StringWidth(m.count(st, w))-infoW, 0)
+		left := max(m.method.StringWidth(m.count(st, w))-infoW, 0)
 		parts = append(parts, bloom.Fixed(left+infoW, bloom.Row(bloom.Fixed(left, nil), bloom.Fixed(infoW, info))))
 	}
 	return bloom.Row(bloom.Fixed(pad, nil), bloom.Fill(bloom.Row(parts...).Gap(2)), bloom.Fixed(pad, nil))
@@ -145,7 +149,7 @@ func (m *Model) toolbar(st *Styles, w int, titled bool) bloom.Child {
 // info is what's at the end of the line above the settings, and its width.
 func (m *Model) info(st *Styles, w int) (what bloom.Child, width int) {
 	show := func(s string, sty lipgloss.Style) (bloom.TextNode, int) {
-		n := min(ansi.StringWidth(s), max(w/2, 1))
+		n := min(m.method.StringWidth(s), max(w/2, 1))
 		return bloom.Text(s).Style(sty).Truncate(), n
 	}
 	tone := func(t style.Tone) lipgloss.Style {
@@ -239,13 +243,13 @@ func (m *Model) nothing(st *Styles) bloom.Child {
 func (m *Model) sideWidth(st *Styles, w int) int {
 	n := 0
 	for _, s := range m.shownPages() {
-		t := ansi.StringWidth(titleOf(s))
+		t := m.method.StringWidth(titleOf(s))
 		if s != nil && s.icon != "" {
-			t += ansi.StringWidth(s.icon) + 1
+			t += m.method.StringWidth(s.icon) + 1
 		}
 		n = max(n, t)
 	}
-	n += 2*st.Pages.Pad + lipgloss.Width(st.Pages.Lead) + 5 // with room for a count
+	n += 2*st.Pages.Pad + m.method.StringWidth(st.Pages.Lead) + 5 // with room for a count
 	return min(max(n, 16), w/3)
 }
 
@@ -305,10 +309,10 @@ func (m *Model) footer(st *Styles, w, lines int) bloom.Child {
 		title, help, side = e.sec.title, e.sec.help, plural(len(e.sec.rows), "setting")
 	}
 	// Where there's no room for it all, the key goes first.
-	side = ansi.Truncate(side, max(w/2, 1), "…")
-	room := w - 2 - ansi.StringWidth(title) - ansi.StringWidth(side) - 2
+	side = fit.Clip(side, max(w/2, 1), "…", m.method)
+	room := w - 2 - m.method.StringWidth(title) - m.method.StringWidth(side) - 2
 	head := []bloom.Child{bloom.Auto(bloom.Text(title).Style(st.FooterTitle).Truncate())}
-	if name != "" && ansi.StringWidth(name) < room {
+	if name != "" && m.method.StringWidth(name) < room {
 		head = append(head, bloom.Auto(bloom.Text(name).Style(st.FooterKey).NoWrap()))
 	}
 	head = append(head, bloom.Fill(nil))
@@ -396,7 +400,7 @@ func (d *drawing) paint(rest lipgloss.Style) {
 
 // lead returns the cell at the left edge of the row.
 func (d *drawing) lead() bloom.Child {
-	n := max(ansi.StringWidth(d.st.Lead), 1)
+	n := max(d.m.method.StringWidth(d.st.Lead), 1)
 	if !d.cursor || d.st.Lead == "" {
 		return bloom.Fixed(n, nil)
 	}
@@ -407,9 +411,27 @@ func (d *drawing) lead() bloom.Child {
 	if !d.fill.GetReverse() {
 		sty = style.Onto(sty, d.fill)
 	}
-	b := lipgloss.NewStyle().Border(lipgloss.Border{Left: d.st.Lead}, false, false, false, true).
-		BorderForeground(sty.GetForeground()).BorderBackground(sty.GetBackground())
-	return bloom.Fixed(n, bloom.Box(b, nil).Opaque())
+	sty = lipgloss.NewStyle().Foreground(sty.GetForeground()).Background(sty.GetBackground())
+	return bloom.Fixed(n, bloom.Box(lipgloss.NewStyle(), lead{d.st.Lead, sty, n}).Opaque())
+}
+
+// lead draws a glyph that's w cells wide on each line of the space it's given. It asks for
+// no height of its own.
+type lead struct {
+	glyph string
+	style lipgloss.Style
+	w     int
+}
+
+// Measure implements [bloom.Measurer].
+func (l lead) Measure(bloom.Size) bloom.Size { return bloom.Size{W: l.w} }
+
+// Layout implements [bloom.Child].
+func (l lead) Layout(ctx bloom.Context) bloom.Child {
+	if ctx.Height() <= 0 {
+		return nil
+	}
+	return bloom.Text(strings.TrimSuffix(strings.Repeat(l.glyph+"\n", ctx.Height()), "\n")).Style(l.style).NoWrap()
 }
 
 // header draws the row of a category.
@@ -478,7 +500,7 @@ func (d *drawing) heading() bloom.Child {
 	if d.st.Look == Cards {
 		cells[0] = bloom.Fixed(2, nil)
 	}
-	if d.st.Rule != "" && d.w > ansi.StringWidth(d.e.text)+gutter+2 {
+	if d.st.Rule != "" && d.w > d.m.method.StringWidth(d.e.text)+gutter+2 {
 		rule := bloom.Rule(lipgloss.Border{Top: d.st.Rule}).Style(d.st.RuleStyle)
 		cells = append(cells, bloom.Fixed(1, nil), bloom.Fill(rule), bloom.Fixed(1, nil))
 	}
@@ -588,10 +610,10 @@ func (d *drawing) resetButton(w int) (button bloom.Child, width int) {
 		return nil, 0
 	}
 	text := st.Reset
-	if def := st.Reset + " " + ansi.Truncate(r.text(r.def), maxDefault, "…"); ansi.StringWidth(def) <= w {
+	if def := st.Reset + " " + fit.Clip(r.text(r.def), maxDefault, "…", m.method); d.m.method.StringWidth(def) <= w {
 		text = def
 	}
-	return d.reset(text, "Reset to "+r.text(r.def), func() tea.Cmd { return m.resetRow(r) }), ansi.StringWidth(text)
+	return d.reset(text, "Reset to "+r.text(r.def), func() tea.Cmd { return m.resetRow(r) }), d.m.method.StringWidth(text)
 }
 
 // label is the setting's label, with its tag, in w cells. Where that's too few, the title of
@@ -606,10 +628,10 @@ func (d *drawing) label(w int) bloom.TextNode {
 	plain := r.label
 	if sec := r.sec.root(); d.m.arrange == Flat && sec != nil {
 		title := sec.title
-		if room := w - d.labelWidth() - ansi.StringWidth(between); ansi.StringWidth(title) > room {
-			title = ansi.Truncate(title, max(room, 0), "…")
+		if room := w - d.labelWidth() - d.m.method.StringWidth(between); d.m.method.StringWidth(title) > room {
+			title = fit.Clip(title, max(room, 0), "…", d.m.method)
 		}
-		if title == sec.title || ansi.StringWidth(title) > 3 {
+		if title == sec.title || d.m.method.StringWidth(title) > 3 {
 			s = d.text.Category.Render(title+between) + s
 		}
 		plain = sec.title + between + plain
@@ -628,7 +650,7 @@ func (d *drawing) labelIn(w int) bloom.Child {
 	}
 	used := d.labelWidth()
 	if sec := d.e.row.sec.root(); d.m.arrange == Flat && sec != nil {
-		used += ansi.StringWidth(sec.title + between)
+		used += d.m.method.StringWidth(sec.title + between)
 	}
 	return bloom.Row(bloom.Fixed(spare(w, used, d.m.labels), nil), bloom.Fill(label))
 }
@@ -641,9 +663,9 @@ func spare(w, used int, pos lipgloss.Position) int {
 // labelWidth is the width of the label with its tag, without its category.
 func (d *drawing) labelWidth() int {
 	r := d.e.row
-	w := ansi.StringWidth(r.label)
+	w := d.m.method.StringWidth(r.label)
 	if r.tag != "" {
-		w += 1 + ansi.StringWidth(r.tag)
+		w += 1 + d.m.method.StringWidth(r.tag)
 	}
 	return w
 }

@@ -172,7 +172,7 @@ func (t *Tag) handler() key.Handler { return key.Do(t.keys.Get().Remove, t.Remov
 // Layout implements [bloom.Child]. The tag is one line at its natural size. If
 // its text doesn't fit, it's cut with "…", and all of it is in a tooltip.
 func (t *Tag) Layout(ctx bloom.Context) bloom.Child {
-	st := t.styles.Ref(ctx)
+	st, method := t.styles.Ref(ctx), ctx.WidthMethod()
 	face, mark := &st.Idle, st.MarkStyle
 	if drawfocus.Visible(ctx, t.Focused(), t.focus) {
 		face = &st.Focused
@@ -182,9 +182,9 @@ func (t *Tag) Layout(ctx bloom.Context) bloom.Child {
 	}
 	// A click on what's after the mark counts too, because the mark is only a
 	// cell wide.
-	remove := fixed(style.Onto(mark, face.ink().UnsetUnderline()).Render(st.Mark)+face.after()).
+	remove := fixed(style.Onto(mark, face.ink().UnsetUnderline()).Render(st.Mark)+face.after(), method).
 		On(on.Click(t.Remove), on.Hover(func(over bool) tea.Cmd { t.hovered = over; return nil }))
-	node := bloom.Row(fixed(face.before()), face.label(t.text), fixed(face.pad(st.Gap)), remove).ID(t.id)
+	node := bloom.Row(fixed(face.before(), method), face.label(t.text), fixed(face.pad(st.Gap), method), remove).ID(t.id)
 	switch {
 	case t.focus != nil:
 		node = node.Keys(t.handler()).Focusable()

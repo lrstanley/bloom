@@ -13,7 +13,6 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/petals/internal/redraw"
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // KeyMap holds the keys that a [View] handles while it has focus.
@@ -267,8 +266,8 @@ func (v *View) copyCode(i int) tea.Cmd {
 // where it goes.
 func (v *View) probe(i, w int) *canvas.Canvas {
 	c := v.blocks[i].cache
-	if c.probe == nil || c.probeW != w || c.probeLooks != v.looks {
-		c.probe, c.probeW, c.probeLooks = v.probing(i, w, nil), w, v.looks
+	if c.probe == nil || c.probeW != w || c.probeMethod != v.method || c.probeLooks != v.looks {
+		c.probe, c.probeW, c.probeMethod, c.probeLooks = v.probing(i, w, nil), w, v.method, v.looks
 	}
 	return c.probe
 }
@@ -276,7 +275,7 @@ func (v *View) probe(i, w int) *canvas.Canvas {
 func (v *View) probing(i, w int, marks []mark) *canvas.Canvas {
 	p := v.painter(i, w)
 	p.probing, p.marks = true, marks
-	return canvas.Parse(bloom.Render(w, 0, p.content()), ansi.GraphemeWidth)
+	return canvas.Parse(p.render(w, p.content()), v.method)
 }
 
 // linkAt returns the link in block i that's at x, y in it, from 1, or 0.
@@ -304,7 +303,7 @@ func (v *View) rowOf(m match) int {
 	}
 	w := v.widthOf(v.blocks[m.block], v.laid.w)
 	if v.blocks[m.block].Kind == Code {
-		p := painter{st: v.laid.st, b: v.blocks[m.block], w: w}
+		p := painter{st: v.laid.st, b: v.blocks[m.block], w: w, method: v.method}
 		return p.codeRow(m)
 	}
 	return rowOf(v.probing(m.block, w, []mark{{from: m.from, to: m.to}}), probeMatch)

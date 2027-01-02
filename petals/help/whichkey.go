@@ -375,27 +375,27 @@ const maxLabel = 32
 
 // layout lays out the which-key's box in the space ctx gives it.
 func (m *WhichKey) layout(ctx bloom.Context, st *WhichKeyStyles) bloom.Child {
-	pending := m.root.Pending()
+	pending, method := m.root.Pending(), ctx.WidthMethod()
 	strokes := strings.Fields(pending)
 	entries, self := m.entries(st.GroupsFirst, m.root.Bindings(), pending)
 
 	cells := make([]cell, len(entries))
 	icons := false
 	for i, e := range entries {
-		cells[i] = m.cell(st, e)
+		cells[i] = m.cell(st, e, method)
 		icons = icons || cells[i].icon != ""
 	}
 
 	box := st.Box
 	innerW := max(ctx.Width()-box.GetHorizontalFrameSize(), 1)
 	innerH := max(ctx.Height()-box.GetVerticalFrameSize(), 1)
-	grid, gridW := arrange(st, cells, icons, innerW, innerH, func(e Entry) tea.Cmd { return m.press(pending, e) })
+	grid, gridW := arrange(st, cells, icons, innerW, innerH, func(e Entry) tea.Cmd { return m.press(pending, e) }, method)
 
 	edge := lipgloss.NewStyle()
 	if bg := box.GetBorderTopBackground(); style.HasColor(bg) {
 		edge = edge.Background(bg)
 	}
-	crumbs, crumbW := m.crumbs(st, strokes, edge)
+	crumbs, crumbW := m.crumbs(st, strokes, edge, method)
 	// Make the box wide enough for its edges. If the box has no bottom
 	// border, the crumbs and the footer are both on the top edge, a
 	// cell apart.
@@ -404,7 +404,7 @@ func (m *WhichKey) layout(ctx bloom.Context, st *WhichKeyStyles) bloom.Child {
 	if !bottom {
 		room = innerW - crumbW - 1
 	}
-	footer, footerW := m.footer(st, strokes, self, edge, room)
+	footer, footerW := m.footer(st, strokes, self, edge, room, method)
 	need := max(crumbW, footerW)
 	if !bottom && footerW > 0 {
 		need = crumbW + 1 + footerW
@@ -421,7 +421,7 @@ func (m *WhichKey) layout(ctx bloom.Context, st *WhichKeyStyles) bloom.Child {
 }
 
 // cell returns e as the which-key draws it.
-func (m *WhichKey) cell(st *WhichKeyStyles, e Entry) cell {
+func (m *WhichKey) cell(st *WhichKeyStyles, e Entry, method ansi.Method) cell {
 	fs := &st.Hints
 	c := cell{e: e}
 	if m.icon != nil {
@@ -444,8 +444,8 @@ func (m *WhichKey) cell(st *WhichKeyStyles, e Entry) cell {
 	} else {
 		c.label = e.Hint.Label
 	}
-	c.iconW, c.keyW = ansi.StringWidth(c.icon), ansi.StringWidth(c.key)
-	c.labelW = min(ansi.StringWidth(c.label), maxLabel)
+	c.iconW, c.keyW = method.StringWidth(c.icon), method.StringWidth(c.key)
+	c.labelW = min(method.StringWidth(c.label), maxLabel)
 	return c
 }
 
@@ -457,12 +457,12 @@ const columnRows = 8
 // in at most w by h cells. icons adds a cell for an icon before each key. If
 // some cells don't fit, a note at the end says how many. A click on an entry
 // calls press with it. arrange returns the node and its width.
-func arrange(st *WhichKeyStyles, cells []cell, icons bool, w, h int, press func(Entry) tea.Cmd) (node bloom.Child, width int) {
+func arrange(st *WhichKeyStyles, cells []cell, icons bool, w, h int, press func(Entry) tea.Cmd, method ansi.Method) (node bloom.Child, width int) {
 	if len(cells) == 0 {
 		const none = "no keys go on from here"
-		return bloom.Text(none).Style(st.More).NoWrap(), ansi.StringWidth(none)
+		return bloom.Text(none).Style(st.More).NoWrap(), len(none)
 	}
-	arrowW := ansi.StringWidth(st.Arrow)
+	arrowW := method.StringWidth(st.Arrow)
 	iconGap := 0
 	if icons {
 		iconGap = 1
@@ -568,18 +568,18 @@ func (m *WhichKey) run(id string) tea.Cmd {
 // crumbs returns the which-key's title, and its width. The title is the keys
 // pressed so far, and a click on a key goes back to it. edge is the style of
 // the border it's drawn on.
-func (m *WhichKey) crumbs(st *WhichKeyStyles, strokes []string, edge lipgloss.Style) (node bloom.Child, width int) {
+func (m *WhichKey) crumbs(st *WhichKeyStyles, strokes []string, edge lipgloss.Style, method ansi.Method) (node bloom.Child, width int) {
 	pad := bloom.Text(" ").Style(edge)
 	parts := []bloom.Child{pad}
 	w := 2
 	for i, k := range strokes {
 		if i > 0 {
 			parts = append(parts, bloom.Text(st.CrumbSep).Style(st.CrumbSepStyle.Inherit(edge)).NoWrap())
-			w += ansi.StringWidth(st.CrumbSep)
+			w += method.StringWidth(st.CrumbSep)
 		}
 		back := strings.Join(strokes[:i+1], " ")
 		k = key.Format(k)
-		w += ansi.StringWidth(k)
+		w += method.StringWidth(k)
 		crumb := bloom.Text(k).Style(st.Crumb.Inherit(edge)).NoWrap()
 		if i < len(strokes)-1 {
 			crumb = crumb.HoverStyle(st.Crumb.Inherit(st.Hover)).On(on.Click(func() tea.Cmd { return m.root.SetPending(back) }))
@@ -596,7 +596,7 @@ func (m *WhichKey) crumbs(st *WhichKeyStyles, strokes []string, edge lipgloss.St
 //
 // If they don't all fit in room cells, cancel is left out first, because
 // users expect esc anyway, and then back.
-func (m *WhichKey) footer(st *WhichKeyStyles, strokes []string, self *Hint, edge lipgloss.Style, room int) (node bloom.Child, width int) {
+func (m *WhichKey) footer(st *WhichKeyStyles, strokes []string, self *Hint, edge lipgloss.Style, room int, method ansi.Method) (node bloom.Child, width int) {
 	fs := &st.Hints
 	sk := m.root.SequenceKeys()
 	type item struct {
@@ -618,11 +618,11 @@ func (m *WhichKey) footer(st *WhichKeyStyles, strokes []string, self *Hint, edge
 	if sk.Cancel.Enabled() {
 		add(fs.Kbd.Binding(sk.Cancel), sk.Cancel.Label, func() tea.Cmd { return m.root.SetPending("") })
 	}
-	sepW := ansi.StringWidth(st.Sep)
+	sepW := method.StringWidth(st.Sep)
 	for ; len(items) > 0; items = items[:len(items)-1] {
 		width = 2 + sepW*(len(items)-1) // a cell of padding at each end
 		for _, it := range items {
-			width += ansi.StringWidth(it.text)
+			width += method.StringWidth(it.text)
 		}
 		if width <= room {
 			break

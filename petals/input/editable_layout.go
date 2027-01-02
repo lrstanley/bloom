@@ -5,6 +5,7 @@
 package input
 
 import (
+	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/drawfocus"
 
 	"bloomfx.dev/bloom"
@@ -38,15 +39,15 @@ func (m *Editable) Layout(ctx bloom.Context) bloom.Child {
 		return bloom.Box(lipgloss.NewStyle().PaddingTop(top), c)
 	}
 
-	room := ctx.Width()
+	room, method := ctx.Width(), ctx.WidthMethod()
 	if m.label != "" {
-		room -= ansi.StringWidth(m.label) + 1
+		room -= method.StringWidth(m.label) + 1
 	}
 	var main bloom.SlotNode
 	var width int
 	if m.open {
-		width = min(m.fieldWidth(box), max(room, 1))
-		main = bloom.Fixed(width, m.editor(st, box, ink, focused))
+		width = min(m.fieldWidth(box, method), max(room, 1))
+		main = bloom.Fixed(width, m.editor(st, box, ink, focused, method))
 	} else {
 		var view bloom.Child
 		var least int
@@ -62,16 +63,16 @@ func (m *Editable) Layout(ctx bloom.Context) bloom.Child {
 			text = st.MarkStyle.Render(st.Mark) + " " + text
 		}
 		err := bloom.Text(text)
-		if w := ansi.StringWidth(text); width+asideGap+w <= room {
+		if w := method.StringWidth(text); width+asideGap+w <= room {
 			parts = append(parts, bloom.Fixed(w, beside(err)))
 		} else {
 			under = err
 		}
 	}
 	if m.open && focused && st.AcceptHint {
-		parts = append(parts, m.hints(st, beside)...)
+		parts = append(parts, m.hints(st, beside, method)...)
 	}
-	if s, w := m.progress(st); s != nil {
+	if s, w := m.progress(st, method); s != nil {
 		parts = append(parts, bloom.Auto(beside(s)).Min(w).Collapsible(1))
 	}
 
@@ -96,17 +97,17 @@ func (m *Editable) Layout(ctx bloom.Context) bloom.Child {
 
 // fieldWidth returns how wide the field in the frame box is, if there's room
 // for it. It grows with the text, and has a cell after it for the caret.
-func (m *Editable) fieldWidth(box lipgloss.Style) int {
-	return max(m.width, ansi.StringWidth(m.ed.Line(0))+1) + m.sidesWidth() + box.GetHorizontalFrameSize()
+func (m *Editable) fieldWidth(box lipgloss.Style, method ansi.Method) int {
+	return max(m.width, method.StringWidth(m.ed.Line(0))+1) + m.sidesWidth(method) + box.GetHorizontalFrameSize()
 }
 
 // sidesWidth returns the width of the prefix and the suffix, with the spaces
 // between them and the text.
-func (m *Editable) sidesWidth() int {
+func (m *Editable) sidesWidth(method ansi.Method) int {
 	w := 0
 	for _, s := range []string{m.prefix, m.suffix} {
 		if s != "" {
-			w += ansi.StringWidth(s) + 1
+			w += method.StringWidth(s) + 1
 		}
 	}
 	return w
@@ -114,10 +115,10 @@ func (m *Editable) sidesWidth() int {
 
 // sides puts the prefix and the suffix on either side of the text. Both are
 // drawn onto ink.
-func (m *Editable) sides(st *EditableStyles, ink lipgloss.Style, text bloom.SlotNode) []bloom.Child {
+func (m *Editable) sides(st *EditableStyles, ink lipgloss.Style, text bloom.SlotNode, method ansi.Method) []bloom.Child {
 	side := func(s string, sty lipgloss.Style, priority int) bloom.Child {
 		return bloom.Auto(bloom.Text(s).Style(style.Onto(sty, ink)).NoWrap()).
-			Min(ansi.StringWidth(s)).Collapsible(priority)
+			Min(method.StringWidth(s)).Collapsible(priority)
 	}
 	var parts []bloom.Child
 	if m.prefix != "" {
@@ -133,7 +134,7 @@ func (m *Editable) sides(st *EditableStyles, ink lipgloss.Style, text bloom.Slot
 // view returns the text while it isn't edited, its width, and the least width
 // that it should be cut to.
 func (m *Editable) view(ctx bloom.Context, st *EditableStyles, focused bool) (view bloom.Child, width, least int) {
-	box := st.View
+	box, method := st.View, ctx.WidthMethod()
 	switch {
 	case m.disabled:
 		box = st.ViewDisabled
@@ -164,16 +165,16 @@ func (m *Editable) view(ctx bloom.Context, st *EditableStyles, focused bool) (vi
 		text = new(ansi.Style).UnderlineStyle(u).Styled(text)
 		sty = sty.Underline(false)
 	}
-	width = ansi.StringWidth(text)
-	frame := m.sidesWidth() + box.GetHorizontalFrameSize()
+	width = method.StringWidth(text)
+	frame := m.sidesWidth(method) + box.GetHorizontalFrameSize()
 	least = min(width, minText)
-	parts := m.sides(st, ink, bloom.Auto(bloom.Text(text).Style(sty).Truncate()).Min(least))
+	parts := m.sides(st, ink, bloom.Auto(bloom.Text(text).Style(sty).Truncate()).Min(least), method)
 	width, least = width+frame, least+frame
 	// The pencil's room is kept while it's hidden, so that nothing moves when it
 	// shows. How saving goes takes its place.
-	if status, _ := m.progress(st); status == nil && !m.disabled && !m.ShowsErr() && st.Pencil != "" {
+	if status, _ := m.progress(st, method); status == nil && !m.disabled && !m.ShowsErr() && st.Pencil != "" {
 		s := " " + st.Pencil
-		w := ansi.StringWidth(s)
+		w := method.StringWidth(s)
 		width += w
 		var pencil bloom.Child
 		if st.Cue == Pencil || m.hovered || focused {
@@ -189,9 +190,9 @@ func (m *Editable) view(ctx bloom.Context, st *EditableStyles, focused bool) (vi
 }
 
 // editor returns the field that the text is edited in.
-func (m *Editable) editor(st *EditableStyles, box, ink lipgloss.Style, focused bool) bloom.Child {
+func (m *Editable) editor(st *EditableStyles, box, ink lipgloss.Style, focused bool, method ansi.Method) bloom.Child {
 	text := bloom.Fill(m.oneLine(&st.Styles, ink, focused, "", nil)).Min(minText)
-	return bloom.Box(box, bloom.Row(m.sides(st, ink, text)...))
+	return bloom.Box(box, bloom.Row(m.sides(st, ink, text, method)...))
 }
 
 // node gives box the ID, the keys and the mouse handlers of the editable. It's
@@ -209,7 +210,7 @@ func (m *Editable) node(ctx bloom.Context, box bloom.BoxNode) bloom.BoxNode {
 }
 
 // hints returns the keys that save and cancel, which can be clicked too.
-func (m *Editable) hints(st *EditableStyles, beside func(bloom.Child) bloom.Child) []bloom.Child {
+func (m *Editable) hints(st *EditableStyles, beside func(bloom.Child) bloom.Child, method ansi.Method) []bloom.Child {
 	km := m.km()
 	hint := func(b key.Binding, glyph string, sty lipgloss.Style, priority int, fn func() tea.Cmd) bloom.Child {
 		s := sty.Render(glyph)
@@ -217,7 +218,7 @@ func (m *Editable) hints(st *EditableStyles, beside func(bloom.Child) bloom.Chil
 			s = st.Hint.Binding(b) + " " + s
 		}
 		return bloom.Auto(beside(bloom.Text(s).NoWrap().On(on.Click(fn)))).
-			Min(ansi.StringWidth(s)).Collapsible(priority)
+			Min(method.StringWidth(s)).Collapsible(priority)
 	}
 	return []bloom.Child{
 		hint(km.Submit, st.Save, st.SaveStyle, 2, m.Submit),
@@ -227,16 +228,30 @@ func (m *Editable) hints(st *EditableStyles, beside func(bloom.Child) bloom.Chil
 
 // progress returns how saving goes and its width, or nil if there's nothing to
 // say.
-func (m *Editable) progress(st *EditableStyles) (status bloom.Child, width int) {
+func (m *Editable) progress(st *EditableStyles, method ansi.Method) (status bloom.Child, width int) {
 	switch {
 	case m.saving && m.spinner.Elapsed() < savingAfter:
 		return m.spinner, 0 // draws nothing yet, but asks for the frame that will
 	case m.saving:
 		text := bloom.Text(st.Saving).Style(st.Spinner.Label).NoWrap()
 		return bloom.Row(bloom.Auto(m.spinner), bloom.Auto(text)).Gap(1),
-			st.Spinner.Spin.Width() + 1 + ansi.StringWidth(st.Saving)
+			spinWidth(st.Spinner.Spin, method) + 1 + method.StringWidth(st.Saving)
 	case !m.open && m.now().Before(m.savedUntil):
-		return bloom.Text(st.Saved).Style(st.SavedStyle).NoWrap(), ansi.StringWidth(st.Saved)
+		return bloom.Text(st.Saved).Style(st.SavedStyle).NoWrap(), method.StringWidth(st.Saved)
 	}
 	return nil, 0
+}
+
+// spinWidth returns the width of the widest frame of sp, as [feedback.Spin.Width] does for
+// [ansi.GraphemeWidth].
+func spinWidth(sp feedback.Spin, method ansi.Method) int {
+	widest := 0
+	for _, frame := range sp.Frames {
+		w := 0
+		for i := range frame {
+			w += method.StringWidth(frame[i].Glyph)
+		}
+		widest = max(widest, w)
+	}
+	return widest
 }

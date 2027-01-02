@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
@@ -53,20 +54,15 @@ type grid struct {
 	label   int // the column of labels
 	mark    int // the required mark after a label
 	field   int
+	method  ansi.Method // how the terminal measures text
 }
 
 // gridOf returns the columns in w cells. The labels of all fields count, also of
 // those on other pages and those not shown, so that the fields stay where they are
 // when a page or a field comes in.
-func (m *Form) gridOf(st *Styles, w int) grid {
-	g := grid{width: w}
-	for _, r := range m.rows {
-		g.label = max(g.label, lipgloss.Width(r.label))
-		if r.label != "" && r.needsIt() {
-			g.mark = ansi.StringWidth(st.Required)
-		}
-	}
-	g.label = min(g.label, labelMax)
+func (m *Form) gridOf(st *Styles, w int, method ansi.Method) grid {
+	g := grid{width: w, method: method}
+	g.label, g.mark = m.labelsOf(st, method)
 	beside := g.label + g.mark + labelGap
 	if g.label == 0 {
 		beside = labelGap
@@ -82,12 +78,40 @@ func (m *Form) gridOf(st *Styles, w int) grid {
 	return g
 }
 
+// labelsOf returns how wide the column of labels is, and the marks after them.
+func (m *Form) labelsOf(st *Styles, method ansi.Method) (label, mark int) {
+	for _, r := range m.rows {
+		w, _ := canvas.Measure(r.label, method)
+		label = max(label, w)
+		if r.label != "" && r.needsIt() {
+			mark = method.StringWidth(st.Required)
+		}
+	}
+	return min(label, labelMax), mark
+}
+
+// measured returns g for finding the height of a row, which [bloom.Measure] does with
+// [ansi.GraphemeWidth]. Its labels are as wide as they are to that, so that they don't
+// wrap there, and the fields as wide as they are on the screen.
+func (m *Form) measured(st *Styles, g grid) grid {
+	if g.method == ansi.GraphemeWidth || g.stacked {
+		return g
+	}
+	label, mark := m.labelsOf(st, ansi.GraphemeWidth)
+	if label == g.label && mark == g.mark {
+		return g // as is most often so, and then there's one row for both
+	}
+	g.width += label + mark - g.label - g.mark
+	g.label, g.mark, g.method = label, mark, ansi.GraphemeWidth
+	return g
+}
+
 // widest returns how wide the form gets, or zero for no limit.
-func (m *Form) widest(st *Styles) int {
+func (m *Form) widest(st *Styles, method ansi.Method) int {
 	if st.FieldMax <= 0 {
 		return 0
 	}
-	g := m.gridOf(st, 1<<16)
+	g := m.gridOf(st, 1<<16, method)
 	w := labelGap + st.FieldMax
 	if !g.stacked {
 		w += g.label + g.mark
@@ -125,12 +149,15 @@ func totalOf(parts []part) int {
 // parts returns what's on the page, from top to bottom.
 func (m *Form) parts(sc style.Scope, st *Styles, g grid) []part {
 	var out []part
-	rowGap := st.RowGap
+	rowGap, mg := st.RowGap, m.measured(st, g)
 	if g.stacked {
 		rowGap = max(rowGap, 1)
 	}
 	add := func(p part) {
-		p.h, p.gap = height(sc, p.child, g.width), rowGap
+		if p.row == nil {
+			p.h = height(sc, p.child, g.width)
+		}
+		p.gap = rowGap
 		if n := len(out); n > 0 && out[n-1].heading {
 			p.gap = 0
 			if p.heading { // a section that starts with another
@@ -147,7 +174,12 @@ func (m *Form) parts(sc style.Scope, st *Styles, g grid) []part {
 			switch it := it.(type) {
 			case *Row:
 				if it.visible() {
-					add(part{child: m.row(sc, st, g, it), row: it})
+					row := m.row(sc, st, g, it)
+					as := row
+					if mg != g {
+						as = m.row(sc, st, mg, it)
+					}
+					add(part{child: row, h: height(sc, as, mg.width), row: it})
 				}
 			case *Group:
 				if !holds(it.when) {
@@ -255,7 +287,7 @@ func (m *Form) label(st *Styles, g grid, r *Row, invalid, focused bool) bloom.Ch
 	}
 	switch {
 	case r.needsIt() && st.Required != "":
-		parts = append(parts, bloom.Fixed(ansi.StringWidth(st.Required), bloom.Text(st.Required).Style(st.RequiredStyle)))
+		parts = append(parts, bloom.Fixed(g.method.StringWidth(st.Required), bloom.Text(st.Required).Style(st.RequiredStyle)))
 	case !g.stacked && g.mark > 0:
 		parts = append(parts, bloom.Fixed(g.mark, nil)) // the labels end in one line, with or without the mark
 	}
@@ -288,7 +320,7 @@ func (m *Form) Layout(ctx bloom.Context) bloom.Child {
 		node = m.frame(ctx, &st)
 	}
 	node = node.ID(m.id).Keys(m.handlers(ctx.Frame)...)
-	w := m.widest(&st)
+	w := m.widest(&st, ctx.WidthMethod())
 	if w == 0 {
 		return bloom.Row(bloom.Fill(node))
 	}
@@ -300,8 +332,8 @@ func (m *Form) Layout(ctx bloom.Context) bloom.Child {
 // frame returns the form in its box, with the title, the scrollbar and the keys
 // on its border.
 func (m *Form) frame(ctx bloom.Context, st *Styles) bloom.BoxNode {
-	w := ctx.Width()
-	if most := m.widest(st); most > 0 {
+	w, method := ctx.Width(), ctx.WidthMethod()
+	if most := m.widest(st, method); most > 0 {
 		w = min(w, most)
 	}
 	box := st.Frame
@@ -317,15 +349,15 @@ func (m *Form) frame(ctx bloom.Context, st *Styles) bloom.BoxNode {
 	}
 	node := bloom.Box(box, content)
 	if box.GetBorderTopSize() > 0 {
-		if title := m.titleText(st); title != nil {
+		if title := m.titleText(st, method); title != nil {
 			node = node.Edge(bloom.Top, bloom.Start, bloom.Row(bloom.Fixed(1, bloom.Text(" ")), bloom.Auto(title), bloom.Fixed(1, bloom.Text(" "))))
 		}
-		if s := m.progress(); s != "" && w >= ansi.StringWidth(s)+ansi.StringWidth(m.title)+10 {
+		if s := m.progress(); s != "" && w >= method.StringWidth(s)+method.StringWidth(m.title)+10 {
 			node = node.Edge(bloom.Top, bloom.End, bloom.Text(" "+s+" ").Style(st.Progress))
 		}
 	}
 	if box.GetBorderBottomSize() > 0 {
-		if hint, n := m.hint(st); n+6 <= w {
+		if hint, n := m.hint(st, method); n+6 <= w {
 			node = node.Edge(bloom.Bottom, bloom.End, hint)
 		}
 	}
@@ -337,7 +369,7 @@ func (m *Form) frame(ctx bloom.Context, st *Styles) bloom.BoxNode {
 
 // titleText returns the title with the mark of a form that has changes, or nil
 // if it has none.
-func (m *Form) titleText(st *Styles) bloom.Child {
+func (m *Form) titleText(st *Styles, method ansi.Method) bloom.Child {
 	if m.title == "" {
 		return nil
 	}
@@ -345,7 +377,7 @@ func (m *Form) titleText(st *Styles) bloom.Child {
 	if !m.Dirty() || st.Dirty == "" {
 		return title
 	}
-	n := ansi.StringWidth(st.Dirty)
+	n := method.StringWidth(st.Dirty)
 	return bloom.Row(bloom.Auto(title), bloom.Fixed(1+n, bloom.Text(" "+st.Dirty).Style(st.DirtyStyle).NoWrap()))
 }
 
@@ -358,7 +390,7 @@ func (m *Form) progress() string {
 }
 
 // hint returns the keys that move between the fields, and its width.
-func (m *Form) hint(st *Styles) (node bloom.Child, w int) {
+func (m *Form) hint(st *Styles, method ansi.Method) (node bloom.Child, w int) {
 	km := m.moves.Get()
 	var sb strings.Builder
 	for _, b := range []key.Binding{km.Next, km.Prev} {
@@ -374,7 +406,7 @@ func (m *Form) hint(st *Styles) (node bloom.Child, w int) {
 		return nil, 0
 	}
 	s := " " + sb.String() + " "
-	return bloom.Text(s).NoWrap(), ansi.StringWidth(s)
+	return bloom.Text(s).NoWrap(), method.StringWidth(s)
 }
 
 func (m *Form) scrollbar(st *Styles) bloom.ScrollbarNode {
@@ -398,9 +430,9 @@ func (m *Form) atLeast() int {
 
 // inside lays out the form in w×h cells, inside its frame if it has one.
 func (m *Form) inside(ctx bloom.Context, st *Styles, w, h int) bloom.Child {
-	g := m.gridOf(st, w)
-	sc := ctx.Theme()
-	head, foot := m.head(sc, st, w), m.foot(sc, st, w)
+	sc, method := ctx.Theme(), ctx.WidthMethod()
+	g := m.gridOf(st, w, method)
+	head, foot := m.head(sc, st, w, method), m.foot(sc, st, w, method)
 	headH, footH := totalOf(head), totalOf(foot)
 	// With too little room, the fields matter most, then what submits them.
 	if len(head) > 0 && h-headH-1-footH-1 < minBody {
@@ -425,7 +457,7 @@ func (m *Form) inside(ctx bloom.Context, st *Styles, w, h int) bloom.Child {
 		bar = canBar && totalOf(parts) > h-chrome
 	}
 	if bar { // the scrollbar and a gap take room from the fields
-		parts = m.parts(sc, st, m.gridOf(st, w-2))
+		parts = m.parts(sc, st, m.gridOf(st, w-2, method))
 	}
 	total := totalOf(parts)
 	view := max(min(total, h-chrome), 1)
@@ -520,11 +552,11 @@ func (m *Form) settle(f *bloom.Frame) {
 
 // head returns what's above the fields: the title, unless it's on the border, and
 // a wizard's steps.
-func (m *Form) head(sc style.Scope, st *Styles, w int) []part {
+func (m *Form) head(sc style.Scope, st *Styles, w int, method ansi.Method) []part {
 	var out []part
-	if title := m.titleText(st); title != nil && (!m.framed || st.Frame.GetBorderTopSize() == 0) {
+	if title := m.titleText(st, method); title != nil && (!m.framed || st.Frame.GetBorderTopSize() == 0) {
 		row := bloom.Row(bloom.Fill(bloom.Row(bloom.Auto(title))))
-		if s := m.progress(); s != "" && w >= ansi.StringWidth(s)+ansi.StringWidth(m.title)+4 {
+		if s := m.progress(); s != "" && w >= method.StringWidth(s)+method.StringWidth(m.title)+4 {
 			row = bloom.Row(bloom.Fill(bloom.Row(bloom.Auto(title))), bloom.Auto(bloom.Text(s).Style(st.Progress).NoWrap())).Gap(1)
 		}
 		out = append(out, part{child: row, h: 1})
@@ -570,7 +602,7 @@ func (p *page) invalid() bool {
 
 // foot returns what's under the fields: the form's own error, and the buttons, or
 // the question whether to discard the changes.
-func (m *Form) foot(sc style.Scope, st *Styles, w int) []part {
+func (m *Form) foot(sc style.Scope, st *Styles, w int, method ansi.Method) []part {
 	var out []part
 	if m.err != nil {
 		c := bloom.Text(st.ErrorMark + m.err.Error()).Style(st.Error)
@@ -580,7 +612,7 @@ func (m *Form) foot(sc style.Scope, st *Styles, w int) []part {
 	if m.asking {
 		ask := bloom.Text(m.words.Unsaved).Style(st.Unsaved)
 		row, bw := buttonRow(sc, w, b.keep, b.discard)
-		if ansi.StringWidth(m.words.Unsaved)+2+bw > w {
+		if method.StringWidth(m.words.Unsaved)+2+bw > w {
 			return append(out, part{child: ask, h: height(sc, ask, w), gap: 1}, row)
 		}
 		row.child = bloom.Row(bloom.Auto(ask), bloom.Fill(row.child)).Gap(2)

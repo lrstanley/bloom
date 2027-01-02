@@ -75,6 +75,7 @@ type Parts[T any] struct {
 // table out either with Parts or with its own Layout, not both.
 func (m *Model[T]) Parts(ctx bloom.Context, sz Sizes) *Parts[T] {
 	m.drawn = m.styles.In(ctx)
+	m.measureWith(ctx.WidthMethod())
 	m.sh.Sync()
 	m.custom = true
 	sz = Sizes{
@@ -298,7 +299,7 @@ func (r Row[T]) Guides(g collection.Guide) string {
 	if r.Depth == 0 {
 		return ""
 	}
-	return g.Indent(*r.cr)
+	return guides(g, r.cr, r.m.method)
 }
 
 // ExpandHandlers returns the handlers for whatever expands the row to show

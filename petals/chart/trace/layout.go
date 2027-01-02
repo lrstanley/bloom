@@ -40,11 +40,15 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	}
 	p := &m.paint
 	p.st = m.styles.Ref(ctx)
-	if p.st.Look != m.scene.look {
+	p.Method = ctx.WidthMethod()
+	remeasure := p.Method != m.graph.method
+	if remeasure {
+		m.graph.measure(p.Method)
+	}
+	if remeasure || p.st.Look != m.scene.look {
 		m.arrangeAs(p.st.Look)
 	}
 	p.shades.reset(p.st)
-	p.Method = ctx.WidthMethod()
 	p.mixes = blend.Mixable(p.st.Page, p.st.Glow)
 	p.focused = drawfocus.Shown(ctx, m.Focused(), m.focus)
 	if len(m.graph.spans) == 0 {

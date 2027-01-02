@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/petals/control/datetime"
 	"bloomfx.dev/petals/internal/cells"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/parts"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -69,11 +70,15 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 		return nil
 	}
 	p := &m.paint
+	if method := ctx.WidthMethod(); method != p.Method {
+		p.Method = method
+		m.measure()
+	}
 	p.st = m.styles.In(ctx)
 	if p.look = p.st.Look; p.look != m.arranged {
 		m.arrange()
 	}
-	p.Method, p.day = ctx.WidthMethod(), m.today()
+	p.day = m.today()
 	p.focused = drawfocus.Shown(ctx, m.Focused(), m.focus)
 
 	d, w, over := m.fit(ctx.Size())
@@ -114,7 +119,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 // to scroll.
 func (m *Model) fit(size bloom.Size) (d dims, w int, over bool) {
 	st := &m.paint.st.Rows
-	d.lead = lipgloss.Width(st.Lead) + st.Pad
+	d.lead = m.paint.Method.StringWidth(st.Lead) + st.Pad
 	frame := d.lead + st.Pad
 	need := max(m.lines+max(len(m.rowsOf)-1, 0)*st.Gap, 1)
 
@@ -134,7 +139,7 @@ func (m *Model) fit(size bloom.Size) (d dims, w int, over bool) {
 
 	for _, t := range m.tones {
 		if mark := m.paint.st.bar(t).Mark; mark != "" {
-			d.mark = max(d.mark, ansi.StringWidth(mark)+1)
+			d.mark = max(d.mark, m.paint.Method.StringWidth(mark)+1)
 		}
 	}
 	value := d.mark
@@ -286,12 +291,12 @@ func (m *Model) row(r collection.Row) bloom.Child {
 	}
 	var b strings.Builder
 	b.WriteString(strings.Repeat("\n", p.look.half()))
-	b.WriteString(r.Ink.Text.Render(fill(ansi.Truncate(of.label, d.label, "…"), d.label)))
+	b.WriteString(r.Ink.Text.Render(fill(fit.Clip(of.label, d.label, "…", p.Method), d.label, p.Method)))
 	if d.value > 0 {
 		b.WriteString(r.Ink.Muted.Render(strings.Repeat(" ", gap) + m.value(of)))
 	}
 	label := bloom.Text(b.String()).NoWrap()
-	if ansi.StringWidth(of.label) > d.label {
+	if p.Method.StringWidth(of.label) > d.label {
 		label = label.Tooltip(of.label)
 	}
 	return bloom.Row(bloom.Fixed(d.side()-1, label), bloom.Fixed(1, bloom.Drawable(wall{p, cells.Style(r.Fill)})), bloom.Fixed(d.w, bars))
@@ -308,11 +313,13 @@ func (m *Model) value(of *row) string {
 			done = parts.Percent(e.Progress, 1)
 		}
 	}
-	return fill(mark, d.mark) + strings.Repeat(" ", max(d.value-d.mark-len(done), 0)) + done
+	return fill(mark, d.mark, m.paint.Method) + strings.Repeat(" ", max(d.value-d.mark-len(done), 0)) + done
 }
 
 // fill returns s with spaces after it, to take w cells.
-func fill(s string, w int) string { return s + strings.Repeat(" ", max(w-ansi.StringWidth(s), 0)) }
+func fill(s string, w int, method ansi.Method) string {
+	return s + strings.Repeat(" ", max(w-method.StringWidth(s), 0))
+}
 
 // heading lays out the row with the name of a group.
 func (m *Model) heading(r collection.Row) bloom.Child {

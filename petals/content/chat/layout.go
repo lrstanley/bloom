@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/tones"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -52,7 +53,8 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	}
 	w = max(w, 1)
 	m.frame++
-	if sc := ctx.Theme(); l.st == nil || l.sc != sc || l.looks != m.looks || l.w != w {
+	l.ctx = ctx
+	if sc, method := ctx.Theme(), ctx.WidthMethod(); l.st == nil || l.sc != sc || l.looks != m.looks || l.w != w || m.method != method {
 		// The row that was at the top stays there, as good as that goes when lines wrap
 		// elsewhere.
 		was := 0
@@ -62,7 +64,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 		if l.looks != m.looks {
 			m.undiff()
 		}
-		l.sc, l.st, l.looks, l.w = sc, st, m.looks, w
+		l.sc, l.st, l.looks, l.w, m.method = sc, st, m.looks, w, method
 		m.remeasure()
 		if was > 0 {
 			m.at.row = m.at.row * m.rows(m.at.unit) / was
@@ -232,7 +234,7 @@ func (m *Model) pin() bloom.Child {
 		}
 		text, _, _ := strings.Cut(strings.TrimSpace(e.Text()), "\n")
 		line := bloom.Row(
-			bloom.Fixed(ansi.StringWidth(l.st.PinMark.Text), mark(l.st.PinMark)),
+			bloom.Fixed(m.method.StringWidth(l.st.PinMark.Text), mark(l.st.PinMark)),
 			bloom.Fill(bloom.Text(clean(text)).Style(l.st.Pin.Padding(0)).Truncate()),
 		)
 		return bloom.Box(l.st.Pin, line).ID(m.id.Sub("pin")).On(on.Down(func() tea.Cmd { m.ScrollTo(e.index); return nil }))
@@ -327,7 +329,7 @@ func (m *Model) unitChild(u, full, from, to int) bloom.Child {
 	}
 	tall := full - out
 	body := bloom.Row(
-		bloom.Fixed(role.railWidth(), m.rail(u, tall, max(from-out, 0), to-out)),
+		bloom.Fixed(role.railWidth(m.method), m.rail(u, tall, max(from-out, 0), to-out)),
 		bloom.Fill(bloom.Column(rows...)),
 	)
 	panel := lipgloss.NewStyle().PaddingLeft(role.Panel.GetPaddingLeft()).PaddingRight(role.Panel.GetPaddingRight())
@@ -338,7 +340,7 @@ func (m *Model) unitChild(u, full, from, to int) bloom.Child {
 		return bloom.Box(panel, body)
 	}
 	// It starts where the text does, for when it's selected.
-	gap := bloom.Fixed(out, bloom.Row(bloom.Fixed(role.railWidth(), nil), bloom.Fill(emptyRow)))
+	gap := bloom.Fixed(out, bloom.Row(bloom.Fixed(role.railWidth(m.method), nil), bloom.Fill(emptyRow)))
 	if tall == 0 {
 		return gap
 	}
@@ -399,14 +401,16 @@ func mark(g Glyph) bloom.Child { return ink(g.Style.Render(g.Text)) }
 func ink(s string) bloom.Child { return bloom.Text(s).NoWrap().Unselectable() }
 
 // fixedInk returns a line in a slot that's as wide as it is.
-func fixedInk(s string) bloom.SlotNode { return bloom.Fixed(ansi.StringWidth(s), ink(s)) }
+func (m *Model) fixedInk(s string) bloom.SlotNode {
+	return bloom.Fixed(m.method.StringWidth(s), ink(s))
+}
 
 // column returns a glyph that's repeated down its slot.
 func (m *Model) column(g Glyph) bloom.Child {
 	if strings.TrimSpace(g.Text) == "" {
 		return nil
 	}
-	return bloom.Drawable(repeated{canvas.Parse(g.Style.Render(g.Text), ansi.GraphemeWidth)})
+	return bloom.Drawable(repeated{canvas.Parse(g.Style.Render(g.Text), m.method)})
 }
 
 // repeated is a row that's on every row of what it's drawn in.
@@ -443,7 +447,7 @@ func (m *Model) nameRow(u int) bloom.Child {
 	}
 	parts := []bloom.Child{bloom.Auto(bloom.Text(e.called()).Style(look).Truncate())}
 	if m.opts.Times && !e.time.IsZero() {
-		parts = append(parts, fixedInk(" "+st.Time.Render(e.time.Format("15:04"))))
+		parts = append(parts, m.fixedInk(" "+st.Time.Render(e.time.Format("15:04"))))
 	}
 	parts = append(parts, bloom.Fill(nil))
 	if c := m.copyButton(u, e.Text); c != nil {
@@ -461,7 +465,7 @@ func (m *Model) copyButton(u int, text func() string) bloom.Child {
 		return nil
 	}
 	if m.copied == u && m.now().Before(m.until) {
-		return bloom.Fixed(w, ink(strings.Repeat(" ", w-ansi.StringWidth(st.Copied.Text))+st.Copied.Style.Render(st.Copied.Text)))
+		return bloom.Fixed(w, ink(strings.Repeat(" ", w-m.method.StringWidth(st.Copied.Text))+st.Copied.Style.Render(st.Copied.Text)))
 	}
 	near := func(v int) bool {
 		if v < 0 || v >= len(m.units) || m.units[v].e != x.e {
@@ -480,19 +484,19 @@ func (m *Model) copyButton(u int, text func() string) bloom.Child {
 // workRow says that a message is being written, and for how long.
 func (m *Model) workRow(e *Entry) bloom.Child {
 	st := m.laid.st
-	parts := []bloom.Child{fixedInk(m.statusMark(Running) + " "), m.shining(m.working, st.Working)}
+	parts := []bloom.Child{m.fixedInk(m.statusMark(Running) + " "), m.shining(m.working, st.Working)}
 	if d := m.now().Sub(e.started).Truncate(time.Second); d > 0 && m.opts.Times {
-		parts = append(parts, fixedInk(" "+st.Took.Render(lasted(d))))
+		parts = append(parts, m.fixedInk(" "+st.Took.Render(lasted(d))))
 	}
 	return bloom.Fixed(1, bloom.Row(parts...))
 }
 
 // shining returns a label that light runs over, if that much moves.
 func (m *Model) shining(s string, look lipgloss.Style) bloom.Child {
-	label := fixedInk(look.Render(s))
+	label := m.fixedInk(look.Render(s))
 	if c := m.laid.st.Shine; m.opts.Effects == Lively && m.smooth() && c != nil {
 		t := float64(m.now().UnixNano()%int64(shineEvery)) / float64(shineEvery)
-		return bloom.Fixed(ansi.StringWidth(s), bloom.Transition(t, label, shine{c}))
+		return bloom.Fixed(m.method.StringWidth(s), bloom.Transition(t, label, shine{c}))
 	}
 	return label
 }
@@ -675,10 +679,10 @@ func (m *Model) notice(p *part, w int) bloom.Child {
 	if n.Tone != style.Neutral {
 		text = look.Render(tones.Glyph(n.Tone)+" ") + text
 	}
-	rest := w - ansi.StringWidth(text) - 2
+	rest := w - m.method.StringWidth(text) - 2
 	line := ""
 	if rest > 0 && st.NoticeLine.Text != "" {
-		line = st.NoticeLine.Style.Render(strings.Repeat(st.NoticeLine.Text, rest/ansi.StringWidth(st.NoticeLine.Text)))
+		line = st.NoticeLine.Style.Render(strings.Repeat(st.NoticeLine.Text, rest/m.method.StringWidth(st.NoticeLine.Text)))
 	}
 	return bloom.Row(bloom.Auto(bloom.Text(text).Truncate()), bloom.Fixed(1, nil), bloom.Fill(ink(line)))
 }
@@ -711,7 +715,7 @@ func (m *Model) arrow(u int, can, open bool) string {
 	if open {
 		g = st.Unfold
 	}
-	w := max(ansi.StringWidth(st.Fold.Text), ansi.StringWidth(st.Unfold.Text))
+	w := max(m.method.StringWidth(st.Fold.Text), m.method.StringWidth(st.Unfold.Text))
 	if w == 0 {
 		return ""
 	}
@@ -721,7 +725,7 @@ func (m *Model) arrow(u int, can, open bool) string {
 	if u == m.cur && m.laid.lit {
 		g.Style = st.Current
 	}
-	return g.Style.Render(g.Text) + strings.Repeat(" ", w+1-ansi.StringWidth(g.Text))
+	return g.Style.Render(g.Text) + strings.Repeat(" ", w+1-m.method.StringWidth(g.Text))
 }
 
 // headLook returns the style of the name on a line that can be unfolded.
@@ -739,9 +743,9 @@ func (m *Model) headLook(u int, can bool, look lipgloss.Style) lipgloss.Style {
 // line makes the row of something that can be unfolded: lead is before its name, text is the
 // name and what's after it, and notes say how it went.
 func (m *Model) line(lead string, text bloom.Child, notes string, can bool, toggle func() tea.Cmd, more ...bloom.Child) bloom.Child {
-	parts := []bloom.Child{fixedInk(lead), bloom.Auto(text)}
+	parts := []bloom.Child{m.fixedInk(lead), bloom.Auto(text)}
 	if notes != "" {
-		parts = append(parts, bloom.Fixed(2, nil), fixedInk(notes))
+		parts = append(parts, bloom.Fixed(2, nil), m.fixedInk(notes))
 	}
 	return m.opens(bloom.Fixed(1, bloom.Row(append(append(parts, bloom.Fill(nil)), more...)...)), can, toggle)
 }
@@ -757,8 +761,8 @@ func (m *Model) opens(row bloom.SlotNode, can bool, toggle func() tea.Cmd) bloom
 // leadWidth returns how wide what's before the name of a tool is.
 func (m *Model) leadWidth() int {
 	st := m.laid.st
-	n := ansi.StringWidth(st.Status[Done].Text) + 1
-	if w := max(ansi.StringWidth(st.Fold.Text), ansi.StringWidth(st.Unfold.Text)); w > 0 {
+	n := m.method.StringWidth(st.Status[Done].Text) + 1
+	if w := max(m.method.StringWidth(st.Fold.Text), m.method.StringWidth(st.Unfold.Text)); w > 0 {
 		n += w + 1
 	}
 	return n
@@ -797,7 +801,7 @@ func (m *Model) headLine(u, w int, s *seg, a, b int) bloom.Child {
 	called := clean(t.Name)
 	name := m.headLook(u, can, st.Tool).Render(called)
 	lead := m.arrow(u, can, m.detail(p) >= Preview || len(t.Diff) > 0 && m.diffs(p) >= Preview) + m.statusMark(t.Status) + " "
-	left := w - ansi.StringWidth(lead) - ansi.StringWidth(called) - 2
+	left := w - m.method.StringWidth(lead) - m.method.StringWidth(called) - 2
 	var copies bloom.Child
 	if w >= narrow && (m.has(p) || t.Arg != "") {
 		copies = m.copyButton(u, p.copies)
@@ -814,18 +818,18 @@ func (m *Model) headLine(u, w int, s *seg, a, b int) bloom.Child {
 	// longer.
 	m.markIn(s.flow, p, inArg, 0)
 	cols := m.commandWidth(t, w)
-	at := ansi.StringWidth(lead) + ansi.StringWidth(called) + 1
-	text := bloom.Row(bloom.Fixed(ansi.StringWidth(lead), ink(lead)),
-		bloom.Fixed(at-1-ansi.StringWidth(lead), bloom.Column(bloom.Fixed(1, bloom.Text(name).NoWrap()))),
+	at := m.method.StringWidth(lead) + m.method.StringWidth(called) + 1
+	text := bloom.Row(bloom.Fixed(m.method.StringWidth(lead), ink(lead)),
+		bloom.Fixed(at-1-m.method.StringWidth(lead), bloom.Column(bloom.Fixed(1, bloom.Text(name).NoWrap()))),
 		bloom.Fixed(1, nil), bloom.Fixed(cols, s.flow.view(cols, 0, &st.Arg, st.Code)))
 	if a > 0 {
 		// The name is out of sight, but what's copied still has it.
 		return m.opens(bloom.Fixed(b-a, bloom.Scroll(bloom.Column(bloom.Fixed(b, text)), a)), can, toggle)
 	}
-	end := at + firstRow(t.Arg, cols)
+	end := at + firstRow(t.Arg, cols, m.method)
 	var layers []bloom.LayerNode
 	beside := func(x int, s string) {
-		layers = append(layers, bloom.Layer(ink(s)).Anchor(bloom.Start, bloom.Start).Offset(x, 0).Size(ansi.StringWidth(s), 1))
+		layers = append(layers, bloom.Layer(ink(s)).Anchor(bloom.Start, bloom.Start).Offset(x, 0).Size(m.method.StringWidth(s), 1))
 	}
 	if s.more > 0 || s.rows > 1 {
 		if end += 2; s.rows == 1 {
@@ -844,17 +848,17 @@ func (m *Model) headLine(u, w int, s *seg, a, b int) bloom.Child {
 }
 
 // firstRow returns how wide the first row of a text is that wraps at w columns.
-func firstRow(s string, w int) int {
+func firstRow(s string, w int, method ansi.Method) int {
 	s, _, _ = strings.Cut(s, "\n")
 	s = strings.ReplaceAll(s, "\t", strings.Repeat(" ", tabWidth))
-	if ansi.StringWidth(s) <= w {
-		return ansi.StringWidth(s)
+	if n := method.StringWidth(s); n <= w {
+		return n
 	}
-	row := ansi.Truncate(s, w, "")
+	row := fit.Clip(s, w, "", method)
 	if i := strings.LastIndexByte(row, ' '); i > 0 && s[len(row)] != ' ' {
 		row = row[:i]
 	}
-	return ansi.StringWidth(strings.TrimRight(row, " "))
+	return method.StringWidth(strings.TrimRight(row, " "))
 }
 
 // notes says how a call went, in w columns. What matters least is left out first.
@@ -899,7 +903,7 @@ func (m *Model) notes(p *part, w int) string {
 	}
 	for len(out) > 0 {
 		s := strings.Join(out, " ")
-		if ansi.StringWidth(s) <= w {
+		if m.method.StringWidth(s) <= w {
 			return s
 		}
 		out = out[:len(out)-1]

@@ -9,7 +9,9 @@ import (
 	"image/color"
 	"math"
 	"strconv"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
@@ -345,7 +347,7 @@ func (s *screen) Draw(scr uv.Screen, area uv.Rectangle) {
 			picked := selected && x >= from && x <= to
 			if plain && !picked {
 				if in.Content != " " || in.Style != (uv.Style{}) {
-					scr.SetCell(area.Min.X+x, area.Min.Y+y, in)
+					put(scr, area.Min.X+x, area.Min.Y+y, in)
 				}
 				continue
 			}
@@ -354,7 +356,7 @@ func (s *screen) Draw(scr uv.Screen, area uv.Rectangle) {
 			if picked {
 				s.pick(&c.Style)
 			}
-			scr.SetCell(area.Min.X+x, area.Min.Y+y, &c)
+			put(scr, area.Min.X+x, area.Min.Y+y, &c)
 		}
 	}
 	if cur := &s.cursor; !cur.Hidden {
@@ -362,8 +364,38 @@ func (s *screen) Draw(scr uv.Screen, area uv.Rectangle) {
 			c = *in
 			s.recolor(&c.Style)
 			patch(&c.Style, s.mark)
-			scr.SetCell(area.Min.X+cur.X, area.Min.Y+cur.Y, &c)
+			put(scr, area.Min.X+cur.X, area.Min.Y+cur.Y, &c)
 		}
+	}
+}
+
+// put sets a cell of the program's. It takes as many cells as it does to the program, or what's
+// after it would move. The terminal can measure a character made of several in another way than
+// the emulator does. Then it's drawn with a space after it, or only as much of it as fits.
+func put(scr uv.Screen, x, y int, c *uv.Cell) {
+	if _, n := utf8.DecodeRuneInString(c.Content); n == len(c.Content) {
+		scr.SetCell(x, y, c)
+		return
+	}
+	method, s := scr.WidthMethod(), c.Content
+	w := method.StringWidth(s)
+	if w == c.Width {
+		scr.SetCell(x, y, c)
+		return
+	}
+	for w > c.Width {
+		_, n := utf8.DecodeLastRuneInString(s)
+		s = s[:len(s)-n]
+		w = method.StringWidth(s)
+	}
+	part := *c
+	if w > 0 {
+		part.Content, part.Width = strings.TrimRight(s, "\u200d"), w // without what joins it to the rest
+		scr.SetCell(x, y, &part)
+	}
+	part.Content, part.Width = " ", 1
+	for ; w < c.Width; w++ {
+		scr.SetCell(x+w, y, &part)
 	}
 }
 

@@ -35,6 +35,7 @@ type Area struct {
 	wrap             bloom.WrapMode
 	numbers          bool
 	promptWidth      int
+	promptText       string // what Prompt set, or "" after PromptFunc
 	prompt           func(row bloom.GutterRow) string
 	noScrollbars     bool
 }
@@ -220,15 +221,14 @@ func (m *Area) LineNumbers(on bool) *Area { m.numbers = on; return m }
 // example, "> " marks a quote, and "│ " draws a line down the side. An empty
 // s removes the prompt.
 func (m *Area) Prompt(s string) *Area {
-	if s == "" {
-		return m.PromptFunc(0, nil)
-	}
-	return m.PromptFunc(ansi.StringWidth(s), func(row bloom.GutterRow) string {
+	m.PromptFunc(ansi.StringWidth(s), func(row bloom.GutterRow) string {
 		if row.Line < 0 {
 			return ""
 		}
 		return s
 	})
+	m.promptText = s // Layout measures it as the terminal does
+	return m
 }
 
 // PromptFunc puts the result of fn before each row, in a column width cells
@@ -241,7 +241,7 @@ func (m *Area) PromptFunc(width int, fn func(row bloom.GutterRow) string) *Area 
 	if width <= 0 || fn == nil {
 		width, fn = 0, nil
 	}
-	m.promptWidth, m.prompt = width, fn
+	m.promptWidth, m.prompt, m.promptText = width, fn, ""
 	return m
 }
 

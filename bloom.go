@@ -122,6 +122,12 @@ func (f LayoutFunc) Layout(ctx Context) Child {
 // Measure returns the size the component wants within avail, and the result
 // is clamped to avail. Return the size the component needs instead of avail,
 // because avail is unbounded when a layout is drawn at its natural size.
+//
+// A component that measures text here, or in its Update, has no [Context] to
+// ask how. It should use the [Context.WidthMethod] of its last Layout, and
+// [ansi.WcWidth] before its first one, as a [Root] does. When the terminal
+// reports another method, the root asks for a second frame, in which Measure
+// then knows it.
 type Measurer interface {
 	Measure(avail Size) Size
 }

@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/cells"
+	"bloomfx.dev/petals/internal/fit"
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
@@ -95,7 +96,7 @@ func (p *painter) text(x, y, w int, s string, st lipgloss.Style) int {
 		return 0
 	}
 	if p.method.StringWidth(s) > w {
-		s = p.method.Truncate(s, w, "…")
+		s = fit.Clip(s, w, "…", p.method)
 	}
 	look, at := cells.Style(st), 0
 	for s != "" {

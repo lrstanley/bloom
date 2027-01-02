@@ -467,7 +467,7 @@ func (m *DurationField) Layout(ctx bloom.Context) bloom.Child {
 		}
 		m.in.Suffix(strings.TrimSpace(value + " " + detail))
 	case m.readout == ReadoutBelow && !m.ShowsErr():
-		note = m.note(st)
+		note = m.note(st, ctx.WidthMethod())
 	}
 	focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
 	return labeled(m.in, m.label, &st.FieldStyles, focused, func(label string) bloom.Child {
@@ -495,7 +495,7 @@ func (m *DurationField) read() (value, detail string) {
 }
 
 // note returns the line under the field. It's one row tall even if it's empty.
-func (m *DurationField) note(st *DurationFieldStyles) bloom.Child {
+func (m *DurationField) note(st *DurationFieldStyles, method ansi.Method) bloom.Child {
 	value, detail := m.read()
 	if value == "" {
 		return bloom.Text(m.help + " ").Style(st.Help).Truncate()
@@ -503,9 +503,9 @@ func (m *DurationField) note(st *DurationFieldStyles) bloom.Child {
 	parts := make([]bloom.Child, 0, 3)
 	if m.Err() == nil && st.Valid != "" {
 		parts = append(parts, bloom.Auto(bloom.Text(st.Valid+" ").Style(st.ValidStyle).NoWrap()).
-			Min(ansi.StringWidth(st.Valid)+1))
+			Min(method.StringWidth(st.Valid)+1))
 	}
-	parts = append(parts, bloom.Auto(bloom.Text(value).Style(st.Value).NoWrap()).Min(ansi.StringWidth(value)))
+	parts = append(parts, bloom.Auto(bloom.Text(value).Style(st.Value).NoWrap()).Min(method.StringWidth(value)))
 	if detail != "" {
 		parts = append(parts, bloom.Auto(bloom.Text(" "+detail).Style(st.Detail).Truncate()))
 	}

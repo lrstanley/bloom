@@ -9,6 +9,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
+	"bloomfx.dev/petals/input/editor/internal/columns"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -383,5 +384,6 @@ func (e *Editor) InsertTab() bool {
 	if unit == "\t" {
 		return e.Insert(unit)
 	}
-	return e.Insert(strings.Repeat(" ", len(unit)-e.buf.Column(e.sel.From())%len(unit)))
+	cols := columns.Of(e.view, e.frame())
+	return e.Insert(strings.Repeat(" ", len(unit)-cols.Column(e.sel.From())%len(unit)))
 }

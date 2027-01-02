@@ -403,7 +403,7 @@ func (m *Overlay) overlay(ctx bloom.Context) bloom.Child {
 	columns := func(q string) []overlayCol {
 		var cols []overlayCol
 		for _, g := range groups {
-			if c, ok := m.column(st, g, q, target, inner); ok {
+			if c, ok := m.column(st, g, q, target, inner, ctx.WidthMethod()); ok {
 				cols = append(cols, c)
 			}
 		}
@@ -413,7 +413,7 @@ func (m *Overlay) overlay(ctx bloom.Context) bloom.Child {
 	bands, w, total := pack(cols, inner)
 	if len(cols) == 0 {
 		bands = append(bands, bloom.Fixed(1, bloom.Text("No keys match").Style(st.Empty)))
-		w, total = ansi.StringWidth("No keys match"), 1
+		w, total = len("No keys match"), 1
 	}
 	// Keep the box as large as when every key is listed, so that it doesn't
 	// change size as the filter narrows the keys.
@@ -495,7 +495,7 @@ func pack(cols []overlayCol, width int) (bands []bloom.Child, w, total int) {
 // column returns the overlay's column for g, at most width cells wide, with
 // only the hints that match q. The hint with ID target is marked as the one
 // [KeyMap] Run runs. It reports whether any hint matched.
-func (m *Overlay) column(st *OverlayStyles, g group, q, target string, width int) (overlayCol, bool) {
+func (m *Overlay) column(st *OverlayStyles, g group, q, target string, width int, method ansi.Method) (overlayCol, bool) {
 	fs := &st.Hints
 	type row struct {
 		h        Hint
@@ -504,7 +504,7 @@ func (m *Overlay) column(st *OverlayStyles, g group, q, target string, width int
 		keyW, lw int
 	}
 	rows := make([]row, 0, len(g.hints))
-	keyW, labelW := 0, ansi.StringWidth(g.name)
+	keyW, labelW := 0, method.StringWidth(g.name)
 	for _, h := range g.hints {
 		pos, ok := matches(h, q, nil)
 		if !ok {
@@ -516,7 +516,7 @@ func (m *Overlay) column(st *OverlayStyles, g group, q, target string, width int
 			r.key = mk.PrefixStyle.Render(mk.Prefix)
 		}
 		r.key += fs.Key(h.Binding, h.Status)
-		r.keyW, r.lw = ansi.StringWidth(r.key), ansi.StringWidth(h.Label)
+		r.keyW, r.lw = method.StringWidth(r.key), method.StringWidth(h.Label)
 		keyW, labelW = max(keyW, r.keyW), max(labelW, r.lw)
 		rows = append(rows, r)
 	}
@@ -525,7 +525,7 @@ func (m *Overlay) column(st *OverlayStyles, g group, q, target string, width int
 	}
 
 	const gap = 2
-	w := min(max(keyW+gap+labelW, ansi.StringWidth(g.name)), width)
+	w := min(max(keyW+gap+labelW, method.StringWidth(g.name)), width)
 	nodes := make([]bloom.Child, 0, len(rows)+1)
 	nodes = append(nodes, bloom.Fixed(1, bloom.Text(g.name).Style(st.Header).Truncate()))
 	for _, r := range rows {

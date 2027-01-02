@@ -16,7 +16,6 @@ import (
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/redraw"
 	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 )
 
 const (
@@ -98,10 +97,10 @@ func (m *Model) light() light {
 	if e := m.writing(); e != nil && st.Cursor.Text != "" {
 		u := e.first + len(e.parts)
 		if row := m.rowOf(u+1) - 1; u >= l.first && u <= l.last && row < l.h && m.rows(u) > 0 {
-			if c := canvas.Parse(st.Cursor.Style.Render(st.Cursor.Text), ansi.GraphemeWidth).CellAt(0, 0); c != nil {
+			if c := canvas.Parse(st.Cursor.Style.Render(st.Cursor.Text), m.method).CellAt(0, 0); c != nil {
 				out.cursor, out.at = *c, row
 				r := m.roleOf(e)
-				out.from = r.railWidth() + r.Panel.GetPaddingLeft()
+				out.from = r.railWidth(m.method) + r.Panel.GetPaddingLeft()
 				if m.opts.Effects == Lively && m.smooth() {
 					out.glow = st.Glow
 				}

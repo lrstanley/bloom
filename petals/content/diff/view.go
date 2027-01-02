@@ -527,7 +527,7 @@ type drawn struct {
 }
 
 // table returns what's shown, wrapped to columns if that isn't 0. method is how characters
-// are measured.
+// are measured, and is [ansi.WcWidth] until a layout knows.
 func (v *View) table(split bool, columns int, method ansi.Method) *table {
 	kept := &v.drawn.tables[0]
 	if split {
@@ -540,6 +540,9 @@ func (v *View) table(split bool, columns int, method ansi.Method) *table {
 		t.flow(columns)
 		if was != nil {
 			t.size, t.columns = was.size, was.columns
+			if was.rev == v.rev {
+				t.sel = was.sel // it has the same lines
+			}
 		}
 		*kept = t
 	}
@@ -556,5 +559,5 @@ func (v *View) rows() *table {
 			return v.table(t.split, t.wrap, t.method)
 		}
 	}
-	return v.table(false, 0, ansi.GraphemeWidth)
+	return v.table(false, 0, ansi.WcWidth)
 }

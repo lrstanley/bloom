@@ -43,7 +43,7 @@ func (k *Keys) extent(e *editor.Editor) [2]int {
 	if !k.mode.visual() {
 		return [2]int{}
 	}
-	t := text{e.Buffer()}
+	cols := columnsOf(e)
 	a, b := k.anchor, k.head(e)
 	if b.Before(a) {
 		a, b = b, a
@@ -56,9 +56,9 @@ func (k *Keys) extent(e *editor.Editor) [2]int {
 		return [2]int{b.Line - a.Line, right - left}
 	}
 	if a.Line == b.Line {
-		return [2]int{0, t.Column(b) - t.Column(a)}
+		return [2]int{0, cols.Column(b) - cols.Column(a)}
 	}
-	return [2]int{b.Line - a.Line, t.Column(b)}
+	return [2]int{b.Line - a.Line, cols.Column(b)}
 }
 
 func (k *Keys) run(e *editor.Editor, c *command) (tea.Cmd, bool) {
@@ -410,7 +410,8 @@ func (k *Keys) apply(e *editor.Editor, c *command, rs []bloom.Range, mode Mode, 
 			rs = []bloom.Range{{Anchor: from, Head: t.end(last)}}
 		}
 		block := len(rs) > 1
-		col := t.Column(from)
+		cols := columnsOf(e)
+		col := cols.Column(from)
 		k.cut(e, rs)
 		if block {
 			k.insert.col, k.insert.home = col, from
@@ -631,7 +632,8 @@ func (k *Keys) visual(e *editor.Editor, c *command) (tea.Cmd, bool) {
 		k.leaveVisual(e)
 		k.open(e)
 		k.insert.end = c.key == "A"
-		k.insert.col, k.insert.home = left, t.AtColumn(first, left)
+		cols := columnsOf(e)
+		k.insert.col, k.insert.home = left, cols.At(first, left)
 		if c.key == "A" {
 			if k.insert.col = right; right != endGoal {
 				k.insert.col++
@@ -640,7 +642,7 @@ func (k *Keys) visual(e *editor.Editor, c *command) (tea.Cmd, bool) {
 		for l := first + 1; l <= last; l++ {
 			k.insert.block = append(k.insert.block, l)
 		}
-		k.begin(e, t.AtColumn(first, k.insert.col), 1)
+		k.begin(e, cols.At(first, k.insert.col), 1)
 	default:
 		return nil, false
 	}
@@ -912,14 +914,14 @@ func (k *Keys) again(e *editor.Editor, c *command) tea.Cmd {
 	k.redoes = true
 	defer func() { k.redoes, k.since = false, nil }()
 	if d.mode.visual() { // over as much text as before
-		t, p := text{e.Buffer()}, k.head(e)
+		t, p, cols := text{e.Buffer()}, k.head(e), columnsOf(e)
 		k.mode, k.anchor = d.mode, p
-		to := t.AtColumn(min(p.Line+d.lines, t.Len()-1), d.cols)
+		to := cols.At(min(p.Line+d.lines, t.Len()-1), d.cols)
 		switch {
 		case d.cols == endGoal:
 			k.goal = endGoal
 		case d.lines == 0 || d.mode == VisualBlock:
-			to = t.AtColumn(to.Line, t.Column(p)+d.cols)
+			to = cols.At(to.Line, cols.Column(p)+d.cols)
 			if last := t.last(to.Line); last.Before(to) {
 				to = last
 			}

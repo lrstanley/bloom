@@ -12,7 +12,6 @@ import (
 
 	"bloomfx.dev/bloom"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Bars is a [Mark] with a bar for each value, from zero to the value. Make one
@@ -402,7 +401,7 @@ func (g *barGroup) write(a *Area, text string, down bool, s slot, first, end int
 	if g.crowded {
 		return
 	}
-	w := ansi.StringWidth(text)
+	w := a.method.StringWidth(text)
 	room := s.width + s.gap
 	if s.n == 1 {
 		room = max(s.width, int(s.cells+cellSlack)-1)

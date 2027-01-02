@@ -97,7 +97,7 @@ func (m *Model) SetSpans(spans ...Span) *Model {
 		was = m.graph.spans[m.sel].Key
 	}
 	all := m.scene == nil || m.cam.Goal().Near(m.cam.Whole())
-	m.graph = newGraph(spans)
+	m.graph = newGraph(spans, m.paint.Method)
 	m.sel = -1
 	if i, ok := m.graph.index[was]; ok {
 		m.sel = i

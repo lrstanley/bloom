@@ -9,8 +9,10 @@ import (
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/petals/feedback"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // labelGap is how many cells are between a label and what's beside it.
@@ -30,8 +32,13 @@ type question struct {
 
 // asking lays q out in w cells.
 func (st *Styles) asking(q question, w int) bloom.Child {
+	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return st.arrange(q, w, ctx.WidthMethod()) })
+}
+
+func (st *Styles) arrange(q question, w int, method ansi.Method) bloom.Child {
 	label := bloom.Text(q.label).Style(st.Label)
-	beside := lipgloss.Width(q.label) + labelGap
+	beside, _ := canvas.Measure(q.label, method)
+	beside += labelGap
 	under := func(in int) []bloom.Child {
 		var out []bloom.Child
 		if q.note != nil {
@@ -41,7 +48,7 @@ func (st *Styles) asking(q question, w int) bloom.Child {
 	}
 	switch st.Look {
 	case Marks:
-		in := st.Indent + lipgloss.Width(st.Asking.Glyph) + 1
+		in := st.Indent + method.StringWidth(st.Asking.Glyph) + 1
 		if q.lead == 0 && w-in-beside >= st.StackBelow {
 			head := bloom.Row(st.mark(st.Asking), bloom.Fixed(beside, label), bloom.Fill(q.body))
 			return bloom.Column(append([]bloom.Child{bloom.Auto(head)}, under(in)...)...)
@@ -89,18 +96,27 @@ func (st *Styles) answered(label, answer string, canceled bool, w int) bloom.Chi
 // pair lays out a label and a value side by side in w cells, after a mark in the looks
 // that have them, or in line with the text after one if mark is nil.
 func (st *Styles) pair(mark *feedback.OutcomeMark, label, value bloom.TextNode, w int) bloom.Child {
-	lead := []bloom.Child{bloom.Fixed(st.Indent, nil)}
+	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		return st.join(mark, label, value, w, ctx.WidthMethod())
+	})
+}
+
+func (st *Styles) join(mark *feedback.OutcomeMark, label, value bloom.TextNode, w int, method ansi.Method) bloom.Child {
+	lead, leadW := []bloom.Child{bloom.Fixed(st.Indent, nil)}, 0 // without the indent
 	switch {
 	case st.Look == Columns:
 	case mark != nil:
 		lead = []bloom.Child{st.mark(*mark)}
+		leadW = widthOf(bloom.Text(mark.Glyph).Style(mark.Style), method) + 1
 	case st.Look == Guide:
-		lead = append(lead, bloom.Fixed(lipgloss.Width(st.Rail)+1, bloom.Text(st.Rail).Style(st.RailStyle)))
+		leadW = method.StringWidth(st.Rail) + 1
+		lead = append(lead, bloom.Fixed(leadW, bloom.Text(st.Rail).Style(st.RailStyle)))
 	default:
-		lead = append(lead, bloom.Fixed(lipgloss.Width(st.Answered.Glyph)+1, nil))
+		leadW = method.StringWidth(st.Answered.Glyph) + 1
+		lead = append(lead, bloom.Fixed(leadW, nil))
 	}
 
-	natural := bloom.Measure(0, 0, label).W
+	natural := widthOf(label, method)
 	if natural > 0 {
 		natural += labelGap
 	}
@@ -110,7 +126,7 @@ func (st *Styles) pair(mark *feedback.OutcomeMark, label, value bloom.TextNode, 
 	}
 	// If they don't fit, the value leaves the column, and then the label is cut, to half of
 	// the room if it has to.
-	if room := w - bloom.Measure(0, 0, bloom.Row(lead...)).W - bloom.Measure(0, 0, value).W; w > 0 && room < wide {
+	if room := w - st.Indent - leadW - widthOf(value, method); w > 0 && room < wide {
 		wide = min(natural, max(room, (w-st.Indent)/2))
 	}
 	return bloom.Row(append(lead,
@@ -119,10 +135,17 @@ func (st *Styles) pair(mark *feedback.OutcomeMark, label, value bloom.TextNode, 
 	)...)
 }
 
+// widthOf returns how wide t gets in a terminal that measures text with method, which
+// [bloom.Measure] doesn't ask for.
+func widthOf(t bloom.TextNode, method ansi.Method) int {
+	s := t.String()
+	return bloom.Measure(0, 0, t).W + method.StringWidth(s) - ansi.StringWidth(s)
+}
+
 // work lays out child, which is the state of a piece of work, in w cells.
 func (st *Styles) work(child bloom.Child, w int) bloom.Child {
 	if st.Look == Guide {
-		in := st.Indent + lipgloss.Width(st.Rail) + 1
+		in := st.Indent + 2 // the rail is one cell wide
 		return st.railed(bloom.Row(bloom.Fixed(min(w, st.TimeWidth)-in, child)))
 	}
 	return bloom.Row(bloom.Fixed(st.Indent, nil), bloom.Fixed(min(w, st.TimeWidth)-st.Indent, child))

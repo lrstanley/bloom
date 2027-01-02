@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // ErrRequired is the error of a required input whose value is blank.
@@ -245,8 +246,8 @@ func (m *field) scroll(f *bloom.Frame) {
 }
 
 // scrolled returns where a text of one line is scrolled to in w cells.
-func (m *field) scrolled(w int) bloom.ViewportPos {
-	return bloom.ViewportPos{X: oneline.Scroll(m.ed, m.pos.X, w)}
+func (m *field) scrolled(w int, method ansi.Method) bloom.ViewportPos {
+	return bloom.ViewportPos{X: oneline.Scroll(m.ed, m.pos.X, w, method)}
 }
 
 // submit checks the value, and sends it if it's valid. It's added to the

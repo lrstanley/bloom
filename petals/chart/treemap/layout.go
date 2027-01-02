@@ -44,9 +44,17 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	}
 	st := m.styles.Ref(ctx)
 	m.sync(st, w, h)
+	if d, method := &m.drawn, ctx.WidthMethod(); method != d.method {
+		d.method = method
+		for _, s := range [...]*scene{d.scene, d.from} {
+			if s != nil {
+				s.texts, s.custom = nil, nil
+			}
+		}
+	}
 	s, f := m.drawn.scene, m.compose(st, m.now())
 	p := &painter{
-		m: m, st: st, f: f, look: m.drawn.setup.look, size: image.Pt(w, h), cur: -1, over: -1, method: ctx.WidthMethod(),
+		m: m, st: st, f: f, look: m.drawn.setup.look, size: image.Pt(w, h), cur: -1, over: -1, method: m.drawn.method,
 		focused: drawfocus.Visible(ctx, m.Focused(), m.focus), mixes: st.mixes(), dark: st.Page, bright: st.Glow,
 	}
 	if p.mixes && blend.Readable(st.Glow, color.Black, color.White) == color.White {

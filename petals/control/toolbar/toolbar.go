@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/nav/menu"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Model is a toolbar, or a group of joined buttons. Make one with [New].
@@ -40,7 +41,8 @@ type Model struct {
 
 	onPress func(PressMsg) tea.Cmd
 
-	frame func() *bloom.Frame // the frame on screen, as of the last layout
+	frame  func() *bloom.Frame // the frame on screen, as of the last layout
+	method ansi.Method         // how the terminal measures text, as of the last layout
 }
 
 // tool is an item, with the buttons that draw it.

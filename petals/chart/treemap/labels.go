@@ -505,14 +505,11 @@ func (p *painter) customOf(s *shown, size image.Point) *custom {
 		c.text = own
 		return c
 	}
-	text := uv.NewStyledString(own)
-	c.text, c.size = own, image.Pt(0, text.Height())
-	for _, l := range text.Lines(p.method) {
-		c.size.X = max(c.size.X, len(l))
-	}
+	c.text = own
+	c.size.X, c.size.Y = canvas.Measure(own, p.method)
 	c.buf = uv.NewScreenBuffer(min(c.size.X, size.X), min(c.size.Y, size.Y))
 	c.buf.Method = p.method
-	text.Draw(c.buf, c.buf.Bounds())
+	uv.NewStyledString(own).Draw(c.buf, c.buf.Bounds())
 	return c
 }
 

@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/drawfocus"
+	textfit "bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/safe"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -331,7 +332,7 @@ func (v *View) lines(t *table, top, h, side, each, odd int) bloom.ViewportNode {
 		case s == nil || !s.SignRows && at.Continued:
 			return line.Render(strings.Repeat(" ", signWide))
 		}
-		return style.Onto(s.SignStyle, line).Render(s.Sign + strings.Repeat(" ", max(signWide-ansi.StringWidth(s.Sign), 0)))
+		return style.Onto(s.SignStyle, line).Render(s.Sign + strings.Repeat(" ", max(signWide-t.method.StringWidth(s.Sign), 0)))
 	})
 }
 
@@ -346,7 +347,7 @@ func (v *View) space(t *table, side, i, top, h, gutter int) bloom.Child {
 	skip := max(top-at.row, 0)
 	rows := max(min(at.row+col.spaces[i].Rows, top+h)-at.row-skip, 0)
 	fill := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		return bloom.Text(strings.TrimSuffix(strings.Repeat(v.blank(gutter, ctx.Width())+"\n", rows), "\n")).NoWrap()
+		return bloom.Text(strings.TrimSuffix(strings.Repeat(v.blank(gutter, ctx.Width(), t.method)+"\n", rows), "\n")).NoWrap()
 	})
 	return bloom.Column(bloom.Fixed(skip, nil), bloom.Fixed(rows, fill)).
 		On(on.Click(func() tea.Cmd {
@@ -356,19 +357,19 @@ func (v *View) space(t *table, side, i, top, h, gutter int) bloom.Child {
 }
 
 // blank returns a row where there's no line, which is filled after the gutter.
-func (v *View) blank(gutter, width int) string {
+func (v *View) blank(gutter, width int, method ansi.Method) string {
 	st := v.drawn.st
 	gutter = min(gutter, width)
-	return st.Blank.Render(strings.Repeat(" ", gutter) + v.hatch(width-gutter))
+	return st.Blank.Render(strings.Repeat(" ", gutter) + v.hatch(width-gutter, method))
 }
 
 // hatch returns what fills columns without a line.
-func (v *View) hatch(width int) string {
+func (v *View) hatch(width int, method ansi.Method) string {
 	h := v.drawn.st.Hatch
 	if h == "" {
 		h = " "
 	}
-	return ansi.Truncate(strings.Repeat(h, width), width, "")
+	return textfit.Clip(strings.Repeat(h, width), width, "", method)
 }
 
 // lineEnd returns what's after the end of a line: that the text ends without a newline, or
@@ -383,7 +384,7 @@ func (v *View) lineEnd(t *table, line, side, width int) string {
 		side = it.side()
 	}
 	if it.cells[side].number == 0 {
-		return st.Blank.Render(v.hatch(width))
+		return st.Blank.Render(v.hatch(width, t.method))
 	}
 	if !v.files[it.file].unended(it, side) {
 		return ""
@@ -515,9 +516,9 @@ func (v *View) fileHead(it *item, st *Styles) bloom.Child {
 	at := At{it.file, -1}
 	name := names(&f.File)
 	text := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		s := name
-		if over := ansi.StringWidth(s) - ctx.Width(); over > 0 && ctx.Width() > 0 {
-			s = ansi.TruncateLeft(s, over+1, "…") // the end of a path says more
+		s, method := name, ctx.WidthMethod()
+		if over := method.StringWidth(s) - ctx.Width(); over > 0 && ctx.Width() > 0 {
+			s = method.TruncateLeft(s, over+1, "…") // the end of a path says more
 		}
 		dir, base := path.Split(s)
 		t := bloom.Text(st.Dir.Render(dir) + st.Name.Render(base)).Truncate()

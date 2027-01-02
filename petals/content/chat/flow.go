@@ -56,6 +56,7 @@ type flow struct {
 	// lines before next are in them, and have rows rows.
 	w, next, above int
 	starts         []int
+	method         ansi.Method // how the terminal measures text, which they were counted for
 }
 
 // found is what a search marks in a flow.
@@ -106,13 +107,13 @@ func (f *flow) set(text string) {
 }
 
 func (f *flow) rowsOf(line int) int {
-	return f.buf.RowsOf(line, f.w, bloom.WrapWords, ansi.GraphemeWidth)
+	return f.buf.RowsOf(line, f.w, bloom.WrapWords, f.method)
 }
 
 // rows returns how many rows the text takes in w columns.
-func (f *flow) rows(w int) int {
-	if w = max(w, 1); w != f.w {
-		f.w, f.starts, f.next, f.above = w, f.starts[:0], 0, 0
+func (f *flow) rows(w int, method ansi.Method) int {
+	if w = max(w, 1); w != f.w || method != f.method {
+		f.w, f.method, f.starts, f.next, f.above = w, method, f.starts[:0], 0, 0
 	}
 	if f.text == "" {
 		return 0
@@ -143,7 +144,7 @@ func (f *flow) rowAt(line, at int) int {
 	}
 	var one bloom.Buffer
 	one.SetTabWidth(tabWidth)
-	return row + seek.Row(&one, text, at, f.w)
+	return row + seek.Row(&one, text, at, f.w, f.method)
 }
 
 // at returns the position that has a row at the top, after [flow.rows].
@@ -166,7 +167,7 @@ func (f *flow) at(row int) bloom.ViewportPos {
 // view returns the rows from one on. w is how wide the text is, without what's
 // before it.
 func (f *flow) view(w, from int, st *lipgloss.Style, code syntax.Styles) bloom.ViewportNode {
-	f.rows(w)
+	f.rows(w, f.method)
 	vp := bloom.Viewport(f.buf).At(f.at(from)).Wrap(bloom.WrapWords).Style(*st)
 	if f.colors == nil && f.found.what == nil {
 		return vp
@@ -230,6 +231,10 @@ func (d *found) marks(out []bloom.Mark, line int, text string) []bloom.Mark {
 // The Markdown viewer of package bloomfx.dev/petals/content/markdown has one. To draw texts
 // in another way, make them as tall as they need, and draw only what's asked for. For a search
 // to go to what it finds in them, implement [Finder] too.
+//
+// Rows has no [bloom.Context] to ask how the terminal measures text. It goes by the
+// [bloom.Context.WidthMethod] that Part was last laid out with, and by [ansi.WcWidth] before
+// that. When the terminal measures in another way, a Part without rows is laid out first.
 type Prose interface {
 	// SetText sets the text. Done is false while more can be added to it.
 	SetText(text string, done bool)
@@ -242,9 +247,10 @@ type Prose interface {
 
 // plain is text as it is, without markup.
 type plain struct {
-	flow *flow
-	w    int
-	look lipgloss.Style
+	flow   *flow
+	w      int
+	look   lipgloss.Style
+	method ansi.Method
 }
 
 func newPlain() Prose { return &plain{flow: newFlow(nil)} }
@@ -253,7 +259,7 @@ func (p *plain) SetText(text string, _ bool) { p.flow.set(text) }
 
 func (p *plain) Rows(_ style.Scope, w int) int {
 	p.w = w
-	return p.flow.rows(w)
+	return p.flow.rows(w, p.method)
 }
 
 func (p *plain) Part(from, to int) bloom.Child {

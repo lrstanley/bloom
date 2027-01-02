@@ -25,7 +25,7 @@ import (
 func (s *Spinner) Layout(ctx bloom.Context) bloom.Child {
 	el := s.Elapsed()
 	st := s.styles.In(ctx)
-	level := motion(st.Motion)
+	level, method := motion(st.Motion), ctx.WidthMethod()
 	if s.spinning && el < s.delay {
 		// It's laid out but still hidden, so ask for a beat when its
 		// delay ends.
@@ -39,26 +39,26 @@ func (s *Spinner) Layout(ctx bloom.Context) bloom.Child {
 	moved := el
 	if s.spinning {
 		var lasts time.Duration
-		lasts, moved = s.step(&st, level, el)
+		lasts, moved = s.step(&st, level, el, method)
 		s.metronome().laidOut(lasts)
 	}
-	sw := st.Spin.Width()
+	sw := st.Spin.width(method)
 	enter := s.entering(&st, level, moved, sw)
 
 	parts := make([]bloom.Child, 0, 4)
 	// The glyph and the time keep their width. The label is cut first.
-	glyph := s.glyph(&st, level, moved, sw, enter)
-	parts = append(parts, bloom.Auto(bloom.Text(glyph).NoWrap()).Min(ansi.StringWidth(glyph)))
+	glyph := s.glyph(&st, level, moved, sw, enter, method)
+	parts = append(parts, bloom.Auto(bloom.Text(glyph).NoWrap()).Min(method.StringWidth(glyph)))
 	if s.label != "" {
 		label := st.Label.Render(s.label)
 		switch {
 		case enter != nil:
-			label = arriving(&st, s.label, sw, enter)
+			label = arriving(&st, s.label, sw, enter, method)
 		case s.spinning && level == anim.Full && st.Shimmer > 0:
 			// The shimmer starts once the spinner shows and has filled in.
 			// It uses el, not moved, so that it slides smoothly rather than
 			// in the spin's steps.
-			label = shimmer(&st, s.label, max(el-s.delay-st.Entrance, 0))
+			label = shimmer(&st, s.label, max(el-s.delay-st.Entrance, 0), method)
 		}
 		node := bloom.Auto(bloom.Text(label).Truncate())
 		if st.Ellipsis && s.spinning {
@@ -96,8 +96,8 @@ const dotEvery = 400 * time.Millisecond
 //   - The time changes each second.
 //
 // It returns 0 if nothing changes.
-func (s *Spinner) pace(st *SpinnerStyles, level anim.MotionLevel, el time.Duration) time.Duration {
-	if p := spinPace(st, level); p > 0 {
+func (s *Spinner) pace(st *SpinnerStyles, level anim.MotionLevel, el time.Duration, method ansi.Method) time.Duration {
+	if p := spinPace(st, level, method); p > 0 {
 		return p
 	}
 	switch {
@@ -122,9 +122,9 @@ func (s *Spinner) pace(st *SpinnerStyles, level anim.MotionLevel, el time.Durati
 //
 // The shimmer slides instead of moving in steps, so while there is one,
 // lasts is at most the time it takes to move one cell.
-func (s *Spinner) step(st *SpinnerStyles, level anim.MotionLevel, el time.Duration) (lasts, at time.Duration) {
+func (s *Spinner) step(st *SpinnerStyles, level anim.MotionLevel, el time.Duration, method ansi.Method) (lasts, at time.Duration) {
 	at = el
-	if p := s.pace(st, level, el); p > 0 {
+	if p := s.pace(st, level, el, method); p > 0 {
 		into := el % p
 		if p < time.Second {
 			into = time.Duration(s.started.Add(el).UnixNano() % int64(p))
@@ -134,7 +134,7 @@ func (s *Spinner) step(st *SpinnerStyles, level anim.MotionLevel, el time.Durati
 	if level == anim.Full && s.label != "" && st.Shimmer > 0 && el-s.delay >= st.Entrance {
 		// The band crosses the label plus its own width, because it starts
 		// and ends out of sight.
-		cell := st.Shimmer / time.Duration(ansi.StringWidth(ansi.Strip(s.label))+max(st.ShimmerWidth, 1))
+		cell := st.Shimmer / time.Duration(method.StringWidth(ansi.Strip(s.label))+max(st.ShimmerWidth, 1))
 		if lasts == 0 || cell < lasts {
 			lasts = cell
 		}
@@ -167,7 +167,7 @@ func (s *Spinner) entering(st *SpinnerStyles, level anim.MotionLevel, el time.Du
 		return nil
 	}
 	n := sw
-	for range graphemes(ansi.Strip(s.label)) {
+	for range graphemes(ansi.Strip(s.label), ansi.GraphemeWidth) {
 		n++
 	}
 	seed := uint64(s.started.UnixNano())            //nolint:gosec // only bits, for a seed.
@@ -183,7 +183,7 @@ func pending(gw int) string { return strings.Repeat("·", max(gw, 1)) }
 // arriving draws label during the entrance. Characters that have come in are
 // drawn in Label, and each other one is a dim "·". in reports whether a part
 // has come in, and from is the part number of the label's first character.
-func arriving(st *SpinnerStyles, label string, from int, in func(i int) bool) string {
+func arriving(st *SpinnerStyles, label string, from int, in func(i int) bool, method ansi.Method) string {
 	label = ansi.Strip(label)
 	var sb, run strings.Builder
 	runIn := true
@@ -199,7 +199,7 @@ func arriving(st *SpinnerStyles, label string, from int, in func(i int) bool) st
 		run.Reset()
 	}
 	i := from
-	for g, gw := range graphemes(label) {
+	for g, gw := range graphemes(label, method) {
 		here := in(i) || g == " "
 		i++
 		if here != runIn {
@@ -219,8 +219,8 @@ func arriving(st *SpinnerStyles, label string, from int, in func(i int) bool) st
 // result is padded so that the label doesn't move when one replaces the
 // other. During the entrance, enter reports which cells have come in, and
 // the others are drawn as a dim "·".
-func (s *Spinner) glyph(st *SpinnerStyles, level anim.MotionLevel, el time.Duration, sw int, enter func(int) bool) string {
-	return spinGlyph(st, s.outcome, s.spinning, level, el, sw, enter)
+func (s *Spinner) glyph(st *SpinnerStyles, level anim.MotionLevel, el time.Duration, sw int, enter func(int) bool, method ansi.Method) string {
+	return spinGlyph(st, s.outcome, s.spinning, level, el, sw, enter, method)
 }
 
 // spinGlyph draws the frame of a spin, sw cells wide, that shows after el,
@@ -228,32 +228,33 @@ func (s *Spinner) glyph(st *SpinnerStyles, level anim.MotionLevel, el time.Durat
 // A spin that isn't spinning, or can't move because of level (see
 // [SpinnerStyles.moves]), is replaced by [SpinnerStyles.Still].
 func spinGlyph(st *SpinnerStyles, outcome Outcome, spinning bool, level anim.MotionLevel, el time.Duration, sw int,
-	enter func(int) bool,
+	enter func(int) bool, method ansi.Method,
 ) string {
-	w := max(sw, ansi.StringWidth(st.Still))
+	w := max(sw, method.StringWidth(st.Still))
 	var sb strings.Builder
 	switch {
 	case outcome != Running:
 		m := st.mark(outcome)
 		sb.WriteString(m.Style.Render(m.Glyph))
-		w = max(w, ansi.StringWidth(m.Glyph))
-		padRight(&sb, w-ansi.StringWidth(m.Glyph))
-	case spinning && st.Spin.Len() > 0 && st.moves(level):
+		w = max(w, method.StringWidth(m.Glyph))
+		padRight(&sb, w-method.StringWidth(m.Glyph))
+	case spinning && st.Spin.Len() > 0 && st.moves(level, method):
 		i := st.Spin.Index(el)
 		if st.Reverse {
 			i = st.Spin.Len() - 1 - i
 		}
-		cells(&sb, st, st.Spin.Frame(i), el, enter)
-		padRight(&sb, w-sw)
+		frame := st.Spin.Frame(i)
+		cells(&sb, st, frame, el, enter, method)
+		padRight(&sb, w-frameWidth(frame, method))
 	case spinning && level == anim.Reduced && st.Blend:
 		// It breathes in place, from dim to lit and back.
 		lit := breathAt(el, 0.3)
 		c := blend.Mix(st.Dim.GetForeground(), st.color(0, 1, el), lit)
 		sb.WriteString(st.Glyph.Foreground(c).Render(st.Still))
-		padRight(&sb, w-ansi.StringWidth(st.Still))
+		padRight(&sb, w-method.StringWidth(st.Still))
 	default:
 		sb.WriteString(st.Glyph.Render(st.Still))
-		padRight(&sb, w-ansi.StringWidth(st.Still))
+		padRight(&sb, w-method.StringWidth(st.Still))
 	}
 	return sb.String()
 }
@@ -261,16 +262,16 @@ func spinGlyph(st *SpinnerStyles, outcome Outcome, spinning bool, level anim.Mot
 // moves reports whether the spin may move at level. With motion reduced, only
 // a spin one cell wide does: it turns in place, where a wider one moves across
 // its cells.
-func (s *SpinnerStyles) moves(level anim.MotionLevel) bool {
-	return level == anim.Full || level == anim.Reduced && s.Spin.Width() == 1
+func (s *SpinnerStyles) moves(level anim.MotionLevel, method ansi.Method) bool {
+	return level == anim.Full || level == anim.Reduced && s.Spin.width(method) == 1
 }
 
 // spinPace returns how often the glyph of a running spinner changes, or 0 if it
 // holds still. A spin that turns changes with each of its frames.
 // If only its gradient flows, or if it breathes in place of a wide spin while
 // motion is reduced, it changes 15 times a second.
-func spinPace(st *SpinnerStyles, level anim.MotionLevel) time.Duration {
-	moves := st.moves(level)
+func spinPace(st *SpinnerStyles, level anim.MotionLevel, method ansi.Method) time.Duration {
+	moves := st.moves(level, method)
 	switch {
 	case moves && st.Spin.Len() > 1 && st.Spin.Every > 0:
 		return st.Spin.Every
@@ -289,14 +290,14 @@ func padRight(sb *strings.Builder, n int) {
 // cells draws a frame's cells into sb. Each cell is colored by its place in
 // the gradient, if there is one, and by how lit it is. If enter is set and
 // reports that a cell hasn't come in, the cell is drawn as a dim "·".
-func cells(sb *strings.Builder, st *SpinnerStyles, frame []Cell, el time.Duration, enter func(int) bool) {
+func cells(sb *strings.Builder, st *SpinnerStyles, frame []Cell, el time.Duration, enter func(int) bool, method ansi.Method) {
 	for x, c := range frame {
 		if c.Glyph == " " {
 			sb.WriteByte(' ')
 			continue
 		}
 		if enter != nil && !enter(x) {
-			sb.WriteString(st.Dim.Render(pending(ansi.StringWidth(c.Glyph))))
+			sb.WriteString(st.Dim.Render(pending(method.StringWidth(c.Glyph))))
 			continue
 		}
 		if !st.Blend {
@@ -357,9 +358,9 @@ func (s *SpinnerStyles) color(x, w int, el time.Duration) color.Color {
 // from the left, or from the right if Reverse is set. Where colors can be
 // mixed, the band fades out toward both ends. Otherwise only its middle is
 // drawn, in Shine.
-func shimmer(st *SpinnerStyles, label string, el time.Duration) string {
+func shimmer(st *SpinnerStyles, label string, el time.Duration, method ansi.Method) string {
 	label = ansi.Strip(label)
-	width := ansi.StringWidth(label)
+	width := method.StringWidth(label)
 	half := float64(max(st.ShimmerWidth, 1)) / 2
 	// The middle of the band goes from just before the label to just past
 	// it, or the other way if reversed.
@@ -378,7 +379,7 @@ func shimmer(st *SpinnerStyles, label string, el time.Duration) string {
 		}
 	}
 	x := 0
-	for g, gw := range graphemes(label) {
+	for g, gw := range graphemes(label, method) {
 		k := 1 - math.Abs(float64(x)+float64(gw)/2-center)/half
 		x += gw
 		f := blend.Smoothstep(k)

@@ -78,7 +78,8 @@ type Choice[T comparable] struct {
 	onChange func(ChoiceMsg[T]) tea.Cmd
 
 	now     func() time.Time
-	hovered int // -1 for none
+	hovered int         // -1 for none
+	method  ansi.Method // how the terminal measures text, as of the last layout
 
 	// pinned is the option whose Why shows until pinTo, after a click on it
 	// or a press of its key. It's -1 for none.
@@ -590,13 +591,13 @@ func (c *Choice[T]) slid() float64 {
 // Open end.
 func (c *Choice[T]) segments(st *ChoiceStyles) (xs, ws []int) {
 	xs, ws = make([]int, len(c.opts)), make([]int, len(c.opts))
-	x := ansi.StringWidth(st.Open)
+	x := c.method.StringWidth(st.Open)
 	pad := st.Idle.Box.GetPaddingLeft() + st.Idle.Box.GetPaddingRight()
 	for i, o := range c.opts {
 		if i > 0 {
 			x += st.Gap
 		}
-		xs[i], ws[i] = x, pad+ansi.StringWidth(o.Label)
+		xs[i], ws[i] = x, pad+c.method.StringWidth(o.Label)
 		x += ws[i]
 	}
 	return xs, ws

@@ -690,7 +690,7 @@ func (m *Number) onWheel(dx, dy int) tea.Cmd {
 
 // edit starts an edit with the caret before the character at column x of the
 // number as it's shown.
-func (m *Number) edit(x int) {
+func (m *Number) edit(x int, method ansi.Method) {
 	m.clicked()
 	m.settle()
 	m.begin()
@@ -699,7 +699,7 @@ func (m *Number) edit(x int) {
 	for i := 0; i < len(shown) && col < len(raw) && x > 0; {
 		if m.group != "" && strings.HasPrefix(shown[i:], m.group) && shown[i] != raw[col] {
 			i += len(m.group)
-			x -= ansi.StringWidth(m.group)
+			x -= method.StringWidth(m.group)
 			continue
 		}
 		i, col, x = i+1, col+1, x-1

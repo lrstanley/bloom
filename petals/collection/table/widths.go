@@ -8,7 +8,6 @@ import (
 	"slices"
 
 	"bloomfx.dev/bloom/flex"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // plan is where a layout places the columns that are shown, and whether more
@@ -63,7 +62,7 @@ func (m *Model[T]) order() (pinned, rest []int) {
 // track returns the sizing of column c for package flex.
 func (m *Model[T]) track(sz Sizes, c int) flex.Track {
 	col := &m.cols[c]
-	basis, lo, hi := col.trackFor(m.naturalOf(sz, c), m.widths[c], sz.Pad)
+	basis, lo, hi := col.trackFor(m.naturalOf(sz, c), m.widths[c], sz.Pad, m.method)
 	if m.inTree(c) && col.min == 0 {
 		lo = min(max(lo, treeText+2*sz.Pad)+sz.Branch, basis)
 	}
@@ -75,7 +74,7 @@ func (m *Model[T]) track(sz Sizes, c int) flex.Track {
 // room for the sort mark, and the values of a column that draws a tree include
 // room for the indent and the arrow.
 func (m *Model[T]) naturalOf(sz Sizes, c int) int {
-	w := ansi.StringWidth(m.cols[c].title)
+	w := m.method.StringWidth(m.cols[c].title)
 	if m.cols[c].compare != nil {
 		w += sz.Sort
 	}

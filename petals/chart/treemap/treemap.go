@@ -18,6 +18,7 @@ import (
 	"bloomfx.dev/petals/internal/redraw"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Coloring is what the colors of the tiles say. Items with a [Item.Tone] have that
@@ -139,11 +140,12 @@ type pointer struct {
 
 // drawn is what's on screen, and what's kept to draw the next frame faster.
 type drawn struct {
-	setup setup
-	scene *scene
-	kept  memory
-	frame frame
-	inks  []ink
+	setup  setup
+	scene  *scene
+	kept   memory
+	frame  frame
+	inks   []ink
+	method ansi.Method // how the terminal measures text, as of the last layout
 
 	// from is the scene before this one, while it turns into it.
 	from  *scene

@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/petals/internal/drawfocus"
 	"bloomfx.dev/petals/internal/redraw"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -34,6 +35,7 @@ type stepDraw struct {
 	shown   int  // the step that shows where there's no room for others
 	glyphW  int  // how wide the widest mark is that isn't a number
 	numbers bool // some marks are the steps' numbers
+	method  ansi.Method
 }
 
 // Layout implements [bloom.Child]. It lays the steps out across or down, as the
@@ -47,9 +49,10 @@ func (s *Stepper) Layout(ctx bloom.Context) bloom.Child {
 	d := &stepDraw{
 		st: &st, shown: min(s.at, n-1),
 		focused: drawfocus.Visible(ctx, s.Focused(), s.focus),
+		method:  ctx.WidthMethod(),
 	}
 	for _, l := range []*StepLook{&st.Current, &st.CurrentInvalid, &st.Upcoming, &st.Done, &st.Skipped, &st.Invalid} {
-		d.glyphW = max(d.glyphW, ansi.StringWidth(l.Mark))
+		d.glyphW = max(d.glyphW, d.method.StringWidth(l.Mark))
 		d.numbers = d.numbers || l.Mark == ""
 	}
 
@@ -95,7 +98,7 @@ func (s *Stepper) mark(d *stepDraw, i int) string {
 	if mark == "" {
 		mark = strconv.Itoa(i + 1)
 	}
-	mark = strings.Repeat(" ", max(d.innerW(i)-ansi.StringWidth(mark), 0)) + mark
+	mark = strings.Repeat(" ", max(d.innerW(i)-d.method.StringWidth(mark), 0)) + mark
 	ms := l.MarkStyle
 	if d.st.Look == StepperDots { // which has no labels to show these
 		if i == s.hovered && s.reach(i) {
@@ -110,7 +113,7 @@ func (s *Stepper) mark(d *stepDraw, i int) string {
 
 func (s *Stepper) markW(d *stepDraw, i int) int {
 	l := d.st.look(s.StateOf(i), i == s.at)
-	return ansi.StringWidth(l.Open) + d.innerW(i) + ansi.StringWidth(l.Close)
+	return d.method.StringWidth(l.Open) + d.innerW(i) + d.method.StringWidth(l.Close)
 }
 
 // label returns the label of step i, with what marks an optional one after it.
@@ -130,9 +133,9 @@ func (s *Stepper) label(d *stepDraw, i int) string {
 }
 
 func (s *Stepper) labelW(d *stepDraw, i int) int {
-	w := textWidth(s.steps[i].Label)
+	w := textWidth(s.steps[i].Label, d.method)
 	if s.steps[i].Optional {
-		w += ansi.StringWidth(d.st.Optional)
+		w += d.method.StringWidth(d.st.Optional)
 	}
 	return w
 }
@@ -341,7 +344,7 @@ func (s *Stepper) dots(d *stepDraw, width int) bloom.Child {
 	countW := 0
 	if s.count != nil {
 		if text := s.count(d.shown+1, n); text != "" {
-			count, countW = bloom.Text(text).Style(d.st.Count).Truncate(), textWidth(text)+2
+			count, countW = bloom.Text(text).Style(d.st.Count).Truncate(), textWidth(text, d.method)+2
 		}
 	}
 	marks := 0
@@ -375,6 +378,25 @@ func (s *Stepper) dots(d *stepDraw, width int) bloom.Child {
 	return bloom.Row(row...)
 }
 
+// rowsOf returns how many rows text takes in st, wrapped to w cells, or not wrapped if w is 0.
+func rowsOf(text string, st lipgloss.Style, w int, method ansi.Method) int {
+	text = strings.ReplaceAll(text, "\t", "    ") // as Lip Gloss draws them
+	frame := st.GetVerticalFrameSize()
+	if w > 0 {
+		w = max(w-st.GetHorizontalFrameSize(), 1)
+	}
+	if w <= 0 || len(text) <= w { // a cell takes at least a byte
+		return strings.Count(text, "\n") + 1 + frame
+	}
+	var buf bloom.Buffer
+	buf.SetLines(strings.Split(text, "\n")...)
+	rows := frame
+	for i := range buf.Len() {
+		rows += buf.RowsOf(i, w, bloom.WrapWords, method)
+	}
+	return rows
+}
+
 // down lays out [StepperVertical] in width×height cells. If the steps don't fit,
 // only the current one keeps its detail. If that's still too tall, each step takes
 // a row, and as many show as fit around the current one, with how many more there
@@ -397,7 +419,7 @@ func (s *Stepper) down(d *stepDraw, width, height int) bloom.Child {
 	}
 	for i := range n {
 		if s.steps[i].Detail != "" {
-			under[i] = bloom.Measure(max(room, min(width, 1)), 0, detail(i)).H
+			under[i] = rowsOf(s.steps[i].Detail, d.st.look(s.StateOf(i), i == s.at).Detail, max(room, min(width, 1)), d.method)
 		}
 		if i < n-1 {
 			under[i] = max(under[i], 1)

@@ -150,7 +150,7 @@ func parts(r rune) bool {
 // Row returns which row of a line has byte at of it, counted from 0, when it's wrapped between
 // words to columns, as in a [bloom.Viewport]. buf is an empty buffer that's set up as the
 // viewport's is.
-func Row(buf *bloom.Buffer, line string, at, columns int) int {
+func Row(buf *bloom.Buffer, line string, at, columns int, method ansi.Method) int {
 	// A word goes to the next row as a whole, so count the rows up to its end.
 	end, back := len(line), 0
 	if i := strings.IndexFunc(line[at:], parts); i >= 0 {
@@ -168,13 +168,13 @@ func Row(buf *bloom.Buffer, line string, at, columns int) int {
 	if i := strings.LastIndexFunc(line[:at], parts); i >= 0 {
 		from = next(i)
 	}
-	if ansi.StringWidth(line[from:end]) > columns {
-		if end = next(at); ansi.StringWidth(line[from:end]) <= columns {
-			for back = 1; ansi.StringWidth(line[from:end]) <= columns; {
+	if method.StringWidth(line[from:end]) > columns {
+		if end = next(at); method.StringWidth(line[from:end]) <= columns {
+			for back = 1; method.StringWidth(line[from:end]) <= columns; {
 				end = next(end)
 			}
 		}
 	}
 	buf.SetLines(line[:end])
-	return max(buf.RowsOf(0, max(columns, 1), bloom.WrapWords, ansi.GraphemeWidth)-1-back, 0)
+	return max(buf.RowsOf(0, max(columns, 1), bloom.WrapWords, method)-1-back, 0)
 }

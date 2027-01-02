@@ -323,10 +323,11 @@ func argsOf(it *Item) string {
 }
 
 // widths are those of the widest items so far, so that the menu keeps its width as fewer fit.
-// They're measured where the items are loaded.
+// They're measured where the items are loaded, for each [ansi.Method], since the terminal's can
+// change after that.
 type widths struct {
 	lead         string // what goes before each name
-	name, detail atomic.Int64
+	name, detail [2]atomic.Int64
 }
 
 // measured returns items for the finder, and adds their widths.
@@ -344,10 +345,17 @@ func (w *widths) measured(items []Item) []finder.Item {
 	return out
 }
 
-func (w *widths) add(to *atomic.Int64, s string) {
+func (w *widths) add(to *[2]atomic.Int64, s string) {
+	for _, method := range [...]ansi.Method{ansi.WcWidth, ansi.GraphemeWidth} {
+		widen(&to[method], s, method)
+	}
+}
+
+// widen sets to to the width of s, if that's wider.
+func widen(to *atomic.Int64, s string, method ansi.Method) {
 	// A cell takes at least a byte, so most of many don't have to be measured.
 	for was := to.Load(); int64(len(s)) > was; was = to.Load() {
-		if n := int64(ansi.StringWidth(s)); n <= was || to.CompareAndSwap(was, n) {
+		if n := int64(method.StringWidth(s)); n <= was || to.CompareAndSwap(was, n) {
 			return
 		}
 	}

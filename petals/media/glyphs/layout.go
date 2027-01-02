@@ -19,7 +19,6 @@ import (
 	"bloomfx.dev/petals/internal/shell"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // The least lines that the picker needs for what's beside the glyphs. With fewer, the
@@ -38,6 +37,10 @@ const (
 // the glyphs in sight, and the details of the one under the cursor.
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	m.drawn, m.frame = m.styles.In(ctx), ctx.Frame
+	if method := ctx.WidthMethod(); method != m.method {
+		m.method = method
+		m.measure()
+	}
 	m.rows.Grid(m.grid())
 	m.tabs.Select(m.set())
 
@@ -91,7 +94,7 @@ func (m *Model) line(rows []collection.Row, width int) bloom.Child {
 	}
 	for i := range rows {
 		it := &m.src.all[m.src.shown[rows[i].Index]]
-		face, stand, w := it.face(st)
+		face, stand, w := it.face(st, m.method)
 		is, hovered := m.inkFor(&rows[i], it, stand)
 		if is != was || hovered != over {
 			flush()
@@ -110,7 +113,7 @@ func (m *Model) names(rows []collection.Row, width int) bloom.Child {
 	for i := range rows {
 		r := &rows[i]
 		it := &m.src.all[m.src.shown[r.Index]]
-		face, stand, w := it.face(st)
+		face, stand, w := it.face(st, m.method)
 		is, hovered := m.inkFor(r, it, stand)
 		ink := m.inkOf(is, hovered)
 		name, letters := st.Name, st.Letters
@@ -127,7 +130,7 @@ func (m *Model) names(rows []collection.Row, width int) bloom.Child {
 		pad(&cell, face, w, lead)
 		room := width - max(lead, 1+w)
 		full := it.plain.Name
-		text := ansi.Truncate(full, max(room, 0), "…")
+		text := fit.Clip(full, max(room, 0), "…", m.method)
 		var pos []int
 		if it.hit {
 			pos = m.query.letters(it.plain)
@@ -143,7 +146,7 @@ func (m *Model) names(rows []collection.Row, width int) bloom.Child {
 		}
 		out.WriteString(ink.Render(cell.String()))
 		out.WriteString(collection.Highlight(text, pos, name, letters))
-		if space := room - ansi.StringWidth(text); space > 0 {
+		if space := room - m.method.StringWidth(text); space > 0 {
 			out.WriteString(name.Render(strings.Repeat(" ", space)))
 		}
 	}
@@ -208,7 +211,7 @@ func (m *Model) details(sc style.Scope) bloom.Child {
 	if it == nil {
 		return m.nothing()
 	}
-	face, stand, fw := it.face(st)
+	face, stand, fw := it.face(st, m.method)
 	ink := st.PreviewBox.GetBorderTopForeground()
 	fs := lipgloss.NewStyle().Foreground(ink).Bold(true)
 	if stand {
@@ -239,7 +242,7 @@ func (m *Model) oneLine(sc style.Scope) bloom.Child {
 	if m.said(it) {
 		end = bloom.Text(m.drawn.Copied).Style(m.drawn.Done).NoWrap()
 	}
-	face, _, _ := it.face(&m.drawn)
+	face, _, _ := it.face(&m.drawn, m.method)
 	// The glyph is in the grid as well, but there it can be far from its name.
 	return bloom.Row(
 		bloom.Fixed(1, nil),
@@ -281,8 +284,8 @@ func (m *Model) facts(it *item, all bool) bloom.Child {
 	}
 	return bloom.Row(
 		bloom.Auto(bloom.Text(text).Style(st.Detail).Truncate().Tooltip(text)),
-		fit.Sep(st.Dot, st.Detail),
-		fit.Sep(cells, ws),
+		fit.Sep(st.Dot, st.Detail, m.method),
+		fit.Sep(cells, ws, m.method),
 	)
 }
 
@@ -306,7 +309,7 @@ func (m *Model) actions(sc style.Scope, it *item) bloom.Child {
 	var cells []bloom.Child
 	add := func(c bloom.Child) {
 		if len(cells) > 0 {
-			c = bloom.Row(fit.Sep(st.Dot, st.Detail), bloom.Auto(c))
+			c = bloom.Row(fit.Sep(st.Dot, st.Detail, m.method), bloom.Auto(c))
 		}
 		cells = append(cells, c)
 	}

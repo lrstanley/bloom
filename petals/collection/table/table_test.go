@@ -360,24 +360,24 @@ func TestPlace(t *testing.T) {
 	}
 
 	// In a wide table, every column shows, in the order given.
-	p := m.place(st.sizes(m.mode, false, false), 80)
+	p := m.place(st.sizes(m.mode, false, false, m.method), 80)
 	if got := shown(p); !slices.Equal(got, []int{0, 1, 2, 3, 4}) || p.left || p.right {
 		t.Fatalf("wide: %v, left %v, right %v", got, p.left, p.right)
 	}
 	// In a narrower one, the region is left out first and the others shrink.
-	p = m.place(st.sizes(m.mode, false, false), 44)
+	p = m.place(st.sizes(m.mode, false, false, m.method), 44)
 	if got := shown(p); !slices.Equal(got, []int{0, 1, 2, 4}) || p.left || p.right {
 		t.Fatalf("narrow: %v, left %v, right %v", got, p.left, p.right)
 	}
 	// When the others don't fit at their narrowest, the name stays pinned and
 	// the rest scroll.
-	p = m.place(st.sizes(m.mode, false, false), 24)
+	p = m.place(st.sizes(m.mode, false, false, m.method), 24)
 	if got := shown(p); got[0] != 0 || !p.right || p.left {
 		t.Fatalf("too narrow: %v, left %v, right %v", got, p.left, p.right)
 	}
 	// The column of a cell cursor is kept in sight.
 	m.Cursor(CursorCell).SetCursorColumn(4)
-	p = m.place(st.sizes(m.mode, false, false), 24)
+	p = m.place(st.sizes(m.mode, false, false, m.method), 24)
 	if got := shown(p); got[0] != 0 || got[len(got)-1] != 4 || !p.left {
 		t.Fatalf("cursor on the CPU: %v, left %v", got, p.left)
 	}

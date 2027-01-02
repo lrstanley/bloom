@@ -151,6 +151,7 @@ type Tasks struct {
 	cursor  string // the failed task that the keys act on
 	hovered string // the failed task whose retry is under the pointer
 	onRetry func(k string) tea.Cmd
+	method  ansi.Method // how the terminal measures text, as of the last layout
 
 	// frames moves the fills of all bars at once, so that many tasks aren't
 	// drawn more often than one.
@@ -344,7 +345,7 @@ func (t *Tasks) add(tasks []Task, old map[string]*task) {
 		}
 		tk.Task = in
 		tk.Total = total
-		tk.width = nameWidth(in.Name, in.Note)
+		tk.width = t.nameWidth(in.Name, in.Note)
 		t.index[in.Key] = len(t.tasks)
 		t.tasks = append(t.tasks, tk)
 	}
@@ -355,10 +356,10 @@ func (t *Tasks) add(tasks []Task, old map[string]*task) {
 // nameGap is the number of cells between a task's name and its note.
 const nameGap = 2
 
-func nameWidth(name, note string) int {
-	w := ansi.StringWidth(name)
+func (t *Tasks) nameWidth(name, note string) int {
+	w := t.method.StringWidth(name)
 	if note != "" {
-		w += nameGap + ansi.StringWidth(note)
+		w += nameGap + t.method.StringWidth(note)
 	}
 	return w
 }
@@ -436,7 +437,7 @@ func (t *Tasks) SetTotal(k string, n float64) tea.Cmd {
 // doing now.
 func (t *Tasks) SetNote(k, note string) *Tasks {
 	if tk := t.lookup(k); tk != nil {
-		tk.Note, tk.width = note, nameWidth(tk.Name, note)
+		tk.Note, tk.width = note, t.nameWidth(tk.Name, note)
 	}
 	return t
 }

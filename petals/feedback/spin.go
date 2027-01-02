@@ -37,7 +37,8 @@ type Cell struct {
 
 // NewSpin returns a spin of frames, each shown for every. Each frame is
 // split into its graphemes, and each grapheme becomes a fully lit [Cell].
-// Frames narrower than the widest are padded with spaces at the end:
+// Frames narrower than the widest, as measured with [ansi.GraphemeWidth], are
+// padded with spaces at the end:
 //
 //	feedback.NewSpin(100*time.Millisecond, "◐", "◓", "◑", "◒")
 func NewSpin(every time.Duration, frames ...string) Spin {
@@ -48,7 +49,7 @@ func NewSpin(every time.Duration, frames ...string) Spin {
 	}
 	for i, f := range frames {
 		var cells []Cell
-		for g := range graphemes(f) {
+		for g := range graphemes(f, ansi.GraphemeWidth) {
 			cells = append(cells, Cell{Glyph: g, Lit: 1})
 		}
 		for range widest - ansi.StringWidth(frames[i]) {
@@ -59,11 +60,11 @@ func NewSpin(every time.Duration, frames ...string) Spin {
 	return sp
 }
 
-// graphemes yields each grapheme of s with its width in cells.
-func graphemes(s string) iter.Seq2[string, int] {
+// graphemes yields each grapheme of s with its width in cells to method.
+func graphemes(s string, method ansi.Method) iter.Seq2[string, int] {
 	return func(yield func(string, int) bool) {
 		for s != "" {
-			g, w := ansi.FirstGraphemeCluster(s, ansi.GraphemeWidth)
+			g, w := ansi.FirstGraphemeCluster(s, method)
 			if g == "" || !yield(g, w) {
 				return
 			}
@@ -75,15 +76,22 @@ func graphemes(s string) iter.Seq2[string, int] {
 // Len returns the number of frames.
 func (sp Spin) Len() int { return len(sp.Frames) }
 
-// Width returns the width in cells of the widest frame.
-func (sp Spin) Width() int {
+// Width returns the width in cells of the widest frame, as measured with
+// [ansi.GraphemeWidth].
+func (sp Spin) Width() int { return sp.width(ansi.GraphemeWidth) }
+
+func (sp Spin) width(method ansi.Method) int {
 	w := 0
 	for _, f := range sp.Frames {
-		n := 0
-		for _, c := range f {
-			n += ansi.StringWidth(c.Glyph)
-		}
-		w = max(w, n)
+		w = max(w, frameWidth(f, method))
+	}
+	return w
+}
+
+func frameWidth(frame []Cell, method ansi.Method) int {
+	w := 0
+	for _, c := range frame {
+		w += method.StringWidth(c.Glyph)
 	}
 	return w
 }
@@ -322,11 +330,12 @@ func Scramble(width int) Spin {
 
 // ScrambleOf returns a spin like [Scramble] that uses glyphs in place of
 // braille. For example, use hex digits for something being computed, "01"
-// for bits, or "▖▗▘▝▚▞" for noise. Glyphs that aren't one cell wide, and
-// spaces, are left out. If none are left, it returns [Scramble].
+// for bits, or "▖▗▘▝▚▞" for noise. Glyphs that aren't one cell wide, as
+// measured with [ansi.GraphemeWidth], and spaces are left out. If none are
+// left, it returns [Scramble].
 func ScrambleOf(width int, glyphs string) Spin {
 	var gs []string
-	for g, gw := range graphemes(glyphs) {
+	for g, gw := range graphemes(glyphs, ansi.GraphemeWidth) {
 		if gw == 1 && g != " " {
 			gs = append(gs, g)
 		}

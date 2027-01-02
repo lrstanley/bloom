@@ -155,7 +155,7 @@ func (s *Session) write(k kind, text string, fn func(st *Styles) bloom.Child) {
 	s.space(k)
 	w := s.room()
 	for word := range strings.FieldsSeq(text) {
-		if ansi.StringWidth(word) > s.cols-s.st().LabelWidth {
+		if ansi.WcWidth.StringWidth(word) > s.cols-s.st().LabelWidth {
 			w = 0 // the terminal wraps a long address in a way that it can be clicked
 		}
 	}
@@ -184,8 +184,19 @@ func (s *Session) print(text string) { _, _ = io.WriteString(s.out, text+"\n") }
 // The text can be written to the output, and has no spaces at the ends of its lines. Each
 // child is drawn by itself, so that a wide one doesn't take room in the others' rows: what
 // work printed can have many lines, and a few that are very long.
+//
+// It's for when no program runs. Bubble Tea turns off grapheme clustering in the terminal
+// as one ends, so the text is measured with [ansi.WcWidth].
 func (s *Session) render(w int, children ...bloom.Child) string {
-	ui := bloom.New(bloom.WithTheme(s.scope().Theme()))
+	return s.renderBy(ansi.WcWidth, w, children...)
+}
+
+// renderBy does what render does for a terminal that measures text with method.
+func (s *Session) renderBy(method ansi.Method, w int, children ...bloom.Child) string {
+	if w <= 0 {
+		method = ansi.GraphemeWidth // as bloom.Measure does, so that nothing is cut
+	}
+	ui := bloom.New(bloom.WithTheme(s.scope().Theme()), bloom.WithWidthMethod(method))
 	var b strings.Builder
 	out := colorprofile.Writer{Forward: &b, Profile: s.profile()}
 	for i, child := range children {

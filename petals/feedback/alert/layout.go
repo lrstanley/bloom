@@ -6,10 +6,10 @@ package alert
 
 import (
 	"cmp"
-	"slices"
 	"strings"
 
 	"bloomfx.dev/bloom"
+	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/unfold"
 	"charm.land/lipgloss/v2"
@@ -36,7 +36,7 @@ func (a *Alert) Layout(ctx bloom.Context) bloom.Child {
 		return bloom.Column()
 	}
 
-	body := a.box(st, bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+	body := a.box(ctx, st, bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		switch st.Look {
 		case Banner:
 			return a.banner(ctx, st)
@@ -61,7 +61,7 @@ func (a *Alert) titled(st *Styles) bool {
 }
 
 // box returns the alert's node, with content in its box.
-func (a *Alert) box(st *Styles, content bloom.Child) bloom.Child {
+func (a *Alert) box(ctx bloom.Context, st *Styles, content bloom.Child) bloom.Child {
 	box, titled := st.Box, a.titled(st)
 	if a.closes() && !titled {
 		// The padding of the × is there to be clicked, and is at the edge.
@@ -75,7 +75,7 @@ func (a *Alert) box(st *Styles, content bloom.Child) bloom.Child {
 		}
 		// The spaces are drawn, or the line would show through them.
 		space := bloom.Fixed(1, bloom.Text(" "))
-		parts, _ := a.lead(st)
+		parts, _ := a.lead(ctx, st)
 		if len(parts) > 0 {
 			parts[len(parts)-1] = space
 		}
@@ -90,8 +90,8 @@ func (a *Alert) box(st *Styles, content bloom.Child) bloom.Child {
 
 // lead returns the row's first parts, which are the glyph and a space, or none
 // without a glyph.
-func (a *Alert) lead(st *Styles) (parts []bloom.Child, width int) {
-	return fit.Lead(cmp.Or(a.glyph, st.Glyph), st.Mark)
+func (a *Alert) lead(ctx bloom.Context, st *Styles) (parts []bloom.Child, width int) {
+	return fit.Lead(cmp.Or(a.glyph, st.Glyph), st.Mark, ctx.WidthMethod())
 }
 
 // tail returns parts with the × after them, if the alert has one. It's opaque for
@@ -124,7 +124,7 @@ func (a *Alert) block(ctx bloom.Context, st *Styles) bloom.Child {
 	if a.title != "" {
 		rows = append(rows, bloom.Auto(bloom.Text(a.title).Style(st.Title)))
 	}
-	parts, _ := a.lead(st)
+	parts, _ := a.lead(ctx, st)
 	return bloom.Row(a.tail(ctx, st, append(parts, bloom.Fill(a.under(st, rows))))...)
 }
 
@@ -159,17 +159,20 @@ func (a *Alert) message(st *Styles) string {
 // banner lays everything out in a row. If it doesn't fit, the buttons go under
 // the message, and the message wraps.
 func (a *Alert) banner(ctx bloom.Context, st *Styles) bloom.Child {
-	parts, indent := a.lead(st)
+	parts, indent := a.lead(ctx, st)
 	// The text's style also fills the row after the message, which a fill in
 	// reverse video needs.
-	parts = append(parts, bloom.Fill(bloom.Text(a.message(st)).Style(st.Text)))
+	message := a.message(st)
+	parts = append(parts, bloom.Fill(bloom.Text(message).Style(st.Text)))
 	if len(a.actions) == 0 {
 		return bloom.Row(a.tail(ctx, st, parts)...)
 	}
 	actions := a.actionRow()
-	beside := a.tail(ctx, st, append(slices.Clip(parts), bloom.Fixed(1, nil), bloom.Auto(actions)))
-	if ctx.Width() <= 0 || fit.Size(ctx.Theme(), 0, 0, bloom.Row(beside...)).W <= ctx.Width() {
-		return bloom.Row(beside...)
+	end := a.tail(ctx, st, []bloom.Child{bloom.Fixed(1, nil), bloom.Auto(actions)})
+	w, _ := canvas.Measure(message, ctx.WidthMethod())
+	w += indent + st.Text.GetHorizontalFrameSize() + fit.Size(ctx.Theme(), 0, 0, bloom.Row(end...)).W
+	if ctx.Width() <= 0 || w <= ctx.Width() {
+		return bloom.Row(append(parts, end...)...)
 	}
 	return bloom.Column(
 		bloom.Auto(bloom.Row(a.tail(ctx, st, parts)...)),
@@ -179,12 +182,12 @@ func (a *Alert) banner(ctx bloom.Context, st *Styles) bloom.Child {
 
 // line lays everything out in one row, as wide as it needs (see [fit.Line]).
 func (a *Alert) line(ctx bloom.Context, st *Styles) bloom.Child {
-	parts, _ := a.lead(st)
+	parts, _ := a.lead(ctx, st)
 	said := a.title != "" || a.text != ""
 	var end []bloom.Child
 	for i, b := range a.actions {
 		if said || i > 0 {
-			end = append(end, fit.Sep(st.Sep, st.SepStyle))
+			end = append(end, fit.Sep(st.Sep, st.SepStyle, ctx.WidthMethod()))
 		}
 		end = append(end, bloom.Fixed(fit.Size(ctx.Theme(), 0, 1, b).W, b))
 	}

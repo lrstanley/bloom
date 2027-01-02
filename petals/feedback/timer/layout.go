@@ -39,6 +39,7 @@ type drawing struct {
 	reading
 
 	st      *Styles
+	method  ansi.Method
 	text    string         // the time
 	mark    string         // what goes after it
 	ink     lipgloss.Style // draws both, and the bar and the ring
@@ -49,7 +50,7 @@ type drawing struct {
 // are as high as they need, up to the height they're given.
 func (t *Timer) Layout(ctx bloom.Context) bloom.Child {
 	t.steps = 0 // until a bar or a ring is laid out
-	d := drawing{reading: t.read(), st: t.styles.Ref(ctx), focused: t.shownFocused(ctx)}
+	d := drawing{reading: t.read(), st: t.styles.Ref(ctx), method: ctx.WidthMethod(), focused: t.shownFocused(ctx)}
 	level := t.level(&d)
 	d.text, d.mark, d.ink = t.text(d.reading), level.Mark, level.Fill
 
@@ -146,7 +147,7 @@ func (t *Timer) status(d *drawing, w int) string {
 	}
 	m := t.mark(d)
 	text := strings.TrimSpace(m.Glyph + " " + t.word(d))
-	if ansi.StringWidth(text) > w && m.Glyph != "" {
+	if d.method.StringWidth(text) > w && m.Glyph != "" {
 		text = m.Glyph
 	}
 	return m.Style.Render(text)
@@ -158,12 +159,12 @@ func (t *Timer) edges(d *drawing, node bloom.BoxNode, w int) bloom.BoxNode {
 	left := w - 4 // without the spaces around the state, and a cell of the border on each side
 	if t.title != "" {
 		node = node.Edge(bloom.Top, bloom.Start, bloom.Text(" "+d.st.Title.Render(t.title)+" ").Truncate())
-		left -= ansi.StringWidth(t.title) + 3
+		left -= d.method.StringWidth(t.title) + 3
 	}
 	if s := t.status(d, left); s != "" {
 		node = node.Edge(bloom.Top, bloom.End, bloom.Text(" "+s+" ").NoWrap())
 	}
-	if c := t.controlled(d, w-2); c != nil {
+	if c, _ := t.controlled(d, w-2); c != nil {
 		pad := bloom.Fixed(1, bloom.Text(" "))
 		node = node.Edge(bloom.Bottom, bloom.End, bloom.Row(pad, c, pad))
 	}
@@ -174,20 +175,20 @@ func (t *Timer) edges(d *drawing, node bloom.BoxNode, w int) bloom.BoxNode {
 const between = " · "
 
 // controlled returns what can be done with the timer as a row of at most w cells,
-// or nil if it's not to show. Where there's too little room, the keys go first, and
+// and its width, or nil if it's not to show. Where there's too little room, the keys go first, and
 // then the last of the controls.
-func (t *Timer) controlled(d *drawing, w int) bloom.Child {
+func (t *Timer) controlled(d *drawing, w int) (row bloom.Child, width int) {
 	if !t.controls {
-		return nil
+		return nil, 0
 	}
 	st, actions := d.st, t.actions()
 	keys := make([]string, len(actions))
-	bare, keyed := -ansi.StringWidth(between), 0
+	bare, keyed := -d.method.StringWidth(between), 0
 	for i, a := range actions {
-		bare += ansi.StringWidth(between) + ansi.StringWidth(a.Label)
+		bare += d.method.StringWidth(between) + d.method.StringWidth(a.Label)
 		if k := st.Kbd.Binding(a.Binding); d.focused && k != "" {
 			keys[i] = k + " "
-			keyed += ansi.StringWidth(keys[i])
+			keyed += d.method.StringWidth(keys[i])
 		}
 	}
 	if bare+keyed > w {
@@ -195,13 +196,14 @@ func (t *Timer) controlled(d *drawing, w int) bloom.Child {
 	}
 	var parts []bloom.Child
 	for i, a := range actions {
-		need := ansi.StringWidth(keys[i] + a.Label)
+		need := d.method.StringWidth(keys[i] + a.Label)
 		if i > 0 {
-			need += ansi.StringWidth(between)
+			need += d.method.StringWidth(between)
 		}
-		if w -= need; w < 0 {
+		if width+need > w {
 			break
 		}
+		width += need
 		if i > 0 {
 			parts = append(parts, bloom.Text(st.Control.Render(between)).NoWrap())
 		}
@@ -215,9 +217,9 @@ func (t *Timer) controlled(d *drawing, w int) bloom.Child {
 		parts = append(parts, control.On(on.Click(a.run)))
 	}
 	if len(parts) == 0 {
-		return nil
+		return nil, 0
 	}
-	return bloom.Row(parts...)
+	return bloom.Row(parts...), width
 }
 
 // inline lays out the timer in one row: its mark, the title, the time, the bar and
@@ -232,7 +234,7 @@ func (t *Timer) inline(d *drawing, w int) bloom.Child {
 			parts = append(parts, bloom.Text(m.Style.Render(m.Glyph)).NoWrap())
 		}
 		if t.title != "" {
-			parts = append(parts, bloom.Auto(bloom.Text(st.Label.Render(t.title)).Truncate()).Min(min(ansi.StringWidth(t.title), minTitle)))
+			parts = append(parts, bloom.Auto(bloom.Text(st.Label.Render(t.title)).Truncate()).Min(min(d.method.StringWidth(t.title), minTitle)))
 		}
 	}
 	text, mark := d.text, d.mark
@@ -242,17 +244,17 @@ func (t *Timer) inline(d *drawing, w int) bloom.Child {
 	if t.barred(st) {
 		// The marks of the levels take as much as the widest, for the bar to stay in
 		// its place.
-		marks := max(ansi.StringWidth(st.Calm.Mark), ansi.StringWidth(st.Warn.Mark), ansi.StringWidth(st.Danger.Mark))
-		pad := strings.Repeat(" ", max(t.format.Width-ansi.StringWidth(text), 0))
+		marks := max(d.method.StringWidth(st.Calm.Mark), d.method.StringWidth(st.Warn.Mark), d.method.StringWidth(st.Danger.Mark))
+		pad := strings.Repeat(" ", max(t.format.Width-d.method.StringWidth(text), 0))
 		if d.state == Done {
 			text += pad
 		} else {
 			text = pad + text // numbers are flush right
 		}
-		mark += strings.Repeat(" ", marks-ansi.StringWidth(mark))
+		mark += strings.Repeat(" ", marks-d.method.StringWidth(mark))
 	}
 	text += mark
-	parts = append(parts, bloom.Auto(bloom.Text(d.ink.Bold(true).Render(text)).NoWrap()).Min(ansi.StringWidth(text)))
+	parts = append(parts, bloom.Auto(bloom.Text(d.ink.Bold(true).Render(text)).NoWrap()).Min(d.method.StringWidth(text)))
 	if t.barred(st) {
 		bar := bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child { return t.barOf(d, ctx.Width()) })
 		slot := bloom.Fill(bar).Min(minBar)
@@ -262,8 +264,8 @@ func (t *Timer) inline(d *drawing, w int) bloom.Child {
 		parts = append(parts, slot.Collapsible(2))
 	}
 	if !t.boxed {
-		if c := t.controlled(d, w); c != nil {
-			parts = append(parts, bloom.Auto(c).Min(bloom.Measure(w, 1, c).W).Collapsible(1))
+		if c, cw := t.controlled(d, w); c != nil {
+			parts = append(parts, bloom.Auto(c).Min(cw).Collapsible(1))
 		}
 	}
 	return bloom.Row(parts...).Gap(st.Gap)
@@ -309,13 +311,13 @@ func (t *Timer) stacked(d *drawing, w, h int) []bloom.Child {
 	if t.title != "" && !t.boxed && h > 1 {
 		rows = append(rows, bloom.Fixed(1, bloom.Row(
 			bloom.Auto(bloom.Text(st.Title.Render(t.title)).Truncate()),
-			bloom.Text(t.status(d, w-ansi.StringWidth(t.title)-2*st.Gap)).NoWrap(),
+			bloom.Text(t.status(d, w-d.method.StringWidth(t.title)-2*st.Gap)).NoWrap(),
 		).Gap(2*st.Gap)))
 		h--
 	}
 	var controls bloom.Child
 	if !t.boxed && h > 2 {
-		if controls = t.controlled(d, w); controls != nil {
+		if controls, _ = t.controlled(d, w); controls != nil {
 			h--
 		}
 	}
@@ -343,7 +345,7 @@ func (t *Timer) stacked(d *drawing, w, h int) []bloom.Child {
 		face = t.ring(d)
 		size = bloom.Measure(w, room, face)
 		// It can be too small for all of the time, even under it.
-		ringed = size.W >= ansi.StringWidth(d.text+d.mark)
+		ringed = size.W >= d.method.StringWidth(d.text+d.mark)
 	}
 	switch {
 	case !ringed:
@@ -442,7 +444,7 @@ func (t *Timer) lapRows(d *drawing, w, h int) []bloom.Child {
 	total := 0
 	for c := range columns {
 		for i := range table {
-			widths[c] = max(widths[c], ansi.StringWidth(table[i].text[c]))
+			widths[c] = max(widths[c], d.method.StringWidth(table[i].text[c]))
 		}
 		if widths[c] > 0 {
 			total += widths[c] + 2*st.Gap
@@ -468,7 +470,7 @@ func (t *Timer) lapRows(d *drawing, w, h int) []bloom.Child {
 				sb.WriteString(strings.Repeat(" ", 2*st.Gap))
 			}
 			text := table[i].text[c]
-			pad := strings.Repeat(" ", cw-ansi.StringWidth(text))
+			pad := strings.Repeat(" ", cw-d.method.StringWidth(text))
 			if c > 0 && c < 4 { // numbers are flush right
 				sb.WriteString(pad)
 				pad = ""

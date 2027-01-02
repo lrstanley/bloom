@@ -47,6 +47,10 @@ func oneLine(s string) string { return strings.ReplaceAll(s, "\n", " ") }
 func (v *View) Layout(ctx bloom.Context) bloom.Child {
 	st, l := v.styles.Ref(ctx), &v.laid
 	l.st = st
+	if method := ctx.WidthMethod(); v.method != method {
+		v.method = method
+		v.contents.measure()
+	}
 	focused := drawfocus.Shown(ctx, v.Focused(), v.focus)
 	frame := st.Frame
 	if focused || drawfocus.Shown(ctx, v.contents.Focused(), v.focus) && v.SidebarOpen() {
@@ -224,7 +228,7 @@ func (v *View) scrollbar(st *Styles, frame lipgloss.Style) bloom.Child {
 // Those that the program draws can change without it, which shows once they're in sight.
 func (v *View) measure(w, h int) {
 	l := &v.laid
-	size := l.st.size()
+	size := l.st.size(v.method)
 	if l.n != len(v.blocks) || l.n == 0 || l.w != w || l.size != size {
 		l.w, l.size, l.n = w, size, len(v.blocks)
 		l.tall, l.own, l.start = make([]int, l.n), make([]bool, l.n), make([]int, l.n+1)
@@ -270,7 +274,7 @@ func (v *View) tallOf(i int) int {
 	}
 	c := b.cache
 	if c.tallW != w || c.tallSize != l.size {
-		p := painter{st: l.st, b: b, w: w}
+		p := painter{st: l.st, b: b, w: w, method: v.method}
 		c.tall, c.tallW, c.tallSize = p.height(), w, l.size
 	}
 	return c.tall + b.gap
@@ -425,7 +429,7 @@ func drawLead(st *Styles, l *lead, beside bool) bloom.Child {
 // painter returns what paints block i at width w.
 func (v *View) painter(i, w int) painter {
 	b := v.blocks[i]
-	p := painter{st: v.laid.st, looks: v.looks, b: b, w: w}
+	p := painter{st: v.laid.st, looks: v.looks, b: b, w: w, method: v.method}
 	if b.Kind == Code && !b.cache.read {
 		b.cache.parts, b.cache.read = nil, true
 		if v.lang != nil {
@@ -450,7 +454,7 @@ func (v *View) content(i, w int) bloom.Child {
 	if v.laid.own[i] {
 		return v.render(b.Block)
 	}
-	k := paintKey{i: i, w: w, looks: v.looks, search: v.search.rev, match: -1, copied: v.copied.block == i && time.Now().Before(v.copied.until)}
+	k := paintKey{i: i, w: w, method: v.method, looks: v.looks, search: v.search.rev, match: -1, copied: v.copied.block == i && time.Now().Before(v.copied.until)}
 	found, first := v.search.in(i)
 	if at := v.search.at - first; len(found) > 0 && at >= 0 && at < len(found) {
 		k.match = at

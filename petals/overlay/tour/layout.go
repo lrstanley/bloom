@@ -183,7 +183,7 @@ func (t *Tour) card(ctx bloom.Context, st *Styles) bloom.Child {
 	if title = " " + title + " "; title != "  " && room > 2 {
 		// The title is cut before the button is.
 		text := bloom.Text(title).Style(style.Onto(look, edge)).Truncate()
-		box = box.Edge(bloom.Top, bloom.Start, bloom.Row(bloom.Fixed(min(ansi.StringWidth(title), room), text)))
+		box = box.Edge(bloom.Top, bloom.Start, bloom.Row(bloom.Fixed(min(ctx.WidthMethod().StringWidth(title), room), text)))
 	}
 	return box
 }
@@ -205,9 +205,9 @@ func (t *Tour) rows(ctx bloom.Context, st *Styles) bloom.Child {
 	padR := max(st.Box.GetPaddingRight(), 1) // for the scrollbar
 	w := max(ctx.Width()-padR, 1)
 	sc := ctx.Theme()
-	bottom := bloom.Fixed(1, bloom.Row(bloom.Fill(t.footer(sc, st, w)), bloom.Fixed(padR, nil)))
+	bottom := bloom.Fixed(1, bloom.Row(bloom.Fill(t.footer(ctx, st, w)), bloom.Fixed(padR, nil)))
 	t.scroll.Clear()
-	body := t.body(st)
+	body := t.body(st, ctx.WidthMethod())
 	if body == nil {
 		return bloom.Column(bottom)
 	}
@@ -220,7 +220,7 @@ func (t *Tour) rows(ctx bloom.Context, st *Styles) bloom.Child {
 }
 
 // body returns what the step says, or nil if that's nothing.
-func (t *Tour) body(st *Styles) bloom.Child {
+func (t *Tour) body(st *Styles, method ansi.Method) bloom.Child {
 	step := &t.steps[t.at]
 	var rows []bloom.Child
 	if step.Title != "" {
@@ -230,7 +230,7 @@ func (t *Tour) body(st *Styles) bloom.Child {
 		rows = append(rows, bloom.Auto(bloom.Text(step.Text).Style(st.Text)))
 	}
 	for _, item := range step.Items {
-		lead, _ := fit.Lead(st.Bullet, st.BulletStyle)
+		lead, _ := fit.Lead(st.Bullet, st.BulletStyle, method)
 		rows = append(rows, bloom.Auto(bloom.Row(append(lead, bloom.Fill(bloom.Text(item).Style(st.Text)))...)))
 	}
 	if step.Body != nil {
@@ -244,7 +244,7 @@ func (t *Tour) body(st *Styles) bloom.Child {
 
 // footer returns the row of buttons, w cells wide, with the steps between them
 // if there's room.
-func (t *Tour) footer(sc style.Scope, st *Styles, w int) bloom.Child {
+func (t *Tour) footer(ctx bloom.Context, st *Styles, w int) bloom.Child {
 	label := st.Done
 	switch {
 	case t.beacons:
@@ -260,6 +260,7 @@ func (t *Tour) footer(sc style.Scope, st *Styles, w int) bloom.Child {
 	}
 
 	// Back leaves its room at the first step, so that nothing moves.
+	sc := ctx.Theme()
 	backW, nextW := fit.Size(sc, 0, 1, t.back).W, fit.Size(sc, 0, 1, t.next).W
 	var back bloom.Child
 	if t.hasBack() {
@@ -269,7 +270,7 @@ func (t *Tour) footer(sc style.Scope, st *Styles, w int) bloom.Child {
 	var middleW int
 	if t.title != "" {
 		count := t.count(st)
-		middle, middleW = bloom.Text(count).Style(st.Count), ansi.StringWidth(count)
+		middle, middleW = bloom.Text(count).Style(st.Count), ctx.WidthMethod().StringWidth(count)
 	} else {
 		t.dots.SetTotal(n).Select(i)
 		middle, middleW = t.dots, 2*n

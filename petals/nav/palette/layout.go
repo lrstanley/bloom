@@ -15,7 +15,6 @@ import (
 	"bloomfx.dev/petals/internal/capital"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layer returns the palette's layer, for an app that places the layer itself
@@ -112,6 +111,7 @@ func (m *Model) rows() int {
 func (b body) Layout(ctx bloom.Context) bloom.Child {
 	m := b.m
 	st := &m.drawn
+	m.method = ctx.WidthMethod()
 	// Show what the complete key would type.
 	m.in.SetSuggestion(m.ghost())
 	if st.Shape == Dialog {
@@ -168,7 +168,7 @@ func (m *Model) commands(ctx bloom.Context) bloom.Child {
 		// The query's row says that they are loading.
 		return nil
 	case m.list.Len() == 0:
-		lead := st.List.Rows.Pad + ansi.StringWidth(st.List.Rows.Lead)
+		lead := st.List.Rows.Pad + m.method.StringWidth(st.List.Rows.Lead)
 		return bloom.Text(strings.Repeat(" ", lead) + m.empty(m.top())).Style(st.Empty).Truncate()
 	}
 	return bloom.Row(bloom.Fill(m.list), bloom.Fixed(1, m.list.Scrollbar(ctx)))
@@ -226,7 +226,7 @@ func (m *Model) tabs() bloom.Child {
 		all := append([]mode{{name: st.ModeAll}}, m.modes...)
 		width := 0
 		for _, md := range all {
-			width += ansi.StringWidth(strings.TrimSpace(md.prefix+" "+md.name)) + 2
+			width += m.method.StringWidth(strings.TrimSpace(md.prefix+" "+md.name)) + 2
 		}
 		parts := make([]bloom.Child, 0, len(all))
 		for _, md := range all {
@@ -271,7 +271,7 @@ func (m *Model) queryRow() bloom.Child {
 	}
 	parts := make([]bloom.Child, 0, len(m.stack)+3)
 	text := func(s string, sty lipgloss.Style) bloom.SlotNode {
-		return bloom.Fixed(ansi.StringWidth(s), bloom.Text(s).Style(style.Onto(sty, fill)).NoWrap())
+		return bloom.Fixed(m.method.StringWidth(s), bloom.Text(s).Style(style.Onto(sty, fill)).NoWrap())
 	}
 	prompt, crumbs := st.Prompt, m.stack
 	if st.Shape == Dialog {
@@ -295,7 +295,7 @@ func (m *Model) queryRow() bloom.Child {
 			continue
 		}
 		crumb := st.Crumb.Render(name)
-		w := ansi.StringWidth(crumb)
+		w := m.method.StringWidth(crumb)
 		// A click on a crumb goes back to its page.
 		node := bloom.Text(crumb).NoWrap().On(on.Click(func() tea.Cmd { return m.backTo(i + 1) }))
 		parts = append(parts, bloom.Fixed(w, node).Collapsible(1), text(st.CrumbSep, st.PromptStyle))

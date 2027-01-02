@@ -17,7 +17,6 @@ import (
 	"bloomfx.dev/petals/internal/drawfocus"
 	"bloomfx.dev/petals/nav/menu"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // toggles reports whether the item can be on.
@@ -43,7 +42,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	// The styles are large, so everything the layout makes points at the same
 	// ones.
 	st := m.styles.Ref(ctx)
-	m.frame = ctx.Frame
+	m.frame, m.method = ctx.Frame, ctx.WidthMethod()
 
 	cols := m.fit(st, ctx.Width())
 	at := none
@@ -104,7 +103,7 @@ func (m *Model) columns(st *Styles, n int) []column {
 	b := &st.Border
 	outline := st.Look == Outline
 	line := func(s, top, bottom string) {
-		if w := ansi.StringWidth(s); w > 0 {
+		if w := m.method.StringWidth(s); w > 0 {
 			cols = append(cols, column{text: s, w: w, top: top, bottom: bottom})
 		}
 	}
@@ -114,7 +113,7 @@ func (m *Model) columns(st *Styles, n int) []column {
 		case outline:
 			line(b.Left, b.MiddleTop, b.MiddleBottom)
 		case st.Sep != "":
-			cols = append(cols, column{seam: true, prev: prev, at: s, w: ansi.StringWidth(st.Sep)})
+			cols = append(cols, column{seam: true, prev: prev, at: s, w: m.method.StringWidth(st.Sep)})
 		}
 	}
 	open := func() {
@@ -213,13 +212,13 @@ func (m *Model) text(st *Styles, s stop) (label, icon string, attr style.Attr) {
 func (m *Model) width(st *Styles, s stop) int {
 	bs := m.buttonStyles(st, s)
 	label, icon, _ := m.text(st, s)
-	w := ansi.StringWidth(bs.Open) + ansi.StringWidth(bs.Close) + ansi.StringWidth(icon) + ansi.StringWidth(label) +
+	w := m.method.StringWidth(bs.Open) + m.method.StringWidth(bs.Close) + m.method.StringWidth(icon) + m.method.StringWidth(label) +
 		bs.Idle.Face.GetHorizontalPadding()
 	if icon != "" && label != "" {
 		w++
 	}
 	if s != more && !s.menu {
-		w += ansi.StringWidth(bs.Marks.Mark(m.tools[s.i].item.Status).Prefix)
+		w += m.method.StringWidth(bs.Marks.Mark(m.tools[s.i].item.Status).Prefix)
 	}
 	if st.Look != Outline { // whose lines take the place of the box
 		w += bs.Idle.Box.GetHorizontalFrameSize()

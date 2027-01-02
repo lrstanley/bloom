@@ -22,6 +22,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // CreateMsg is sent when the user asks a [Combo.Creatable] combo to create
@@ -95,6 +96,7 @@ type Combo[T comparable] struct {
 	styles styled.Styles[ComboStyles]
 	look   Look
 	drawn  ComboStyles // the styles of the layout drawn last
+	method ansi.Method // how the terminal measures text, as of the last layout
 	keys   key.Keys[ComboKeyMap]
 
 	had bool // the combo had focus when leave last ran

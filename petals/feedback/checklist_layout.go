@@ -32,6 +32,7 @@ type drawing struct {
 	nextChange
 
 	st      ChecklistStyles
+	method  ansi.Method
 	level   anim.MotionLevel
 	now     time.Time
 	markW   int // the width of the widest mark or spin
@@ -66,19 +67,20 @@ func (n *nextChange) changesIn(lasts time.Duration) {
 // wraps instead. Layout doesn't change any step. Only the handlers it makes
 // do, when they run.
 func (c *Checklist) Layout(ctx bloom.Context) bloom.Child {
-	st := c.styles.In(ctx)
+	st, method := c.styles.In(ctx), ctx.WidthMethod()
 	d := drawing{
 		st:      st,
+		method:  method,
 		level:   motion(st.Spinner.Motion),
 		now:     c.now(),
-		indentW: ansi.StringWidth(st.Indent),
+		indentW: method.StringWidth(st.Indent),
 		focused: drawfocus.Shown(ctx, c.Focused(), c.focus),
 		cur:     -1,
 		keyed:   -1,
 	}
-	d.markW = max(st.Spinner.Spin.Width(), ansi.StringWidth(st.Spinner.Still), ansi.StringWidth(st.Pending.Glyph),
-		ansi.StringWidth(st.Done.Glyph), ansi.StringWidth(st.Warned.Glyph), ansi.StringWidth(st.Failed.Glyph),
-		ansi.StringWidth(st.Skipped.Glyph))
+	d.markW = max(st.Spinner.Spin.width(method), method.StringWidth(st.Spinner.Still), method.StringWidth(st.Pending.Glyph),
+		method.StringWidth(st.Done.Glyph), method.StringWidth(st.Warned.Glyph), method.StringWidth(st.Failed.Glyph),
+		method.StringWidth(st.Skipped.Glyph))
 	if d.focused {
 		d.cur = c.cur()
 	}
@@ -161,7 +163,7 @@ func (c *Checklist) guideParts(d *drawing, i int, under bool) []string {
 	for k, part := range parts {
 		var sb strings.Builder
 		sb.WriteString(part)
-		padRight(&sb, d.indentW-ansi.StringWidth(part))
+		padRight(&sb, d.indentW-d.method.StringWidth(part))
 		parts[k] = sb.String()
 	}
 	return parts
@@ -178,7 +180,7 @@ func (c *Checklist) underParts(d *drawing, i int) []string {
 	if c.steps[i].group(i) {
 		sb.WriteString(d.st.Guide.Pipe)
 	}
-	padRight(&sb, d.markW+d.st.Gap-ansi.StringWidth(sb.String()))
+	padRight(&sb, d.markW+d.st.Gap-d.method.StringWidth(sb.String()))
 	return append(parts, sb.String())
 }
 
@@ -217,7 +219,7 @@ func (c *Checklist) row(d *drawing, i int) bloom.Child {
 	if g := strings.Join(c.guideParts(d, i, false), ""); g != "" {
 		lead = onFill(st.GuideStyle).Render(g) + lead
 	}
-	text, w := onFill(label).Render(s.label), ansi.StringWidth(s.label)
+	text, w := onFill(label).Render(s.label), d.method.StringWidth(s.label)
 	var sum bloom.Child
 	if c.summary != nil {
 		sum = c.summary(c.info(i, i == d.cur))
@@ -293,7 +295,7 @@ func (underlined) Apply(s *canvas.Surface, _ float64) {
 func (c *Checklist) mark(d *drawing, state StepState, onFill func(lipgloss.Style) lipgloss.Style) string {
 	st := &d.st
 	pad := func(g string) string {
-		if n := d.markW - ansi.StringWidth(g); n > 0 {
+		if n := d.markW - d.method.StringWidth(g); n > 0 {
 			return g + onFill(lipgloss.NewStyle()).Render(strings.Repeat(" ", n))
 		}
 		return g
@@ -304,7 +306,7 @@ func (c *Checklist) mark(d *drawing, state StepState, onFill func(lipgloss.Style
 	}
 	sp := st.Spinner
 	sp.Glyph, sp.Dim = onFill(sp.Glyph), onFill(sp.Dim)
-	g, lasts := spinAt(&sp, d.level, d.now)
+	g, lasts := spinAt(&sp, d.level, d.now, d.method)
 	d.changesIn(lasts)
 	return pad(g)
 }
@@ -314,14 +316,14 @@ func (c *Checklist) mark(d *drawing, state StepState, onFill func(lipgloss.Style
 //
 // The frame is chosen from the clock, not from when the work started. The
 // spinners of everything in a list therefore turn together.
-func spinAt(st *SpinnerStyles, level anim.MotionLevel, now time.Time) (glyph string, lasts time.Duration) {
+func spinAt(st *SpinnerStyles, level anim.MotionLevel, now time.Time, method ansi.Method) (glyph string, lasts time.Duration) {
 	el := time.Duration(now.UnixNano())
-	if p := spinPace(st, level); p > 0 {
+	if p := spinPace(st, level, method); p > 0 {
 		into := el % p
 		el -= into
 		lasts = p - into
 	}
-	return spinGlyph(st, Running, true, level, el, st.Spin.Width(), nil), lasts
+	return spinGlyph(st, Running, true, level, el, st.Spin.width(method), nil, method), lasts
 }
 
 // stepTime formats el, how long a step took. A finished step that took under
@@ -396,7 +398,7 @@ func (c *Checklist) expanded(d *drawing, i int, lead string, text lipgloss.Style
 	if v := c.own(i, i == d.cur); v != nil {
 		v = bloom.Box(lipgloss.NewStyle(), v).MuteKeys(i != d.keyed)
 		for _, part := range slices.Backward(c.underParts(d, i)) {
-			v = besideGuide(part, st.GuideStyle, v)
+			v = besideGuide(part, st.GuideStyle, v, d.method)
 		}
 		return v
 	}
@@ -405,7 +407,7 @@ func (c *Checklist) expanded(d *drawing, i int, lead string, text lipgloss.Style
 	}
 	id, k := c.outID(i), s.key
 	v := bloom.Viewport(s.out).ID(id).At(s.at).Follow().Wrap(bloom.WrapChars).Selectable().Style(text).
-		Gutter(ansi.StringWidth(lead), func(bloom.GutterRow) string { return lead }).
+		Gutter(d.method.StringWidth(lead), func(bloom.GutterRow) string { return lead }).
 		OnScroll(func(p bloom.ViewportPos) tea.Cmd {
 			if j, ok := c.lookup(k); ok {
 				c.steps[j].at = p
@@ -427,15 +429,15 @@ func (c *Checklist) expanded(d *drawing, i int, lead string, text lipgloss.Style
 // character is drawn as the left border of a box, in guide's foreground,
 // with the blanks on either side of it kept. Otherwise, child is only
 // indented by the width of part.
-func besideGuide(part string, guide lipgloss.Style, child bloom.Child) bloom.Child {
-	w := ansi.StringWidth(part)
+func besideGuide(part string, guide lipgloss.Style, child bloom.Child, method ansi.Method) bloom.Child {
+	w := method.StringWidth(part)
 	line := strings.TrimLeft(part, " ")
-	before := w - ansi.StringWidth(line)
+	before := w - method.StringWidth(line)
 	r, size := utf8.DecodeRuneInString(line)
 	if line == "" || strings.TrimSpace(line[size:]) != "" {
 		return bloom.Box(lipgloss.NewStyle().PaddingLeft(w), child)
 	}
-	edge := lipgloss.NewStyle().MarginLeft(before).PaddingLeft(w-before-ansi.StringWidth(string(r))).
+	edge := lipgloss.NewStyle().MarginLeft(before).PaddingLeft(w-before-method.StringWidth(string(r))).
 		Border(lipgloss.Border{Left: string(r)}, false, false, false, true).
 		BorderForeground(guide.GetForeground())
 	return bloom.Box(edge, child)

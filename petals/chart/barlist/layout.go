@@ -14,6 +14,7 @@ import (
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/drawfocus"
+	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/redraw"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -58,6 +59,10 @@ func (d *dims) lines() int {
 // Layout implements [bloom.Child].
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	m.frame = ctx.Frame
+	if method := ctx.WidthMethod(); method != m.method {
+		m.method = method
+		m.size()
+	}
 	m.drawn.styles = m.styles.In(ctx)
 	st := &m.drawn.styles
 	m.drawn.t = redraw.Progress(st.Glide, m.since, m.now())
@@ -65,16 +70,16 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	m.drawn.marks = 0
 	for t, used := range m.tones {
 		if mark := st.bar(style.Tone(t)).Mark; used && mark != "" { //nolint:gosec // few of them
-			m.drawn.marks = max(m.drawn.marks, ansi.StringWidth(mark)+1)
+			m.drawn.marks = max(m.drawn.marks, m.method.StringWidth(mark)+1)
 		}
 	}
 	if !m.placed && !drawfocus.Shown(ctx, m.Focused(), m.focus) {
 		st.Rows.CursorBlurred, st.Rows.CursorBlurredHover = st.Rows.Item, st.Rows.Hover
-		st.Rows.Lead = strings.Repeat(" ", lipgloss.Width(st.Rows.Lead))
+		st.Rows.Lead = strings.Repeat(" ", m.method.StringWidth(st.Rows.Lead))
 		st.Rows.LeadTail = st.Rows.Lead
 	}
 
-	frame, w := lipgloss.Width(st.Rows.Lead)+2*st.Rows.Pad, ctx.Width()
+	frame, w := m.method.StringWidth(st.Rows.Lead)+2*st.Rows.Pad, ctx.Width()
 	free := w >= unlimited
 	if free {
 		w = frame + m.natural(st.Look)
@@ -180,9 +185,9 @@ func (m *Model) row(r collection.Row) bloom.Child {
 	}
 
 	var b strings.Builder
-	label := ansi.Truncate(e.label, d.label, "…")
+	label := fit.Clip(e.label, d.label, "…", m.method)
 	if d.rank > 0 {
-		b.WriteString(r.Ink.Muted.Render(right(strconv.Itoa(r.Index+1), d.rank-gap) + spaces(gap)))
+		b.WriteString(r.Ink.Muted.Render(right(strconv.Itoa(r.Index+1), d.rank-gap, m.method) + spaces(gap)))
 	}
 	long, parts := e.length(m.drawn.t), eighths
 	if d.look == Thin {
@@ -191,19 +196,19 @@ func (m *Model) row(r collection.Row) bloom.Child {
 	from, to := m.drawn.sides.span(long, d.bar, parts)
 	switch {
 	case d.look == Inside && d.bar > 0:
-		bar.inside(&b, label, d.bar, from, to, &r)
+		bar.inside(&b, label, d.bar, from, to, &r, m.method)
 	case d.look == Columns && d.bar > 0:
-		b.WriteString(r.Ink.Text.Render(left(label, d.label) + spaces(gap)))
+		b.WriteString(r.Ink.Text.Render(left(label, d.label, m.method) + spaces(gap)))
 		bar.beside(&b, d.bar, from, to, r.Fill)
 	default:
-		b.WriteString(r.Ink.Text.Render(left(label, d.label)))
+		b.WriteString(r.Ink.Text.Render(left(label, d.label, m.method)))
 	}
 	if d.value > 0 {
 		value := e.value
 		if bar.Mark != "" {
 			value = bar.Mark + " " + value
 		}
-		b.WriteString(st.Value.Inherit(r.Ink.Text).Render(spaces(gap) + right(value, d.value)))
+		b.WriteString(st.Value.Inherit(r.Ink.Text).Render(spaces(gap) + right(value, d.value, m.method)))
 	}
 	if d.lines() == 2 {
 		b.WriteString("\n" + r.Ink.Muted.Render(spaces(d.rank)))
@@ -244,16 +249,16 @@ func (b *Bar) beside(out *strings.Builder, w, from, to int, fill lipgloss.Style)
 }
 
 // inside draws the bar from one eighth to another in w cells, with the label on it.
-func (b *Bar) inside(out *strings.Builder, label string, w, from, to int, r *collection.Row) {
+func (b *Bar) inside(out *strings.Builder, label string, w, from, to int, r *collection.Row, method ansi.Method) {
 	over, edge := b.over(r.Cursor && r.Focused, r.Fill)
-	text := left(" "+label, w)
+	text := left(" "+label, w, method)
 	// cut returns what's before the end of the bar that's at an eighth, and how many more
 	// eighths there are in the next cell. Where there's a letter, the bar ends beside that.
 	cut := func(at int) (before string, part int) {
-		before, part = ansi.Truncate(text, at/eighths, ""), at%eighths
+		before, part = fit.Clip(text, at/eighths, "", method), at%eighths
 		if part > 0 && !strings.HasPrefix(text[len(before):], " ") {
 			if part >= eighths/2 {
-				before = ansi.Truncate(text, at/eighths+1, "")
+				before = fit.Clip(text, at/eighths+1, "", method)
 			}
 			part = 0
 		}
@@ -301,5 +306,8 @@ func (b *Bar) thin(out *strings.Builder, st *Styles, w, from, to int, fill lipgl
 func spaces(n int) string { return strings.Repeat(" ", max(n, 0)) }
 
 // left and right return s in w cells, at either end of them.
-func left(s string, w int) string  { return s + spaces(w-ansi.StringWidth(s)) }
-func right(s string, w int) string { return spaces(w-ansi.StringWidth(s)) + s }
+func left(s string, w int, method ansi.Method) string { return s + spaces(w-method.StringWidth(s)) }
+
+func right(s string, w int, method ansi.Method) string {
+	return spaces(w-method.StringWidth(s)) + s
+}

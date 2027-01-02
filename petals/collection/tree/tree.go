@@ -16,6 +16,7 @@ import (
 	"bloomfx.dev/petals/internal/shell"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // SelectionMode is how many items of a tree can be selected.
@@ -61,7 +62,8 @@ type Model struct {
 	look    Look
 	density Density
 	boxed   bool
-	drawn   Styles // the styles of the last layout, which its rows are drawn with
+	drawn   Styles      // the styles of the last layout, which its rows are drawn with
+	method  ansi.Method // how the terminal measures text, as of the last layout
 	keys    key.Keys[KeyMap]
 	render  func(r Row) bloom.Child
 

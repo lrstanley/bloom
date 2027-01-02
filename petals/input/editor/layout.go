@@ -13,6 +13,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/input/editor/internal/columns"
 	"bloomfx.dev/petals/internal/match"
 	"bloomfx.dev/petals/internal/safe"
 	"bloomfx.dev/petals/internal/tones"
@@ -81,7 +82,7 @@ func (e *Editor) Layout(ctx bloom.Context) bloom.Child {
 	if !e.noMouse && e.hovers() {
 		e.view.OnPoint(e.pointed)
 	}
-	layers := append(e.menuLayers(st), e.callLayers(st)...)
+	layers := append(e.menuLayers(st, ctx.WidthMethod()), e.callLayers(st)...)
 	if e.hover.open && !e.menuOpen() {
 		layers = append(layers, e.hoverLayers(st)...)
 	}
@@ -242,13 +243,14 @@ func (e *Editor) foot(st *Styles) (start, end bloom.Child) {
 			parts = append(parts, bloom.Auto(text(tones.Glyph(t)+" "+strconv.Itoa(counts[i]), st.Notes[t]).NoWrap()))
 		}
 	}
-	at := strconv.Itoa(e.sel.Head.Line+1) + ":" + strconv.Itoa(e.buf.Column(e.sel.Head)+1)
+	cols := columns.Of(e.view, e.frame())
+	at := strconv.Itoa(e.sel.Head.Line+1) + ":" + strconv.Itoa(cols.Column(e.sel.Head)+1)
 	parts = append(parts, bloom.Auto(text(at, st.Status).NoWrap()))
 	return start, bloom.Row(parts...).Gap(2)
 }
 
 // menuLayers returns the menu of completions and what's said about the one selected.
-func (e *Editor) menuLayers(st *Styles) []bloom.LayerNode {
+func (e *Editor) menuLayers(st *Styles, method ansi.Method) []bloom.LayerNode {
 	if !e.menuOpen() {
 		return nil
 	}
@@ -261,8 +263,8 @@ func (e *Editor) menuLayers(st *Styles) []bloom.LayerNode {
 	first := min(max(c.at-rows/2, 0), len(c.shown)-rows)
 	name, detail := 0, 0
 	for _, i := range c.shown[first : first+rows] {
-		name = max(name, ansi.StringWidth(safe.Line(c.items[i].Label)))
-		detail = max(detail, ansi.StringWidth(safe.Line(c.items[i].Detail)))
+		name = max(name, method.StringWidth(safe.Line(c.items[i].Label)))
+		detail = max(detail, method.StringWidth(safe.Line(c.items[i].Detail)))
 	}
 	kids := make([]bloom.Child, 0, rows)
 	for k := first; k < first+rows; k++ {

@@ -24,7 +24,7 @@ func (m *Text) Layout(ctx bloom.Context) bloom.Child {
 	focused := drawfocus.Shown(ctx, m.Focused(), m.focus)
 	box, ink, label := st.State(focused, m.ShowsErr(), m.disabled)
 	d := lineDrawing{
-		box: box, ink: ink, label: label,
+		box: box, ink: ink, label: label, method: ctx.WidthMethod(),
 		text:     m.oneLine(&st, ink, focused, m.ghost(focused), m.accept),
 		clear:    func() tea.Cmd { return m.clear(ctx.Frame) },
 		handlers: func() []key.Handler { return m.handlers(ctx.Frame) },

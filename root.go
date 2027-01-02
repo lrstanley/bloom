@@ -148,6 +148,14 @@ type layoutFrameMsg struct{ root *Root }
 // QuietMsg implements [QuietMsg].
 func (layoutFrameMsg) QuietMsg() {}
 
+// remeasuredMsg has Bubble Tea draw another frame after the one that first
+// measures text as the terminal does. A [Measurer] isn't told how text is
+// measured, so a component with one can only know from its last layout.
+type remeasuredMsg struct{}
+
+// QuietMsg implements [QuietMsg].
+func (remeasuredMsg) QuietMsg() {}
+
 // Option configures a [Root].
 type Option func(*config)
 
@@ -385,7 +393,10 @@ func (r *Root) Update(msg tea.Msg) tea.Cmd {
 		// Bubble Tea changes how it measures text on the same reports.
 		if r.followWidth && msg.Mode == ansi.ModeUnicodeCore &&
 			(msg.Value == ansi.ModeReset || msg.Value == ansi.ModeSet || msg.Value == ansi.ModePermanentlySet) {
-			r.setMethod(ansi.GraphemeWidth)
+			if r.r.method != ansi.GraphemeWidth {
+				r.setMethod(ansi.GraphemeWidth)
+				return tea.Batch(r.update(msg), func() tea.Msg { return remeasuredMsg{} })
+			}
 		}
 	case tea.FocusMsg:
 		r.blurred = false

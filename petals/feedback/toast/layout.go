@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/blend"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -30,7 +31,8 @@ import (
 //
 //	return m.toasts.Attach(bloom.Overlay(page, dialogs...))
 func (s *Stack) Attach(page bloom.Child) bloom.Child {
-	return bloom.LayoutFunc(func(bloom.Context) bloom.Child {
+	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		s.method = ctx.WidthMethod() // the layer is sized before it's laid out
 		var layers []bloom.LayerNode
 		if s.Visible() {
 			layers = append(layers, s.Layer())
@@ -76,7 +78,10 @@ func (s *Stack) Handlers() []key.Handler {
 func (s *Stack) Layer() bloom.LayerNode {
 	st := s.st()
 	s.drawn = &st
-	l := bloom.Layer(bloom.LayoutFunc(func(bloom.Context) bloom.Child { return s.layout(&st) })).
+	l := bloom.Layer(bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
+		s.method = ctx.WidthMethod()
+		return s.layout(&st)
+	})).
 		ID(s.id).
 		Anchor(s.x, s.y).
 		Margin(s.margin).
@@ -120,8 +125,8 @@ func (s *Stack) natural(it *item, st *Styles) int {
 	lk := st.look(it.t.tone)
 	frame := lk.Box.GetHorizontalFrameSize()
 	indent := s.indent(it, st, lk)
-	head := indent + ansi.StringWidth(it.t.title) + ansi.StringWidth(count(it.count)) + closeWidth(st)
-	w := max(head, indent+ansi.StringWidth(it.t.detail))
+	head := indent + s.method.StringWidth(it.t.title) + s.method.StringWidth(count(it.count)) + s.closeWidth(st)
+	w := max(head, indent+s.method.StringWidth(it.t.detail))
 	if n := len(it.buttons); n > 0 {
 		bw := 0
 		for _, b := range it.buttons {
@@ -134,11 +139,11 @@ func (s *Stack) natural(it *item, st *Styles) int {
 
 // closeWidth returns the width of the close glyph and the space before it,
 // or 0 without a glyph.
-func closeWidth(st *Styles) int {
+func (s *Stack) closeWidth(st *Styles) int {
 	if st.Close == "" {
 		return 0
 	}
-	return ansi.StringWidth(st.Close) + 1
+	return s.method.StringWidth(st.Close) + 1
 }
 
 // count returns how many times a toast was shown, such as " ×3", or ""
@@ -164,13 +169,26 @@ func glyph(it *item, lk *Look) string {
 // or 0 without a glyph.
 func (s *Stack) indent(it *item, st *Styles, lk *Look) int {
 	if it.spin != nil {
-		return max(st.Spinner.Spin.Width(), ansi.StringWidth(st.Spinner.Still)) + 1
+		return max(spinWidth(&st.Spinner.Spin, s.method), s.method.StringWidth(st.Spinner.Still)) + 1
 	}
 	g := glyph(it, lk)
 	if g == "" {
 		return 0
 	}
-	return ansi.StringWidth(g) + 1
+	return s.method.StringWidth(g) + 1
+}
+
+// spinWidth returns the width of the widest frame of sp.
+func spinWidth(sp *feedback.Spin, method ansi.Method) int {
+	w := 0
+	for _, frame := range sp.Frames {
+		n := 0
+		for i := range frame {
+			n += method.StringWidth(frame[i].Glyph)
+		}
+		w = max(w, n)
+	}
+	return w
 }
 
 // enterFrom returns the direction toasts come in from. That's the left or
@@ -301,15 +319,15 @@ func (s *Stack) head(it *item, lk *Look, pill bool) []bloom.Child {
 	case it.spin != nil:
 		parts = append(parts, bloom.Auto(it.spin), bloom.Fixed(1, nil))
 	case g != "":
-		parts = append(parts, bloom.Auto(bloom.Text(lk.Mark.Render(g)+" ").NoWrap()).Min(ansi.StringWidth(g)+1))
+		parts = append(parts, bloom.Auto(bloom.Text(lk.Mark.Render(g)+" ").NoWrap()).Min(s.method.StringWidth(g)+1))
 	}
 	title := bloom.Auto(bloom.Text(lk.Title.Render(it.t.title)).Truncate())
 	if pill {
-		title = title.Min(min(ansi.StringWidth(it.t.title), pillTitle))
+		title = title.Min(min(s.method.StringWidth(it.t.title), pillTitle))
 	}
 	parts = append(parts, title)
 	if n := count(it.count); n != "" {
-		parts = append(parts, bloom.Auto(bloom.Text(lk.Count.Render(n)).NoWrap()).Min(ansi.StringWidth(n)))
+		parts = append(parts, bloom.Auto(bloom.Text(lk.Count.Render(n)).NoWrap()).Min(s.method.StringWidth(n)))
 	}
 	if !pill {
 		parts = append(parts, bloom.Space())
@@ -328,7 +346,7 @@ func (s *Stack) closer(it *item, st *Styles, lk *Look, focused bool) bloom.Child
 	if st.Close == "" {
 		return nil
 	}
-	w := ansi.StringWidth(st.Close)
+	w := s.method.StringWidth(st.Close)
 	if !it.hovered && !focused {
 		return bloom.Fixed(w+1, nil)
 	}
@@ -376,7 +394,7 @@ func (s *Stack) pill(it *item, st *Styles, lk *Look, focused bool) bloom.Child {
 		// 8 cells of it would show.
 		d := " · " + it.t.detail
 		parts = append(parts, bloom.Auto(bloom.Text(lk.Detail.Render(d)).Truncate()).
-			Min(min(ansi.StringWidth(d), 8)).Collapsible(1))
+			Min(min(s.method.StringWidth(d), 8)).Collapsible(1))
 	}
 	for _, b := range it.buttons {
 		b.Styles(lk.Action)

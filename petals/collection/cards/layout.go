@@ -17,7 +17,6 @@ import (
 	"bloomfx.dev/petals/internal/shell"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. In the frame, it lays out the title and the
@@ -27,7 +26,7 @@ import (
 func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	// The cards are drawn with the styles of this layout, which are built once
 	// for it.
-	m.drawn = m.styles.In(ctx)
+	m.drawn, m.method = m.styles.In(ctx), ctx.WidthMethod()
 	m.grid()
 	rows := m.drawn.rows()
 	st, k := m.drawn.shell(&rows), m.keys.Get().shell()
@@ -123,7 +122,7 @@ func (m *Model) Content(c Card) bloom.Child {
 		}
 		// The title keeps at least 12 cells, or its full width if that's less,
 		// while the badges give way.
-		least := min(ansi.StringWidth(it.Title), 12)
+		least := min(m.method.StringWidth(it.Title), 12)
 		return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 			badges, w := m.badges(&c, ctx.Width()-least-1)
 			return bloom.Row(bloom.Fill(title), bloom.Fixed(w, badges)).Gap(min(w, 1))
@@ -170,11 +169,11 @@ func (m *Model) badges(c *Card, w int) (line bloom.Child, width int) {
 		}
 		text := badge.Text
 		if i == 0 {
-			text = ansi.Truncate(text, w, "…")
+			text = fit.Clip(text, w, "…", m.method)
 		} else {
 			text = "  " + text
 		}
-		wide := ansi.StringWidth(text)
+		wide := m.method.StringWidth(text)
 		if used+wide > w {
 			break
 		}
@@ -202,7 +201,7 @@ func (m *Model) hints(c *Card) bloom.Child {
 				b = key.Binding{Label: b.Label}
 			}
 			hint := st.Actions.Hint(b, feedback.Allowed, "")
-			w := ansi.StringWidth(hint.String())
+			w := m.method.StringWidth(hint.String())
 			if len(cells) > 0 {
 				w += st.ActionGap
 			}

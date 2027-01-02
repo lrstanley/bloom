@@ -47,10 +47,11 @@ type Model struct {
 	ramp   func(style.Scope) chart.Ramp
 
 	data   Data
-	scale  *Scale // or nil for that of the data
-	fit    Scale  // to the data
-	labels int    // how wide the labels of the rows are
-	heads  bool   // whether a column has a label
+	scale  *Scale      // or nil for that of the data
+	fit    Scale       // to the data
+	labels int         // how wide the labels of the rows are
+	heads  bool        // whether a column has a label
+	method ansi.Method // how the terminal measures text, as of the last layout
 
 	cell      *image.Point // or nil for that of the look
 	format    func(float64) string
@@ -121,15 +122,20 @@ func (m *Model) SetData(data Data) *Model {
 	default:
 		m.cur = days.place(len(days.values) - 1)
 	}
-	m.labels, m.heads = 0, false
-	size := data.size()
-	for i := range size.Y {
-		m.labels = max(m.labels, ansi.StringWidth(data.row(i)))
-	}
-	for i := 0; i < size.X && !m.heads; i++ {
+	m.measure()
+	m.heads = false
+	for i := 0; i < data.size().X && !m.heads; i++ {
 		m.heads = data.column(i, i == 0) != ""
 	}
 	return m.rescale()
+}
+
+// measure works out how wide the labels of the rows are.
+func (m *Model) measure() {
+	m.labels = 0
+	for i := range m.data.size().Y {
+		m.labels = max(m.labels, m.method.StringWidth(m.data.row(i)))
+	}
 }
 
 func (m *Model) rescale() *Model {

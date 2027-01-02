@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/fit"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -34,8 +35,8 @@ type dial struct {
 }
 
 // fit returns the largest dial that fits in w×h cells, and false if none does.
-func (a *Arc) fit(st *ArcStyles, value string, w, h int) (d dial, ok bool) {
-	valueW, labelW := ansi.StringWidth(value), ansi.StringWidth(a.label)
+func (a *Arc) fit(st *ArcStyles, value string, w, h int, method ansi.Method) (d dial, ok bool) {
+	valueW, labelW := method.StringWidth(value), method.StringWidth(a.label)
 	// How far the arc goes on under the middle of its circle, in radii.
 	below := max(-math.Cos(a.sweep/2*math.Pi/180), 0)
 	for cols := w; cols >= minArc; cols-- {
@@ -81,7 +82,7 @@ func (a *Arc) fit(st *ArcStyles, value string, w, h int) (d dial, ok bool) {
 
 // Layout implements [bloom.Child]. The arc keeps a canvas to draw on.
 func (a *Arc) Layout(ctx bloom.Context) bloom.Child {
-	st := a.styles.Ref(ctx)
+	st, method := a.styles.Ref(ctx), ctx.WidthMethod()
 	f := a.fraction()
 	value, valueSt, fill, colorAt := a.format(a.value, a.max), st.Value, st.Fill.GetForeground(), st.Color
 	if l := st.Levels.at(a.limits, f); l != nil {
@@ -102,7 +103,7 @@ func (a *Arc) Layout(ctx bloom.Context) bloom.Child {
 	if a.width > 0 {
 		w = min(w, a.width)
 	}
-	d, ok := a.fit(st, value, min(w, 4*h+3), h)
+	d, ok := a.fit(st, value, min(w, 4*h+3), h, method)
 	both := valueSt.Render(value)
 	if a.label != "" {
 		both += " " + st.Label.Render(a.label)
@@ -111,14 +112,15 @@ func (a *Arc) Layout(ctx bloom.Context) bloom.Child {
 		return bloom.Text(both).Truncate()
 	}
 	a.draw(st, &d, colorAt)
-	cells := canvas.New(d.cols, d.height, ansi.GraphemeWidth)
+	cells := canvas.New(d.cols, d.height, method)
 	a.canvas.Draw(cells, cells.Bounds())
 	cut := false
 	write := func(row int, s string) {
-		cut = cut || ansi.StringWidth(s) > d.cols
-		sw := min(ansi.StringWidth(s), d.cols)
+		sw := method.StringWidth(s)
+		cut = cut || sw > d.cols
+		sw = min(sw, d.cols)
 		x := (d.cols - sw) / 2
-		uv.NewStyledString(ansi.Truncate(s, d.cols, "…")).Draw(cells, image.Rect(x, row, x+sw, row+1))
+		uv.NewStyledString(fit.Clip(s, d.cols, "…", method)).Draw(cells, image.Rect(x, row, x+sw, row+1))
 	}
 	switch {
 	case d.labelRow >= 0:

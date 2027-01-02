@@ -21,6 +21,7 @@ import (
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Item is something to find.
@@ -88,6 +89,7 @@ type Model struct {
 	drawn  Styles // the styles of the last layout
 	keys   key.Keys[KeyMap]
 	frame  func() *bloom.Frame // the frame on screen, as of the last layout
+	method ansi.Method         // how the terminal measures text, as of the last layout
 
 	focus   *bloom.Focus
 	focused bool

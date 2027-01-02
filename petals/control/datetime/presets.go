@@ -102,7 +102,8 @@ type PresetMsg struct {
 type Presets struct {
 	list    *list.Model
 	presets []Preset
-	widest  int // the width of the longest label
+	widest  int         // the width of the longest label
+	method  ansi.Method // how the terminal measures text, as of the last layout
 
 	hours12 bool
 	zone    *time.Location
@@ -148,7 +149,7 @@ func (m *Presets) Hours12(on bool) *Presets { m.hours12 = on; return m.measure()
 func (m *Presets) measure() *Presets {
 	m.widest = 0
 	for _, p := range m.presets {
-		m.widest = max(m.widest, ansi.StringWidth(p.text(m.layout())))
+		m.widest = max(m.widest, m.method.StringWidth(p.text(m.layout())))
 	}
 	return m
 }
@@ -244,7 +245,13 @@ func (m *Presets) HandleKey(k tea.KeyPressMsg, f *bloom.Frame) (tea.Cmd, bool) {
 }
 
 // Layout implements [bloom.Child]. It draws the list.
-func (m *Presets) Layout(bloom.Context) bloom.Child { return m.list }
+func (m *Presets) Layout(ctx bloom.Context) bloom.Child {
+	if method := ctx.WidthMethod(); method != m.method {
+		m.method = method
+		m.measure()
+	}
+	return m.list
+}
 
 // here returns the time now, in the list's zone.
 func (m *Presets) here() time.Time { return m.now().In(m.zone) }

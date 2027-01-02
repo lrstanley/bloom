@@ -21,6 +21,7 @@ import (
 	"bloomfx.dev/petals/internal/styled"
 	"bloomfx.dev/petals/nav"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Model shows one or more documents as a tree that folds, with a cursor over
@@ -47,7 +48,8 @@ type Model struct {
 	levels   int
 
 	styles styled.Styles[Styles]
-	drawn  Styles // the styles of the last layout, which its rows are drawn with
+	drawn  Styles      // the styles of the last layout, which its rows are drawn with
+	method ansi.Method // how the terminal measures text, as of the last layout
 	inks   inks
 	keys   key.Keys[KeyMap]
 	frame  func() *bloom.Frame // returns the frame on screen, once laid out

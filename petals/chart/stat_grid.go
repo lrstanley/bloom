@@ -123,7 +123,7 @@ func (g *StatGrid) columns(ctx bloom.Context, look StatLook) (cols, w int) {
 		own := t.look.smaller(look)
 		need := 0
 		if g.least == 0 {
-			need = t.least(t.styles.Ref(ctx), own)
+			need = t.least(t.styles.Ref(ctx), own, ctx.WidthMethod())
 		}
 		if own == StatLarge {
 			need = (need - gapX + 1) / 2
@@ -165,7 +165,7 @@ func (g *StatGrid) arrange(ctx bloom.Context, look StatLook) (rows []bloom.Child
 	}
 	isLarge := func(t *Stat) bool { return t.look.smaller(look) == StatLarge }
 	height := func(t *Stat, w int) int {
-		return t.plan(t.styles.Ref(ctx), t.look.smaller(look), w, unlimited).height
+		return t.plan(t.styles.Ref(ctx), t.look.smaller(look), w, unlimited, ctx.WidthMethod()).height
 	}
 	// small returns tiles in n columns, w cells wide.
 	small := func(tiles []*Stat, n, w int) (bloom.Child, int) {

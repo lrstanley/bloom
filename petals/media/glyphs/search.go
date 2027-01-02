@@ -32,17 +32,16 @@ func (it *item) tone(t Tone) {
 		g.Text, g.Name = g.Toned(t), g.Name+": "+t.String()
 		it.glyph = &g
 	}
-	it.width = it.glyph.Width()
 }
 
 // face returns what shows for the glyph in the grid, whether that stands in for it, and
 // how many cells it takes.
-func (it *item) face(st *Styles) (face string, stand bool, width int) {
+func (it *item) face(st *Styles, method ansi.Method) (face string, stand bool, width int) {
 	face, stand = it.glyph.face(st, it.width)
 	if face == it.glyph.Text {
 		return face, stand, it.width
 	}
-	return face, stand, ansi.StringWidth(face)
+	return face, stand, method.StringWidth(face)
 }
 
 // source is what the grid shows: items, by their positions in all of them.

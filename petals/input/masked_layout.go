@@ -13,7 +13,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Layout implements [bloom.Child]. It lays out the field, the label before
@@ -32,13 +31,13 @@ func (m *Masked) Layout(ctx bloom.Context) bloom.Child {
 		_, ink, _ = st.State(focused, false, m.disabled)
 	}
 	// The value keeps room for all of it, with the caret, if the field has it.
-	room := ctx.Width() - box.GetHorizontalFrameSize()
+	room, method := ctx.Width()-box.GetHorizontalFrameSize(), ctx.WidthMethod()
 	if m.label != "" && box.GetBorderTopSize() == 0 {
-		room -= ansi.StringWidth(m.label) + 1
+		room -= method.StringWidth(m.label) + 1
 	}
 	d := lineDrawing{
-		box: box, ink: ink, label: label,
-		text: m.text(st, ink, focused), least: max(min(ansi.StringWidth(m.ed.Value())+1, room), 1),
+		box: box, ink: ink, label: label, method: method,
+		text: m.text(st, ink, focused), least: max(min(method.StringWidth(m.ed.Value())+1, room), 1),
 		handlers: func() []key.Handler { return m.handlers(ctx.Frame) },
 	}
 	if !blank(m.values) {
@@ -72,14 +71,14 @@ func (m *Masked) stepButtons(ctx bloom.Context, st *Styles, ink lipgloss.Style) 
 		return bloom.Auto(t)
 	}
 	return bloom.Auto(bloom.Row(button(st.StepUp, 1), button(st.StepDown, -1))).
-		Min(ansi.StringWidth(st.StepUp + st.StepDown)).Collapsible(1)
+		Min(ctx.WidthMethod().StringWidth(st.StepUp + st.StepDown)).Collapsible(1)
 }
 
 // text returns the segments and the literal text in a viewport, scrolled
 // sideways to keep the caret in sight.
 func (m *Masked) text(st *Styles, ink lipgloss.Style, focused bool) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-		vp := m.viewport(st.Cursor, ink, m.scrolled(ctx.Width()), focused, func() tea.Cmd {
+		vp := m.viewport(st.Cursor, ink, m.scrolled(ctx.Width(), ctx.WidthMethod()), focused, func() tea.Cmd {
 			m.point(m.ed.Range())
 			return nil
 		})
