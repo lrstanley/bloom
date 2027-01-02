@@ -59,6 +59,14 @@ func TestInitials(t *testing.T) {
 		"":                     "?",
 		" -- ":                 "?",
 		"@mika":                "MI",
+		"❤️ Ann":               "AN",
+		"Ann ❤️":               "AN",
+		"❤️Ann ❤️Smith":        "AS",
+		"ann❤️smith":           "AS",
+		"❤️":                   "?",
+		"👨‍👩‍👧 Ann":            "AN",
+		"e\u0301mile zola":     "E\u0301Z",
+		"हिन्दी भाषा":          "हिभा",
 	} {
 		if got := Initials(name); got != want {
 			t.Errorf("Initials(%q) = %q, want %q", name, got, want)

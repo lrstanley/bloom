@@ -6,6 +6,7 @@ package feedback
 
 import (
 	"hash/fnv"
+	"iter"
 	"strconv"
 	"strings"
 	"unicode"
@@ -119,15 +120,20 @@ func Initials(name string) string { return initials(name, ansi.GraphemeWidth) }
 
 func initials(name string, method ansi.Method) string {
 	name, _, _ = strings.Cut(strings.TrimPrefix(ansi.Strip(name), "@"), "@")
-	other := func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) && !unicode.IsMark(r) }
-	var words []string
-	for w := range strings.FieldsSeq(name) {
-		if w = strings.TrimFunc(w, other); w != "" {
-			words = append(words, w)
+	first := func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
+	other := func(r rune) bool { return !first(r) && !unicode.IsMark(r) }
+	// A mark at the start of a word is what's left of an emoji before it.
+	wordsOf := func(parts iter.Seq[string]) (words []string) {
+		for w := range parts {
+			if i := strings.IndexFunc(w, first); i >= 0 {
+				words = append(words, strings.TrimRightFunc(w[i:], other))
+			}
 		}
+		return words
 	}
+	words := wordsOf(strings.FieldsSeq(name))
 	if len(words) == 1 {
-		words = strings.FieldsFunc(words[0], other)
+		words = wordsOf(strings.FieldsFuncSeq(words[0], other))
 	}
 	if len(words) == 0 {
 		return "?"
