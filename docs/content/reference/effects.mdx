@@ -104,6 +104,17 @@ These draw a slot or layer on its way to a new place, given to
 | --- | --- | --- |
 | [`Fly`](https://pkg.go.dev/bloomfx.dev/bloom/fx#Fly) | `From Origin`, `Seed`, `Plain` | flies the node's cells over from where it was, or out of `From`, a column at a time, as bright glyphs arcing to where they land, or as themselves with `Plain` |
 
+## Rowwise effects
+
+These change each row by what's in it alone, so a frame in which one runs, or is a backdrop, can be drawn in part. See
+[what's drawn again](/concepts/rendering#keep-frames-cheap-to-compare). [`fx.Rowwise(e)`](https://pkg.go.dev/bloomfx.dev/bloom/fx#Rowwise)
+reports whether an effect is one.
+
+- `Fade`, `Dim`, `Recolor`, and `Desaturate`
+- `Wipe` and `Shimmer` with `From` as `fx.Left` or `fx.Right`
+- `Delay`, `Reverse`, and `Ease` around one of these
+- [your own](/motion/custom-effects#say-whether-its-rowwise), with a `Rowwise` method
+
 ## Borders
 
 These change only the cells around the edge of what they're given, which for `Box.BorderFx` is the border. They

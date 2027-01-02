@@ -52,11 +52,13 @@ value. A few things can't be compared, so bloom assumes they change every frame:
   are drawables too. A [picture](/content/pictures) is the exception: it's the same while its image is the same value.
 
 A few things can depend on cells in other rows, so while one is on screen, any change draws the whole frame again:
-a node's own effects, such as those of a transition, selected text, an open tooltip, and a picture that the terminal draws.
+a node's own effects, such as those of a transition, selected text, an open tooltip, and a picture that the terminal
+draws. A backdrop is drawn again in all of its rows.
 
-`Dim`, `Recolor` and `Desaturate` are the exception among effects. They change each cell by its own colors alone, so
-with one as a dialog's backdrop, a spinner behind the dialog still draws only its own row. Any other backdrop,
-including one that wraps these, is drawn again in all of its rows.
+[Rowwise effects](/reference/effects#rowwise-effects), such as `Fade` and `Dim`, are the exception. They change each
+row by what's in it alone, so a node that fades in draws only its own rows, and with `Dim` as a dialog's backdrop, a
+spinner behind the dialog still draws only its own row. Your own effects can be rowwise too, if they
+[say so](/motion/custom-effects#say-whether-its-rowwise).
 
 That only costs anything while they're on screen. Wrapping a node in a transition only while it animates, as in
 `if m.shake.Animating() { ... }`, keeps still frames free.

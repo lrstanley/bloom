@@ -185,6 +185,23 @@ func BenchmarkRenderSpinner(b *testing.B) {
 	}
 }
 
+// BenchmarkRenderShimmer has an effect run on one row of the screen: one that
+// changes each row by itself, and one that doesn't.
+func BenchmarkRenderShimmer(b *testing.B) {
+	for _, from := range []Direction{Left, TopLeft} {
+		b.Run("from="+from.String(), func(b *testing.B) {
+			r := New(WithColors(color.White, color.Black))
+			frame := 0
+			b.ReportAllocs()
+			for b.Loop() {
+				label := Transition(float64(frame%60)/60, Text("working on it"), fx.Shimmer{From: from})
+				r.Render(benchW, benchH, Column(Fill(benchTree(3, 0, -1)), label))
+				frame++
+			}
+		})
+	}
+}
+
 // BenchmarkFrameRoundTrip is BenchmarkRenderChanged plus what Bubble Tea
 // does with the result: parsing the frame's string back into cells.
 func BenchmarkFrameRoundTrip(b *testing.B) {

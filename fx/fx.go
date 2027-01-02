@@ -94,6 +94,55 @@ func (e Reverse) Moves() bool { return e.Effect != nil && Moves(e.Effect) }
 // moves cells.
 func (e Ease) Moves() bool { return e.Effect != nil && Moves(e.Effect) }
 
+// RowwiseEffect is implemented by an effect that changes each row by what is
+// in that row alone. bloom can then apply it to only some of the rows, so that
+// a frame in which little changed is drawn faster. Every other effect is
+// applied to all of its rows again when anything beneath it or in its node
+// changes, and for one on a node, the whole frame is drawn again.
+//
+// Such an effect draws a row from the cells of the row, those that
+// [canvas.Surface.Under] returns for it, t, and the surface's Env. It can use
+// the surface's Width and where in the row a cell is. It must not move cells to
+// another row, set the surface's Offset, or look at which row it is on and how
+// many there are. The surface can hold some of the rows alone, so its Height,
+// and the Y of its Rect and Viewport, can be those of a part.
+//
+// An effect that embeds another has its methods too. If it embeds one that
+// implements RowwiseEffect and isn't rowwise itself, it needs a Rowwise method
+// that reports false.
+type RowwiseEffect interface {
+	Effect
+	// Rowwise reports whether the effect changes each row by itself.
+	Rowwise() bool
+}
+
+// Rowwise reports whether e changes each row by what is in that row alone. It
+// is true for [Fade], [Dim], [Recolor], [Desaturate], a [Wipe] or [Shimmer]
+// from the left or right, a [Delay], [Reverse] or [Ease] of an effect for which
+// it is true, and a [RowwiseEffect] whose Rowwise method reports true. It is
+// never true for an effect that moves cells (see [Moves]).
+func Rowwise(e Effect) bool {
+	// Package fx's own don't have the method, so that an effect that embeds one
+	// doesn't get it by accident.
+	switch e := e.(type) {
+	case Fade, Dim, Recolor, Desaturate:
+		return true
+	case Wipe:
+		return e.From == Left || e.From == Right
+	case Shimmer:
+		return e.From == Left || e.From == Right
+	case Delay:
+		return e.Effect == nil || Rowwise(e.Effect)
+	case Reverse:
+		return e.Effect == nil || Rowwise(e.Effect)
+	case Ease:
+		return e.Effect == nil || Rowwise(e.Effect)
+	case RowwiseEffect:
+		return e.Rowwise() && !Moves(e)
+	}
+	return false
+}
+
 // Func adapts a function to an [Effect].
 type Func func(s *canvas.Surface, t float64)
 

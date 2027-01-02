@@ -117,6 +117,15 @@ func TestChangedRowsMatch(t *testing.T) {
 			{fx.Desaturate{Amount: 0.7}, fx.Dim{Amount: 0.5}},
 			{fx.Recolor{Fg: red}},
 			{shifted{fx.Dim{Amount: 0.5}}},
+			{fx.Delay{Effect: fx.Recolor{Bg: red}, To: 2}},
+			{striped{red}},
+		}
+		passes = [][]fx.Effect{
+			{fx.Fade{}},
+			{fx.Shimmer{From: Left}, fx.Fade{}},
+			{striped{red}},
+			{fx.Wipe{From: Right}},
+			{fx.Fade{}, shifted{fx.Fade{}}},
 		}
 		rows, partly int
 	)
@@ -131,7 +140,7 @@ func TestChangedRowsMatch(t *testing.T) {
 			Fixed(5, Box(inverse, Column(Text(word(2)), Box(filled, Text("in "+word(3))).Opaque()))),
 			Fixed(3, Row(Fixed(12, Drawable(draw(4)).Cursor(at(7))), Fill(Drawable(plain{draw(5)})))),
 			Fill(Scroll(Column(Text("s1 "+word(8)), Text("s2"), Drawable(draw(8)), Text("s3 世界")), s[9]%3)),
-			Text("status "+word(10)),
+			Transition(float64(s[10]%5)/4, Text("status "+word(10)+"\n世 shines"), passes[s[10]%len(passes)]...),
 		)
 		see := Text("see  through " + word(12))
 		if s[6]%2 == 0 {
@@ -142,6 +151,11 @@ func TestChangedRowsMatch(t *testing.T) {
 				Exit(linear, fx.Fade{}),
 			Layer(Column(see, Text("  世  "), Box(filled, Text(" ")).Opaque())).
 				Transparent().Anchor(Center, Start).Offset(0, 2+s[13]%5),
+		}
+		if s[12]%3 == 0 { // partly off the screen
+			at := image.Pt([...]int{-5, -1, w - 7}[s[11]%3], s[14]%h)
+			layers = append(layers, Layer(Text("off the\nscreen 世")).Place(image.Rectangle{Min: at, Max: at.Add(image.Pt(11, 2))}).
+				Transition(float64(s[11]%5)/4, passes[s[12]/3%len(passes)]...))
 		}
 		if s[13]%3 == 0 {
 			layers = append(layers, Layer(Text("shadowed")).Anchor(End, End).Offset(-4, -s[14]%9).Shadow(1, 1, fx.Dim{Amount: 0.5}))
@@ -200,6 +214,19 @@ func (e shifted) Apply(s *canvas.Surface, t float64) {
 	}
 }
 
+// striped colors every other column. It's a custom effect that is rowwise.
+type striped struct{ color color.Color }
+
+func (e striped) Apply(s *canvas.Surface, t float64) {
+	for at, c := range s.Cells() {
+		if at.X%2 == 0 {
+			c.Style.Bg = s.Mix(s.Bg(c), e.color, t)
+		}
+	}
+}
+
+func (striped) Rowwise() bool { return true }
+
 // Only the rows that changed are drawn again under a backdrop that changes
 // colors, and all of them under one that bloom doesn't know.
 func TestChangedRowsBackdrop(t *testing.T) {
@@ -215,6 +242,8 @@ func TestChangedRowsBackdrop(t *testing.T) {
 		{"dim", []fx.Effect{fx.Dim{Amount: 0.5}}, []bool{false, true, false, false}},
 		{"recolor", []fx.Effect{fx.Recolor{Fg: gray, Bg: gray, Amount: 0.5}}, []bool{false, true, false, false}},
 		{"desaturate and dim", []fx.Effect{fx.Desaturate{Amount: 1}, fx.Dim{Amount: 0.5}}, []bool{false, true, false, false}},
+		{"delayed", []fx.Effect{fx.Delay{Effect: fx.Dim{Amount: 0.5}}}, []bool{false, true, false, false}},
+		{"custom", []fx.Effect{striped{gray}}, []bool{false, true, false, false}},
 		{"wrapped", []fx.Effect{shifted{fx.Dim{Amount: 0.5}}}, nil},
 		{"with another", []fx.Effect{fx.Dim{Amount: 0.5}, shifted{fx.Dim{}}}, nil},
 	}
@@ -234,6 +263,47 @@ func TestChangedRowsBackdrop(t *testing.T) {
 			}
 			if !slices.Equal(r.r.changed, tt.want) && (tt.want != nil || slices.Contains(r.r.changed, false)) {
 				t.Errorf("rows %v drawn again, want %v", r.r.changed, tt.want)
+			}
+		})
+	}
+}
+
+// Only its own rows are drawn again for a node with rowwise effects, and the
+// whole frame for one with others.
+func TestChangedRowsTransition(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		effect fx.Effect
+		whole  bool
+	}{
+		{"fade", fx.Fade{}, false},
+		{"custom", striped{lipgloss.Color("#c03030")}, false},
+		{"shimmer", fx.Shimmer{From: Left}, false},
+		{"wipe", fx.Wipe{From: Left}, false},
+		{"diagonal shimmer", fx.Shimmer{}, true},
+		{"wrapped", shifted{fx.Fade{}}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			rows := 0 // drawn of what stays the same, under the node, which is wider than the frame
+			view := func(r *Root, at float64) string {
+				rows = 0
+				return r.Render(12, 5, Column(Text("title"), Row(Fixed(20, Transition(at, Text("two\nrows that go on and on"), tt.effect))),
+					Fixed(2, Drawable(drawing{lines: []string{"the", "end"}, rows: &rows}))))
+			}
+			r := New()
+			view(r, 0.3)
+			view(r, 0.3)
+			want := view(New(), 0.6)
+			if got := view(r, 0.6); got != want {
+				t.Errorf("drawn in part as\n%s\nwant\n%s", got, want)
+			}
+			if whole := rows > 0; whole != tt.whole {
+				t.Errorf("the whole frame is drawn again: %t, want %t", whole, tt.whole)
 			}
 		})
 	}

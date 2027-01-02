@@ -81,6 +81,26 @@ func (Bounce) Moves() bool { return true }
 
 A combinator that wraps another effect reports what that effect does, with `fx.Moves(e.Effect)`.
 
+## Say whether it's rowwise
+
+When little changes in a frame, bloom draws only the rows that changed. It can't do that for an effect that may look
+at other rows: while one runs on a node, every change draws the whole frame again, and under one that is a backdrop,
+all of its rows. An effect that changes each row by what's in that row alone says so with a `Rowwise` method, which
+makes it an [`fx.RowwiseEffect`](https://pkg.go.dev/bloomfx.dev/bloom/fx#RowwiseEffect):
+
+```go
+func (Flash) Rowwise() bool { return true }
+```
+
+`Flash` qualifies, because it changes each cell by its own colors. An effect also does if it uses the column a cell
+is in, the surface's `Width()`, other cells of the same row, or the cells `Under` them. It doesn't if it uses the
+row's number or the surface's `Height()`, or moves cells: bloom gives it only some of the rows, and the first of
+them isn't always the node's first.
+
+Effects from `fx` that qualify are listed in [Rowwise effects](/reference/effects#rowwise-effects). A combinator
+reports what the effect it wraps does, with `fx.Rowwise(e.Effect)`. An effect that embeds a rowwise one inherits its
+method, so if it does more than that one, it needs a `Rowwise` method of its own.
+
 ## What a surface offers
 
 [`canvas.Surface`](https://pkg.go.dev/bloomfx.dev/bloom/canvas#Surface) is the grid of cells an effect

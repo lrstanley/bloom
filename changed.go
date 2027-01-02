@@ -163,9 +163,9 @@ func (r *renderer) cut(o *op, rows image.Rectangle) *op {
 	*p = *o
 	switch o.kind {
 	case opClear, opEffects, opPush:
-		p.rect = o.rect.Intersect(rows)
+		p.rect = inRows(o.rect, rows)
 	case opPop:
-		p.rect, p.clip = o.rect.Intersect(rows), o.clip.Intersect(rows)
+		p.rect, p.clip = inRows(o.rect, rows), o.clip.Intersect(rows)
 	case opBlit, opStretch, opDraw, opPicture, opSelect:
 		// Where the rect is says what goes in which row.
 		if p.clip = o.clip.Intersect(rows); p.clip.Empty() {
@@ -176,6 +176,13 @@ func (r *renderer) cut(o *op, rows image.Rectangle) *op {
 		return nil
 	}
 	return p
+}
+
+// inRows returns the part of r in the rows of the frame that rows covers. It stays
+// as wide if it's partly off the screen, as an effect can depend on that.
+func inRows(r, rows image.Rectangle) image.Rectangle {
+	r.Min.Y, r.Max.Y = max(r.Min.Y, rows.Min.Y), min(r.Max.Y, rows.Max.Y)
+	return r
 }
 
 // rowwiseOps reports whether what each of ops draws on a row of the frame, whose
@@ -199,18 +206,17 @@ func rowwiseOps(ops []op, size image.Rectangle) bool {
 	return true
 }
 
-// rowwise reports whether effects are known to look at no other cell than the
-// one they change, nor at where it is, so that they can be applied to some of
-// the rows that they are for. bloom's own are, and so are those of package fx
-// that only change colors. What others do can depend on where a cell is, and on
-// the cells around it, also if they wrap one of these.
+// rowwise reports whether each of effects changes a row by what is in that row
+// alone, so that they can be applied to some of the rows that they are for.
+// bloom's own do, and [fx.Rowwise] tells for the others.
 func rowwise(effects []fx.Effect) bool {
 	for _, e := range effects {
 		switch e.(type) {
 		case solid, unsolid, cutout, reversed, keepCells:
-		case fx.Dim, fx.Recolor, fx.Desaturate:
 		default:
-			return false
+			if !fx.Rowwise(e) {
+				return false
+			}
 		}
 	}
 	return true
