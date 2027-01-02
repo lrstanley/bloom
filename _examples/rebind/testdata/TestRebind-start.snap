@@ -1,0 +1,30 @@
+╭─ Keys ─────────────────────────────────────────────────────────────────╮╭─ Player ───────────────────────────╮
+│  / search keys                                            ● 2 modified ││ ⏸ Blue in Green                    │
+│                                                                        ││ song 1 of 4                        │
+│ ▾ Player  2 modified                                                  ┃││ volume ━━━━━━────                  │
+│▎  favorite           l   +                                            ┃│╰────────────────────────────────────╯
+│   first song         g  then  g   home                                ┃│╭─ keys.toml ────────────────────────╮
+│   louder             +   =                                            ┃││ "player.next" = ["right", "n"]     │
+│ ● next song          right   n                                    ↺ n ┃││ "player.prev" = ["left", "p"]      │
+│   play or pause      space                                            ┃││                                    │
+│ ● previous song      left   p                                     ↺ p ┃││                                    │
+│   quieter            -                                                ┃││                                    │
+│                                                                       ┃││                                    │
+│ ▾ Everywhere                                                          ┃││                                    │
+│   fail to save       w                                                ┃││                                    │
+│   quit               q   ctrl+c                                       ┃││                                    │
+│                                                                       ┃││                                    │
+│ ▾ This editor                                                         ┃││                                    │
+│   add                a   +                                             ││                                    │
+│   back               backspace                                         ││                                    │
+│   keep both          b                                                 ││                                    │
+│   cancel             esc                                               ││                                    │
+│   change             enter                                             ││                                    │
+│   show all           esc                                               ││                                    │
+│   next conflict      c                                                 ││                                    │
+│   find a key         f                                                 ││                                    │
+│   keep               enter                                             ││                                    │
+│────────────────────────────────────────────────────────────────────────││                                    │
+│ favorite player.favorite                                     default l ││                                    │
+╰────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────╯
+ ↑↓ move · ↵ change · a add · e type · x remove · ←→ pick · / search · f find a key · q quit · …                

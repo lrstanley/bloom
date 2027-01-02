@@ -1,0 +1,30 @@
+╭─ Keys ───────────────────────────────────╮
+│  / search keys                       ● 2 │
+│                                          │
+│ ▾ Player  2 modified                    ┃│
+│ ● favorite         f5   g  then  l    ↺ ┃│
+│   first song       g  then  g   home    ┃│
+│   louder           +   =                ┃│
+│▎  next song        n   +                ┃│
+│   play or pause    space                ┃│
+│ ● previous song    left   p           ↺ ┃│
+│   quieter          -                    ┃│
+│                                          │
+│ ▾ Everywhere                             │
+│   fail to save     w                     │
+│   quit             q   ctrl+c            │
+│                                          │
+│ ▾ This editor                            │
+│   add              a   +                 │
+│   back             backspace             │
+│   keep both        b                     │
+│   cancel           esc                   │
+│──────────────────────────────────────────│
+│ next song player.next          default n │
+╰──────────────────────────────────────────╯
+╭─ Player ─────────────────────────────────╮
+│ ▶ Naima                                ♥ │
+│ song 2 of 4                              │
+│ volume ━━━━━━────                        │
+╰──────────────────────────────────────────╯
+ ↑↓ move · ↵ change · a add · q quit · …    

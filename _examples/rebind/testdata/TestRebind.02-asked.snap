@@ -1,0 +1,30 @@
+╭─ Keys ─────────────────────────────────────────────────────────────────╮╭─ Player ───────────────────────────╮
+│  / search keys                                            ● 3 modified ││ ⏸ Blue in Green                    │
+│                                                                        ││ song 1 of 4                        │
+│ ▾ Player  3 modified                                                  ┃││ volume ━━━━━━────                  │
+│ ● favorite           f5   g  then  l                              ↺ l ┃│╰────────────────────────────────────╯
+│   first song         g  then  g   home                                ┃│╭─ keys.toml ────────────────────────╮
+│   louder             +   =                                            ┃││ "player.favorite" = ["f5", "g l"]  │
+│ ● next song          right   n                                    ↺ n ┃││ "player.next" = ["right", "n"]     │
+│▎  play or pause      n                                                ┃││ "player.prev" = ["left", "p"]      │
+│▎  ! n is also next song (player.next)                                 ┃││                                    │
+│▎   Swap   Unbind the other   Keep both   Cancel                       ┃││                                    │
+│ ● previous song      left   p                                     ↺ p ┃││                                    │
+│   quieter            -                                                ┃││                                    │
+│                                                                       ┃││                                    │
+│ ▾ Everywhere                                                          ┃││                                    │
+│   fail to save       w                                                 ││                                    │
+│   quit               q   ctrl+c                                        ││                                    │
+│                                                                        ││                                    │
+│ ▾ This editor                                                          ││                                    │
+│   add                a   +                                             ││                                    │
+│   back               backspace                                         ││                                    │
+│   keep both          b                                                 ││                                    │
+│   cancel             esc                                               ││                                    │
+│   change             enter                                             ││                                    │
+│   show all           esc                                               ││                                    │
+│   next conflict      c                                                 ││                                    │
+│────────────────────────────────────────────────────────────────────────││                                    │
+│ play or pause player.play                                default space ││                                    │
+╰────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────╯
+ esc cancel · enter keep · ←→ pick · s swap · u unbind the other · b keep both                                  
