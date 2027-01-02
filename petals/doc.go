@@ -28,6 +28,8 @@
 //     as the details of something. Values can be copied, and secrets revealed.
 //   - [bloomfx.dev/petals/collection/props] changes the settings of a program in
 //     place, and resets them, which takes them out of its config file again.
+//   - [bloomfx.dev/petals/collection/spreadsheet] is a grid of cells with formulas, for
+//     small calculations, with the sum and the average of what's selected.
 //   - [bloomfx.dev/petals/content/chat] shows a conversation with an agent, with the tools
 //     it calls and text as it's being written, however long it is.
 //   - [bloomfx.dev/petals/content/code] shows source code or any other file,

@@ -1,0 +1,9 @@
+╭─\x1b[1m sales-2026 \x1b[m──────\x1b[2;3m Sheet1 \x1b[m─╮
+│\x1b[1m D5\x1b[m   \x1b[2m fx \x1b[m8800              ┃
+│\x1b[2m    \x1b[22;1m◂\x1b[m│\x1b[2m    \x1b[22;1mC\x1b[22;2m     \x1b[m│\x1b[2m    \x1b[22;1mD\x1b[22;2m     \x1b[22;1m▸\x1b[m│
+│─────┼──────────┼───────────│
+│\x1b[2m   1 \x1b[m│\x1b[1;2m       Q2 \x1b[m│\x1b[1;2m       Q3 \x1b[m │
+│\x1b[2m   \x1b[22;1m3\x1b[22;2m \x1b[m│\x1b[7m    9,100 \x1b[m│\x1b[1;3;7m   -1,200 \x1b[m │
+│\x1b[2m   \x1b[22;1m4\x1b[22;2m \x1b[m│\x1b[7m   15,900 \x1b[m│\x1b[7m   17,100 \x1b[m │
+│\x1b[2m   \x1b[22;1m5\x1b[22;2m \x1b[m│\x1b[7m    8,200 \x1b[m│\x1b[1;4;7m    8,800 \x1b[m │
+╰─ B3:D5  \x1b[1mΣ 90,500\x1b[m  \x1b[2mavg 10,…\x1b[m─╯

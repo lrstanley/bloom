@@ -1,0 +1,14 @@
+\x1b[34m╭─\x1b[39;1m sales-2026 \x1b[34;22m────────────────────────────────────\x1b[90m Sheet1 \x1b[34m─╮\x1b[m
+\x1b[34m│\x1b[39;1m D5\x1b[m   \x1b[90;3m fx \x1b[m8800                                            \x1b[34m┃\x1b[m
+\x1b[34m│\x1b[39;2;4m         A     \x1b[m│\x1b[2;4m      \x1b[34;22;1mB\x1b[39;22;2m           \x1b[34;22;1mC\x1b[39;22;2m         \x1b[34;22;1mD\x1b[39;22;2m        E   \x1b[34;22;24;1m▸\x1b[22m│\x1b[m
+\x1b[34m│\x1b[39;2m   1 \x1b[1m Region   \x1b[m│\x1b[1;2m           Q1        Q2        Q3      Q4 \x1b[34;22m│\x1b[m
+\x1b[34m│\x1b[39;2m   2 \x1b[1m North    \x1b[m│       12,400    13,100    14,250  16,500 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;2m   \x1b[34;22;1m3\x1b[39;22;2m \x1b[1m South    \x1b[m│\x1b[7m        9,800     9,100 \x1b[31m   -1,200 \x1b[m 10,400 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;2m   \x1b[34;22;1m4\x1b[39;22;2m \x1b[1m East     \x1b[m│\x1b[7m       15,200    15,900    17,100 \x1b[m 18,300 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;2m   \x1b[34;22;1m5\x1b[39;22;2m \x1b[1m West     \x1b[m│\x1b[7m        7,600     8,200 \x1b[34;1;4m    8,800 \x1b[m  9,950 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;2m   6 \x1b[1m Total    \x1b[m│       45,000    46,300    38,950  55,150 \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;2m   7 \x1b[1m          \x1b[m│                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;2m   8 \x1b[1m Growth   \x1b[m│ 0.2255555556 \x1b[31;3m  #DIV/0! \x1b[m                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;2m   9 \x1b[1m          \x1b[m│                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[39;2m  10 \x1b[1m          \x1b[m│                                          \x1b[34m│\x1b[m
+\x1b[34m╰─\x1b[m B3:D5  \x1b[1mΣ 90,500\x1b[m  \x1b[2mavg 10,055.6\x1b[m  \x1b[2m9 cells\x1b[m \x1b[34m─────────────────╯\x1b[m

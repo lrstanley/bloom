@@ -1,0 +1,14 @@
+\x1b[1msales\x1b[m                                                                           
+\x1b[1m H9\x1b[m   \x1b[90;3m fx \x1b[m                                                                      
+\x1b[2m    \x1b[34;22;1m◂\x1b[90;22m│\x1b[39;2m    C     \x1b[90;22m│\x1b[39;2m    D     \x1b[90;22m│\x1b[39;2m    E     \x1b[90;22m│\x1b[39;2m    F     \x1b[90;22m│\x1b[39;2m    G     \x1b[90;22m│\x1b[39;2m    \x1b[34;22;1mH\x1b[39;22;2m     \x1b[90;22m│\x1b[39;2m   I   \x1b[m┃
+─────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┼─────── 
+\x1b[2m   1 \x1b[90;22m│\x1b[35m Q2       \x1b[90m│\x1b[36m Q3       \x1b[90m│\x1b[32m Q4       \x1b[90m│\x1b[33m Total    \x1b[90m│\x1b[31m Trend    \x1b[90m│\x1b[m          \x1b[90m│\x1b[34m       \x1b[m 
+\x1b[2m   2 \x1b[90;22m│\x1b[35m    13100 \x1b[90m│\x1b[36m    14250 \x1b[90m│\x1b[32m    16500 \x1b[90m│\x1b[33m    56250 \x1b[90m│\x1b[31m ▁▂▄█     \x1b[90m│\x1b[m          \x1b[90m│\x1b[34m       \x1b[m 
+\x1b[2m   3 \x1b[90;22m│\x1b[35m     9100 \x1b[90m│\x1b[36m    -1200 \x1b[90m│\x1b[32m    10400 \x1b[90m│\x1b[33m    28100 \x1b[90m│\x1b[31m █▇▁█     \x1b[90m│\x1b[m          \x1b[90m│\x1b[34m       \x1b[m 
+\x1b[2m   4 \x1b[90;22m│\x1b[35m    15900 \x1b[90m│\x1b[36m    17100 \x1b[90m│\x1b[32m    18300 \x1b[90m│\x1b[33m    66500 \x1b[90m│\x1b[31m ▁▃▅█     \x1b[90m│\x1b[m          \x1b[90m│\x1b[34m       \x1b[m 
+\x1b[2m   5 \x1b[90;22m│\x1b[35m     8200 \x1b[90m│\x1b[36m     8800 \x1b[90m│\x1b[32m     9950 \x1b[90m│\x1b[33m    34550 \x1b[90m│\x1b[31m ▁▃▅█     \x1b[90m│\x1b[m          \x1b[90m│\x1b[34m       \x1b[m 
+\x1b[2m   6 \x1b[90;22m│\x1b[35m    46300 \x1b[90m│\x1b[36m    38950 \x1b[90m│\x1b[32m    55150 \x1b[90m│\x1b[33m   185400 \x1b[90m│\x1b[31m          \x1b[90m│\x1b[m          \x1b[90m│\x1b[34m       \x1b[m 
+\x1b[2m   7 \x1b[90;22m│\x1b[35m          \x1b[90m│\x1b[36m          \x1b[90m│\x1b[32m          \x1b[90m│\x1b[33m          \x1b[90m│\x1b[31m          \x1b[90m│\x1b[m          \x1b[90m│\x1b[34m       \x1b[m 
+\x1b[2m   8 \x1b[90;22m│\x1b[35m  #DIV/0! \x1b[90m│\x1b[36m          \x1b[90m│\x1b[32m          \x1b[90m│\x1b[33m          \x1b[90m│\x1b[31m          \x1b[90m│\x1b[m          \x1b[90m│\x1b[34m       \x1b[m 
+\x1b[2m   \x1b[34;22;1m9\x1b[39;22;2m \x1b[90;22m│\x1b[35m          \x1b[90m│\x1b[36m          \x1b[90m│\x1b[32m          \x1b[90m│\x1b[33m          \x1b[90m│\x1b[31m          \x1b[90m│\x1b[34;1;4;7m          \x1b[90;22;24;27m│\x1b[34m       \x1b[m 
+                                                                                

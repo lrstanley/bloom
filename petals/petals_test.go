@@ -32,6 +32,7 @@ import (
 	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/collection/list"
 	"bloomfx.dev/petals/collection/props"
+	"bloomfx.dev/petals/collection/spreadsheet"
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/content/chat"
@@ -748,6 +749,15 @@ func looks() map[string]look {
 			func() bloom.Child { return hex.New([]byte("one\x00\ttwo\xff")).Look(hex.Colored) },
 			func(sc style.Scope) bloom.Child {
 				return hex.New([]byte("one\x00\ttwo\xff")).Styles(hex.StylesFor(sc, hex.Colored))
+			},
+		},
+		"spreadsheet": {
+			func() bloom.Child {
+				return spreadsheet.New(spreadsheet.NewSheet([]string{"one", "=1/0"})).Look(spreadsheet.Zebra)
+			},
+			func(sc style.Scope) bloom.Child {
+				return spreadsheet.New(spreadsheet.NewSheet([]string{"one", "=1/0"})).
+					Styles(spreadsheet.StylesFor(sc, spreadsheet.Zebra))
 			},
 		},
 		"terminal": {
