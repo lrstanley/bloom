@@ -58,3 +58,13 @@ func Onto(st, fill uv.Style) uv.Style {
 	}
 	return st
 }
+
+// Over returns st under a fill whose own colors win, such as that of a selection.
+func Over(st uv.Style, fill *uv.Style) uv.Style {
+	out := *fill
+	if out.Fg == nil {
+		out.Fg = st.Fg
+		out.Attrs |= st.Attrs
+	}
+	return out
+}

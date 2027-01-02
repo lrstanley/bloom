@@ -10,8 +10,8 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/input"
-	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/shell"
+	"bloomfx.dev/petals/internal/tones"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -240,7 +240,7 @@ const shimmerEvery = 1600 * time.Millisecond
 // finish returns s with the look options applied, for drawing on sc.
 func (l *looks) finish(s Styles, sc style.Scope) Styles {
 	if l.zebra {
-		s.Stripe = stripe(sc)
+		s.Stripe = tones.Stripe(sc)
 	}
 	if l.ruled {
 		s.Separator = "│"
@@ -262,21 +262,6 @@ func (l *looks) finish(s Styles, sc style.Scope) Styles {
 		s.Rows.Guide = l.guide
 	}
 	return s
-}
-
-// stripe returns the fill of every other row on sc, one step off sc's layer.
-// The fill is empty where shades don't show, which is with 16 colors or
-// none.
-func stripe(sc style.Scope) lipgloss.Style {
-	up := sc.Layer() + 1
-	if up > style.Overlay {
-		up = sc.Layer() - 1
-	}
-	bg := sc.Theme().On(up).Fill().GetBackground()
-	if !style.HasColor(bg) || blend.Same(bg, sc.Fill().GetBackground()) {
-		return lipgloss.NewStyle()
-	}
-	return lipgloss.NewStyle().Background(bg)
 }
 
 // joins returns the glyphs that join the table's light lines to frame's

@@ -189,11 +189,11 @@ func (p *painter) row(y, off, match int) int {
 		if kindOf(b) == printable || b == ' ' {
 			glyph = ascii[b : b+1]
 		} else {
-			text = onto(text, &p.dim)
+			text = cells.Over(text, &p.dim)
 		}
 		if s.look != nothing {
 			fill := &p.spans[s.look]
-			digit, text = onto(digit, fill), onto(text, fill)
+			digit, text = cells.Over(digit, fill), cells.Over(text, fill)
 			if s == last {
 				for x := p.pos(i-1) + p.each; i > 0 && x < p.pos(i); x++ {
 					p.put(p.digits+x, y, " ", fill)
@@ -222,21 +222,11 @@ func (p *painter) row(y, off, match int) int {
 func (p *painter) marked(st uv.Style, pane Pane) uv.Style {
 	switch {
 	case !p.focused:
-		return onto(st, &p.blurred)
+		return cells.Over(st, &p.blurred)
 	case pane == p.v.Pane():
 		return p.cursor
 	}
-	return onto(st, &p.other)
-}
-
-// onto returns st on a fill, whose colors win.
-func onto(st uv.Style, fill *uv.Style) uv.Style {
-	out := *fill
-	if out.Fg == nil {
-		out.Fg = st.Fg
-		out.Attrs |= st.Attrs
-	}
-	return out
+	return cells.Over(st, &p.other)
 }
 
 // span returns what a byte is part of.

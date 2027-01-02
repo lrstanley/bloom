@@ -5,7 +5,11 @@
 // Package tones holds what petals draw the same way for each tone, and on each layer.
 package tones
 
-import "bloomfx.dev/bloom/style"
+import (
+	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/blend"
+	"charm.land/lipgloss/v2"
+)
 
 // Glyph returns the glyph that marks a message in tone t, such as a toast or
 // an alert. Each tone has its own, so a message can be read without color.
@@ -38,4 +42,19 @@ func Above(sc style.Scope) style.Scope {
 	case style.Background, style.Overlay, style.Inset, style.SelectedRow:
 	}
 	return sc.On(style.Surface)
+}
+
+// Stripe returns the fill of every other row on sc, one step off sc's layer.
+// The fill is empty where shades don't show, which is with 16 colors or
+// none.
+func Stripe(sc style.Scope) lipgloss.Style {
+	up := sc.Layer() + 1
+	if up > style.Overlay {
+		up = sc.Layer() - 1
+	}
+	bg := sc.Theme().On(up).Fill().GetBackground()
+	if !style.HasColor(bg) || blend.Same(bg, sc.Fill().GetBackground()) {
+		return lipgloss.NewStyle()
+	}
+	return lipgloss.NewStyle().Background(bg)
 }
