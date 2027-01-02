@@ -277,6 +277,9 @@ func Valid(k string) error {
 	}
 	for _, s := range strokes {
 		if err := validStroke(s); err != nil {
+			if len(strokes) > 1 {
+				err = fmt.Errorf("%q: %w", s, err)
+			}
 			return fmt.Errorf("key %q: %w", k, err)
 		}
 	}
@@ -291,7 +294,7 @@ func validStroke(s string) error {
 			break
 		}
 		if j <= last {
-			return fmt.Errorf("%q: modifiers go once each, in the order ctrl, alt, shift, meta, hyper, super", s)
+			return errors.New("modifiers go once each, in the order ctrl, alt, shift, meta, hyper, super")
 		}
 		shiftOnly = last < 0 && modifiers[j].mod == tea.ModShift
 		last = j
@@ -301,13 +304,13 @@ func validStroke(s string) error {
 		r, _ := utf8.DecodeRuneInString(rest)
 		switch {
 		case r == ' ':
-			return fmt.Errorf("%q: write space as \"space\"", s)
+			return errors.New("write space as \"space\"")
 		case !unicode.IsPrint(r):
-			return fmt.Errorf("%q: unknown key %q", s, rest)
+			return fmt.Errorf("unknown key %q", rest)
 		case shiftOnly && last == modifierIndex(tea.ModShift) && unicode.IsLower(r):
 			// Shift with a lowercase letter types an uppercase one, and that
 			// is the character the terminal reports.
-			return fmt.Errorf("%q: write the character shift types, such as \"G\" for shift+g", s)
+			return errors.New("write the character shift types, such as \"G\" for shift+g")
 		}
 		return nil
 	}
@@ -317,7 +320,7 @@ func validStroke(s string) error {
 	if last < 0 && isGrapheme(rest) {
 		return nil
 	}
-	return fmt.Errorf("%q: unknown key %q", s, rest)
+	return fmt.Errorf("unknown key %q", rest)
 }
 
 // isGrapheme reports whether s could be the text of a single key press that
