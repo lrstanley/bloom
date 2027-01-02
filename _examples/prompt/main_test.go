@@ -82,8 +82,8 @@ func TestPrompt(t *testing.T) {
 	h.EndCaption()
 	h.Key("alt+i").Wait("ignored files on").Wait("layer.test")
 	beat(900)
-	h.Key("alt+i").Wait("ignored files off").WaitNot("layer.test")
-	h.Key("alt+g").Wait("generated files off").WaitNot("type_string.go")
+	h.Key("alt+i").Wait("ignored files off").WaitFor(suggested("layer.test"))
+	h.Key("alt+g").Wait("generated files off").WaitFor(suggested("type_string.go"))
 	beat(900)
 	h.Key("down").Key("down").Key("tab").WaitNot("tab accept")
 	caption("$ has the agent use a skill")
@@ -445,6 +445,20 @@ func TestInterrupt(t *testing.T) {
 	if m.last != "say something to copy" {
 		t.Errorf("copied %q of what was said", m.last)
 	}
+}
+
+// suggested holds once the menu has the files of the layer again, without the one that's gone. A
+// key that changes which are suggested empties the menu until they're read, and until then other
+// keys go to what's under it.
+func suggested(gone string) reel.Condition {
+	return reel.ScreenFunc(func(screen string) bool {
+		for _, name := range []string{"layer.go", "stack.go", "layer_test.go"} {
+			if !strings.Contains(screen, "layer/"+name) {
+				return false
+			}
+		}
+		return !strings.Contains(screen, gone)
+	})
 }
 
 // picked matches a setting that has the value, which is in the middle of the widest.
