@@ -277,7 +277,7 @@ func (a Arrow) glyph(side Direction) string {
 //	bloom.Arrow{Up: "▲", Down: "▼", Left: "◀", Right: "▶", Outside: true}
 func (n LayerNode) Arrow(a Arrow) LayerNode {
 	for _, g := range [...]*string{&a.Up, &a.Down, &a.Left, &a.Right, &a.Vertical, &a.Horizontal} {
-		if ansi.StringWidth(*g) != 1 {
+		if ansi.GraphemeWidth.StringWidth(*g) != 1 || ansi.WcWidth.StringWidth(*g) != 1 {
 			*g = ""
 		}
 	}
@@ -931,6 +931,19 @@ type layerPresences struct {
 
 func newLayerPresences(now func() time.Time, method ansi.Method) *layerPresences {
 	return &layerPresences{now: now, method: method, m: make(map[ID]*layerPresence)}
+}
+
+// setMethod changes how the layers kept to exit measure their text. Those that
+// are exiting now were drawn with another method, so they disappear at once.
+func (ps *layerPresences) setMethod(method ansi.Method) {
+	ps.method = method
+	for id, s := range ps.m {
+		if s.exiting {
+			delete(ps.m, id)
+			continue
+		}
+		s.kept, s.live = nil, false // it can't exit until it's drawn again
+	}
 }
 
 // armed reports whether a layer could enter or exit on the next frame. If

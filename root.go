@@ -84,8 +84,8 @@ import (
 // three kinds of message:
 //
 //   - mouse messages
-//   - the terminal's messages about its focus, its colors, and its support
-//     for images
+//   - the terminal's messages about its focus, its colors, its modes, and its
+//     support for images
 //   - the messages sent by the Root's own commands, which have no exported
 //     types
 //
@@ -124,6 +124,9 @@ type Root struct {
 	clipboard  func(text string) error
 
 	size Size // the window's size, as last reported to Update
+	// followWidth is whether the terminal's report sets how text is measured.
+	// It is off once the model set that with WithWidthMethod.
+	followWidth bool
 
 	// The colors of a cell that sets none of its own. fg and bg are set by
 	// the model with SetColors, and win over the theme's colors. term has the
@@ -152,6 +155,7 @@ type config struct {
 	theme        *style.Theme
 	themeFunc    func(TerminalColors) *style.Theme
 	method       ansi.Method
+	methodSet    bool
 	fg, bg       color.Color
 	fps          int
 	unfocusedFPS int
@@ -173,12 +177,21 @@ type config struct {
 	dragKeys     *DragKeyMap
 }
 
-// WithWidthMethod sets how the width of graphemes is measured. It must match
-// the method used for the terminal, which in Bubble Tea is
-// [ansi.GraphemeWidth] when the terminal supports it. The default is
-// [ansi.GraphemeWidth], which Lip Gloss uses too.
+// WithWidthMethod sets how the width of text is measured, and keeps the
+// terminal from changing it. If it isn't how Bubble Tea measures the text, what
+// comes after an emoji in a row can be drawn in the wrong place.
+//
+// Without this option, the root measures as Bubble Tea does. It starts with
+// [ansi.WcWidth], and changes to [ansi.GraphemeWidth] when a [tea.ModeReportMsg]
+// given to [Root.Update] says that the terminal can measure text by grapheme
+// cluster ([ansi.ModeUnicodeCore]). Bubble Tea asks the terminal for that report
+// once, as the program starts. Not every terminal answers, and some are never
+// asked, such as Apple's Terminal and most of those used over SSH.
+//
+// Set the method for a root that doesn't get the report: one made after the
+// program started, or one whose output isn't drawn by Bubble Tea.
 func WithWidthMethod(method ansi.Method) Option {
-	return func(c *config) { c.method = method }
+	return func(c *config) { c.method, c.methodSet = method, true }
 }
 
 // WithWheelStep sets how many rows, or columns when scrolling sideways, one
@@ -230,7 +243,7 @@ func WithFocus(f *Focus) Option { return func(c *config) { c.focus = f } }
 
 // New returns a Root configured by opts.
 func New(opts ...Option) *Root {
-	c := config{method: ansi.GraphemeWidth, fps: 60, unfocusedFPS: 20, now: time.Now, keyTimeout: time.Second}
+	c := config{method: ansi.WcWidth, fps: 60, unfocusedFPS: 20, now: time.Now, keyTimeout: time.Second}
 	for _, opt := range opts {
 		opt(&c)
 	}
@@ -239,6 +252,8 @@ func New(opts ...Option) *Root {
 		interval:  time.Second / time.Duration(c.fps),
 		unfocused: time.Second / time.Duration(min(c.unfocusedFPS, c.fps)),
 		now:       c.now,
+
+		followWidth: !c.methodSet,
 
 		copyFlash:  !c.noFlash,
 		clickDelay: !c.noClickDelay,
@@ -325,7 +340,8 @@ func (r *Root) SetColors(fg, bg color.Color) {
 //     [Root.Key].
 //   - It records the window's size, for [Root.View].
 //   - It records what the terminal reports about its default colors (see
-//     [Root.SetColors]), its focus, and how it draws images (see [Picture]).
+//     [Root.SetColors]), its focus, how it measures text (see
+//     [WithWidthMethod]), and how it draws images (see [Picture]).
 //   - It schedules frames while layout animations run, and fewer of them
 //     while the terminal is not focused (see [WithUnfocusedFPS]). It also
 //     schedules one after each message that isn't a [QuietMsg].
@@ -365,12 +381,32 @@ func (r *Root) Update(msg tea.Msg) tea.Cmd {
 		r.images.Depth = style.DepthOf(msg.Profile)
 		r.term.Profile = msg.Profile
 		r.retheme()
+	case tea.ModeReportMsg:
+		// Bubble Tea changes how it measures text on the same reports.
+		if r.followWidth && msg.Mode == ansi.ModeUnicodeCore &&
+			(msg.Value == ansi.ModeReset || msg.Value == ansi.ModeSet || msg.Value == ansi.ModePermanentlySet) {
+			r.setMethod(ansi.GraphemeWidth)
+		}
 	case tea.FocusMsg:
 		r.blurred = false
 	case tea.BlurMsg:
 		r.blurred = true
 	}
 	return r.update(msg)
+}
+
+// setMethod changes how text is measured from the next frame on, and drops
+// what was kept from measuring it another way.
+func (r *Root) setMethod(method ansi.Method) {
+	if r.r.method == method {
+		return
+	}
+	r.r.setMethod(method)
+	r.r.presence.setMethod(method)
+	r.tip.memo = tipChips{}
+	for i := range r.tip.pins {
+		r.tip.pins[i].memo = tipChips{}
+	}
 }
 
 // update does the part of Update that is the same for every message. Update
@@ -642,14 +678,19 @@ func sameCursor(a, b *tea.Cursor) bool {
 	return a == b || (a != nil && b != nil && *a == *b)
 }
 
-var renderers = sync.Pool{New: func() any { return newRenderer(ansi.GraphemeWidth) }}
+// poolMethod is how [Render], [Measure], [Solve], and [Debug] measure text.
+// They have no terminal to ask. It is the method of Lip Gloss, which what they
+// return is often used with, and of the terminals that most programs run in.
+const poolMethod = ansi.GraphemeWidth
+
+var renderers = sync.Pool{New: func() any { return newRenderer(poolMethod) }}
 
 // layouts are for [Solve] and [Debug], which end frames of a renderer's
 // cache without drawing them. The cache may then reuse a canvas that the
 // renderer's last drawn frame still refers to. If [Render] used the same
 // renderer, its next frame could be mistaken for that last frame. These
 // renderers are therefore kept in a pool of their own.
-var layouts = sync.Pool{New: func() any { return newRenderer(ansi.GraphemeWidth) }}
+var layouts = sync.Pool{New: func() any { return newRenderer(poolMethod) }}
 
 // Render lays out and draws c in a w×h frame and returns it as a string. Use
 // it where a layout is wanted as a string. A w or h of zero or less is c's
@@ -658,6 +699,11 @@ var layouts = sync.Pool{New: func() any { return newRenderer(ansi.GraphemeWidth)
 // Render keeps no state between calls, and draws animations at their
 // targets. A model's View should use a [Root] instead, which keeps more
 // between frames.
+//
+// Text is measured with [ansi.GraphemeWidth], as Lip Gloss does, whatever the
+// terminal does. To draw for a terminal that measures it another way, use
+// [Root.Render] of a Root made with [WithWidthMethod]. The two differ only for
+// text with some emoji and a few scripts.
 func Render(w, h int, c Child) string {
 	r, _ := renderers.Get().(*renderer)
 	defer renderers.Put(r)
@@ -670,7 +716,7 @@ func Render(w, h int, c Child) string {
 //
 // Use it in a [Measurer] that falls back to the size of another child, or in
 // a component that sizes children it is given. Like [Render], Measure keeps
-// no state between calls.
+// no state between calls, and measures text with [ansi.GraphemeWidth].
 func Measure(w, h int, c Child) Size {
 	e, _ := engines.Get().(*engine)
 	defer engines.Put(e)
@@ -684,7 +730,7 @@ func Measure(w, h int, c Child) Size {
 // engines are for [Measure]. They are kept apart from renderers, so that
 // measuring doesn't drop what a renderer keeps for its next frame.
 var engines = sync.Pool{New: func() any {
-	return &engine{method: ansi.GraphemeWidth, cache: canvas.NewCache(ansi.GraphemeWidth)}
+	return &engine{method: poolMethod, cache: canvas.NewCache(poolMethod)}
 }}
 
 // Solve lays out c in a w×h frame without drawing it, and returns the
@@ -694,7 +740,10 @@ var engines = sync.Pool{New: func() any {
 // Solve keeps no state between calls, and reports where layout animations
 // end. A [Root] may draw a node somewhere between while an animation runs.
 // Effects are not run either, so a node moved by a transition, for example
-// with [fx.Slide], is reported where it was laid out:
+// with [fx.Slide], is reported where it was laid out. Like [Render], Solve
+// measures text with [ansi.GraphemeWidth]. In a terminal that doesn't, a slot
+// sized to text with emoji can differ by a few cells from the one on screen,
+// which [Root.Frame] has:
 //
 //	case tea.WindowSizeMsg:
 //		m.width, m.height = msg.Width, msg.Height

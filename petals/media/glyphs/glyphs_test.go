@@ -80,7 +80,7 @@ type ui struct {
 
 func newUI(t *testing.T, m *Model) *ui {
 	t.Helper()
-	u := &ui{t: t, root: bloom.New(), m: m, w: 40, h: 16}
+	u := &ui{t: t, root: bloom.New(bloom.WithWidthMethod(ansi.GraphemeWidth)), m: m, w: 40, h: 16}
 	u.draw()
 	return u
 }

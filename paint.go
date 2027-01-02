@@ -241,6 +241,19 @@ func newRenderer(method ansi.Method) *renderer {
 	}
 }
 
+// setMethod changes how r measures text, and drops what it kept from measuring
+// it another way. The next frame is drawn whole.
+//
+// The last Frame stays as it is, because it's what is on screen until then.
+func (r *renderer) setMethod(method ansi.Method) {
+	r.method = method
+	r.cache, r.canvas, r.scratch = canvas.NewCache(method), canvas.New(0, 0, method), nil
+	r.textMemos, r.styled, r.stretch, r.rules = memo.Map[textWidth, textMemo]{}, memo.Table[styledMemo]{}, memo.Map[int, stretchMemo]{}, memo.Map[int, ruleMemo]{}
+	r.aside = nil
+	r.topOnCanvas = false
+	r.drawn = image.Pt(-1, -1) // no frame has this size
+}
+
 // render lays out and draws c in a w×h frame, and returns the frame as a
 // string. A w or h of zero or less is c's natural size on that axis.
 func (r *renderer) render(w, h int, c Child) string {

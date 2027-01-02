@@ -127,12 +127,13 @@ func (n RuleNode) trim(r image.Rectangle) image.Rectangle {
 }
 
 // lead returns how many cells the children placed on the rule leave free at
-// an end that has glyph end: the inset, after the glyph.
-func (n RuleNode) lead(end string) int {
+// an end that has glyph end: the inset, after the glyph. The glyph is
+// measured with method.
+func (n RuleNode) lead(end string, method ansi.Method) int {
 	if n.vertical {
-		return n.inset + min(ansi.StringWidth(end), 1)
+		return n.inset + min(method.StringWidth(end), 1)
 	}
-	return n.inset + ansi.StringWidth(end)
+	return n.inset + method.StringWidth(end)
 }
 
 // arrangePlaced places the children of rule node n, box i, which is laid out
@@ -145,7 +146,7 @@ func (e *engine) arrangePlaced(i int, n RuleNode, r image.Rectangle) {
 	if n.vertical {
 		l = edgeLine{vertical: true, at: r.Min.X, start: r.Min.Y, end: r.Max.Y}
 	}
-	l.lo, l.hi, l.mid = l.start+n.lead(n.start), l.end-n.lead(n.end), (l.start+l.end)/2
+	l.lo, l.hi, l.mid = l.start+n.lead(n.start, e.method), l.end-n.lead(n.end, e.method), (l.start+l.end)/2
 	e.arrangeEdge(n.placed, e.kidsOf(i), 0, l)
 }
 
@@ -193,24 +194,24 @@ func (r *renderer) paintLine(i int, n RuleNode, style lipgloss.Style, clip image
 		v.vertical != n.vertical || !same.Style(&v.style, &r.style) {
 		m.OK, m.V = true, ruleMemo{
 			glyph: glyph, start: n.start, end: n.end, style: style, length: length, vertical: n.vertical,
-			out: style.Render(ruleLine(glyph, n.start, n.end, length, n.vertical)),
+			out: style.Render(ruleLine(glyph, n.start, n.end, length, n.vertical, r.method)),
 		}
 	}
 	r.blit(m.V.out, rect, clip)
 }
 
-// ruleLine returns a line of glyph, length cells long, that starts with start
-// and ends with end. When vertical, each cell is on a line of its own. An
+// ruleLine returns a line of glyph, length cells long as measured with
+// method, that starts with start and ends with end. When vertical, each cell is on a line of its own. An
 // empty glyph leaves the line blank, as Lip Gloss does.
-func ruleLine(glyph, start, end string, length int, vertical bool) string {
-	w := ansi.StringWidth(glyph)
+func ruleLine(glyph, start, end string, length int, vertical bool, method ansi.Method) string {
+	w := method.StringWidth(glyph)
 	if w == 0 {
 		glyph, w = " ", 1
 	}
-	room := max(length-ansi.StringWidth(start)-ansi.StringWidth(end), 0)
-	line := ansi.Truncate(strings.Repeat(glyph, (room+w-1)/w), room, "")
-	line += strings.Repeat(" ", room-ansi.StringWidth(line)) // where a wide glyph doesn't fit
-	line = ansi.Truncate(start+line+end, length, "")
+	room := max(length-method.StringWidth(start)-method.StringWidth(end), 0)
+	line := textfit.Clip(strings.Repeat(glyph, (room+w-1)/w), room, "", method)
+	line += strings.Repeat(" ", room-method.StringWidth(line)) // where a wide glyph doesn't fit
+	line = textfit.Clip(start+line+end, length, "", method)
 	if vertical {
 		line = textfit.Stack(line)
 	}

@@ -128,7 +128,7 @@ dialog is open, and the animations in it. The root keeps only what follows from 
 | The last `Frame` | Scroll offsets, open dialogs, toggles |
 | What's hovered and dragged, and the mouse selection | [`anim`](/motion/animating-values) values, presences, and sequences |
 | [Layout animations](/motion/layout-animation), by ID | A [`bloom.Focus`](/input/focus), given to the root with `WithFocus` |
-| The open tooltip, the window's size, and the terminal's colors | |
+| The open tooltip, the window's size, the terminal's colors, and how it measures text | |
 
 Keep one root for the life of the program, by pointer. A new root each frame would lose its caches and the hover,
 drag, and animation state that make the next frame right.

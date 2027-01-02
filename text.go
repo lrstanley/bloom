@@ -296,10 +296,9 @@ func (e *engine) wraps(i int, n TextNode, w int) bool {
 // the lines are cut to the style's own width. The text is first changed the
 // way the style changes it before wrapping, with [textfit.StyleText].
 //
-// Lines are measured the way Lip Gloss measures them, whatever method the
-// renderer uses, because Lip Gloss wraps any line it finds too wide. An
-// inline style does not wrap, so its lines are not cut.
-func clipLines(n TextNode, w int) TextNode {
+// Lines are measured with method. An inline style does not wrap, so its
+// lines are not cut.
+func clipLines(n TextNode, w int, method ansi.Method) TextNode {
 	n.s, n.style = textfit.StyleText(n.s, n.style)
 	if w <= 0 {
 		w = unbounded
@@ -313,7 +312,7 @@ func clipLines(n TextNode, w int) TextNode {
 		if i > 0 {
 			b.WriteByte('\n')
 		}
-		b.WriteString(ansi.Truncate(line, room, ""))
+		b.WriteString(textfit.Clip(line, room, "", method))
 	}
 	n.s = b.String()
 	return n
@@ -343,7 +342,7 @@ func textOf(n TextNode, w, h int, method ansi.Method) (out, full string) {
 		return n.s, full // cut off at the edge of its box if too wide
 	}
 	if n.nowrap {
-		n = clipLines(n, w)
+		n = clipLines(n, w, method)
 	}
 	st := n.style
 	if w > 0 && st.GetWidth() == 0 {
@@ -352,7 +351,7 @@ func textOf(n TextNode, w, h int, method ansi.Method) (out, full string) {
 	if h > 0 && st.GetHeight() == 0 {
 		st = st.Height(max(h-st.GetVerticalMargins(), 0))
 	}
-	return textfit.Render(st, n.s), full
+	return textfit.Render(st, n.s, method), full
 }
 
 // truncLine returns truncated node n with its text ready to cut to one line,
@@ -486,10 +485,14 @@ func (e *engine) rendered(i int, n TextNode, w int) *textMemo {
 	return &m.V
 }
 
-// WidthMethod returns the method the renderer measures text with, which is
-// set with [WithWidthMethod]. Use it in a component that measures or cuts
-// strings itself, for example with [ansi.Method.StringWidth] or
-// [ansi.Method.Truncate].
+// WidthMethod returns the method the renderer measures text with. It is the
+// one that the terminal uses, or the one set with [WithWidthMethod]. Use it
+// in a component that measures or cuts strings itself, for example with
+// [ansi.Method.StringWidth] or [ansi.Method.Truncate].
+//
+// The method can change after the first frame, once the terminal reports how
+// it measures text. A component that keeps what it measured from frame to
+// frame must measure again when it does.
 func (ctx Context) WidthMethod() ansi.Method {
 	if ctx.wc {
 		return ansi.WcWidth

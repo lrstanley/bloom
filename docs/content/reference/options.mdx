@@ -234,7 +234,7 @@ A scrollbar has a `HoverStyle` of its own, which takes a `ScrollbarStyle`.
 | [`WithColors(fg, bg)`](https://pkg.go.dev/bloomfx.dev/bloom#WithColors) | light gray (`#dddddd`) on black | the colors effects blend with where a cell has none, from the start, as `ui.SetColors` sets them |
 | [`WithFPS(n)`](https://pkg.go.dev/bloomfx.dev/bloom#WithFPS) | 60 | the frame rate of layout animation |
 | [`WithUnfocusedFPS(n)`](https://pkg.go.dev/bloomfx.dev/bloom#WithUnfocusedFPS) | 20 | the frame rate of layout animation while the terminal isn't focused; never above `WithFPS` |
-| [`WithWidthMethod(m)`](https://pkg.go.dev/bloomfx.dev/bloom#WithWidthMethod) | `ansi.GraphemeWidth` | how character widths are measured; must match the terminal |
+| [`WithWidthMethod(m)`](https://pkg.go.dev/bloomfx.dev/bloom#WithWidthMethod) | what the terminal reports, as Bubble Tea does; `ansi.WcWidth` until then | how [text widths](/concepts/rendering#text-widths) are measured, whatever the terminal reports |
 | [`WithClock(now)`](https://pkg.go.dev/bloomfx.dev/bloom#WithClock) | `time.Now` | the clock for layout animation and double clicks, for tests |
 | [`WithFocus(&m.focus)`](https://pkg.go.dev/bloomfx.dev/bloom#WithFocus) | none | the focus that <kbd>tab</kbd> and clicks move, and that decides which key handlers run |
 | [`WithDragKeys(keys)`](https://pkg.go.dev/bloomfx.dev/bloom#WithDragKeys) | <kbd>esc</kbd> | the key that [cancels a drag](/input/mouse#cancel-a-drag) |

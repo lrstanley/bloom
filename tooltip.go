@@ -1150,7 +1150,7 @@ func (r *Root) chip(m *chipMemo, t *tipAt, limit int) *canvas.Canvas {
 	if tw, _ := canvas.Measure(text, r.r.method); limit > 0 && out.GetWidth() == 0 && tw+out.GetHorizontalFrameSize() > limit {
 		out = out.Width(max(limit-out.GetHorizontalMargins(), 0))
 	}
-	parsed := r.r.cache.Sanitized(textfit.Render(out, text))
+	parsed := r.r.cache.Sanitized(textfit.Render(out, text, r.r.method))
 	src := fillChip(parsed, st, r.r.method)
 	if src == parsed {
 		// The chip is kept for longer than the cache keeps parsed, which it

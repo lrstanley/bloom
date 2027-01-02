@@ -80,10 +80,23 @@ The root needs to know those colors.
 Colors you set win over the theme's, and those over the terminal's reply. Colors that none of them gave are light
 gray on black.
 
-Text widths are measured with grapheme clustering by default, as Lip Gloss and modern terminals do. If your
-program targets terminals that measure differently, set the method with
-[`bloom.WithWidthMethod`](https://pkg.go.dev/bloomfx.dev/bloom#WithWidthMethod) so bloom agrees with the
-terminal about where each cell is.
+## Text widths
+
+Terminals disagree on how many cells some emoji take. Most modern ones measure a whole grapheme cluster, so ❤️
+takes two cells. Others measure each character of it, and give it one. Bubble Tea assumes the second until the
+terminal reports that it can do the first. The root hears the same report in `m.ui.Update`, and measures as Bubble
+Tea does from the next frame on, so nothing after an emoji is drawn out of place.
+
+- **If you keep messages from `m.ui.Update`**, pass it `tea.ModeReportMsg`.
+- **If you make a root later**, after the program started, it has missed the report. Set the method with
+  [`bloom.WithWidthMethod`](https://pkg.go.dev/bloomfx.dev/bloom#WithWidthMethod). The root then keeps to it,
+  whatever the terminal reports.
+- **If a component measures or cuts text itself**, use
+  [`ctx.WidthMethod()`](https://pkg.go.dev/bloomfx.dev/bloom#Context.WidthMethod), as in
+  `ctx.WidthMethod().StringWidth(s)`.
+
+`bloom.Render`, `bloom.Measure`, and `bloom.Solve` have no terminal to hear from. They always measure grapheme
+clusters, as Lip Gloss does.
 
 ## Frame rate
 

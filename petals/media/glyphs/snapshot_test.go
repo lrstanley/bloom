@@ -13,6 +13,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"getsteep.dev/steep/snapshot"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // The expected frames are steep snapshots in testdata. To rewrite them, run the
@@ -31,7 +32,7 @@ var themes = []struct {
 // draw draws m at w×h with theme t, once it has been on screen. If hover isn't
 // negative, the pointer is in that column of the sixth line.
 func draw(t *style.Theme, m *Model, w, h, hover int) string {
-	r := bloom.New(bloom.WithTheme(t))
+	r := bloom.New(bloom.WithTheme(t), bloom.WithWidthMethod(ansi.GraphemeWidth))
 	r.Render(w, h, m)
 	if hover >= 0 {
 		r.Update(tea.MouseMotionMsg{X: hover, Y: 5})

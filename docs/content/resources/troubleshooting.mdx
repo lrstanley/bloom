@@ -185,8 +185,13 @@ includes the border of a `Box` inside it.
 
 ## Wide characters look misaligned
 
-bloom measures text with grapheme clustering by default, as Lip Gloss does. If your terminal measures emoji or other
-wide characters differently, set the method to match with `bloom.WithWidthMethod`.
+bloom and Bubble Tea have to measure text the same way. They do when every message reaches `m.ui.Update`, because
+both then follow what the terminal reports. Check that your `Update` passes on `tea.ModeReportMsg`, and that the root
+is made before the program starts. For a root made later, set the method with `bloom.WithWidthMethod`; see
+[Text widths](/concepts/rendering#text-widths).
+
+Text you measure yourself, for example with `lipgloss.Width`, can differ from both. In a component, measure with
+`ctx.WidthMethod()`.
 
 ## Still stuck?
 

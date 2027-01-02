@@ -31,7 +31,8 @@ Both return a [`*bloom.Frame`](https://pkg.go.dev/bloomfx.dev/bloom#Frame), so e
 
 [`bloom.Solve`](https://pkg.go.dev/bloomfx.dev/bloom#Solve) lays out a tree without drawing it, and returns where
 each node with an ID would go. Layout is a pure function of the tree and the size, so `Solve` in `Update` gives the
-same rectangles that `View` will draw for the same state.
+same rectangles that `View` will draw for the same state. The one exception is a slot sized to text with emoji, in a
+terminal that [measures them differently](/concepts/rendering#text-widths) than `Solve` does.
 
 Give the nodes you need IDs. Here, the box gives the size of one page, and the text inside the scroll gives the
 full height of the article:

@@ -67,7 +67,23 @@ func Truncate(s string, width int, method ansi.Method) string {
 	if width <= 0 {
 		return ""
 	}
-	return Pad(method.Truncate(s, width, "…"), width, method)
+	return Pad(Clip(s, width, "…", method), width, method)
+}
+
+// Clip cuts s to width cells, with tail at the end if it was cut, as
+// [ansi.Method.Truncate] is meant to. To see whether s fits, that measures it
+// with [ansi.GraphemeWidth] whatever the method, as of x/ansi v0.12.3.
+func Clip(s string, width int, tail string, method ansi.Method) string {
+	if method == ansi.GraphemeWidth {
+		return method.Truncate(s, width, tail)
+	}
+	if method.StringWidth(s) <= width {
+		return s
+	}
+	if width > 0 && ansi.StringWidth(s) <= width {
+		s += strings.Repeat(" ", width) // too wide to any method
+	}
+	return method.Truncate(s, width, tail)
 }
 
 // Render renders s with style st, as [lipgloss.Style.Render] does, but wraps
@@ -76,18 +92,27 @@ func Truncate(s string, width int, method ansi.Method) string {
 // wrapping leaves a row too wide when a run of hyphens comes at the end of
 // it, and a box as wide as the style then cuts that row.
 //
-// Lines are measured as Lip Gloss measures them, whatever method the
-// renderer uses.
-func Render(st lipgloss.Style, s string) string {
+// Lines are measured with method. Lip Gloss itself only measures with
+// [ansi.GraphemeWidth], so for another method it is given stand-ins for the
+// glyphs that the two disagree on (see [standIns]).
+func Render(st lipgloss.Style, s string, method ansi.Method) string {
 	w := st.GetWidth() - st.GetHorizontalBorderSize() - st.GetHorizontalPadding()
-	if w <= 0 || st.GetInline() {
+	wraps := w > 0 && !st.GetInline()
+	if !wraps && method == ansi.GraphemeWidth {
 		return st.Render(s)
 	}
 	s, st = StyleText(s, st)
-	if strings.Contains(s, "\r\n") {
-		s = strings.ReplaceAll(s, "\r\n", "\n") // as Lip Gloss does before wrapping
+	if wraps {
+		if strings.Contains(s, "\r\n") {
+			s = strings.ReplaceAll(s, "\r\n", "\n") // as Lip Gloss does before wrapping
+		}
+		s = linebuf.Wrap(s, method, w)
 	}
-	return st.Render(linebuf.Wrap(s, ansi.GraphemeWidth, w))
+	if method == ansi.GraphemeWidth {
+		return st.Render(s)
+	}
+	s, glyphs := standIns(s, method)
+	return restore(st.Render(s), glyphs)
 }
 
 // StyleText applies the steps of style that Lip Gloss takes before it wraps
@@ -126,12 +151,12 @@ func TabWidth(style lipgloss.Style) int {
 
 // Cut returns the cells of s from left up to right, as [ansi.Method.Cut] is
 // meant to. For [ansi.WcWidth], that method trims the left with TruncateWc
-// rather than TruncateLeftWc, as of x/ansi v0.12.0.
+// rather than TruncateLeftWc, as of x/ansi v0.12.3.
 func Cut(m ansi.Method, s string, left, right int) string {
 	if right <= left {
 		return ""
 	}
-	return m.TruncateLeft(m.Truncate(s, right, ""), left, "")
+	return m.TruncateLeft(Clip(s, right, "", m), left, "")
 }
 
 // LineWidth returns the room for a line of text inside width. The room is
