@@ -409,9 +409,6 @@ func (r *Root) Update(msg tea.Msg) tea.Cmd {
 // setMethod changes how text is measured from the next frame on, and drops
 // what was kept from measuring it another way.
 func (r *Root) setMethod(method ansi.Method) {
-	if r.r.method == method {
-		return
-	}
 	r.r.setMethod(method)
 	r.r.presence.setMethod(method)
 	r.tip.memo = tipChips{}

@@ -42,7 +42,7 @@ func (s *Spinner) Layout(ctx bloom.Context) bloom.Child {
 		lasts, moved = s.step(&st, level, el, method)
 		s.metronome().laidOut(lasts)
 	}
-	sw := st.Spin.width(method)
+	sw := st.Spin.WidthBy(method)
 	enter := s.entering(&st, level, moved, sw)
 
 	parts := make([]bloom.Child, 0, 4)
@@ -263,7 +263,7 @@ func spinGlyph(st *SpinnerStyles, outcome Outcome, spinning bool, level anim.Mot
 // a spin one cell wide does: it turns in place, where a wider one moves across
 // its cells.
 func (s *SpinnerStyles) moves(level anim.MotionLevel, method ansi.Method) bool {
-	return level == anim.Full || level == anim.Reduced && s.Spin.width(method) == 1
+	return level == anim.Full || level == anim.Reduced && s.Spin.WidthBy(method) == 1
 }
 
 // spinPace returns how often the glyph of a running spinner changes, or 0 if it

@@ -140,9 +140,11 @@ var (
 // Indent returns the lines in the indent of row r, up to its arrow. It is as
 // wide as Pipe for each of the row's ancestors. It is empty at the top level,
 // and for a Guide that draws no lines. Pipe is measured with [ansi.GraphemeWidth].
-func (g Guide) Indent(r Row) string { return g.indent(&r, ansi.GraphemeWidth) }
+func (g Guide) Indent(r Row) string { return g.IndentBy(r, ansi.GraphemeWidth) }
 
-func (g Guide) indent(r *Row, method ansi.Method) string {
+// IndentBy is [Guide.Indent], with Pipe measured with method. In a component,
+// that's the [bloom.Context.WidthMethod].
+func (g Guide) IndentBy(r Row, method ansi.Method) string {
 	if r.Depth == 0 || (g.Tee == "" && g.Elbow == "") {
 		return ""
 	}

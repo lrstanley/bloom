@@ -203,15 +203,11 @@ func (s *Session) renderBy(method ansi.Method, w int, children ...bloom.Child) s
 		if i > 0 {
 			b.WriteByte('\n')
 		}
-		var size bloom.Size
-		ui.Render(1, 1, bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
-			size = ctx.Measure(w, 0, child)
-			return nil
-		}))
-		if w > 0 {
-			size.W = w
+		width := w
+		if w <= 0 {
+			width = bloom.Measure(0, 0, child).W
 		}
-		_, _ = out.WriteString(ui.Render(size.W, size.H, child)) // it writes to memory
+		_, _ = out.WriteString(ui.Render(width, 0, child)) // it writes to memory
 	}
 	lines := strings.Split(b.String(), "\n")
 	for i, line := range lines {

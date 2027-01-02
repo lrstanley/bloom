@@ -17,8 +17,8 @@ import (
 
 // widths holds the width of the widest of each of the options' texts. It's
 // used to size a field and its menu, and to line the details up in a column.
-// It's kept for both methods, because a field in a form is measured with
-// [bloom.Measure] and then drawn in each frame, and they can differ.
+// It's kept for both methods, because the options are set before a field
+// knows how the terminal measures text.
 type widths struct {
 	by    [2]textWidths // by the [ansi.Method] they're measured with
 	hints bool          // whether any option has a hint

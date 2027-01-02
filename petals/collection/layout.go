@@ -563,7 +563,7 @@ func (m *Model) guides(st *Styles, r *Row, fill lipgloss.Style, method ansi.Meth
 	if !guided(st) {
 		return nil
 	}
-	return bloom.Text(st.Guide.indent(r, method)).Style(style.Onto(m.guideStyle(st, r), fill)).NoWrap()
+	return bloom.Text(st.Guide.IndentBy(*r, method)).Style(style.Onto(m.guideStyle(st, r), fill)).NoWrap()
 }
 
 // guideStyle returns the style of row r's guides.

@@ -78,7 +78,7 @@ func (c *Checklist) Layout(ctx bloom.Context) bloom.Child {
 		cur:     -1,
 		keyed:   -1,
 	}
-	d.markW = max(st.Spinner.Spin.width(method), method.StringWidth(st.Spinner.Still), method.StringWidth(st.Pending.Glyph),
+	d.markW = max(st.Spinner.Spin.WidthBy(method), method.StringWidth(st.Spinner.Still), method.StringWidth(st.Pending.Glyph),
 		method.StringWidth(st.Done.Glyph), method.StringWidth(st.Warned.Glyph), method.StringWidth(st.Failed.Glyph),
 		method.StringWidth(st.Skipped.Glyph))
 	if d.focused {
@@ -326,7 +326,7 @@ func spinAt(st *SpinnerStyles, level anim.MotionLevel, now time.Time, method ans
 		el -= into
 		lasts = p - into
 	}
-	return spinGlyph(st, Running, true, level, el, st.Spin.width(method), nil, method), lasts
+	return spinGlyph(st, Running, true, level, el, st.Spin.WidthBy(method), nil, method), lasts
 }
 
 // stepTime formats el, how long a step took. A finished step that took under

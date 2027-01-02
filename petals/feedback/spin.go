@@ -78,9 +78,11 @@ func (sp Spin) Len() int { return len(sp.Frames) }
 
 // Width returns the width in cells of the widest frame, as measured with
 // [ansi.GraphemeWidth].
-func (sp Spin) Width() int { return sp.width(ansi.GraphemeWidth) }
+func (sp Spin) Width() int { return sp.WidthBy(ansi.GraphemeWidth) }
 
-func (sp Spin) width(method ansi.Method) int {
+// WidthBy is [Spin.Width], as measured with method. In a component, that's the
+// [bloom.Context.WidthMethod].
+func (sp Spin) WidthBy(method ansi.Method) int {
 	w := 0
 	for _, f := range sp.Frames {
 		w = max(w, frameWidth(f, method))

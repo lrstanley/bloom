@@ -366,12 +366,7 @@ func (p *painter) textHeight(s string) int {
 	if s == "" {
 		return 0
 	}
-	if len(s) <= p.w {
-		return strings.Count(s, "\n") + 1 // a cell takes at least a byte
-	}
-	var buf bloom.Buffer
-	buf.SetLines(s + "\n")                 // which only ends the last line
-	return codeHeight(&buf, p.w, p.method) // it wraps as a viewport does
+	return fit.Rows(s, lipgloss.NewStyle(), p.w, p.method)
 }
 
 // codeRoom returns how wide the code of a block is, and how many lines there are above and

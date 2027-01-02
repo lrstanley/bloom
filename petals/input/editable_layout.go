@@ -5,7 +5,6 @@
 package input
 
 import (
-	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/drawfocus"
 
 	"bloomfx.dev/bloom"
@@ -235,23 +234,9 @@ func (m *Editable) progress(st *EditableStyles, method ansi.Method) (status bloo
 	case m.saving:
 		text := bloom.Text(st.Saving).Style(st.Spinner.Label).NoWrap()
 		return bloom.Row(bloom.Auto(m.spinner), bloom.Auto(text)).Gap(1),
-			spinWidth(st.Spinner.Spin, method) + 1 + method.StringWidth(st.Saving)
+			st.Spinner.Spin.WidthBy(method) + 1 + method.StringWidth(st.Saving)
 	case !m.open && m.now().Before(m.savedUntil):
 		return bloom.Text(st.Saved).Style(st.SavedStyle).NoWrap(), method.StringWidth(st.Saved)
 	}
 	return nil, 0
-}
-
-// spinWidth returns the width of the widest frame of sp, as [feedback.Spin.Width] does for
-// [ansi.GraphemeWidth].
-func spinWidth(sp feedback.Spin, method ansi.Method) int {
-	widest := 0
-	for _, frame := range sp.Frames {
-		w := 0
-		for i := range frame {
-			w += method.StringWidth(frame[i].Glyph)
-		}
-		widest = max(widest, w)
-	}
-	return widest
 }

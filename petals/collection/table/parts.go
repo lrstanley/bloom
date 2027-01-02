@@ -299,7 +299,7 @@ func (r Row[T]) Guides(g collection.Guide) string {
 	if r.Depth == 0 {
 		return ""
 	}
-	return guides(g, r.cr, r.m.method)
+	return g.IndentBy(*r.cr, r.m.method)
 }
 
 // ExpandHandlers returns the handlers for whatever expands the row to show

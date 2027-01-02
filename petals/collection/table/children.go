@@ -14,7 +14,6 @@ import (
 	"bloomfx.dev/petals/collection"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Children nests rows, which makes the table a tree. fn returns the rows
@@ -354,7 +353,7 @@ func (m *Model[T]) treeCell(st *Styles, r *collection.Row, c *Cell[T], w int, fi
 	}
 	kids := []bloom.Child{bloom.Fixed(pad, nil)}
 	if indent > 0 {
-		kids = append(kids, bloom.Fixed(indent, bloom.Text(guides(st.Rows.Guide, r, m.method)).Style(style.Onto(guide, fill)).NoWrap()))
+		kids = append(kids, bloom.Fixed(indent, bloom.Text(st.Rows.Guide.IndentBy(*r, m.method)).Style(style.Onto(guide, fill)).NoWrap()))
 	}
 	if arrow > 0 {
 		var mark bloom.Child
@@ -368,20 +367,6 @@ func (m *Model[T]) treeCell(st *Styles, r *collection.Row, c *Cell[T], w int, fi
 		kids = append(kids, bloom.Fixed(arrow, mark))
 	}
 	return bloom.Box(fill, bloom.Row(append(kids, bloom.Fill(text))...))
-}
-
-// guides returns the lines of g in the indent of row r, as [collection.Guide.Indent]
-// does, with Pipe measured by method.
-func guides(g collection.Guide, r *collection.Row, method ansi.Method) string {
-	if r.Depth == 0 || (g.Tee == "" && g.Elbow == "") {
-		return ""
-	}
-	var b strings.Builder
-	for d := 1; d < r.Depth; d++ {
-		b.WriteString(pick(r.Continues(d), g.Pipe, strings.Repeat(" ", method.StringWidth(g.Pipe))))
-	}
-	b.WriteString(pick(r.Last(), g.Elbow, g.Tee))
-	return b.String()
 }
 
 // guided reports whether the table draws guides in the first column.

@@ -286,7 +286,7 @@ func (t *Tasks) latest(n int) []*task {
 // then the bar shrinks, and then it goes too.
 func (t *Tasks) measure(d *tasksDrawing, shown []*task, w int) {
 	st, method := d.st, d.method
-	d.markW = max(st.Spinner.Spin.width(method), method.StringWidth(st.Spinner.Still), method.StringWidth(st.Waiting.Glyph),
+	d.markW = max(st.Spinner.Spin.WidthBy(method), method.StringWidth(st.Spinner.Still), method.StringWidth(st.Waiting.Glyph),
 		method.StringWidth(st.Done.Glyph), method.StringWidth(st.Failed.Glyph), method.StringWidth(st.Overall.Glyph))
 	w = max(w-d.markW-st.Gap, 0)
 

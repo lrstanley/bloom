@@ -17,11 +17,9 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/on"
 	"bloomfx.dev/bloom/style"
-	"bloomfx.dev/petals/feedback"
 	"bloomfx.dev/petals/internal/blend"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Attach returns page with the toasts over it. It also adds the stack's keys
@@ -169,26 +167,13 @@ func glyph(it *item, lk *Look) string {
 // or 0 without a glyph.
 func (s *Stack) indent(it *item, st *Styles, lk *Look) int {
 	if it.spin != nil {
-		return max(spinWidth(&st.Spinner.Spin, s.method), s.method.StringWidth(st.Spinner.Still)) + 1
+		return max(st.Spinner.Spin.WidthBy(s.method), s.method.StringWidth(st.Spinner.Still)) + 1
 	}
 	g := glyph(it, lk)
 	if g == "" {
 		return 0
 	}
 	return s.method.StringWidth(g) + 1
-}
-
-// spinWidth returns the width of the widest frame of sp.
-func spinWidth(sp *feedback.Spin, method ansi.Method) int {
-	w := 0
-	for _, frame := range sp.Frames {
-		n := 0
-		for i := range frame {
-			n += method.StringWidth(frame[i].Glyph)
-		}
-		w = max(w, n)
-	}
-	return w
 }
 
 // enterFrom returns the direction toasts come in from. That's the left or
