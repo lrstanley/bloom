@@ -66,6 +66,14 @@ func (m Marker) Dots() (across, down int) {
 	return 2, 4
 }
 
+// Glyph returns the character that shows a set of dots, such as "▞", for something that
+// draws its cells itself. Each dot is a bit of set: bit 0 is the one at the top left, and
+// they go on row by row. For no dots, it's a space.
+func (m Marker) Glyph(set uint8) string {
+	across, down := m.Dots()
+	return m.glyphs()[int(set)&(1<<(across*down)-1)]
+}
+
 // glyphs returns the glyph of each set of dots. Bit 0 is the dot at the top
 // left, and the bits go on row by row.
 func (m Marker) glyphs() []string {

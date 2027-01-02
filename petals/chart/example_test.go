@@ -409,3 +409,24 @@ func ExampleNewStatGrid() {
 	// │ 318 ▲ 3.9%                 ││ 4 → 0%                     │
 	// ╰────────────────────────────╯╰────────────────────────────╯
 }
+
+// How many of some values are in each range.
+func ExampleNewHistogram() {
+	ages := []float64{3, 12, 19, 22, 24, 25, 31, 33, 35, 36, 38, 41, 44, 47, 52, 58, 63, 71}
+	h := chart.NewHistogram(chart.Linear().Range(0, 80), 4, ages...)
+	fmt.Println(h.Labels(), h.Counts())
+	fmt.Printf("half are under %.0f\n", h.Quantile(0.5))
+	p := chart.NewPlot(chart.NewSeries("", chart.NewBars(h.Counts()...))).X(chart.Categories(h.Labels()...))
+	fmt.Println(show(p, 40, 8))
+	// Output:
+	// [0–20 20–40 40–60 60–80] [3 8 5 2]
+	// half are under 35
+	// 10 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+	//    │           ▆▆▆▆▆▆
+	//    │           ██████
+	//    │           ██████   ██████
+	//    │  ▆▆▆▆▆▆   ██████   ██████   ▂▂▂▂▂▂
+	//  0 ┤  ██████   ██████   ██████   ██████
+	//    └────┬────────┬────────┬────────┬────
+	//        0–20    20–40    40–60    60–80
+}

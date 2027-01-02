@@ -92,6 +92,18 @@
 // [Bars.At] puts them elsewhere than at 0, 1, 2 and so on, for example at times,
 // and [Bars.Color] gives each a color of its own.
 //
+// # Histograms
+//
+// A [Histogram] counts how many of a lot of values are in each of a number of bins, along a
+// scale. Draw the counts as bars:
+//
+//	h := chart.NewHistogram(chart.Linear().Range(0, 100), 20, ages...)
+//	chart.NewPlot(chart.NewSeries("people", chart.NewBars(h.Counts()...).At(h.Centers()...))).X(h.Scale())
+//
+// More values can come in with [Histogram.Add]. [Histogram.Smooth] evens out the noise, and
+// [Histogram.Quantile] returns a percentile. To see how the values are spread changes over
+// time, give the counts of each moment to a [bloomfx.dev/petals/chart/ridge.Model].
+//
 // # Sparklines
 //
 // A [Sparkline] is a chart of its own, without a plot. It's one row high, for a cell of
