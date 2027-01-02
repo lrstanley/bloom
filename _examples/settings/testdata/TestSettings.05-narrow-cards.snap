@@ -1,0 +1,30 @@
+╭─ Settings ───────────────────────────────╮
+│  / search settings          ● 7 modified │
+│                                          │
+│╭───────────────────────────────────────╮ │
+││ ◆ Theme               Tokyo Night ▾   │ │
+││   The colors of everything.           │ │
+││   ◆ Set by --theme for now.           │ │
+│├───────────────────────────────────────┤ │
+││ ● Contrast      ━━━━━━━━━━━━●───────  │ │
+││   How much the text stands out from   │ │
+││   the background.                     │ │
+│├───────────────────────────────────────┤ │
+││   Line numbers                  ━━━●  │ │
+││   Show the number of each line        │ │
+││   beside it.                          │ │
+│├───────────────────────────────────────┤ │
+││   Animations                    ━━━●  │ │
+││   Slide and fade what opens, closes   │ │
+││   and moves.                          │ │
+│╰───────────────────────────────────────╯┃│
+│                                         ┃│
+│ ▾ Terminal  1 modified                  ┃│
+│╭───────────────────────────────────────╮┃│
+││▎● Shell restart   /usr/bin/fish       │┃│
+││▎  The program that a new terminal     │┃│
+││▎  runs.                               │┃│
+│├───────────────────────────────────────┤ │
+││   Scrollback      ‹ 10,000 lines  ›   │ │
+╰──────────────────────────────────────────╯
+ ↑↓ move · ↵ change · ←→ adjust · q quit · …

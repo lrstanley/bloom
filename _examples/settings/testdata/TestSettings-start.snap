@@ -1,0 +1,30 @@
+╭─ Settings ─────────────────────────────────────────────────────────────────╮╭─ config.toml ──────────────────╮
+│  / search settings                                            ● 5 modified ││ [appearance]                   │
+│                                                                            ││ contrast = 65                  │
+│ ▾ Editor  2 modified                                                      ┃││                                │
+│▎● Tab size                  ‹ 2 ›                          ↺ 4            ┃││ [editor]                       │
+│   Insert spaces            ━━━●                                           ┃││ tab-size = 2                   │
+│ ○ Word wrap                ‹  off   ›                      ↺ off          ┃││ wrap = "off"                   │
+│   Language server           found by itself                               ┃││                                │
+│                                                                           ┃││ [files]                        │
+│   Cursor ──────────────────────────────────────────────────────────────── ┃││ exclude = "node_modules, dist" │
+│   Cursor shape             │ bar  block  line │                           ┃││                                │
+│   Lines around the cursor   ‹ 3  ›                                        ┃││ [terminal]                     │
+│                                                                           ┃││ shell = "/usr/bin/fish"        │
+│ ▾ Files  1 modified                                                       ┃││                                │
+│   Auto save                 off                 ▾                         ┃││                                │
+│ ● Exclude                   node_modules, dist             ↺ node_modules ┃││                                │
+│   Trim trailing spaces     ━━━●                                           ┃││                                │
+│                                                                           ┃││                                │
+│ ▾ Appearance  1 modified                                                  ┃││                                │
+│ ◆ Theme                     Tokyo Night ▾                                 ┃││                                │
+│ ● Contrast                 ━━━━━━━━━━━━━━━━●─────────      ↺ 50            ││                                │
+│   Line numbers             ━━━●                                            ││                                │
+│   Animations               ━━━●                                            ││                                │
+│                                                                            ││                                │
+│────────────────────────────────────────────────────────────────────────────││                                │
+│ Tab size editor.tab-size                                         default 4 ││                                │
+│ How many columns a tab takes.                                              ││                                │
+│                                                                            ││                                │
+╰────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────╯
+ ↑↓ move · ↵ change · ←→ adjust · r reset · / search · m only modified · a arrange · v look · q quit · …        

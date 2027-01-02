@@ -1,0 +1,30 @@
+╭─ Settings ───────────────────────────────╮
+│ / search settings            ● 7 modified│
+│ ▾ Editor  4 modified                     │
+│ ○ Tab size                       ‹ 4 ›   │
+│   Insert spaces                   ━━━●   │
+│ ○ Word wrap                 ‹  off   ›   │
+│ ● Language server  gopls                 │
+│   Cursor                                 │
+│ ● Cursor shape    │ bar  block  line │   │
+│   Lines around the cursor       ‹ 3  ›   │
+│ ▾ Files  1 modified                      │
+│ ● Auto save      after a delay       ▾   │
+│   Exclude        node_modules            │
+│   Trim trailing spaces            ━━━●   │
+│ ▾ Appearance  1 modified    ↺ reset all  │
+│ ◆ Theme                  Tokyo Night ▾   │
+│ ● Contrast       ━━━━━━━━━━━━━●───────   │
+│   Line numbers                    ━━━●   │
+│   Animations                      ━━━●   │
+│ ▾ Terminal  1 modified                   │
+│▎● Shell restart  /usr/bin/fish           │
+│   Scrollback         ‹ 10,000 lines  ›   │
+│   Bell                            ○───   │
+│                                          │
+│──────────────────────────────────────────│
+│ Shell terminal.shell     default /bin/sh │
+│ The program that a new terminal runs.    │
+│                                          │
+╰──────────────────────────────────────────╯
+ ↑↓ move · ↵ change · ←→ adjust · q quit · …
