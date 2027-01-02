@@ -34,7 +34,8 @@ type Prose struct {
 
 // Prose returns what shows a text in the way that v is set to when it's called. It doesn't
 // scroll by itself, and has no title, sidebar or keys. Its text is selected along with what's
-// around it, if that is selectable.
+// around it, if that is selectable. It shows all of the text, also what would be data at the
+// start of a file.
 //
 // All those of one view share its styles. So for many texts, make one view, and a Prose for
 // each.
@@ -60,14 +61,11 @@ func (p *Prose) SetText(text string, done bool) {
 	p.part = !done
 	if done {
 		p.kept, p.cut = nil, 0
-		p.take(text, parse(text))
+		p.take(text, parseBody(lines(text)))
 		return
 	}
 	if !grown {
 		p.kept, p.cut = nil, 0
-	}
-	if p.cut == 0 {
-		p.cut = frontMatter(text)
 	}
 	if at := settled(text, p.cut); at > p.cut {
 		p.kept = join(p.kept, parseBody(lines(text[p.cut:at])))
@@ -108,7 +106,7 @@ func (p *Prose) take(text string, blocks []*block) {
 // the text that p has, and can be called from another goroutine.
 func (p *Prose) Count(text string, re *regexp.Regexp) int {
 	s := search{re: re}
-	s.again(parse(text))
+	s.again(parseBody(lines(text)))
 	return len(s.found)
 }
 

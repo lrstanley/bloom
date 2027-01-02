@@ -199,3 +199,22 @@ func BenchmarkProsePart(b *testing.B) {
 		})
 	}
 }
+
+// TestProseRules checks that a text that starts with a line across is all there. Only a file
+// has data at its start.
+func TestProseRules(t *testing.T) {
+	const text = "---\n\nThe first needle.\n\n---\n\nThe second needle.\n"
+	if got := whole(text, 40); strings.Count(got, "needle") != 2 {
+		t.Errorf("some of it is missing:\n%s", got)
+	}
+	p := New("").Prose()
+	for i := range len(text) {
+		p.SetText(text[:i+1], false)
+		if got, want := drawn(p, 40), whole(text[:i+1], 40); got != want {
+			t.Fatalf("after %q:\n%s\nwant:\n%s", text[:i+1], got, want)
+		}
+	}
+	if n := p.Count(text, regexp.MustCompile("needle")); n != 2 {
+		t.Errorf("it has %d matches", n)
+	}
+}
