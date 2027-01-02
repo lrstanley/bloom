@@ -2,7 +2,7 @@
 ╭───────────────────────────────────────────────────────────────────────────╮ ╭─ Options [Themes]──────────────────────╮
 │   1   // Who is told, and when. This program checks the nam  ⣭⣭⣭⡍⠉⠉⠉⠉⠉⠉⠉  │ │ Shade             │ all  dark  light │ │
 │   2                                                          ⣶⡶⠶⠆         │ │                                        │
-│   3   let ops = "#ops-alerts"                                ⠟⠛⠂          │ │ / gruvbox l                   5 of 913 │
+│   3   let ops = "#ops-alerts"                                ⠟⠛⠂          │ │ / gruvbox l                   5 of 912 │
 │   4   let owners = "@payments"                               ⣿⣟⡛⠓         │ │ ▎ Gruvbox Light              ●●●●●●    │
 │   5                                                          ⣋⣉⣁          │ │   Gruvbox Light Hard         ●●●●●●    │
 │   6 ▾ alert disk-almost-full {                               ⣿⣯⡉⠉        ✗│ │   Gruvbox Material Light     ●●●●●●    │
