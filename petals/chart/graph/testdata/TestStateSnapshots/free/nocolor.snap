@@ -1,0 +1,26 @@
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                           ✓ postgres                                               
+                        ✓ billing ⠐ ⠁⠈ ⠁⠈    ⢀\x1b[1m▴\x1b[m⠁ ⠈ ⠅⠐ ⡀                                             
+                             \x1b[1m▴\x1b[m⡀             ?⠃      ⠈ ⠄⠈ ⠂⠠ ⡀                                       
+                              ⠱⡀          ?⠊           ⠈ ⠄   ⠈ ⠂⠠                                   
+                               ⠑⡄       ?⠊                ⠈ ⡀     ⠁⠐ ⠄⢀                             
+                                ⠘⡄    ⢠⠊                   ✓ users    ✓ catalog  ⡀                  
+                                 ⠘⡄ ⢀⠔⠁                       ⠐ ⠈ ⠄   ⢀ ⠂⠐        ⠈ ⠁⠈ ⠂⠐ ✓ redis   
+                              \x1b[1;7m ! orders \x1b[m                      ⠈⡀   ⢈ ⠆⢀⢀⠈                  ⠠        
+                                ⢀⠔⠁  ⠉⠒\x1b[1m▴\x1b[m?⣀                     ⠄⢀ ⠂   ⠠ ⠂⢀                ⠂         
+                              ⢀⠔⠁         ⠉⠒⠤?⡀              ⠠ ⠃     ⠐     ⠂⠠          ⠄⠈           
+                            ?⠔⠁               ⠈⠑⠒⠤⣀⡀      ⠠ ⠁  ?   ⢀⠈         ⠁⠠     ⠐              
+                          ?⠊                       ⠈⠑⠢⠤⣠ ⠁     ⠠  ⠠             ✓ auth              
+   \x1b[2m○ \x1b[mmailer ⡀           \x1b[1m▾\x1b[m⠊                         ⡀⠠ ⠁ ⠉⠒⠢?⣀  ⠐ ⠂    ⢀ ⡀⠠ ⠂⠐ ⠁                     
+             ⠈ ⠁⠈  ? kafka ⠄⠠ ⠄⠠ ⠄⠠ ⠄⠠ ⠄⠠ ⠄⠠ \x1b[1;3m✗ search\x1b[m ⠄⠠ ⠄ ✓ gateway ⠁                              
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+✓ \x1b[2mok\x1b[m   \x1b[1m!\x1b[m \x1b[2mwarning\x1b[m   ? \x1b[2mrunning\x1b[m   \x1b[1;3m✗\x1b[m \x1b[2mfailed\x1b[m   \x1b[2m○\x1b[m \x1b[2mqueued\x1b[m                                                  

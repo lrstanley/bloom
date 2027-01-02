@@ -1,0 +1,26 @@
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                    \x1b[32m✓ users\x1b[m                                         
+                                           ⢀ ⡀⠠ ⠂⠐ ⠁    ⠠                                           
+                                 \x1b[32m✓ postgres\x1b[m  ⡀⢀ ⡀⢀       ⠒                                          
+                                  ⢀ ⠂⢀⠁            ⠁⠈ ⠁⠈ ⠁⢉⡀⠂⠐ ⠂⠐  \x1b[32m✓ catalog\x1b[m                        
+                                 ⠂   ⠠                     ⠄⠄         ⠄⠄ ⠄                          
+                              ⠄⠈     ⠂                      ⠒        ⠂⠐   ⠂                         
+                           ⠄⠈       ⢈                     \x1b[32m✓ auth\x1b[m   ⡀⠁?    ⠈⢀                        
+                    \x1b[32m✓ billing\x1b[m       ⠄                         ⠠⠅⠐ ⠄⢀⠠       ⠠                       
+                           ⠂⢀       ⠂                          ⠐⠂⠂  ⠂⠂⠠ ⡀    ⠐                      
+                              ⠁⠠   ⢈                          ⢀ ⠉? ?     ⠈ ⠂⢀ ⠈⢀                    
+ \x1b[2m○ \x1b[mmailer                      \x1b[33m! orders\x1b[m ⠠ ⠄⠠ ⠄⠠ ⠄⠠ ⠄⠠ ⠄⠠ ⠄⠠ ⠄ \x1b[32m✓ gateway\x1b[m      \x1b[32m✓ redis\x1b[m                
+       ⠐ ⡀                     ⢀ ⠂                          ⠐  ⡀⠐                                   
+          ⠐ ⠄                 ⠂                           ⢀⠈ ⠠                                      
+             ⠈ ⠄           ⠄⠈                            ⠠⠠ ⠁                                       
+                ⠈ ⠄     ⠄⠈                 ⢀ ⡀⢀ ⡀⢀  \x1b[31m✗ search\x1b[m                                        
+                  \x1b[36m? kafka\x1b[m  ⠂⠐ ⠂⠐ ⠂⠈ ⠁⠈ ⠁⠈ ⠁                                                         
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    

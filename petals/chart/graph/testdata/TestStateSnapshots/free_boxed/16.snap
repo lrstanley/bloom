@@ -1,0 +1,36 @@
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                         \x1b[32m╭────────────╮\x1b[m                                             
+                     \x1b[90m╭───────────╮\x1b[m      \x1b[90m⢀\x1b[32m│\x1b[m \x1b[32m✓ postgres\x1b[m \x1b[32m│\x1b[m                                             
+                     \x1b[90m│\x1b[m \x1b[90m✓ billing\x1b[m \x1b[90m│⠐\x1b[m \x1b[90m⠁⠈\x1b[m \x1b[90m⠁\x1b[m \x1b[32m╰────────────╯\x1b[34m◂\x1b[m \x1b[34m⡀\x1b[m                                          
+                     \x1b[90m╰───────────╯\x1b[m           \x1b[90m⠄\x1b[m      \x1b[90m⠠\x1b[m     \x1b[34m⠈\x1b[m \x1b[34m⠂⠠\x1b[m \x1b[34m⡀\x1b[m                                    
+                             \x1b[90m⠐\x1b[m             \x1b[90m⠐\x1b[m          \x1b[90m⠂⢀\x1b[m        \x1b[34m⠈\x1b[m \x1b[34m⠁⠐\x1b[m \x1b[32m╭───────────╮\x1b[m                  
+                              \x1b[90m⠁⡀\x1b[m         \x1b[90m⡀⠈\x1b[m              \x1b[90m⠄\x1b[m           \x1b[32m│\x1b[m \x1b[32m✓ catalog\x1b[m \x1b[32m│\x1b[m                  
+                                \x1b[90m⠄\x1b[m       \x1b[90m⠄\x1b[m               \x1b[90m╭─────────╮\x1b[m  \x1b[32m╰───────────╯\x1b[34m⠐\x1b[m \x1b[34m⠄⠠\x1b[m \x1b[34m⡀▸\x1b[32m╭─────────╮\x1b[m
+                                \x1b[90m⠐\x1b[m     \x1b[90m⠐\x1b[m                 \x1b[90m│\x1b[m \x1b[90m✓ users\x1b[m \x1b[90m│\x1b[m  \x1b[34m▴⠐\x1b[m  \x1b[90m⠐\x1b[m               \x1b[32m│\x1b[m \x1b[32m✓ redis\x1b[m \x1b[32m│\x1b[m
+                             \x1b[90m╭──────────╮\x1b[m               \x1b[90m╰─────────╯\x1b[34m⠐\x1b[m   \x1b[90m⢀⠈\x1b[m                \x1b[32m╰─────────╯\x1b[m
+                             \x1b[90m│\x1b[m \x1b[90m! orders\x1b[m \x1b[90m│\x1b[m                     \x1b[90m⠠\x1b[34m⡀⠐\x1b[m  \x1b[90m⠈\x1b[m \x1b[90m⠂⠠\x1b[m                   \x1b[90m⠄\x1b[m         
+                             \x1b[90m╰──────────╯\x1b[m \x1b[90m⡀\x1b[m                 \x1b[34m⡀⠐\x1b[90m⠐\x1b[m      \x1b[90m⠐\x1b[m  \x1b[90m⠁⠐\x1b[m \x1b[90m⡀\x1b[m           \x1b[90m⡀⠈\x1b[m           
+\x1b[90m──────────╮\x1b[m                   \x1b[90m⠂\x1b[m            \x1b[90m⠈\x1b[m \x1b[90m⠂⠠\x1b[m \x1b[90m⡀\x1b[m        \x1b[34m⡀⠐\x1b[m    \x1b[90m?\x1b[m    \x1b[90m⡀⠁\x1b[m      \x1b[90m⠈\x1b[m \x1b[90m╭────────╮\x1b[m            
+ \x1b[90m○ mailer\x1b[m \x1b[90m│\x1b[m                \x1b[90m⠄⠈\x1b[m                    \x1b[90m⠈\x1b[m \x1b[90m⠂⠠\x1b[m \x1b[34m⡀⠐\x1b[m       \x1b[90m⠠\x1b[m   \x1b[90m⠄\x1b[m          \x1b[90m│\x1b[m \x1b[90m✓ auth\x1b[m \x1b[90m│\x1b[m            
+\x1b[90m──────────╯\x1b[m \x1b[90m⠂⠠\x1b[m \x1b[90m⡀╭─────────╮\x1b[m                \x1b[34m┏━━━━━━━━━━┓\x1b[90m⠈\x1b[m \x1b[90m⠂╭───────────╮\x1b[m \x1b[90m⡀⠠\x1b[m \x1b[90m⠂⠐\x1b[m \x1b[90m╰────────╯\x1b[m            
+                \x1b[90m│\x1b[m \x1b[90m? kafka\x1b[m \x1b[90m│⠄⠠\x1b[m \x1b[90m⠄⠠\x1b[m \x1b[90m⠄⠠\x1b[m \x1b[90m⠄⠠\x1b[m \x1b[90m⠄⠠\x1b[m \x1b[90m⠄\x1b[34m┃\x1b[m \x1b[31m✗ \x1b[1msearch\x1b[m \x1b[34m┃\x1b[90m⠠\x1b[m \x1b[90m⠄│\x1b[m \x1b[90m✓ gateway\x1b[m \x1b[90m│\x1b[m                             
+                \x1b[90m╰─────────╯\x1b[m                \x1b[34m┗━━━━━━━━━━┛\x1b[m   \x1b[90m╰───────────╯\x1b[m                             
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    

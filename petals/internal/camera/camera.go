@@ -121,6 +121,15 @@ func (c *Camera) Moving(now time.Time) bool {
 	return c.motion != still && now.Before(c.began.Add(c.takes))
 }
 
+// Left returns how long it takes until the camera is at rest, for what moves several of them and
+// draws the frames of all at once.
+func (c *Camera) Left(now time.Time) time.Duration {
+	if !c.Moving(now) {
+		return 0
+	}
+	return c.began.Add(c.takes).Sub(now)
+}
+
 // Set is there at once.
 func (c *Camera) Set(v View) { c.to, c.motion = c.fit(v), still }
 

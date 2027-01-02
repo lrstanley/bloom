@@ -1,0 +1,28 @@
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                         \x1b[1m┏━▸\x1b[m ✓ lint \x1b[1m━━━━━━━━━━━━━━━━━━━━━━━━━━┓\x1b[m                                                                 
+                         \x1b[1m┃\x1b[m                                    \x1b[1m┃\x1b[m                                                                 
+                         \x1b[1m┃\x1b[m  ╭─ \x1b[2m▾ tests\x1b[m ────────────────────╮  \x1b[1m┃\x1b[m                                                                 
+                         \x1b[1m┃\x1b[m  │ \x1b[1m┏━▸\x1b[m ✓ unit \x1b[1m━━┓\x1b[m               │  \x1b[1m┃\x1b[m                                                                 
+                         \x1b[1m┃\x1b[m  │ \x1b[1m┃\x1b[m            \x1b[1m┃\x1b[m               │  \x1b[1m┃\x1b[m                                     ╭─▸ \x1b[2;3m○ smoke test\x1b[m            
+            ✓ checkout \x1b[1m━━╋━━━━╋━▸\x1b[m ✓ race \x1b[1m━━╋━▸\x1b[m ✓ report \x1b[1m━━━━━━╋━▸\x1b[7m ✓ package \x1b[m───▸ \x1b[2;3m? deploy staging\x1b[m ──┤                           
+                         \x1b[1m┃\x1b[m  │ \x1b[1m┃\x1b[m            \x1b[1m┃\x1b[m               │  \x1b[1m┃\x1b[m                                     ╰─▸ \x1b[2;3m○ production\x1b[m            
+                         \x1b[1m┃\x1b[m  │ \x1b[1m┗━▸\x1b[m \x1b[1m! fuzz\x1b[m \x1b[1m━━┛\x1b[m               │  \x1b[1m┃\x1b[m                                                                 
+                         \x1b[1m┃\x1b[m  ╰──────────────────────────────╯  \x1b[1m┃\x1b[m                                                                 
+                         \x1b[1m┃\x1b[m                                    \x1b[1m┃\x1b[m                                                                 
+                         \x1b[1m┗━▸\x1b[m ✓ build \x1b[1m━━━━━━━━━━━━━━━━━━━━━━━━━┛\x1b[m                                                                 
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+✓ \x1b[2mok\x1b[m   \x1b[1m!\x1b[m \x1b[2mwarning\x1b[m   ? \x1b[2mrunning\x1b[m   \x1b[2m○\x1b[m \x1b[2mqueued\x1b[m                                                                                         

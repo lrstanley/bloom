@@ -1,0 +1,28 @@
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                         \x1b[34m╭─▸\x1b[m \x1b[32m✓ lint\x1b[m \x1b[34m──────────────────────────╮\x1b[m                                                                 
+                         \x1b[34m│\x1b[m                                    \x1b[34m│\x1b[m                                                                 
+                         \x1b[34m│\x1b[m  \x1b[90m╭─\x1b[m \x1b[2m▾ tests\x1b[m \x1b[90m────────────────────╮\x1b[m  \x1b[34m│\x1b[m                                                                 
+                         \x1b[34m│\x1b[m  \x1b[90m│\x1b[m \x1b[34m╭─▸\x1b[m \x1b[32m✓ unit\x1b[m \x1b[34m──╮\x1b[m               \x1b[90m│\x1b[m  \x1b[34m│\x1b[m                                                                 
+                         \x1b[34m│\x1b[m  \x1b[90m│\x1b[m \x1b[34m│\x1b[m            \x1b[34m│\x1b[m               \x1b[90m│\x1b[m  \x1b[34m│\x1b[m                                     \x1b[90m╭─▸\x1b[m \x1b[90m○ smoke test\x1b[m            
+            \x1b[32m✓ checkout\x1b[m \x1b[34m──┼────┼─▸\x1b[m \x1b[32m✓ race\x1b[m \x1b[34m──┼─▸\x1b[m \x1b[32m✓ report\x1b[m \x1b[34m──────┼─▸\x1b[1;7m ✓ package \x1b[90;22;27m───▸\x1b[m \x1b[90m? deploy staging\x1b[m \x1b[90m──┤\x1b[m                           
+                         \x1b[34m│\x1b[m  \x1b[90m│\x1b[m \x1b[34m│\x1b[m            \x1b[34m│\x1b[m               \x1b[90m│\x1b[m  \x1b[34m│\x1b[m                                     \x1b[90m╰─▸\x1b[m \x1b[90m○ production\x1b[m            
+                         \x1b[34m│\x1b[m  \x1b[90m│\x1b[m \x1b[34m╰─▸\x1b[m \x1b[33m! fuzz\x1b[m \x1b[34m──╯\x1b[m               \x1b[90m│\x1b[m  \x1b[34m│\x1b[m                                                                 
+                         \x1b[34m│\x1b[m  \x1b[90m╰──────────────────────────────╯\x1b[m  \x1b[34m│\x1b[m                                                                 
+                         \x1b[34m│\x1b[m                                    \x1b[34m│\x1b[m                                                                 
+                         \x1b[34m╰─▸\x1b[m \x1b[32m✓ build\x1b[m \x1b[34m─────────────────────────╯\x1b[m                                                                 
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+\x1b[32m✓\x1b[m \x1b[2mok\x1b[m   \x1b[33m!\x1b[m \x1b[2mwarning\x1b[m   \x1b[36m?\x1b[m \x1b[2mrunning\x1b[m   \x1b[2m○\x1b[m \x1b[2mqueued\x1b[m                                                                                         

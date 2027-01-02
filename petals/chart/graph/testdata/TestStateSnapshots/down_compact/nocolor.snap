@@ -1,0 +1,30 @@
+                                                                                
+                                                                                
+                                  ✓ checkout                                    
+                                       │                                        
+              ╭────────────────────────┼────────────────────────╮               
+              ▾                        │                        ▾               
+           ✓ lint    ╭─ \x1b[2m▾ tests\x1b[m ───────│────────────────╮    ✓ build            
+              │      │      ╭──────────┼──────────╮     │       │               
+              │      │      ▾          ▾          ▾     │       │               
+              │      │   ✓ unit     ✓ race     \x1b[1m! fuzz\x1b[m   │       │               
+              │      │      \x1b[1m┃\x1b[m          \x1b[1m┃\x1b[m          \x1b[1m┃\x1b[m     │       │               
+              │      │      \x1b[1m┗━━━━━━━━━━╋━━━━━━━━━━┛\x1b[m     │       │               
+              │      │                 \x1b[1m▾\x1b[m                │       │               
+              │      │            \x1b[1;7m ✓ report \x1b[m            │       │               
+              │      │                 \x1b[1m┃\x1b[m                │       │               
+              │      ╰─────────────────\x1b[1m┃\x1b[m────────────────╯       │               
+              │                        \x1b[1m┃\x1b[m                        │               
+              ╰────────────────────────\x1b[1m┃\x1b[m────────────────────────╯               
+                                       \x1b[1m▾\x1b[m                                        
+                                   ✓ package                                    
+                                       │                                        
+                                       ▾                                        
+                               ? deploy staging                                 
+                                       │                                        
+                               ╭───────┴────────╮                               
+                               ▾                ▾                               
+                         \x1b[2m○ \x1b[msmoke test     \x1b[2m○ \x1b[mproduction                          
+                                                                                
+                                                                                
+✓ \x1b[2mok\x1b[m   \x1b[1m!\x1b[m \x1b[2mwarning\x1b[m   ? \x1b[2mrunning\x1b[m   \x1b[2m○\x1b[m \x1b[2mqueued\x1b[m                                         

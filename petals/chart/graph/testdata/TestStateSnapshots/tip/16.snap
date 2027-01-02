@@ -1,0 +1,20 @@
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                   \x1b[90m╭──────────────╮\x1b[m                                                                             
+                                   \x1b[90m│\x1b[m \x1b[1mtests\x1b[m        \x1b[90m│\x1b[m                                                                             
+                                 ╭─\x1b[90m│\x1b[m \x1b[2m4 jobs · 41s\x1b[m \x1b[90m│\x1b[m──╮                                                                          
+                                 │ \x1b[90m╰──────────────╯\x1b[m  │                                     ╭─▸ \x1b[2m○ \x1b[msmoke test                     
+                    \x1b[32m✓ checkout\x1b[m \x1b[34m────▸\x1b[1;7m ▸ ! tests  \x1b[2m+4\x1b[22;1m \x1b[22;27m────▸\x1b[m \x1b[32m✓ package\x1b[m ───▸ \x1b[36m? deploy staging\x1b[m ──┤                                    
+                                 │                   │                                     ╰─▸ \x1b[2m○ \x1b[mproduction                     
+                                 ╰─▸ \x1b[32m✓ build\x1b[m ────────╯                                                                          
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+                                                                                                                                
+\x1b[32m✓\x1b[m \x1b[2mok\x1b[m   \x1b[33m!\x1b[m \x1b[2mwarning\x1b[m   \x1b[36m?\x1b[m \x1b[2mrunning\x1b[m   \x1b[2m○\x1b[m \x1b[2mqueued\x1b[m   \x1b[2m▸\x1b[m \x1b[2mfolded\x1b[m                                                                              
