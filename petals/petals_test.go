@@ -61,6 +61,7 @@ import (
 	"bloomfx.dev/petals/input/prompt"
 	"bloomfx.dev/petals/input/query"
 	"bloomfx.dev/petals/internal/styled"
+	"bloomfx.dev/petals/media/ambient"
 	"bloomfx.dev/petals/media/fig"
 	"bloomfx.dev/petals/media/glyphs"
 	"bloomfx.dev/petals/media/minimap"
@@ -134,6 +135,12 @@ func looks() map[string]look {
 		return table.NewColumn("NAME", func(s string) string { return s })
 	}
 	return map[string]look{
+		"ambient": {
+			func() bloom.Child { return ambient.New(ambient.Blossom).Tone(style.Success, style.Danger) },
+			func(sc style.Scope) bloom.Child {
+				return ambient.New(ambient.Blossom).Styles(ambient.StylesFor(sc, ambient.Blossom, style.Success, style.Danger))
+			},
+		},
 		"button": {
 			func() bloom.Child { return control.NewButton("Go").Tone(style.Danger).Variant(style.Soft) },
 			func(sc style.Scope) bloom.Child {

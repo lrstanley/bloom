@@ -131,6 +131,8 @@
 //     went, as lanes, a flame graph or a waterfall, to zoom into.
 //   - [bloomfx.dev/petals/chart/world] shows the earth, flat or as a globe, with
 //     countries colored by their values, places, and what goes on between them.
+//   - [bloomfx.dev/petals/media/ambient] shows living backdrops, such as rain, stars,
+//     fire or an aurora, behind a splash screen, a login or an empty page.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
 //   - [bloomfx.dev/petals/media/glyphs] picks a character or an emoji to insert or
