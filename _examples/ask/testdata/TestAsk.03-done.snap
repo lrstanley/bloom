@@ -1,0 +1,26 @@
+  Deploy                                                                
+                                                                        
+  Project         shop                                                  
+  Environment     Production                                            
+  Regions         Frankfurt, Virginia                                   
+                                                                        
+  ✓ Install                                   TIME
+  ✓ Build                                     TIME
+  ! Check links                               TIME
+    │ 2 links redirect                                                  
+                                                                        
+  Token           ????????                                              
+  Replace shop in production?  Yes                                      
+                                                                        
+  ✓ Uploaded                                  TIME
+                                                                        
+  Production      https://shop.dev                                      
+                                                                        
+  Ready in TIME
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        

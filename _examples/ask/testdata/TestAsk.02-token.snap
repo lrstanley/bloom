@@ -1,0 +1,26 @@
+  Deploy                                                                
+                                                                        
+  Project         shop                                                  
+  Environment     Production                                            
+  Regions         Frankfurt, Virginia                                   
+                                                                        
+  ✓ Install                                   TIME
+  ✓ Build                                     TIME
+  ! Check links                               TIME
+    │ 2 links redirect                                                  
+                                                                        
+  Token           ???????                                         ○ show
+                  ✗ a token starts with "tok_"                          
+                  ctrl+r show/hide · enter submit · esc cancel          
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
