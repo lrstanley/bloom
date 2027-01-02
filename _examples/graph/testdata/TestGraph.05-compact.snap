@@ -1,0 +1,30 @@
+ │ Pipeline  Services │                                                                                                 Run 1 · 72s 
+                                                                                                                                    
+                                                                                                                                    
+                                                                                                                                    
+                                                                                                                                    
+                                                          ✓ checkout                                                                
+                                                               │                                                                    
+                                                ╭─────────────┬┴────────────────╮                                                   
+                                                ▾             ▾                 ▾                                                   
+                                             ✓ lint     ▸ ! tests  +4     ▸ ✓ build  +3                                             
+                                                │             │                 │                                                   
+                                                │             ├─────────────────╯                                                   
+                                                ├─────────────┤                                                                     
+                                                ▾             ▾                                                                     
+                                             ✓ docs       ✓ package                                                                 
+                                                              │                                                                     
+                                                              ▾                                                                     
+                                                      ✓ deploy staging                                                              
+                                                              │                                                                     
+                                                              ▾                                                                     
+                                                        ✗ smoke test                                                                
+                                                              │                                                                     
+                                                              ▾                                                                     
+                                                        ⊘ production                                                                
+                                                                                                                                    
+                                                                                                                                    
+                                                                                                                                    
+ ✓ ok   ! warning   ✗ failed   ⊘ skipped   ▸ folded                                                                                 
+                                                                                                                                    
+ ←→↑↓ move · v look · f flow · r run again · q quit · tab next                                                                      

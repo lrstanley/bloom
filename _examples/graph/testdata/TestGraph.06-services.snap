@@ -1,0 +1,30 @@
+ │ Pipeline  Services │                                                                                              Drag a service 
+                                                                                                                                    
+                                                                                                                                    
+                                                                                        stripe                                      
+                                                                                         ⠐                                          
+                                                                                       ⡀⠈                                           
+                                                                                      ⠄                                             
+                                                  ⢀ ⡀⢀ ✓ postgres  ⡀                ⠐                                               
+                              ✓ users ⠐ ⠂⠐ ⠂⠈ ⠁⠈ ⠁     ⠄⠐ ⠁  ⠁⢀     ⠈ ⠁⠈ ⠁⠐ ⠂ ✓ billing                                             
+               ✓ redis         ⠄⠈ ⠄               ⠠ ⠂⠈          ⠄                ⠠                                                  
+                  ⠂    ⠈ ⠁⠐ ⡂⠨ ⠄⢀ ⡂         ⢀ ⠄⠐ ⠁               ⠂              ⠐                                                   
+                 ⢀⠁       ⠐       ⢈⠈ ✓ catalog                    ⠈ ⡀          ⡀⠁                                                   
+                 ⠠     ⠠ ⠁         ⠄    ⠠ ⠠                          ⠠        ⠄                                                     
+                 ⠂  ⢀ ⠁            ⠂    ⠂  ⠐                           ⠂     ⠐                                                      
+                ⢈  ⠂               ⢈   ⡈    ⠈⢀                          ⠁⢀  ⡈                                  ○ mailer             
+             ✓ auth                 ⠄ ⠄       ⠠                     ⢀  ! orders ⢀ ⡀⢀                    ⢀ ⠄⠠ ⠂⠈                     
+                    ⠈ ⠁⠐ ⠄⠠ ⡀⢀      ⠂⠐         ⠂ ⡀⢀ ⡀⠠ ⠄⠠ ⠄⠐ ⠂⠐ ⠁⠈ ⠁                 ⠁⠈ ⠁⠈ ⠂⠐  ● kafka ⠁                            
+                                ✓ gateway  ⠂⠈ ⠁⠈⠁⡀                                                                                  
+                                        ⠁⠐ ⠄⠠ ⡀   ⠄                                                                                 
+                                               ✗ search                                                                             
+                                                    ⠁⢀                                                                              
+                                                       ⠄                                                                            
+                                                        ⠂                                                                           
+                                                         ⠈ ⡀                                                                        
+                                                        ✗ elastic                                                                   
+                                                                                                                                    
+                                                                                                                                    
+ ✓ ok   ! warning   ● running   ✗ failed   ○ queued                                                                                 
+                                                                                                                                    
+ left/right choose · q quit · tab next                                                                                              
