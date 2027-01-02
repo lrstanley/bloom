@@ -174,8 +174,8 @@ func (v *View) HideScrollbar(hide bool) *View { v.noScrollbar = hide; return v }
 // because most only take a moment.
 func (v *View) Starting(c bloom.Child) *View { v.starting = c; return v }
 
-// History sets how many rows that have left the screen are kept, from the next start on. The
-// default is 10000. Programs that fill the screen have none.
+// History sets how many rows that have left the screen are kept at least, from the next start on.
+// The default is 10000. Programs that fill the screen have none.
 func (v *View) History(rows int) *View { v.history = max(rows, 0); return v }
 
 // FPS sets how many frames a second the view shows at most. The default is 60, as for Bubble

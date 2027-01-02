@@ -37,10 +37,23 @@ var over = func() context.Context {
 	return ctx
 }()
 
-// New is a [terminal.Engine].
+// spare is how many rows more than asked for the history may have. The emulator drops the oldest
+// rows a page at a time, so without them fewer than asked for would be left. It's a page of a
+// terminal with 18 columns. Those of wider ones have fewer rows, and narrower ones can keep less
+// than asked for.
+const spare = 2500
+
+// New is a [terminal.Engine]. The history has at most 100,000 rows, in 256 MiB of memory. Close to
+// either, some fewer than asked for can be kept.
 func New(c terminal.Config) (terminal.Emulator, error) {
+	lines := 0
+	if c.History > 0 {
+		lines = min(c.History, vt.MaxScrollback) + spare
+	}
 	opts := []vt.Option{
-		vt.WithScrollbackLines(c.History), vt.WithKittyStorage(0), // images aren't shown
+		// The memory is only taken as the history grows. By default it ends after about a page.
+		vt.WithScrollbackLines(lines), vt.WithScrollbackBytes(vt.MaxScrollbackBytes),
+		vt.WithKittyStorage(0), // images aren't shown
 	}
 	if c.Cell.X > 0 && c.Cell.Y > 0 {
 		opts = append(opts, vt.WithCellSize(c.Cell.X, c.Cell.Y))
