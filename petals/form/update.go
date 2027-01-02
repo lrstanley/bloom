@@ -44,7 +44,7 @@ type submittedMsg struct {
 // current returns the row with the focus, or nil.
 func (m *Form) current() *Row {
 	for _, r := range m.page.rows {
-		if r.focused() {
+		if r.c.Focused() {
 			return r
 		}
 	}
@@ -53,7 +53,7 @@ func (m *Form) current() *Row {
 
 func (m *Form) focusRow(r *Row) tea.Cmd {
 	m.follow = true
-	return r.focus()
+	return r.c.Focus()
 }
 
 // advance checks the field with focus, and moves on to the next one. After the
@@ -323,7 +323,7 @@ func (m *Form) Cancel() tea.Cmd {
 	case m.Dirty() && m.confirm:
 		m.asking, m.back = true, m.focus.Current()
 		if m.buttons.cancel.Focused() && m.last != nil && m.last.page == m.page {
-			m.back = m.last.id() // a click on the button took the focus from there
+			m.back = m.last.c.ID() // a click on the button took the focus from there
 		}
 		cmd := m.buttons.keep.Focus()
 		m.seen = m.focus.Session()
@@ -380,7 +380,7 @@ func (m *Form) Reset() *Form {
 func (m *Form) Load() *Form {
 	for _, r := range m.rows {
 		r.overflow = false
-		if r.bound != nil && r.bound.load() {
+		if r.bound != nil && r.bound.Load() {
 			r.store() // the control can have changed it, for example to fit its bounds
 		}
 	}
@@ -411,9 +411,7 @@ func (m *Form) sync() {
 func (m *Form) commit() tea.Cmd {
 	var cmds []tea.Cmd
 	for _, r := range m.rows {
-		if r.commit != nil {
-			cmds = append(cmds, r.commit())
-		}
+		cmds = append(cmds, r.commit())
 	}
 	m.sync()
 	return tea.Batch(cmds...)
@@ -443,10 +441,10 @@ func (m *Form) Update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool) {
 		used = true
 	}
 	for _, r := range m.rows {
-		if r.update == nil {
+		if r.c.Update == nil {
 			continue
 		}
-		cmd, took := r.update(msg, f)
+		cmd, took := r.c.Update(msg, f)
 		cmds, used = append(cmds, cmd), used || took
 	}
 	for _, b := range m.allButtons() {
@@ -478,7 +476,7 @@ func (m *Form) moved() tea.Cmd {
 	// A field can be hidden by what another one was changed to, or its page by the
 	// program. The focus then goes to the next field.
 	for i, r := range m.page.rows {
-		if !r.focused() || r.visible() {
+		if !r.c.Focused() || r.visible() {
 			continue
 		}
 		next := slices.IndexFunc(m.page.rows[i:], (*Row).focusable)

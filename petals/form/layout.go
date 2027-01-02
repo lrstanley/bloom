@@ -189,8 +189,8 @@ func heading(st *Styles, s *Group) bloom.Child {
 // row returns a field with its label, its rail, and the help or the error under
 // it.
 func (m *Form) row(sc style.Scope, st *Styles, g grid, r *Row) bloom.Child {
-	invalid, focused := r.invalid(m.focus), r.focused()
-	ctl := bloom.Child(bloom.Row(bloom.Fill(r.child).Max(g.field)))
+	invalid, focused := r.invalid(m.focus), r.c.Focused()
+	ctl := bloom.Child(bloom.Row(bloom.Fill(r.c.Child).Max(g.field)))
 	label := m.label(st, g, r, invalid, focused)
 
 	rail, railStyle := "", st.RailStyle
@@ -203,7 +203,7 @@ func (m *Form) row(sc style.Scope, st *Styles, g grid, r *Row) bloom.Child {
 	}
 	var bar bloom.Child
 	if rail != "" {
-		h := height(sc, r.child, g.field)
+		h := height(sc, r.c.Child, g.field)
 		if g.stacked && r.label != "" {
 			h += height(sc, label, g.width-labelGap)
 		}
@@ -489,7 +489,7 @@ func (m *Form) shown(parts []part, h int) int {
 		if i > 0 {
 			y += p.gap
 		}
-		if !m.follow || p.row == nil || !p.row.focused() {
+		if !m.follow || p.row == nil || !p.row.c.Focused() {
 			y += p.h
 			continue
 		}
@@ -661,7 +661,7 @@ func (m *Form) handlers(frame func() *bloom.Frame) []key.Handler {
 func (m *Form) atFirst() bool {
 	for _, r := range m.page.rows {
 		if r.focusable() {
-			return r.focused()
+			return r.c.Focused()
 		}
 	}
 	return false

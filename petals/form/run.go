@@ -95,7 +95,7 @@ func (r *runner) View() tea.View {
 		return tea.NewView("") // leaves nothing behind
 	}
 	h := bloom.Measure(r.w, 0, r.form).H
-	if slices.ContainsFunc(r.form.page.rows, func(row *Row) bool { return row.opens && row.visible() }) {
+	if slices.ContainsFunc(r.form.page.rows, func(row *Row) bool { return row.c.IsOpen != nil && row.visible() }) {
 		h += menuRoom
 	}
 

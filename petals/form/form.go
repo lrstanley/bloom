@@ -153,15 +153,15 @@ func New(items ...Item) *Form {
 
 	m.collect()
 	for _, r := range m.rows {
-		if r.onEnter != nil {
-			r.onEnter(m.advance)
+		if r.c.OnSubmit != nil {
+			r.c.OnSubmit(m.advance)
 		}
 	}
 	m.rebindRows(nil)
 	m.showKeys()
 	m.SetID(m.id).FocusFrom(&bloom.Focus{})
 	for _, r := range m.rows {
-		if r.bound == nil || r.bound.isZero() || r.bound.load() {
+		if r.bound == nil || r.bound.IsZero() || r.bound.Load() {
 			r.store() // the default of a control, as it is once it's all set up
 		}
 	}
@@ -295,8 +295,8 @@ func (m *Form) Labels(p Placement) *Form { m.labels = p; return m }
 // the text in boxed fields.
 func (m *Form) Look(l input.Look) *Form {
 	for _, r := range m.rows {
-		if r.look != nil {
-			r.look(l)
+		if r.c.Look != nil {
+			r.c.Look(l)
 			r.boxed = l == input.Boxed
 		}
 	}
@@ -380,11 +380,11 @@ func (m *Form) Rebind(lk key.Lookup) *Form {
 func (m *Form) rebindRows(lk key.Lookup) {
 	for _, r := range m.rows {
 		switch {
-		case r.rebind == nil:
-		case r.onEnter != nil:
-			r.rebind(advancing{lk, m})
+		case r.c.Rebind == nil:
+		case r.c.OnSubmit != nil:
+			r.c.Rebind(advancing{lk, m})
 		case lk != nil:
-			r.rebind(lk)
+			r.c.Rebind(lk)
 		}
 	}
 }

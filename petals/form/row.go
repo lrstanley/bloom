@@ -5,11 +5,12 @@
 package form
 
 import (
+	"fmt"
 	"reflect"
 
 	"bloomfx.dev/bloom"
-	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/hosted"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -95,33 +96,11 @@ type Row struct {
 	validate    func() error
 	required    bool
 
-	// The control, and what it can do. A function is nil if the control doesn't
-	// have it.
-	child      bloom.Child
-	id         func() bloom.ID
-	focusFrom  func(f *bloom.Focus)
-	focus      func() tea.Cmd
-	focused    func() bool
-	update     func(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool)
-	disable    func(on bool)
-	isDisabled func() bool
-	require    func(on bool)
-	isRequired func() bool
-	look       func(l input.Look)
-	rebind     func(lk key.Lookup)
-	onEnter    func(fn func() tea.Cmd)
-	checkOwn   func() error // validates the control's own way, and shows its error
-	ownErr     func() error
-	showsOwn   func() bool
-	giveErr    func(err error)
-	hideErr    func()
-	commit     func() tea.Cmd // settles what's typed, as a combo does once the focus leaves it
-	opens      bool           // it opens a layer below itself
-
-	accs  []accessor
-	bound *binding
-	last  value // as of the last sync
-	base  baseline
+	c         *hosted.Control
+	focusFrom func(f *bloom.Focus)
+	bound     *hosted.Binding
+	last      hosted.Value // as of the last sync
+	base      baseline
 
 	groups []*Group // around it, outermost first
 	page   *page
@@ -134,7 +113,7 @@ type Row struct {
 	// reported is an error that the program set, which lasts until the value isn't
 	// reportedFor anymore.
 	reported    error
-	reportedFor value
+	reportedFor hosted.Value
 	recheck     bool // something in the form changed since, so the next check drops it
 	overflow    bool // the value doesn't fit the variable
 
@@ -150,7 +129,7 @@ func (*Row) item() {}
 // baseline is what a row started from: the value of its control, and a copy of the
 // variable it's bound to, if it has one.
 type baseline struct {
-	value    value
+	value    hosted.Value
 	variable reflect.Value
 }
 
@@ -172,69 +151,7 @@ func (e *fieldError) Unwrap() error { return e.err }
 // OnSubmit if it has one. Don't set that yourself. The rest of the control is the
 // program's.
 func Field[C Control[C]](label string, c C) *Row {
-	r := &Row{
-		label: label, child: c, id: c.ID, focus: c.Focus, focused: c.Focused,
-		focusFrom: func(f *bloom.Focus) { c.FocusFrom(f) },
-		accs:      accessors(c),
-		onEnter:   onSubmit(c),
-	}
-	var a any = c
-	switch u := a.(type) {
-	case interface {
-		Update(msg tea.Msg, f *bloom.Frame) (tea.Cmd, bool)
-	}:
-		r.update = u.Update
-	case interface {
-		Update(msg tea.Msg) (tea.Cmd, bool)
-	}:
-		r.update = func(msg tea.Msg, _ *bloom.Frame) (tea.Cmd, bool) { return u.Update(msg) }
-	}
-	if d, ok := a.(interface{ IsDisabled() bool }); ok {
-		r.isDisabled = d.IsDisabled
-	}
-	if d, ok := a.(interface{ Disabled(on bool) C }); ok {
-		r.disable = func(on bool) { d.Disabled(on) }
-	}
-	if q, ok := a.(interface{ IsRequired() bool }); ok {
-		r.isRequired = q.IsRequired
-	}
-	if q, ok := a.(interface{ Required(on bool) C }); ok {
-		r.require = func(on bool) { q.Required(on) }
-	}
-	if l, ok := a.(interface{ Look(l input.Look) C }); ok {
-		r.look = func(k input.Look) { l.Look(k) }
-	}
-	if b, ok := a.(interface{ Rebind(lk key.Lookup) C }); ok {
-		r.rebind = func(lk key.Lookup) { b.Rebind(lk) }
-	}
-	if v, ok := a.(interface {
-		Check() error
-		Err() error
-		ShowsErr() bool
-	}); ok {
-		r.checkOwn, r.ownErr, r.showsOwn = v.Check, v.Err, v.ShowsErr
-		if e, ok := a.(interface{ SetErr(err error) C }); ok { //nolint:govet // the usual ok
-			r.giveErr = func(err error) { e.SetErr(err) }
-		}
-	}
-	if h, ok := a.(interface{ HideErr() }); ok {
-		r.hideErr = h.HideErr
-	}
-	if b, ok := a.(interface{ Blur() tea.Cmd }); ok {
-		r.commit = func() tea.Cmd {
-			had := c.Focused()
-			cmd := b.Blur()
-			if had {
-				cmd = tea.Batch(cmd, c.Focus())
-			}
-			return cmd
-		}
-	}
-	if in, ok := a.(interface{ Input() *input.Text }); ok && r.onEnter == nil {
-		r.onEnter = onSubmit(in.Input())
-	}
-	_, r.opens = a.(interface{ IsOpen() bool })
-	return r
+	return &Row{label: label, c: hosted.New(c), focusFrom: func(f *bloom.Focus) { c.FocusFrom(f) }}
 }
 
 // Bind keeps the variable that p points to equal to the field's value: a *string
@@ -255,7 +172,7 @@ func Field[C Control[C]](label string, c C) *Row {
 //
 // Bind panics if p isn't a pointer, or if its type doesn't suit the control.
 func (r *Row) Bind(p any) *Row {
-	r.bound = newBinding(r.label, r.child, r.accs, p)
+	r.bound = r.c.Bind(fmt.Sprintf("form: field %q", r.label), p)
 	return r
 }
 
@@ -269,8 +186,8 @@ func (r *Row) Help(s string) *Row { r.help = s; return r }
 // A control that was already made required needs no call to it.
 func (r *Row) Required() *Row {
 	r.required = true
-	if r.require != nil {
-		r.require(true)
+	if r.c.Require != nil {
+		r.c.Require(true)
 	}
 	return r
 }
@@ -298,8 +215,8 @@ func (r *Row) When(fn func() bool) *Row { r.when = fn; return r }
 
 // Err returns what's wrong with the field's value, whether or not it shows yet.
 func (r *Row) Err() error {
-	if r.ownErr != nil {
-		if err := r.ownErr(); err != nil {
+	if r.c.Err != nil {
+		if err := r.c.Err(); err != nil {
 			if _, given := err.(*fieldError); !given { //nolint:errorlint // only the form's own, as it was given
 				return err
 			}
@@ -321,8 +238,8 @@ func (r *Row) visible() bool {
 // holds calls fn, and reports true if it's nil.
 func holds(fn func() bool) bool { return fn == nil || fn() }
 
-func (r *Row) disabled() bool  { return r.isDisabled != nil && r.isDisabled() }
-func (r *Row) needsIt() bool   { return r.required || r.isRequired != nil && r.isRequired() }
+func (r *Row) disabled() bool  { return r.c.IsDisabled != nil && r.c.IsDisabled() }
+func (r *Row) needsIt() bool   { return r.required || r.c.IsRequired != nil && r.c.IsRequired() }
 func (r *Row) focusable() bool { return r.visible() && !r.disabled() }
 
 // matches reports whether target, given to [At], means this row.
@@ -330,52 +247,42 @@ func (r *Row) matches(target any) bool {
 	if t, ok := target.(*Row); ok {
 		return t == r
 	}
-	return target == any(r.child) || r.bound != nil && r.bound.ptr.Interface() == target
-}
-
-// value returns the control's value, or the zero value if it has none.
-func (r *Row) value() value {
-	if len(r.accs) == 0 {
-		return value{}
-	}
-	return r.accs[0].read()
+	return target == any(r.c.Child) || r.bound != nil && r.bound.Pointer() == target
 }
 
 // rebase takes the value the control has now as the one the form starts from.
 func (r *Row) rebase() {
-	r.last = r.value()
+	r.last = r.c.Value()
 	r.base = baseline{value: r.last}
 	if r.bound != nil {
-		r.base.variable = r.bound.copy()
+		r.base.variable = r.bound.Copy()
 	}
 }
 
-func (r *Row) store() { r.overflow = r.bound != nil && !r.bound.store() }
+func (r *Row) store() { r.overflow = r.bound != nil && !r.bound.Store() }
 
 // dirty reports whether the value differs from the one the form started from.
-func (r *Row) dirty() bool { return !r.last.equal(r.base.value) }
+func (r *Row) dirty() bool { return !r.last.Equal(r.base.value) }
 
 // reset puts back the value the form started from. It does that even if the value
 // is the same, because the control can have text in it that isn't a value yet.
 func (r *Row) reset() {
-	if len(r.accs) > 0 {
-		r.accs[0].write(r.base.value)
-	}
+	r.c.SetValue(r.base.value)
 	r.last = r.base.value
 	r.store()
 	if r.bound != nil {
-		r.bound.ptr.Elem().Set(r.base.variable)
+		r.bound.Set(r.base.variable)
 	}
 	r.shown, r.edited, r.reported = false, false, nil
-	if r.hideErr != nil {
-		r.hideErr()
+	if r.c.HideErr != nil {
+		r.c.HideErr()
 	}
 }
 
 // pull stores a value that the user changed. It reports whether there was one.
 func (r *Row) pull(f *bloom.Focus) bool {
-	v := r.value()
-	if v.equal(r.last) {
+	v := r.c.Value()
+	if v.Equal(r.last) {
 		return false
 	}
 	r.last = v
@@ -390,15 +297,15 @@ func (r *Row) pull(f *bloom.Focus) bool {
 // flaw returns what the form finds wrong with the value.
 func (r *Row) flaw() error {
 	if r.reported != nil {
-		if r.last.equal(r.reportedFor) {
+		if r.last.Equal(r.reportedFor) {
 			return r.reported
 		}
 		r.reported = nil
 	}
 	switch {
 	case r.overflow:
-		return errRange
-	case r.required && r.require == nil && (!r.last.ok || reflectZero(r.last.v)):
+		return hosted.ErrRange
+	case r.required && r.c.Require == nil && r.last.IsZero():
 		return input.ErrRequired
 	case r.validate != nil:
 		return r.validate()
@@ -410,22 +317,22 @@ func (r *Row) flaw() error {
 // the control can draw it.
 func (r *Row) review(f *bloom.Focus) {
 	r.err = r.flaw()
-	if r.giveErr == nil {
+	if r.c.SetErr == nil {
 		return
 	}
 	var want error
 	if r.err != nil && (r.shown || r.edited && !f.Holds(r.editing)) {
 		want = r.err
 	}
-	own := r.ownErr()
+	own := r.c.Err()
 	given, mine := own.(*fieldError) //nolint:errorlint // only the form's own, as it was given
 	switch {
 	case want == nil && mine:
-		r.giveErr(nil)
+		r.c.SetErr(nil)
 	case want != nil && mine && given.Error() == want.Error():
 		given.err = want
 	case want != nil && (own == nil || mine):
-		r.giveErr(&fieldError{err: want})
+		r.c.SetErr(&fieldError{err: want})
 	}
 }
 
@@ -436,8 +343,8 @@ func (r *Row) check(f *bloom.Focus) error {
 		r.reported = nil
 	}
 	r.review(f)
-	if r.checkOwn != nil {
-		_ = r.checkOwn() // for the control to show its error
+	if r.c.Check != nil {
+		_ = r.c.Check() // for the control to show its error
 	}
 	return r.Err()
 }
@@ -452,7 +359,7 @@ func (r *Row) report(err error, f *bloom.Focus) {
 // drawsErr returns the error for the form to draw under the control. It's nil
 // while the control draws one itself.
 func (r *Row) drawsErr(f *bloom.Focus) error {
-	if r.showsOwn != nil && r.showsOwn() {
+	if r.c.Shows != nil && r.c.Shows() {
 		return nil
 	}
 	if r.shown || r.edited && !f.Holds(r.editing) {
@@ -463,14 +370,28 @@ func (r *Row) drawsErr(f *bloom.Focus) error {
 
 // invalid reports whether an error shows, in the control or under it.
 func (r *Row) invalid(f *bloom.Focus) bool {
-	return r.showsOwn != nil && r.showsOwn() || r.drawsErr(f) != nil
+	return r.c.Shows != nil && r.c.Shows() || r.drawsErr(f) != nil
+}
+
+// commit has the control settle what's typed in it, as a combo does once the focus
+// leaves it, and gives it the focus back.
+func (r *Row) commit() tea.Cmd {
+	if !r.c.Settles {
+		return nil
+	}
+	had := r.c.Focused()
+	cmd := r.c.Blur()
+	if had {
+		cmd = tea.Batch(cmd, r.c.Focus())
+	}
+	return cmd
 }
 
 // lock disables the control while the form submits, unless the program has.
 func (r *Row) lock(on bool) {
-	if r.disable == nil || on == r.locked || on && r.disabled() {
+	if r.c.Disable == nil || on == r.locked || on && r.disabled() {
 		return
 	}
 	r.locked = on
-	r.disable(on)
+	r.c.Disable(on)
 }

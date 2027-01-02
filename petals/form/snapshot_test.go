@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/petals/control"
 	"bloomfx.dev/petals/control/dropdown"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/hosted"
 	"getsteep.dev/steep/snapshot"
 )
 
@@ -78,7 +79,7 @@ func TestFrames(t *testing.T) {
 		t.Run(name+"-asking", func(t *testing.T) {
 			t.Parallel()
 			m := New(Field("Name", input.NewText().SetValue("api"))).Title("New service")
-			m.rows[0].base.value = value{v: "", ok: true}
+			m.rows[0].base.value = hosted.Value{V: "", OK: true}
 			m.asking = true
 			m.buttons.keep.Focus()
 			m.seen = m.focus.Session()
