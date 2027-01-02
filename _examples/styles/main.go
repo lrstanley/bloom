@@ -21,7 +21,6 @@ package main
 
 import (
 	"fmt"
-	"image/color"
 	"os"
 
 	"bloomfx.dev/bloom"
@@ -62,9 +61,6 @@ type model struct {
 
 	pal, depth, layer int
 	tone              style.Tone
-
-	termBg, termFg color.Color
-	theme          *style.Theme
 }
 
 func newModel() *model {
@@ -74,35 +70,26 @@ func newModel() *model {
 	return m
 }
 
-// retheme makes the theme for the current palette and depth, and has the
-// root draw with it. A theme is immutable, so each change needs a new one.
+// retheme has the root draw with the theme for the current palette and depth.
+// A theme is immutable, so each change needs a new one.
 func (m *model) retheme() {
 	prof := profiles[m.depth]
-	pal := palettes[m.pal]
-	if pal.tint == nil {
-		// Use the terminal's own colors, as it reported them. Derive works
-		// out the shades between them.
-		m.theme = style.New(style.Derive(style.Colors{Bg: m.termBg, Fg: m.termFg}, style.DepthOf(prof)))
-	} else {
+	if t := palettes[m.pal].tint; t != nil {
 		// Fill the palette from the tint's roles.
-		m.theme = theme.New(pal.tint, prof)
+		m.ui.SetTheme(theme.New(t, prof))
+		return
 	}
-	m.ui.SetTheme(m.theme)
+	// Use the terminal's own colors, once it reports them, and the shades
+	// between them.
+	m.ui.SetThemeFunc(func(t bloom.TerminalColors) *style.Theme {
+		return style.Terminal(style.Colors{Bg: t.Bg, Fg: t.Fg}, prof)
+	})
 }
 
 func (m *model) Init() tea.Cmd { return m.ui.Init() }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	cmd := m.ui.Update(msg)
-	switch msg := msg.(type) {
-	case tea.BackgroundColorMsg:
-		m.termBg = msg.Color
-		m.retheme()
-	case tea.ForegroundColorMsg:
-		m.termFg = msg.Color
-		m.retheme()
-	}
-	return m, cmd
+	return m, m.ui.Update(msg)
 }
 
 // handlers returns the handlers of the app's bindings, for the
@@ -138,7 +125,7 @@ func main() {
 // layout places a header with the current settings, the scene on the chosen
 // layer, and the keys.
 func (m *model) layout() bloom.Child {
-	t := m.theme
+	t := m.ui.Theme()
 	on := t.On(layers[m.layer])
 	head := bloom.Row(
 		bloom.Text(" bloom/style ").Style(t.Tone(style.Primary, style.Solid, style.Idle)),
@@ -164,7 +151,7 @@ func (m *model) layout() bloom.Child {
 }
 
 func (m *model) setting(name, value string) bloom.Child {
-	return bloom.Row(bloom.Text(name+" ").Style(m.theme.Muted()), bloom.Text(value).Style(m.theme.Heading()))
+	return bloom.Row(bloom.Text(name+" ").Style(m.ui.Theme().Muted()), bloom.Text(value).Style(m.ui.Theme().Heading()))
 }
 
 func (m *model) section(on style.Scope, title string) bloom.Child {
@@ -265,7 +252,7 @@ func (m *model) parts(on style.Scope) bloom.Child {
 		field("invalid", style.Invalid, "8200x"),
 		field("disabled", style.Disabled, "read-only"),
 	).Gap(0)
-	sel := m.theme.On(style.SelectedRow)
+	sel := m.ui.Theme().On(style.SelectedRow)
 	row := func(label, note string, st style.State) bloom.Child {
 		text, muted := on.Text(), on.Muted()
 		if st.Has(style.Selected) && st.Has(style.Focus) {

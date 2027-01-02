@@ -153,10 +153,10 @@ func (m *model) menus() []menu.Item {
 func (m *model) themes() []menu.Item {
 	items := make([]menu.Item, len(tints))
 	for i, t := range tints {
-		items[i] = menu.Item{Label: t.name, Kind: menu.Radio, On: m.tint == i, Run: do(func() {
+		items[i] = menu.Item{Label: t.name, Kind: menu.Radio, On: m.tint == i, Run: func() tea.Cmd {
 			m.tint = i
-			m.ui.SetTheme(theme.New(t.tint, colorprofile.TrueColor))
-		})}
+			return m.ui.FadeTheme(theme.New(t.tint, colorprofile.TrueColor))
+		}}
 	}
 	return items
 }

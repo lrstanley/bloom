@@ -65,7 +65,8 @@ The root needs to know those colors.
 
 - **If your program has a [theme](https://pkg.go.dev/bloomfx.dev/bloom/style#Theme)**, give it to the root:
   [`bloom.WithTheme(t)`](https://pkg.go.dev/bloomfx.dev/bloom#WithTheme) when you make it, and
-  [`m.ui.SetTheme(t)`](https://pkg.go.dev/bloomfx.dev/bloom#Root.SetTheme) when it changes. The view from
+  [`m.ui.SetTheme(t)`](https://pkg.go.dev/bloomfx.dev/bloom#Root.SetTheme) when it changes. To make it from the
+  terminal's own colors, use [`bloom.WithThemeFunc`](https://pkg.go.dev/bloomfx.dev/bloom#WithThemeFunc) instead. The view from
   `m.ui.View` paints the screen in its colors, effects blend with them, and components draw with it, as in [Follow
   the theme](/bubble-tea/writing-components#follow-the-theme).
 - **If your program paints the screen in colors of its own**, as with the `BackgroundColor` and `ForegroundColor` of

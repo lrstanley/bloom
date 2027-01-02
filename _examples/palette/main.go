@@ -105,7 +105,6 @@ type model struct {
 	focus  bloom.Focus
 	themes []*style.Theme // the theme of each of tints
 	tint   int            // the tint picked, as an index into tints
-	shown  int            // the tint shown, which the palette may be previewing
 	app    appKeys
 	note   noteKeys
 
@@ -131,11 +130,10 @@ func newModel() *model {
 	for _, t := range tints {
 		m.themes = append(m.themes, theme.New(t, colorprofile.TrueColor))
 	}
-	over := m.th().On(style.Overlay)
 	m.ui = bloom.New(
-		bloom.WithTheme(m.th()),
+		bloom.WithTheme(m.themes[m.tint]),
 		bloom.WithFocus(&m.focus),
-		bloom.WithTooltips(bloom.Tooltips{Style: over.Fill().Padding(0, 1)}),
+		bloom.WithTooltips(bloom.Tooltips{}),
 	)
 	m.menu = menu.New().FocusFrom(&m.focus)
 	m.notes = sidebar.New(m.section()).
@@ -168,20 +166,14 @@ func newModel() *model {
 	return m
 }
 
-// showTint draws everything in tint i. The petals follow the root's theme.
-func (m *model) showTint(i int) {
-	m.shown = i
-	m.ui.SetTheme(m.th())
-}
+// showTint fades everything to tint i. The petals follow the root's theme.
+func (m *model) showTint(i int) tea.Cmd { return m.ui.FadeTheme(m.themes[i]) }
 
 // setShape changes the palette's shape to shape i.
 func (m *model) setShape(i int) {
 	m.shape = i
 	m.palette.Shape(shapes[i])
 }
-
-// th returns the theme shown.
-func (m *model) th() *style.Theme { return m.themes[m.shown] }
 
 // annotate marks the actions that can't run now. It hides the keys that move
 // through the notes and move the focus, which aren't useful as commands.
@@ -306,13 +298,13 @@ func (m *model) themePage() palette.Page {
 		cmds[i] = palette.Command{
 			ID: t.ID, Title: t.DisplayName, Current: i == m.tint,
 			Detail:  map[bool]string{true: "dark", false: "light"}[t.Dark],
-			Preview: func() tea.Cmd { m.showTint(i); return nil },
-			Run:     func() tea.Cmd { m.tint = i; m.showTint(i); return nil },
+			Preview: func() tea.Cmd { return m.showTint(i) },
+			Run:     func() tea.Cmd { m.tint = i; return m.showTint(i) },
 		}
 	}
 	return palette.Page{
 		Title: "Theme", Placeholder: "Pick a theme", Commands: cmds,
-		Revert: func() tea.Cmd { m.showTint(m.tint); return nil },
+		Revert: func() tea.Cmd { return m.showTint(m.tint) },
 	}
 }
 
@@ -432,7 +424,7 @@ func main() {
 }
 
 func (m *model) layout() bloom.Child {
-	t := m.th()
+	t := m.ui.Theme()
 	panel := t.On(style.Surface)
 	setting := func(name, value string) bloom.Child {
 		return bloom.Row(bloom.Text(name+" ").Style(t.Muted()), bloom.Text(value).Style(t.Heading()))
@@ -462,7 +454,7 @@ func (m *model) layout() bloom.Child {
 // editor returns the open note, scrolled to the current line, which
 // is highlighted.
 func (m *model) editor() bloom.Child {
-	t := m.th().On(style.Surface)
+	t := m.ui.Theme().On(style.Surface)
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		lines := noteOf(m.open).lines()
 		h := max(ctx.Height(), 1)

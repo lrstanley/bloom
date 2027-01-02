@@ -380,6 +380,35 @@ panel := m.ui.Theme().On(style.Surface)
 bloom.Box(panel.Fill().Padding(1, 2), m.sidebar).Theme(panel)
 ```
 
+### Follow the terminal
+
+A theme can also be made from the colors of the terminal the program runs in.
+[`bloom.WithThemeFunc`](https://pkg.go.dev/bloomfx.dev/bloom#WithThemeFunc) takes a function that makes it, and calls it again
+each time the terminal reports a color, or how many it can draw:
+
+```go
+m.ui = bloom.New(bloom.WithThemeFunc(func(t bloom.TerminalColors) *style.Theme {
+	return style.Terminal(style.Colors{Bg: t.Bg, Fg: t.Fg}, t.Profile)
+}))
+```
+
+Return `m.ui.Init()` from your model's `Init`, which asks the terminal for its colors, and pass every message to
+`m.ui.Update`.
+
+To pick between a dark theme and a light one of your own, make both once, and return one of them by `t.Dark()`.
+
+### Fade to another theme
+
+[`m.ui.FadeTheme`](https://pkg.go.dev/bloomfx.dev/bloom#Root.FadeTheme) changes the theme as `m.ui.SetTheme` does,
+but fades to it. Return its command:
+
+```go
+key.Do(toggleDark, func() tea.Cmd { return m.ui.FadeTheme(m.light) })
+```
+
+While it fades, `m.ui.Theme()` and `ctx.Theme()` return the theme between the two, so anything that takes its styles
+from them as it's drawn fades too. Styles that you made once and kept don't.
+
 ### Change part of the theme
 
 To make one part of the screen look different, such as the row of a production server, say only what differs in a
@@ -398,6 +427,14 @@ bloom.Box(lipgloss.NewStyle(), server).Override(prod)
 Every component in the box gets the changed theme from `ctx.Theme()`. The rest of the theme stays as it is, so the same
 override works on a dark theme and a light one. Make an override once, as here, and not each time you draw, because it
 remembers the themes it has made.
+
+`style.WithTone` draws one tone as another. For a color that isn't in the theme, such as a team's or a brand's, use
+[`style.WithToneColor`](https://pkg.go.dev/bloomfx.dev/bloom/style#WithToneColor). It works out the tone's other shades from that
+color, and adjusts it where text in it would be hard to read:
+
+```go
+var team = style.NewOverride(style.WithToneColor(style.Primary, lipgloss.Color("#7c3aed")))
+```
 
 `style.WithStyles` changes the styles of every component of one kind in the box. The petals support it for their
 `Styles` structs:
