@@ -214,3 +214,6 @@ func (e shine) Apply(s *canvas.Surface, t float64) {
 		}
 	}
 }
+
+// Rowwise implements [fx.RowwiseEffect].
+func (shine) Rowwise() bool { return true }

@@ -169,6 +169,9 @@ func passing(row, lit bloom.Child, t float64) bloom.Child {
 // makes text that is the same in both blink.
 type mix struct{}
 
+// Rowwise implements [bloomfx.dev/bloom/fx.RowwiseEffect].
+func (mix) Rowwise() bool { return true }
+
 // Apply implements [bloomfx.dev/bloom/fx.Effect].
 func (mix) Apply(s *canvas.Surface, t float64) {
 	between := func(a, b color.Color) color.Color {

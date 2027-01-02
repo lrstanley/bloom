@@ -289,6 +289,9 @@ func (underlined) Apply(s *canvas.Surface, _ float64) {
 	}
 }
 
+// Rowwise implements [fx.RowwiseEffect].
+func (underlined) Rowwise() bool { return true }
+
 // mark draws the mark of a step in state, padded to the width of the widest
 // mark. A running step's mark is a spinner. onFill adds the row's fill to
 // each style.

@@ -450,3 +450,6 @@ func (d drain) Apply(s *canvas.Surface, t float64) {
 		}
 	}
 }
+
+// Rowwise implements [fx.RowwiseEffect].
+func (drain) Rowwise() bool { return true }
