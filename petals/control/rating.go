@@ -272,6 +272,10 @@ func (m *Rating) Rate(v float64) tea.Cmd {
 	return func() tea.Msg { return msg }
 }
 
+// StepBy adds n steps to the score as the user does, or takes them away if n is negative, and
+// sends the change. A step is one symbol, or half of one with [Rating.Half].
+func (m *Rating) StepBy(n int) tea.Cmd { return m.Rate(m.Value() + float64(n)*m.step()) }
+
 // text returns v as it's shown.
 func (m *Rating) text(v float64) string {
 	if m.format != nil {
@@ -302,8 +306,8 @@ func (m *Rating) handlers() []key.Handler {
 		return key.Do(b, func() tea.Cmd { return m.Rate(v()) })
 	}
 	hs := []key.Handler{
-		rate(km.Less, func() float64 { return m.Value() - m.step() }),
-		rate(km.More, func() float64 { return m.Value() + m.step() }),
+		key.Do(km.Less, func() tea.Cmd { return m.StepBy(-1) }),
+		key.Do(km.More, func() tea.Cmd { return m.StepBy(1) }),
 		rate(km.Clear, func() float64 { return 0 }),
 		rate(km.Max, func() float64 { return float64(m.most) }),
 	}
@@ -327,7 +331,7 @@ func (m *Rating) onWheel(dx, dy int) tea.Cmd {
 		return on.Pass
 	}
 	was := m.Value()
-	cmd := m.Rate(was + float64(dx-dy)*m.step())
+	cmd := m.StepBy(dx - dy)
 	if m.Value() == was {
 		return on.Pass
 	}

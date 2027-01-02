@@ -543,3 +543,36 @@ func TestBlurOpen(t *testing.T) {
 		t.Fatalf("open %v, with the focus on %q", r.s.IsOpen(), r.focus.Current())
 	}
 }
+
+// StepBy passes over what can't be picked, and stops at the ends.
+func TestStepBy(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct{ from, n, want int }{
+		{0, 1, 2},
+		{2, -1, 0},
+		{0, 9, 3},
+		{3, 1, 3},
+		{0, -1, 0},
+		{3, -2, 0},
+		{-1, 1, 0},
+		{-1, -1, 3},
+		{2, 0, 2},
+	} {
+		sent := 0
+		m := New(Option[string]{Value: "a"}, Option[string]{Value: "b", Disabled: true}, Option[string]{Value: "c"}, Option[string]{Value: "d"}).
+			Select(tt.from).OnChange(func(ChangeMsg[string]) tea.Cmd { sent++; return nil })
+		m.StepBy(tt.n)
+		want := 0
+		if tt.want != tt.from {
+			want = 1
+		}
+		if m.Index() != tt.want || sent != want {
+			t.Errorf("%d from %d is %d, sent %d times, want %d", tt.n, tt.from, m.Index(), sent, tt.want)
+		}
+	}
+	m := New(Option[int]{Value: 1}, Option[int]{Value: 2}).Select(0).Status(feedback.Denied, "")
+	m.StepBy(1)
+	if m.Index() != 0 {
+		t.Error("it stepped while it is denied")
+	}
+}

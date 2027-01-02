@@ -489,3 +489,45 @@ func TestChoiceKeyOverMove(t *testing.T) {
 	h.send(letter('l'))
 	h.want("logs")
 }
+
+// StepBy passes over what can't be chosen, and stops at the ends unless the choice cycles.
+func TestChoiceStepBy(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		from, n int
+		look    ChoiceLook
+		want    int
+	}{
+		{0, 1, Radios, 2},
+		{2, -1, Radios, 0},
+		{0, 2, Segments, 3},
+		{0, 9, Segments, 3},
+		{3, 1, Segments, 3},
+		{0, -1, Segments, 0},
+		{0, 0, Segments, 0},
+		{3, 1, Cycle, 0},
+		{0, -1, Cycle, 3},
+		{0, 4, Cycle, 2},
+		{2, -6, Cycle, 2},
+		{-1, 1, Radios, 0},
+		{-1, -1, Radios, 3},
+		{-1, 2, Cycle, 2},
+	} {
+		sent := 0
+		c := NewChoice(Option[string]{Value: "a"}, Option[string]{Value: "b", Disabled: true}, Option[string]{Value: "c"}, Option[string]{Value: "d"}).
+			Look(tt.look).Select(tt.from).OnChange(func(ChoiceMsg[string]) tea.Cmd { sent++; return nil })
+		c.StepBy(tt.n)
+		want := 0
+		if tt.want != tt.from {
+			want = 1
+		}
+		if c.Index() != tt.want || sent != want {
+			t.Errorf("%v: %d from %d is %d, sent %d times, want %d", tt.look, tt.n, tt.from, c.Index(), sent, tt.want)
+		}
+	}
+	c := NewChoice(Option[int]{Value: 1}, Option[int]{Value: 2}).Disabled(true)
+	c.StepBy(1)
+	if c.Index() != 0 {
+		t.Error("it stepped while disabled")
+	}
+}

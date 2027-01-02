@@ -384,3 +384,19 @@ func TestRatingPreviewStyle(t *testing.T) {
 		t.Error("a preview of a lower score doesn't look like that score")
 	}
 }
+
+func TestRatingStepBy(t *testing.T) {
+	t.Parallel()
+	var got []float64
+	m := NewRating().Half(true).SetValue(4).OnChange(func(msg RatingMsg) tea.Cmd { got = append(got, msg.Value); return nil })
+	for _, n := range []int{1, 3, 1, -2, -20, 0} {
+		m.StepBy(n)
+	}
+	if want := []float64{4.5, 5, 4, 0}; !slices.Equal(got, want) {
+		t.Errorf("sent %v, want %v", got, want)
+	}
+	m.ReadOnly(true).StepBy(1)
+	if m.Value() != 0 {
+		t.Error("it stepped while it's read-only")
+	}
+}

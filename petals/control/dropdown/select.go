@@ -602,6 +602,30 @@ func (m *Select[T]) pick(i int) tea.Cmd {
 	return tea.Batch(closed, m.changed())
 }
 
+// StepBy picks the option n after the one picked as the user does, or before it if n is
+// negative, and sends the change. It passes over the options that can't be picked, and stops
+// at the last one. With none picked, it counts from the end that it comes from. It closes the
+// menu, and does nothing while that can't open.
+func (m *Select[T]) StepBy(n int) tea.Cmd {
+	if !m.opens() || n == 0 {
+		return nil
+	}
+	dir := 1
+	if n < 0 {
+		n, dir = -n, -1
+	}
+	to, i := m.chosen, m.chosen
+	if i < 0 && dir < 0 {
+		i = len(m.opts)
+	}
+	for i += dir; n > 0 && i >= 0 && i < len(m.opts); i += dir {
+		if !m.opts[i].Disabled {
+			to, n = i, n-1
+		}
+	}
+	return m.pick(to)
+}
+
 // clear clears the value for the user, and sends the change.
 func (m *Select[T]) clear() tea.Cmd {
 	if m.chosen < 0 {

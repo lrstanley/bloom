@@ -371,7 +371,16 @@ func (c *Choice[T]) choose(i int) tea.Cmd {
 // is none, it leaves the key to the nodes around the choice. [Cycle] wraps
 // around from the last option to the first.
 func (c *Choice[T]) move(dir int) tea.Cmd {
-	from := c.chosen
+	i := c.after(c.chosen, dir)
+	if i < 0 {
+		return on.Pass
+	}
+	return c.choose(i)
+}
+
+// after is [Choice.step] for the user: from no option it comes from the end, and [Cycle] wraps
+// around.
+func (c *Choice[T]) after(from, dir int) int {
 	if from < 0 {
 		from = c.endOf(dir)
 	}
@@ -379,10 +388,39 @@ func (c *Choice[T]) move(dir int) tea.Cmd {
 	if i < 0 && c.st().Look == Cycle {
 		i = c.step(c.endOf(dir), dir)
 	}
-	if i < 0 {
-		return on.Pass
+	return i
+}
+
+// StepBy chooses the option n after the chosen one as the user does, or before it if n is
+// negative, and sends the change. It passes over the options that can't be chosen, and stops
+// at the last one. [Cycle] goes on from the first. With none chosen, it counts from the end
+// that it comes from.
+func (c *Choice[T]) StepBy(n int) tea.Cmd {
+	dir := 1
+	if n < 0 {
+		n, dir = -n, -1
 	}
-	return c.choose(i)
+	usable := 0
+	for _, o := range c.opts {
+		if !o.Disabled {
+			usable++
+		}
+	}
+	if n == 0 || usable == 0 {
+		return nil
+	}
+	if c.st().Look == Cycle {
+		n = (n-1)%usable + 1 // once around is where it was
+	}
+	to := c.chosen
+	for range n {
+		i := c.after(to, dir)
+		if i < 0 {
+			break
+		}
+		to = i
+	}
+	return c.choose(to)
 }
 
 // endOf returns the index to step from by dir to reach every option: before
