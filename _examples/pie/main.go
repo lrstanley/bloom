@@ -181,7 +181,7 @@ func (m *model) nextLook() tea.Cmd {
 }
 
 func (m *model) nextMarker() tea.Cmd {
-	m.marker = (m.marker + 1) % (chart.Block + 1)
+	m.marker = (m.marker + 1) % (chart.ASCII + 1)
 	m.services.Marker(m.marker)
 	return nil
 }

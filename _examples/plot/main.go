@@ -8,7 +8,8 @@
 //
 // The plot at the top has the requests to three services in the last hour, and
 // moves on as new ones come in. The wheel zooms into it, and a drag goes back to
-// older ones, which then stay in sight. Drag to the end, or double click, to follow
+// older ones, which then stay in sight. Notes say what the limit is, and when there were new
+// versions. Drag to the end, or double click, to follow
 // the new ones again. Below are the requests of each region as bars, which are
 // side by side, stacked, or stacked and across. Beside them are the size and
 // duration of requests as points, both on logarithmic scales. Each kind of point
@@ -21,7 +22,7 @@
 // says what's there.
 //
 // v changes the marker: braille, octants, sextants, quadrants, half blocks, or
-// whole cells. Not every terminal draws octants and sextants. y changes the
+// whole cells, the characters of borders, or ASCII. Not every terminal draws octants and sextants. y changes the
 // scale of the requests between linear and logarithmic. b arranges the bars in
 // another way. g goes through the grids. p stops new requests from coming in.
 //
@@ -78,6 +79,8 @@ const (
 	// a service there are to go back to.
 	shown = time.Hour
 	kept  = 600
+	// releases is how many values there are from one version of the services to the next.
+	releases = 90
 )
 
 // start is when the first requests came in.
@@ -135,6 +138,7 @@ func newModel() *model {
 	m.requests = chart.NewPlot(series...).
 		X(chart.Time().In(time.UTC).Last(shown.Seconds())).Titles("", "requests/s").
 		Zoom(chart.ZoomAlong).OnClick(m.clicked)
+	m.note()
 
 	m.regions = chart.NewPlot(
 		chart.NewSeries("cached", chart.NewBars(812, 655, 298, 124, 76)),
@@ -245,11 +249,22 @@ func (m *model) advance() {
 	m.n++
 }
 
+// note points out the limit, and when there were new versions, one after the other.
+func (m *model) note() {
+	notes := []chart.Note{chart.RuleY(800).Label("limit").Tone(style.Warning)}
+	for i := max(m.n-kept, 0)/releases + 1; i*releases < m.n; i++ {
+		at := chart.Unix(start.Add(time.Duration(i*releases) * span))
+		notes = append(notes, chart.RuleX(at).Label(fmt.Sprintf("v2.%d", i)))
+	}
+	m.requests.Notes(notes...)
+}
+
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmd := m.ui.Update(msg)
 	if _, ok := msg.(tickMsg); ok {
 		if !m.paused {
 			m.advance()
+			m.note()
 		}
 		return m, tea.Batch(cmd, tick())
 	}
@@ -257,7 +272,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m *model) nextMarker() tea.Cmd {
-	m.marker = (m.marker + 1) % (chart.Block + 1)
+	m.marker = (m.marker + 1) % (chart.ASCII + 1)
 	for _, p := range m.plots() {
 		p.Marker(m.marker)
 	}

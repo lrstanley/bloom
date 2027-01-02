@@ -55,6 +55,10 @@ func TestMonitor(t *testing.T) {
 	h.Key("v").Wait("half-block")
 	beat(1500)
 	h.Key("v").Wait("block ·")
+	h.Key("v").Wait("box ·")
+	beat(1500)
+	h.Key("v").Wait("ascii ·")
+	beat(1500)
 	h.Key("v").Wait("braille")
 
 	// The keys move the crosshair in the graph that has focus.

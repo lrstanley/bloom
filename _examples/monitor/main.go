@@ -87,6 +87,7 @@ type model struct {
 	n        int // measurements so far
 	coloring int
 	marker   chart.Marker
+	cross    chart.Crosshair // of all of the graphs
 	split    bool
 	paused   bool
 }
@@ -117,6 +118,9 @@ func newModel() *model {
 	m.load = plot(percent).SetSeries(chart.NewSeries("cpu", m.cpu))
 	m.used = plot(percent).SetSeries(chart.NewSeries("memory", m.memory).Tone(style.Info)).
 		Axes(chart.AxisX | chart.AxisY | chart.GridY)
+	for _, p := range []*chart.Plot{m.net, m.load, m.used} {
+		p.CrosshairFrom(&m.cross)
+	}
 	m.focus.Set(m.net.ID())
 	return m
 }
@@ -167,7 +171,7 @@ func (m *model) nextColors() tea.Cmd {
 }
 
 func (m *model) nextMarker() tea.Cmd {
-	m.marker = (m.marker + 1) % (chart.Block + 1)
+	m.marker = (m.marker + 1) % (chart.ASCII + 1)
 	for _, p := range []*chart.Plot{m.net, m.load, m.used} {
 		p.Marker(m.marker)
 	}

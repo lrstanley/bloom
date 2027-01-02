@@ -205,7 +205,7 @@ func (m *model) layout() bloom.Child {
 			return nil
 		}),
 		key.Do(m.keys.Marker, func() tea.Cmd {
-			m.marker = (m.marker + 1) % chart.Marker(len(chart.Markers())) //nolint:gosec // there are few
+			m.marker = (m.marker + 1) % (chart.ASCII + 1)
 			m.latency.Marker(m.marker)
 			m.climate.Marker(m.marker)
 			return nil

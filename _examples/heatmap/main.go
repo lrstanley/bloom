@@ -79,7 +79,7 @@ var scales = map[string][]scale{
 	sceneServices: {
 		{continuous, heatmap.Continuous().Range(0, most)}, {"even", heatmap.Even(5).Range(0, most)},
 	},
-	sceneMetrics: {{continuous, heatmap.Continuous().Range(-1, 1)}, {"even", heatmap.Even(7).Range(-1, 1)}},
+	sceneMetrics: {{continuous, heatmap.Continuous().Around(0)}, {"even", heatmap.Even(7).Around(0)}},
 }
 
 type model struct {

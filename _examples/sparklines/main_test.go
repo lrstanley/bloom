@@ -15,7 +15,7 @@ import (
 // TestSparklines plays the tour. The sparklines move with the clock, so the test waits
 // for text to appear rather than comparing whole frames.
 func TestSparklines(t *testing.T) {
-	h := steep.NewHarness(t, newModel(), demo.Options("sparklines", 90, 27)...)
+	h := steep.NewHarness(t, newModel(), demo.Options("sparklines", 90, 29)...)
 	beat := func(ms int) { h.Sleep(demo.Hold(time.Duration(ms) * time.Millisecond)) }
 
 	h.Wait("thresholds").Wait("▲ ").Wait("Errors went").Wait("braille · from zero")
@@ -29,14 +29,18 @@ func TestSparklines(t *testing.T) {
 	beat(2000)
 	h.Key("v").Wait("half-block")
 	h.Key("v").Wait("block ·")
+	h.Key("v").Wait("box ·")
+	beat(1000)
+	h.Key("v").Wait("ascii ·")
+	beat(1000)
 	h.Key("v").Wait("braille")
 	h.Key("down").Key("down")
 	beat(1000)
 
 	// In little room, the labels make way.
-	h.Resize(34, 27).WaitNot("▼ ")
+	h.Resize(34, 29).WaitNot("▼ ")
 	beat(1500)
-	h.Resize(90, 27).Wait("▼ ")
+	h.Resize(90, 29).Wait("▼ ")
 	h.Key("p")
 	beat(800)
 	h.Key("q")

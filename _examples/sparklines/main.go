@@ -9,6 +9,8 @@
 //     with two rows
 //   - the highest and the lowest value, in colors of their own
 //   - thresholds, which color each cell by its value
+//   - values on both sides of zero: a horizon, which folds them over so that they fit in a
+//     row, and wins, which only say on which side they are
 //   - a table with a sparkline in each row. They have one scale, so they compare
 //   - a status bar with two of them, and one in a sentence, which is only text
 //
@@ -76,8 +78,9 @@ type service struct {
 
 // line is a sparkline of the tour, with its name.
 type line struct {
-	name  string
-	spark *chart.Sparkline
+	name   string
+	spark  *chart.Sparkline
+	change bool // whether its values are on both sides of zero
 }
 
 type tickMsg struct{}
@@ -110,14 +113,20 @@ func newModel() *model {
 
 	percent := chart.Linear().Format(func(v float64) string { return fmt.Sprintf("%.0f%%", v) })
 	spark := func() *chart.Sparkline { return chart.NewSparkline().Keep(kept).Y(percent).Labels(chart.SparkLast) }
+	signed := func(look chart.SparklineLook) *chart.Sparkline {
+		return chart.NewSparkline().Keep(kept).Look(look).Labels(chart.SparkLast).
+			Y(chart.Linear().Format(func(v float64) string { return fmt.Sprintf("%+.0f", v) }))
+	}
 	m.lines = []line{
-		{"blocks", spark()},
-		{"line", spark().Look(chart.SparkLine).Tone(style.Info)},
-		{"area", spark().Look(chart.SparkArea).Tone(style.Secondary)},
-		{"extremes", spark().Extremes(true).Labels(chart.SparkLast | chart.SparkHigh | chart.SparkLow)},
-		{"thresholds", spark().Thresholds(55, 75)},
-		{"two rows", spark().Look(chart.SparkLine).Height(2).Tone(style.Info)},
-		{"", spark().Look(chart.SparkArea).Height(2).Thresholds(55, 75)},
+		{"blocks", spark(), false},
+		{"line", spark().Look(chart.SparkLine).Tone(style.Info), false},
+		{"area", spark().Look(chart.SparkArea).Tone(style.Secondary), false},
+		{"extremes", spark().Extremes(true).Labels(chart.SparkLast | chart.SparkHigh | chart.SparkLow), false},
+		{"thresholds", spark().Thresholds(55, 75), false},
+		{"two rows", spark().Look(chart.SparkLine).Height(2).Tone(style.Info), false},
+		{"", spark().Look(chart.SparkArea).Height(2).Thresholds(55, 75), false},
+		{"horizon", signed(chart.SparkHorizon), true},
+		{"wins", signed(chart.SparkWins), true},
 	}
 	load := func() *chart.Sparkline { return spark().Y(percent.Range(0, 100)).Width(12).Keep(24) }
 	m.cpu, m.mem = load().Thresholds(55, 75), load().Tone(style.Info)
@@ -169,7 +178,11 @@ func (m *model) measure() {
 		return min(max(0.5+0.3*math.Sin(at*pace)+0.15*math.Sin(at*pace*3.7+1)+0.1*math.Sin(at*pace*11), 0), 1)
 	}
 	for _, l := range m.lines {
-		l.spark.Push(12 + 80*wave(0.13))
+		v := 12 + 80*wave(0.13)
+		if l.change {
+			v -= 52
+		}
+		l.spark.Push(v)
 	}
 	m.cpu.Push(20 + 70*wave(0.17))
 	m.mem.Push(40 + 20*wave(0.05))
@@ -196,7 +209,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m *model) nextMarker() tea.Cmd {
-	m.marker = (m.marker + 1) % (chart.Block + 1)
+	m.marker = (m.marker + 1) % (chart.ASCII + 1)
 	for _, l := range m.lines {
 		l.spark.Marker(m.marker)
 	}

@@ -78,6 +78,10 @@ func TestPlot(t *testing.T) {
 	beat(1300)
 	h.Key("v").Wait("block ·")
 	beat(1000)
+	h.Key("v").Wait("box ·")
+	beat(1300)
+	h.Key("v").Wait("ascii ·")
+	beat(1000)
 	h.Key("v").Wait("braille")
 
 	// The keys go through the bars. What they show goes with the focus.
