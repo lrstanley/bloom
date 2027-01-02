@@ -6,7 +6,6 @@ package props
 
 import (
 	"errors"
-	"strconv"
 	"time"
 
 	"bloomfx.dev/bloom/style"
@@ -179,10 +178,3 @@ func (m *Model) Retry() tea.Cmd {
 
 // IsSaving reports whether a save is in progress.
 func (m *Model) IsSaving() bool { return m.busy }
-
-func plural(n int, what string) string {
-	if n != 1 {
-		what += "s"
-	}
-	return strconv.Itoa(n) + " " + what
-}

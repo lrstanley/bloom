@@ -9,7 +9,6 @@ import (
 	"errors"
 	"reflect"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -558,11 +557,4 @@ func (e *Editor) Format() tea.Cmd {
 	})
 	e.asking.at.Line = -1 // it's not about the caret
 	return cmd
-}
-
-func plural(n int, what string) string {
-	if n != 1 {
-		what += "s"
-	}
-	return strconv.Itoa(n) + " " + what
 }

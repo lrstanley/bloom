@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/petals/internal/drawfocus"
 	"bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/match"
+	"bloomfx.dev/petals/internal/plural"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -205,7 +206,7 @@ func (m *Model) count(st *Styles, w int) string {
 		if w < 48 {
 			return ""
 		}
-		return plural(len(m.rows), "setting")
+		return plural.Of(len(m.rows), "setting")
 	}
 	s := st.Modified + " " + strconv.Itoa(set)
 	if w >= 40 {
@@ -306,7 +307,7 @@ func (m *Model) footer(st *Styles, w, lines int) bloom.Child {
 			side = "default " + r.text(r.def)
 		}
 	} else {
-		title, help, side = e.sec.title, e.sec.help, plural(len(e.sec.rows), "setting")
+		title, help, side = e.sec.title, e.sec.help, plural.Of(len(e.sec.rows), "setting")
 	}
 	// Where there's no room for it all, the key goes first.
 	side = fit.Clip(side, max(w/2, 1), "…", m.method)

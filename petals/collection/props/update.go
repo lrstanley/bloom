@@ -12,6 +12,7 @@ import (
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/hosted"
+	"bloomfx.dev/petals/internal/plural"
 	"bloomfx.dev/petals/internal/redraw"
 	tea "charm.land/bubbletea/v2"
 )
@@ -277,7 +278,7 @@ func (m *Model) reset(rows []*Row, what string) tea.Cmd {
 	case len(ds) == 1:
 		what = ds[0].r.label
 	case what == "":
-		what = plural(len(ds), "setting")
+		what = plural.Of(len(ds), "setting")
 	}
 	return tea.Batch(cmd, m.say(style.Neutral, "reset "+what), m.report(ds))
 }
@@ -331,7 +332,7 @@ func (m *Model) replay(ds step, did string) tea.Cmd {
 	m.stepped = time.Time{}
 	what := ds[0].r.label
 	if len(ds) > 1 {
-		what = plural(len(ds), "setting")
+		what = plural.Of(len(ds), "setting")
 	}
 	cmd := m.report(ds)
 	if r := ds[0].r; r.shown() {

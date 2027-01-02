@@ -19,6 +19,7 @@ import (
 	"bloomfx.dev/petals/content/code/lang"
 	"bloomfx.dev/petals/content/code/syntax"
 	"bloomfx.dev/petals/input"
+	"bloomfx.dev/petals/internal/plural"
 	"bloomfx.dev/petals/internal/styled"
 	tea "charm.land/bubbletea/v2"
 )
@@ -485,7 +486,7 @@ func (e *Editor) replace(all bool, with string) tea.Cmd {
 		return e.changed()
 	}
 	n := len(e.replaceAll(re, 0, e.buf.Len()-1, with, q.Regexp))
-	e.Note(plural(n, "replacement"), style.Info)
+	e.Note(plural.Of(n, "replacement"), style.Info)
 	return e.changed()
 }
 
