@@ -144,6 +144,7 @@
 //     [bloomfx.dev/petals/media/terminal/ghostty] is its emulator, as is
 //     bloomfx.dev/petals/media/terminal/cvt, a module of its own, or one that you bring.
 //   - [bloomfx.dev/petals/help] shows the keys that work now.
+//   - [bloomfx.dev/petals/help/rebind] lets the user change the keys.
 //
 // Every petal is drawn from [bloomfx.dev/bloom/style] roles, never from
 // colors. It takes its keys from a [bloomfx.dev/bloom/key] keymap with

@@ -13,6 +13,7 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/anim"
+	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/chart"
 	"bloomfx.dev/petals/chart/barlist"
@@ -53,6 +54,7 @@ import (
 	"bloomfx.dev/petals/feedback/toast"
 	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/help"
+	"bloomfx.dev/petals/help/rebind"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/input/editor"
 	"bloomfx.dev/petals/input/prompt"
@@ -105,6 +107,14 @@ func newMap() *minimap.Map {
 func newSettings() props.Item {
 	return props.Category("Editor", props.Setting("wrap", "Wrap", control.NewSwitch(""))).Folded(true)
 }
+
+// newKeys returns a keymap in which two bindings of the keybinding editor have the same key.
+func newKeys() *key.Map {
+	km, _ := key.NewMap(map[string][]string{"rebind.add": {"x"}}) //nolint:errcheck // that's the conflict
+	return km
+}
+
+func rebound(b key.Binding) bool { return b.ID == "rebind.add" || b.ID == "rebind.remove" }
 
 func looks() map[string]look {
 	services := []string{"api", "web"}
@@ -701,6 +711,12 @@ func looks() map[string]look {
 				return props.New(newSettings()).Styles(props.StylesFor(sc, props.Detailed))
 			},
 		},
+		"rebind": {
+			func() bloom.Child { return rebind.New(newKeys()).Only(rebound) },
+			func(sc style.Scope) bloom.Child {
+				return rebind.New(newKeys()).Only(rebound).Styles(rebind.DefaultStyles(sc))
+			},
+		},
 		"list": {
 			func() bloom.Child {
 				return list.New(list.Strings(services...)).Look(list.Inverted).Density(list.Comfortable)
@@ -1017,6 +1033,9 @@ func TestEmptyViews(t *testing.T) {
 		"data":     func(q string) bloom.Child { return data.New().EmptyView(view).Filter(q) },
 		"timeline": func(q string) bloom.Child { return timeline.New().EmptyView(view).Filter(q) },
 		"settings": func(q string) bloom.Child { return props.New().EmptyView(view).Search(q) },
+		"rebind": func(q string) bloom.Child {
+			return rebind.New(nil).Only(func(key.Binding) bool { return false }).EmptyView(view).Search(q)
+		},
 	} {
 		for _, q := range []string{"", "zz"} {
 			if got := bloom.Render(40, 6, draw(q)); !strings.Contains(got, "none for <"+q+">") {
