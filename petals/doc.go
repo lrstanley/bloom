@@ -108,8 +108,8 @@
 //     or a button, with submenus, and a menu bar.
 //   - [bloomfx.dev/petals/nav/palette] is a command palette, which searches
 //     every action from one box.
-//   - [bloomfx.dev/petals/chart] draws lines, points, bars and filled histories,
-//     also live, on axes with a legend and a crosshair, and zooms into them. It also
+//   - [bloomfx.dev/petals/chart] draws lines, points, bars, candles and filled
+//     histories, also live, on axes with a legend and a crosshair, and zooms into them. It also
 //     shows the parts of a whole, as a donut, a disc or a strip, and numbers that
 //     matter, as tiles with their change and trend.
 //   - [bloomfx.dev/petals/chart/treemap] shows what takes up the most of
@@ -125,6 +125,8 @@
 //     the other.
 //   - [bloomfx.dev/petals/chart/trace] shows where the time of a request or a build
 //     went, as lanes, a flame graph or a waterfall, to zoom into.
+//   - [bloomfx.dev/petals/chart/world] shows the earth, flat or as a globe, with
+//     countries colored by their values, places, and what goes on between them.
 //   - [bloomfx.dev/petals/media/fig] shows titles, clocks and metrics in
 //     large letters and digits, and text in FIGlet fonts.
 //   - [bloomfx.dev/petals/media/glyphs] picks a character or an emoji to insert or

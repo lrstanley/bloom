@@ -21,6 +21,7 @@ import (
 	"bloomfx.dev/petals/chart/ridge"
 	"bloomfx.dev/petals/chart/trace"
 	"bloomfx.dev/petals/chart/treemap"
+	"bloomfx.dev/petals/chart/world"
 	"bloomfx.dev/petals/collection"
 	"bloomfx.dev/petals/collection/board"
 	"bloomfx.dev/petals/collection/cards"
@@ -110,6 +111,7 @@ func looks() map[string]look {
 	sizes := treemap.Item{Text: "all", Children: []treemap.Item{{Text: "a", Value: 3}, {Text: "b", Value: 1}}}
 	route := barlist.Item{Text: "/login", Value: 220}
 	call := trace.Span{Name: "GET /", Lane: "api", Duration: time.Second}
+	users := world.Country{Code: "US", Value: 4}
 	spread := ridge.Ridge{Label: "api", Values: []float64{0, 1, 5, 2, 0}}
 	plan := gantt.Task{Text: "API", Start: datetime.NewDate(2026, 3, 3), End: datetime.NewDate(2026, 3, 9), Progress: 0.5}
 	icons := glyphs.Set{Glyphs: []glyphs.Glyph{{Text: "✓", Name: "check"}, {Text: "✗", Name: "cross"}}}
@@ -610,6 +612,12 @@ func looks() map[string]look {
 			func() bloom.Child { return treemap.New(sizes).Look(treemap.Soft) },
 			func(sc style.Scope) bloom.Child {
 				return treemap.New(sizes).Styles(treemap.StylesFor(sc, treemap.Soft))
+			},
+		},
+		"world": {
+			func() bloom.Child { return world.New(users).Marker(chart.Octant).Tone(style.Info) },
+			func(sc style.Scope) bloom.Child {
+				return world.New(users).Styles(world.StylesFor(sc, chart.Octant, style.Info))
 			},
 		},
 		"picture": {
