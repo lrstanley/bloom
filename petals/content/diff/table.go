@@ -97,11 +97,16 @@ type table struct {
 	// sought is the last place that was looked for, and found the item there.
 	sought place
 	found  int
+	// lines has the item of each line of a hunk, once [table.itemOf] was asked for one.
+	lines map[hunkLine]int
 
 	size    bloom.Size // that of the view when it was last laid out
 	columns int        // how many of them a line has on each side
 	widest  int        // how many the widest line needs
 }
+
+// hunkLine is a line of a hunk.
+type hunkLine struct{ file, hunk, line int }
 
 // column is the lines of a side, or those of both in one column.
 type column struct {
@@ -245,6 +250,29 @@ func (t *table) look(p place) int {
 		}
 	}
 	return best
+}
+
+// itemOf returns the item that has a line of a hunk, or the nearest one before it. Unlike
+// [table.look], it's for asking for many lines of one table.
+func (t *table) itemOf(file, hunk, line int) int {
+	if t.lines == nil {
+		t.lines = make(map[hunkLine]int, len(t.items))
+		for i := range t.items {
+			it := &t.items[i]
+			if it.kind != codeRow || it.hunk() < 0 {
+				continue
+			}
+			for _, c := range it.cells {
+				if c.number != 0 {
+					t.lines[hunkLine{it.file, it.hunk(), c.line}] = i
+				}
+			}
+		}
+	}
+	if i, ok := t.lines[hunkLine{file, hunk, line}]; ok {
+		return i
+	}
+	return t.look(place{file: file, part: 2*hunk + 1, line: line})
 }
 
 // search returns the first item that's at or after a part of a file.

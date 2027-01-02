@@ -8,11 +8,13 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/style"
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -123,3 +125,48 @@ func TestFlowMark(t *testing.T) {
 }
 
 var blinks = regexp.MustCompile(`\x1b\[(\d+;)*5(;\d+)*m`)
+
+// TestFlowHeaders checks that a header in a Flow is the same as any other, and that a click on
+// it does nothing. What the Flow is in couldn't tell that it's shorter then.
+func TestFlowHeaders(t *testing.T) {
+	t.Parallel()
+	f := New().Flow().SetFiles(several()...)
+	n := f.Rows(80)
+	ui := bloom.New()
+	draw := func() string { return ui.Render(80, n, f.Part(0, n)) }
+	all := draw()
+	st := f.v.drawn.st
+	if st.Marker == " " || strings.Contains(all, st.Marker) {
+		t.Errorf("a header is the current one:\n%s", all)
+	}
+	for y, row := range strings.Split(ansi.Strip(all), "\n") {
+		if !strings.Contains(row, "@@") && !strings.Contains(row, "unchanged") && !strings.Contains(row, ".go") {
+			continue
+		}
+		at := tea.Mouse{X: 6, Y: y, Button: tea.MouseLeft}
+		ui.Update(tea.MouseClickMsg(at))
+		ui.Update(tea.MouseReleaseMsg(at))
+		draw()
+		if got := f.Rows(80); got != n {
+			t.Fatalf("a click on %q left %d rows of %d", row, got, n)
+		}
+	}
+}
+
+// BenchmarkFlowRows asks for the row of every match, as a search does that goes to the first one
+// in sight.
+func BenchmarkFlowRows(b *testing.B) {
+	for _, n := range []int{1_000, 30_000} {
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			f := New().Flow().SetFiles(Compare("a", "a", "", strings.Repeat("a needle\n", n)))
+			f.Rows(100)
+			f.Mark(regexp.MustCompile("needle"), -1)
+			for b.Loop() {
+				for i := range n {
+					f.RowOf(i)
+				}
+			}
+			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(b.N*n), "ns/match")
+		})
+	}
+}

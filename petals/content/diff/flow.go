@@ -69,7 +69,7 @@ func (f *Flow) Part(from, to int) bloom.Child {
 	return bloom.LayoutFunc(func(ctx bloom.Context) bloom.Child {
 		f.method = ctx.WidthMethod()
 		t, split, _ := f.table()
-		v.at.Hunk, v.top = -1, t.place(from)
+		v.at, v.top = At{File: -1, Hunk: -1}, t.place(from) // no header is the current one
 		rows := max(to-from, 0)
 		// A layout can try other widths, and the lines would be wrapped again for each.
 		return bloom.Fixed(rows, bloom.Row(bloom.Fixed(f.w, v.body(ctx, v.restyled(ctx), split, bloom.Size{W: f.w, H: rows}))))
@@ -98,7 +98,7 @@ func (f *Flow) RowOf(i int) int {
 		return 0
 	}
 	t, _, columns := f.table()
-	row := t.rowOf(t.look(place{file: m.file, part: 2*m.hunk + 1, line: m.line}))
+	row := t.rowOf(t.itemOf(m.file, m.hunk, m.line))
 	if columns == 0 {
 		return row
 	}

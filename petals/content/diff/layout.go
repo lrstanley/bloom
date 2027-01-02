@@ -483,7 +483,11 @@ func (v *View) header(at At, look, current lipgloss.Style, name bloom.SlotNode, 
 	if len(rest) > 0 {
 		kids = append(kids, bloom.Fixed(1, nil))
 	}
-	return bloom.Box(look, bloom.Row(append(kids, rest...)...)).On(on.Click(func() tea.Cmd {
+	row := bloom.Box(look, bloom.Row(append(kids, rest...)...))
+	if v.shared != nil {
+		return row // what a [Flow] is in doesn't know that it got shorter
+	}
+	return row.On(on.Click(func() tea.Cmd {
 		was := v.at
 		v.Fold(at, !v.Folded(at))
 		v.at = v.near(at)
@@ -547,7 +551,7 @@ func (v *View) gapHead(it *item, st *Styles) bloom.Child {
 		text = " unchanged line"
 	}
 	t := bloom.Text(" " + sign + " " + strconv.Itoa(n) + text).Style(st.Gap).Truncate()
-	if !known {
+	if !known || v.shared != nil {
 		return t
 	}
 	return bloom.Box(lipgloss.NewStyle(), t.HoverStyle(st.GapHover)).On(on.Click(func() tea.Cmd {
