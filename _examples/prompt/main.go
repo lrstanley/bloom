@@ -17,8 +17,8 @@
 //
 //   - Ctrl+s opens the settings at the side: how much shows of the tools, of some of them, and
 //     of what they change, how it all looks, and how much moves. They take effect as they're
-//     changed, and esc puts them back. Nothing moves if the terminal or the user wants less
-//     motion. /theme picks a theme by its name.
+//     changed. What isn't the default has a mark, and r resets it. Nothing moves if the terminal
+//     or the user wants less motion. /theme picks a theme by its name.
 //
 //   - Alt+o changes how much shows of the calls of tools, from nothing to everything, and
 //     ctrl+o shows all of it for a moment. A click unfolds a single one.
@@ -60,9 +60,9 @@ import (
 	"bloomfx.dev/bloom/_examples/internal/theme"
 	"bloomfx.dev/bloom/key"
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/collection/props"
 	"bloomfx.dev/petals/content/chat"
 	"bloomfx.dev/petals/content/markdown"
-	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/help"
 	"bloomfx.dev/petals/input"
 	"bloomfx.dev/petals/input/prompt"
@@ -95,7 +95,6 @@ type keys struct {
 	Expand, Find, Settings                        key.Binding
 	Tools, Look, Browse, Back, PageUp, PageDown   key.Binding
 	Attach, Hidden, Ignored, Generated, Interrupt key.Binding
-	Up, Down                                      key.Binding
 }
 
 func defaultKeys() keys {
@@ -113,8 +112,6 @@ func defaultKeys() keys {
 		Hidden:    key.New("app.hidden", "suggest hidden files", "alt+h").WithSecondary(),
 		Ignored:   key.New("app.ignored", "suggest ignored files", "alt+i").WithSecondary(),
 		Generated: key.New("app.generated", "suggest generated files", "alt+g").WithSecondary(),
-		Up:        key.New("settings.up", "previous setting", "up", "k").WithGroup("move"),
-		Down:      key.New("settings.down", "next setting", "down", "j").WithGroup("move"),
 		Interrupt: key.New("app.interrupt", "copy, or quit", "ctrl+c").WithPriority().WithSecondary(),
 	}
 }
@@ -159,7 +156,7 @@ type model struct {
 	chat   *chat.Model
 
 	set, shown settings // those now, and when they last took effect
-	form       *form.Form
+	props      *props.Model
 	panel      *sheet.Sheet
 
 	status  *nav.StatusBar
@@ -439,15 +436,12 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	cmd, _ := m.prompt.Update(msg, m.ui.Frame())
 	cmds = append(cmds, cmd)
-	cmd, _ = m.form.Update(msg, m.ui.Frame())
+	cmd, _ = m.props.Update(msg, m.ui.Frame())
 	cmds = append(cmds, cmd)
 	cmd, _ = m.panel.Update(msg, m.ui.Frame())
 	cmds = append(cmds, cmd)
 	cmd, _ = m.help.Update(msg, m.ui.Frame())
 	cmds = append(cmds, cmd)
-	if m.set != m.shown { // the user changed it in the panel
-		m.apply()
-	}
 	switch msg := msg.(type) {
 	case stepMsg:
 		if msg.turn == m.turn {

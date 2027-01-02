@@ -229,14 +229,24 @@ func TestChat(t *testing.T) {
 	h.Key("left").WaitFor(picked("brief"))
 	beat(900)
 	shot("settings")
-	for range 5 {
+	for range 6 {
 		h.Key("down")
 		beat(150)
 	}
-	for _, name := range themeNames()[1:] {
+	for _, name := range append(themeNames()[1:], themeNames()[0]) {
 		h.Key("right").WaitFor(picked(name))
 		beat(600)
 	}
+	h.Key("[").Key("r").Wait("reset Tools")
+	beat(900)
+	h.Key("end").Key("right").WaitFor(picked("center"))
+	beat(900)
+	h.Key("right").WaitFor(picked("right"))
+	beat(900)
+	h.Key("r").Wait("reset Values").Key("up").Key("left").WaitFor(picked("right"))
+	beat(1200)
+	h.Key("r").Wait("reset Names")
+	beat(600)
 	h.Key("esc").WaitNot("Two sides")
 	beat(600)
 	h.EndCaption()
@@ -398,14 +408,16 @@ func TestReject(t *testing.T) {
 // as it was.
 func TestInterrupt(t *testing.T) {
 	t.Parallel()
-	start := func() (*steep.Harness, *model) {
+	start := func(effects chat.Effects) (*steep.Harness, *model) {
 		m := newModel()
+		m.pace, m.set.Effects = time.Hour, effects
+		m.apply()
 		h := steep.NewHarness(t, m, steep.WithWindowSize(92, 24))
 		h.Wait("Ask for a change")
 		return h, m
 	}
 
-	h, m := start()
+	h, m := start(chat.Lively)
 	h.Type("hello").Key("ctrl+c").Wait("ctrl+c again to quit").WaitNot("copied")
 	h.Key("ctrl+a").WaitNot("again to quit")
 	h.Key("ctrl+c").Key("x").Wait("│ x") // typed over, but copied before that
@@ -415,7 +427,7 @@ func TestInterrupt(t *testing.T) {
 		t.Errorf("copied %q", m.last)
 	}
 
-	h, m = start()
+	h, m = start(chat.Lively)
 	h.Type("hello").Key("ctrl+a").Key("ctrl+c").Key("ctrl+c")
 	h.WaitFinished()
 	if m.last != "" {
@@ -423,9 +435,7 @@ func TestInterrupt(t *testing.T) {
 	}
 
 	// What's said can be selected too, and the keys still go to the composer.
-	h, m = start()
-	m.pace, m.set.Effects = time.Hour, chat.Still
-	m.apply()
+	h, m = start(chat.Still)
 	h.Type("say something to copy").Key("enter").Wait("Working on")
 	h.Locate(reel.Contains("say something")).LeftDrag(h.Locate(reel.Contains("to copy")).Offset(6, 0)).
 		Key("ctrl+c").Wait("copied 21 characters")
@@ -442,7 +452,21 @@ func picked(value string) reel.Condition {
 	return reel.Matches(regexp.MustCompile(`‹ +` + value + ` +›`))
 }
 
-// What's changed in the settings shows at once. Esc takes all of it back, and ctrl+s keeps it.
+// The names and the values of the settings can be at other places in their columns.
+func TestAlign(t *testing.T) {
+	t.Parallel()
+	m := newModel()
+	m.pace = time.Hour
+	h := steep.NewHarness(t, m, steep.WithWindowSize(110, 40))
+	h.Wait("Ask for a change").Key("ctrl+s").Wait("  Detail        │ ‹ preview › ")
+	h.Key("end").Key("right").Wait("│      ━━━●      ").Key("right").Wait("│           ━━━●")
+	h.Key("up").Key("left").Wait("         Detail │")
+	h.Key("r").Wait("  Detail        │")
+	h.Key("esc").WaitNot("Two sides").Key("ctrl+c").Key("ctrl+c")
+	h.WaitFinished()
+}
+
+// What's changed in the settings shows at once, and can be reset. Both esc and ctrl+s keep it.
 func TestSettings(t *testing.T) {
 	t.Parallel()
 	m := newModel()
@@ -452,8 +476,9 @@ func TestSettings(t *testing.T) {
 	was := m.set
 	h.Key("ctrl+s").Wait("Two sides").Key("right").Wait("tokyo").WaitFor(picked("full"))
 	h.Key("down").Key("right").Key("right").WaitFor(picked("brief"))
-	h.Key("esc").WaitNot("Two sides")
-	h.Key("ctrl+s").Wait("Two sides").Key("right").WaitFor(picked("full")).Key("ctrl+s").WaitNot("Two sides")
+	h.Wait("● 2").Key("r").Wait("reset Commands").Key("esc").WaitNot("Two sides")
+	h.Key("ctrl+s").Wait("Two sides").Key("up").Key("r").Wait("reset Detail")
+	h.Key("right").WaitFor(picked("full")).Key("ctrl+s").WaitNot("Two sides")
 	h.Key("alt+s").Wait("look ruled")
 	h.Type("/theme nope").Key("enter").Wait("no such theme")
 	h.Key("ctrl+a").Key("backspace").Type("/theme latte").Key("enter").WaitNot("/theme")

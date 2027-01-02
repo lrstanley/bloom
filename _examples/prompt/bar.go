@@ -15,12 +15,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-// app is the node with the keys of the program, and choices the one with those that go from one
-// setting to another.
-const (
-	app     = bloom.ID("app")
-	choices = bloom.ID("settings")
-)
+// app is the node with the keys of the program.
+const app = bloom.ID("app")
 
 // newBar makes what tells the user about the keys: the hints in the bar at the bottom, and the
 // dialog that lists all of them.
@@ -35,10 +31,8 @@ func (m *model) newBar() {
 			return "Message"
 		case m.chat.ID():
 			return "Conversation"
-		case choices:
+		case m.props.ID():
 			return "Settings"
-		case m.form.ID():
-			return "Field"
 		case m.panel.ID():
 			return "Panel"
 		}
@@ -48,18 +42,10 @@ func (m *model) newBar() {
 	m.status = nav.NewStatusBar()
 }
 
-// hint leaves out of the bar what the composer has on its own line already, or the settings on
-// their buttons, and out of the list what the settings have no use for.
+// hint leaves out of the bar what the composer has on its own line already.
 func (m *model) hint(h *help.Hint) {
-	switch h.ID {
-	case "form.advance", "form.cancel":
+	if h.ID == m.keys.Settings.ID && m.panel.IsOpen() {
 		h.Binding = h.WithSecondary()
-	case "form.discard", "form.next-page", "form.prev-page":
-		h.Binding = h.WithHidden()
-	case m.keys.Settings.ID:
-		if m.panel.IsOpen() {
-			h.Binding = h.WithSecondary()
-		}
 	}
 	stops := strings.HasPrefix(h.ID, "focus.") && m.chat.Len() > 0 // there are only some at the start
 	if h.Scope == m.prompt.ID() || stops {

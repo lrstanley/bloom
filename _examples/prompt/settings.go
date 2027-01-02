@@ -12,15 +12,14 @@ import (
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/_examples/internal/theme"
-	"bloomfx.dev/bloom/key"
-	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/collection/props"
 	"bloomfx.dev/petals/content/chat"
 	"bloomfx.dev/petals/control"
-	"bloomfx.dev/petals/form"
 	"bloomfx.dev/petals/overlay"
 	"bloomfx.dev/petals/overlay/sheet"
 	"bloomfx.dev/petals/walk"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
 	tint "github.com/lrstanley/bubbletint/v2"
 )
@@ -49,7 +48,7 @@ const readable = 120
 const narrowest = 56
 
 // panelStart is how wide the settings are, until the user drags their edge.
-const panelStart = 40
+const panelStart = 42
 
 // same is the detail of a kind of tools that has as much as the others.
 const same = -1
@@ -69,6 +68,7 @@ type settings struct {
 	Effects          chat.Effects
 	Edges, Scrollbar bool
 	Wide             bool
+	Labels, Controls side // of the settings themselves
 
 	Hidden, Ignored, Generated bool // whether these files are suggested
 }
@@ -132,6 +132,7 @@ func (m *model) apply() {
 	if s.skips() != was.skips() {
 		m.prompt.Sources(m.sources()...)
 	}
+	m.props.Align(s.Labels.position(), s.Controls.position())
 	m.chat.SetOptions(s.options())
 }
 
@@ -140,7 +141,7 @@ func (m *model) change(fn func(s *settings) string) func() tea.Cmd {
 	return func() tea.Cmd {
 		said := fn(&m.set)
 		m.apply()
-		m.form.Load()
+		m.props.Load()
 		return m.tell(said)
 	}
 }
@@ -153,6 +154,17 @@ func onOff(on bool) string {
 		return " on"
 	}
 	return " off"
+}
+
+// side is where the labels or the controls of the settings are in their column.
+type side int
+
+func sides() []side { return []side{0, 1, 2} }
+
+func (s side) String() string { return [...]string{"left", "center", "right"}[s] }
+
+func (s side) position() lipgloss.Position {
+	return [...]lipgloss.Position{lipgloss.Left, lipgloss.Center, lipgloss.Right}[s]
 }
 
 // one returns a control that goes through values.
@@ -180,10 +192,9 @@ func lines(least, most float64) *control.Slider {
 
 func text[T fmt.Stringer](v T) string { return v.String() }
 
-// newSettings makes the panel of the settings. They take effect as they're changed, and go back
-// to what they were if the user leaves with esc.
+// newSettings makes the panel of the settings, which take effect as they're changed.
 func (m *model) newSettings() {
-	s := &m.set
+	s, d := &m.set, defaultSettings()
 	toggle := func() *control.Toggle { return control.NewSwitch("") }
 	kind := func() *control.Choice[int] {
 		return one(func(d int) string {
@@ -194,44 +205,67 @@ func (m *model) newSettings() {
 		}, same, int(chat.Hidden), int(chat.Brief), int(chat.Preview), int(chat.Full))
 	}
 	detail := func() *control.Choice[chat.Detail] { return one(text, chat.Details()...) }
-	m.form = form.New(
-		form.Section("Tools",
-			form.Field("Detail", detail()).Bind(&s.Tools),
-			form.Field("Commands", kind()).Bind(&s.Commands),
-			form.Field("Lookups", kind()).Bind(&s.Lookups),
-			form.Field("Changes", detail()).Bind(&s.Diffs),
-			form.Field("Thinking", detail()).Bind(&s.Thoughts),
-			form.Field("Preview", lines(1, 40)).Bind(&s.Lines),
-			form.Field("…of the", one(func(e chat.End) string {
-				return [...]string{"best end", "first lines", "last lines"}[e]
-			}, chat.Either, chat.Head, chat.Tail)).Bind(&s.From),
-			form.Field("Group", one(text, chat.Apart, chat.Lookups, chat.Together)).Bind(&s.Group),
-			form.Field("Two sides", one(text, chat.Auto, chat.Never, chat.Always)).Bind(&s.Split),
+	m.props = props.New(
+		props.Category("Tools",
+			props.Setting("tools", "Detail", detail()).Bind(&s.Tools).Default(d.Tools).
+				Help("How much shows of each call of a tool."),
+			props.Setting("commands", "Commands", kind()).Bind(&s.Commands).Default(d.Commands).
+				Help("How much shows of the commands it runs."),
+			props.Setting("lookups", "Lookups", kind()).Bind(&s.Lookups).Default(d.Lookups).
+				Help("How much shows of what it reads and searches."),
+			props.Setting("diffs", "Changes", detail()).Bind(&s.Diffs).Default(d.Diffs).
+				Help("How much shows of what it changes in a file."),
+			props.Setting("thoughts", "Thinking", detail()).Bind(&s.Thoughts).Default(d.Thoughts).
+				Help("How much shows of what it thinks."),
+			props.Setting("lines", "Preview size", lines(1, 40)).Bind(&s.Lines).Default(d.Lines).
+				Help("How many lines a preview has."),
+			props.Setting("from", "Preview shows", one(func(e chat.End) string {
+				return [...]string{"best lines", "first lines", "last lines"}[e]
+			}, chat.Either, chat.Head, chat.Tail)).Bind(&s.From).Default(d.From).
+				Help("Which lines of the output a preview has. The best are a command's last and a file's first."),
+			props.Setting("group", "Group", one(text, chat.Apart, chat.Lookups, chat.Together)).Bind(&s.Group).Default(d.Group).
+				Help("Which calls in a row become one line."),
+			props.Setting("split", "Two sides", one(text, chat.Auto, chat.Never, chat.Always)).Bind(&s.Split).Default(d.Split).
+				Help("The old and the new text of a change beside each other."),
 		),
-		form.Section("Looks",
-			form.Field("Theme", named(len(themes), func(i int) string { return themes[i].name })).Bind(&s.Theme),
-			form.Field("Look", named(len(looks), func(i int) string { return looks[i].name })).Bind(&s.Look),
-			form.Field("Motion", one(text, chat.Still, chat.Calm, chat.Lively)).Bind(&s.Effects),
-			form.Field("Fade edges", toggle()).Bind(&s.Edges),
-			form.Field("Pin question", toggle()).Bind(&s.Pin),
-			form.Field("Pictures", lines(0, 30)).Bind(&s.Pictures),
-			form.Field("Line numbers", toggle()).Bind(&s.Numbers),
-			form.Field("Times", toggle()).Bind(&s.Times),
-			form.Field("Scrollbar", toggle()).Bind(&s.Scrollbar),
-			form.Field("Full width", toggle()).Bind(&s.Wide),
+		props.Category("Looks",
+			props.Setting("theme", "Theme", named(len(themes), func(i int) string { return themes[i].name })).Bind(&s.Theme).Default(d.Theme).
+				Help("The colors of everything."),
+			props.Setting("look", "Look", named(len(looks), func(i int) string { return looks[i].name })).Bind(&s.Look).Default(d.Look).
+				Help("How messages and the composer are drawn."),
+			props.Setting("effects", "Motion", one(text, chat.Still, chat.Calm, chat.Lively)).Bind(&s.Effects).Default(d.Effects).
+				Help("How much moves."),
+			props.Setting("edges", "Fade edges", toggle()).Bind(&s.Edges).Default(d.Edges).
+				Help("Text fades out where it scrolls away."),
+			props.Setting("pin", "Pin question", toggle()).Bind(&s.Pin).Default(d.Pin).
+				Help("Your question stays at the top while you read the answer."),
+			props.Setting("pictures", "Pictures", lines(0, 30)).Bind(&s.Pictures).Default(d.Pictures).
+				Help("How many lines a picture takes. With 0, only its name shows."),
+			props.Setting("numbers", "Line numbers", toggle()).Bind(&s.Numbers).Default(d.Numbers).
+				Help("The number of each line beside code."),
+			props.Setting("times", "Times", toggle()).Bind(&s.Times).Default(d.Times).
+				Help("When messages were sent, and how long calls took."),
+			props.Setting("scrollbar", "Scrollbar", toggle()).Bind(&s.Scrollbar).Default(d.Scrollbar).
+				Help("A scrollbar beside the conversation."),
+			props.Setting("wide", "Full width", toggle()).Bind(&s.Wide).Default(d.Wide).
+				Help("The conversation takes all of a wide screen."),
 		),
-		form.Section("Files after @",
-			form.Field("Hidden", toggle()).Bind(&s.Hidden),
-			form.Field("Ignored", toggle()).Bind(&s.Ignored),
-			form.Field("Generated", toggle()).Bind(&s.Generated),
+		props.Category("Files after @",
+			props.Setting("hidden", "Hidden", toggle()).Bind(&s.Hidden).Default(d.Hidden).
+				Help("Suggest files whose name starts with a dot."),
+			props.Setting("ignored", "Ignored", toggle()).Bind(&s.Ignored).Default(d.Ignored).
+				Help("Suggest files that .gitignore leaves out."),
+			props.Setting("generated", "Generated", toggle()).Bind(&s.Generated).Default(d.Generated).
+				Help("Suggest files that a program wrote."),
 		),
-	).StylesFunc(func(sc style.Scope) form.Styles {
-		st := form.DefaultStyles(sc)
-		st.RowGap = 0
-		return st
-	}).ConfirmDiscard(false).SubmitLabel("Keep").CancelLabel("Undo").Labels(form.Beside).FocusFrom(&m.focus).
-		OnSubmit(func() tea.Cmd { return m.panel.Close() }).
-		OnCancel(func() tea.Cmd { m.apply(); return m.panel.Close() })
+		props.Category("This panel",
+			props.Setting("labels", "Names", one(text, sides()...)).Bind(&s.Labels).Default(d.Labels).
+				Help("Where the names of the settings are in their column."),
+			props.Setting("controls", "Values", one(text, sides()...)).Bind(&s.Controls).Default(d.Controls).
+				Help("Where the values of the settings are in their column."),
+		),
+	).Look(props.Grid).ShowKeys(false).FocusFrom(&m.focus).
+		OnChange(func(props.ChangeMsg) tea.Cmd { m.apply(); return nil })
 	m.panel = sheet.New("Settings").Modal(false).Start(panelStart).Limits(34, 60).Focus(&m.focus).OnDismiss(func(overlay.Reason) bool {
 		m.prompt.Focus()
 		return true
@@ -243,8 +277,7 @@ func (m *model) settings() tea.Cmd {
 	if m.panel.IsOpen() {
 		return m.panel.Close()
 	}
-	m.form.Load()
-	return tea.Batch(m.panel.Open(), m.form.Focus())
+	return tea.Batch(m.panel.Open(), m.props.Focus())
 }
 
 // pickTheme is for /theme.
@@ -255,7 +288,7 @@ func (m *model) pickTheme(name string) error {
 	}
 	m.set.Theme = i
 	m.apply()
-	m.form.Load()
+	m.props.Load()
 	return nil
 }
 
@@ -291,11 +324,5 @@ func (m *model) panelWidth() int {
 
 // beside puts the settings at the side of the page.
 func (m *model) beside(page bloom.Child) bloom.Child {
-	move := func(to func(*bloom.Frame) bool) func() tea.Cmd {
-		return func() tea.Cmd { to(m.ui.Frame()); return nil }
-	}
-	return m.panel.Attach(page, bloom.Column(bloom.Fill(m.form)).ID(choices).Keys(
-		key.Do(m.keys.Up, move(m.focus.Prev)),
-		key.Do(m.keys.Down, move(m.focus.Next)),
-	))
+	return m.panel.Attach(page, m.props)
 }

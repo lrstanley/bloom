@@ -1,33 +1,33 @@
                                                                                                     
    ❯ TestClose fails now and then. Why?                                                             
-  │     8    - // Close takes all layers out.                                                       
-  │        8 + // Close takes all layers out. [Stack.Wait] returns once the last one has left.      
-  │     9  9   func (s *Stack) Close() {                                                            
-  │    10 10       s.mu.Lock()                                                                      
-  │    1╭─ Keys ──────────────────────────────────────────────── type to filter           ─╮        
-  │    1│ Message                             Anywhere                          Focus      │        
-  │     │ ∅ down       next                   ctrl+o  show all                  tab  next  │        
-  │    1│ ∅ up         previous               ctrl+f  find                                 │        
-  │     │ ∅ tab        accept                 ctrl+s  settings                             │        
+  │       11 +     layers := slices.Clone(s.layers)                                                 
+  │    13 12       s.closed = true                                                                  
+  │       13 +     s.mu.Unlock()                                                                    
+  │       14 +     for _, l := range layers {                                                       
+  │     ╭─ Keys ──────────────────────────────────────────────── type to filter           ─╮        
+  │     │ Message                             Anywhere                          Focus      │        
+  │    1│ ∅ down       next                   ctrl+o  show all                  tab  next  │        
+  │     │ ∅ up         previous               ctrl+f  find                                 │        
+  │ ▾ ✓ │ ∅ tab        accept                 ctrl+s  settings                             │        
   │     │ ∅ esc        close                  alt+o   how much of the tools                │        
   │     │ enter        send                   alt+s   next look                            │        
-  │     │ ∅ esc        stop                   alt+t   go to the conversation               │     ┃  
-  │    1│ shift+tab    mode                   pgup    page up                              │     ┃  
-  │     │ alt+p        model                  pgdown  page down                            │     ┃  
-  │ ▾ ✓ │ ∅ backspace  remove attachment      ctrl+t  attach a file                        │     ┃  
-  │     │ ∅ up         edit queued            alt+h   suggest hidden files                 │     ┃  
+  │   │ │ ∅ esc        stop                   alt+t   go to the conversation               │        
+  │   │ │ shift+tab    mode                   pgup    page up                              │        
+  │   │ │ alt+p        model                  pgdown  page down                            │        
+  │     │ ∅ backspace  remove attachment      ctrl+t  attach a file                        │     ┃  
+  │ All │ ∅ up         edit queued            alt+h   suggest hidden files                 │     ┃  
   │     │ up           older                  alt+i   suggest ignored files                │     ┃  
-  │   │ │ ∅ down       newer                  alt+g   suggest generated files              │     ┃  
-  │   │ │ ctrl+a       select all             ctrl+c  copy, or quit                        │     ┃  
-  │   │ │ ctrl+w       delete word back       f1      help                                 │     ┃  
-  │     │ ctrl+u       delete to line start                                                │     ┃  
-  │ All │ ∅ ctrl+z     undo                                                                │     ┃  
-  │     │ ∅ ctrl+y     redo                                                                │     ┃  
-  │ 1. C│ ∅ ctrl+x     cut                                                                 │     ┃  
-  │ 2. T│ ctrl+v       paste                                                               │     ┃  
-  │     │ ∅ ctrl+o     open chip                                                           │        
-  │ Code│ shift+enter  newline                                                             │        
-  │     ╰──────────────────────────────────────────────────────────────────────────────────╯est     
+  │ 1. C│ ∅ down       newer                  alt+g   suggest generated files              │     ┃  
+  │ 2. T│ ctrl+a       select all             ctrl+c  copy, or quit                        │     ┃  
+  │     │ ctrl+w       delete word back       f1      help                                 │     ┃  
+  │ Code│ ctrl+u       delete to line start                                                │     ┃  
+  │     │ ∅ ctrl+z     undo                                                                │     ┃  
+  │  fun│ ∅ ctrl+y     redo                                                                │opy  ┃  
+  │     │ ∅ ctrl+x     cut                                                                 │     ┃  
+  │     │ ctrl+v       paste                                                               │     ┃  
+  │  }  │ ∅ ctrl+o     open chip                                                           │     ┃  
+  │     │ shift+enter  newline                                                             │     ┃  
+  │ See ╰──────────────────────────────────────────────────────────────────────────────────╯     ┃  
                                                                                                     
   ╭─ ▸ plan  edit  auto ──────────────────────────────────────────────────────────── sonnet-5.5 ─╮  
   │ Ask for a change, or type / for commands, $ for skills and @ for files                       │  
