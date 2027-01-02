@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -23,13 +24,15 @@ import (
 )
 
 // msgs runs cmd and any commands it batches, and returns their messages. It skips
-// those that wait.
+// those that wait, which a synctest bubble can tell from those that are only slow, as on a busy
+// machine.
 func msgs(cmd tea.Cmd) []tea.Msg {
 	if cmd == nil {
 		return nil
 	}
 	got := make(chan tea.Msg, 1)
 	go func() { got <- cmd() }()
+	synctest.Wait()
 	select {
 	case msg := <-got:
 		if batch, ok := msg.(tea.BatchMsg); ok {
@@ -40,7 +43,7 @@ func msgs(cmd tea.Cmd) []tea.Msg {
 			return out
 		}
 		return []tea.Msg{msg}
-	case <-time.After(50 * time.Millisecond):
+	default:
 		return nil
 	}
 }
@@ -91,10 +94,13 @@ func (u *ui) draw() string { return ansi.Strip(u.root.Render(u.w, u.h, u.m)) }
 func (u *ui) press(keys ...string) []tea.Msg {
 	u.t.Helper()
 	var out []tea.Msg
-	for _, k := range keys {
-		out = append(out, msgs(u.root.Update(press(k)))...)
-		u.draw()
-	}
+	synctest.Test(u.t, func(*testing.T) {
+		for _, k := range keys {
+			out = append(out, msgs(u.root.Update(press(k)))...)
+			u.draw()
+		}
+		time.Sleep(time.Hour) // on a fake clock, until those that wait are done
+	})
 	return out
 }
 
