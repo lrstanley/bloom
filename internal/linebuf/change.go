@@ -92,6 +92,27 @@ func (t *Store) Edit(edits ...TextEdit) (Change, bool) {
 	return c, true
 }
 
+// SetLast replaces the last line with line, which has no newline and is kept
+// as it is, and returns the change. Unlike [Store.Edit], it can add to a line
+// that ends in an escape sequence, or in the start of one. The store must
+// have a line.
+func (t *Store) SetLast(line string) Change {
+	i := t.Len() - 1
+	was, to := t.Line(i), t.End()
+	end := Pos{Line: i, Col: textLen(line, t.text())}
+	from := Pos{Line: i}
+	if strings.HasPrefix(line, was) {
+		// The start of an escape sequence can count as text until the rest of
+		// it is there.
+		from.Col = min(to.Col, end.Col)
+	}
+	t.most = max(t.most, t.root.bytes)
+	t.splice(i, i+1, []string{line})
+	t.compact()
+	t.changed()
+	return Change{one: edited{from: from, to: to, nfrom: from, nend: end}}
+}
+
 // overlaps reports whether edits a and b share more than a place where they
 // touch. a must not come after b.
 func overlaps(a, b TextEdit) bool { return a.From.Before(b.To) && b.From.Before(a.To) }

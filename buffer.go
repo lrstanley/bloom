@@ -249,7 +249,8 @@ func (b *Buffer) Append(lines ...string) {
 // A carriage return that is not before a newline starts its line over, and
 // only the text written after it is kept. A progress meter redraws itself
 // this way. "\r\n" ends a line like "\n" does, even when the two bytes are
-// written apart. Escape sequences are kept, as with [Buffer.Append].
+// written apart. Escape sequences are kept, as with [Buffer.Append], and can
+// be written in parts too.
 //
 // Like the buffer's other methods, Write must not be called from another
 // goroutine. A program running a command in the background sends the output
@@ -282,12 +283,18 @@ func (b *Buffer) write(s string) {
 	}
 	if b.open && b.Len() > 0 {
 		head, rest, more := strings.Cut(s, "\n")
-		if keep {
-			b.Insert(b.End(), head)
-		} else if line, over := startOver(head); over {
-			b.Replace(Pos{Line: b.Len() - 1}, b.End(), line)
-		} else if line != "" {
-			b.Insert(b.End(), line)
+		// The line is added to as it was given, and not at the end of its
+		// text, because it can end in an escape sequence, or in part of one.
+		was, over := b.s.Line(b.Len()-1), false
+		if !keep {
+			head, over = startOver(head)
+		}
+		if !over {
+			head = was + head
+		}
+		if head != was {
+			c := b.s.SetLast(head)
+			b.log.Add(b.s.Rev(), c)
 		}
 		if !more {
 			return

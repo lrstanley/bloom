@@ -2805,3 +2805,49 @@ func TestViewportSelectionText(t *testing.T) {
 	}
 	wantSelection(t, r, "line 1\nline 2")
 }
+
+// TestBufferWriteParts checks that it doesn't matter where a text with escape
+// sequences is cut, and that what was selected in the line stays.
+func TestBufferWriteParts(t *testing.T) {
+	t.Parallel()
+
+	for _, s := range []string{
+		"ok \x1b[31mred\x1b[0m done\nnext",
+		"\x1b[1;38;2;1;2;3mbold\x1b[m\n\x1b]8;;https://x.dev\x1b\\link\x1b]8;;\x1b\\ é\u0301\x1b[32mgreen",
+		"\x1b[31m10%\r\x1b[32m100%\x1b[m\r\nit's \x1b[1mdone",
+	} {
+		var whole Buffer
+		_, _ = whole.WriteString(s)
+		want := Render(20, 3, Viewport(&whole))
+		for i := range len(s) + 1 {
+			for j := i; j <= len(s); j++ {
+				var b Buffer
+				for _, part := range []string{s[:i], s[i:j], s[j:]} {
+					_, _ = b.WriteString(part)
+				}
+				if b.String() != whole.String() {
+					t.Fatalf("%q, %q and %q: got %q, want %q", s[:i], s[i:j], s[j:], b.String(), whole.String())
+				}
+				if got := Render(20, 3, Viewport(&b)); got != want {
+					t.Fatalf("%q, %q and %q: drawn as %q, want %q", s[:i], s[i:j], s[j:], got, want)
+				}
+			}
+		}
+	}
+
+	b := &Buffer{}
+	_, _ = b.WriteString("ok \x1b[31m")
+	rev := b.s.Rev()
+	_, _ = b.WriteString("red")
+	cs, ok := b.changesSince(rev)
+	if !ok || len(cs) != 1 {
+		t.Fatalf("%d changes, known: %v", len(cs), ok)
+	}
+	c := Change{c: cs[0]}
+	if r := (Range{Anchor: Pos{0, 0}, Head: Pos{0, 2}}); c.MapRange(r) != r {
+		t.Errorf("the selection went to %v", c.MapRange(r))
+	}
+	if got := c.MapAfter(Pos{0, 3}); got != (Pos{0, 6}) {
+		t.Errorf("the end went to %v", got)
+	}
+}
