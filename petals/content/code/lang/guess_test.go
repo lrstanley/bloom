@@ -7,6 +7,7 @@ package lang
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -55,6 +56,9 @@ func TestGuess(t *testing.T) {
 		{"ERROR 2024-01-02 something failed\nINFO 2024-01-02 and then it didn't", Text},
 		{"a = b + c", Text},
 		{"npm install left-pad", Shell},
+		{`{"items":[` + strings.Repeat(`{"id":1,"name":"one"},`, 400) + `{}]}`, JSON}, // in one long line
+		{"{\n\"text\": \"" + strings.Repeat("x", 5000) + "\"\n}", JSON},
+		{"\n" + `{"items":[` + strings.Repeat(`{"id":1,"name":"one"},`, 400) + `{}]}`, JSON},
 		{"go test ./... -race", Shell},
 		{"$ make build\nok", Shell},
 		{"git checkout -b fix\ngit push -u origin fix", Shell},

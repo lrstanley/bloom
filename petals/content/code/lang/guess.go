@@ -111,9 +111,12 @@ func Guess(text string) *Language {
 	if l := Detect("", text); l != Text {
 		return l
 	}
-	if len(text) > guessed {
+	if text = strings.TrimSpace(text); len(text) > guessed {
 		text = text[:guessed]
-		text = text[:strings.LastIndexByte(text, '\n')+1]
+		// A line that's cut short says little, unless it's most of the text.
+		if i := strings.LastIndexByte(text, '\n'); i >= guessed/2 {
+			text = text[:i+1]
+		}
 	}
 	text = strings.TrimSpace(text)
 	if isJSON(text) {
