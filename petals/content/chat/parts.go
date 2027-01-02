@@ -183,9 +183,7 @@ func (m *Model) tell(v *view, part func(from, to int) bloom.Child) {
 		return
 	}
 	v.method = m.method
-	if c := part(0, 0); c != nil {
-		c.Layout(m.laid.ctx)
-	}
+	m.laid.ctx.Measure(1, 0, part(0, 0))
 }
 
 func (v *view) add(s seg) {
