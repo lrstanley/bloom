@@ -76,9 +76,9 @@ var (
 )
 
 // quality is how closely the .webp of a tour matches it, from 0 to 100, for
-// tours that show photos. The others are lossless, which is smaller for text,
-// but many times larger for photos.
-var quality = map[string]int{"gallery": 80}
+// tours that show photos, or what looks like them. The others are lossless, which
+// is smaller for text, but many times larger for photos.
+var quality = map[string]int{"gallery": 80, "pixels": 75}
 
 // Options returns the steep options for a w×h true color tour. When exporting
 // is turned on, the tour is recorded to name.webp in docs/public/demos, where

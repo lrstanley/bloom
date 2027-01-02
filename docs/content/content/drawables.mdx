@@ -139,6 +139,11 @@ bloom.Fill(bloom.Pixels(func(x, y, w, h int) color.Color {
 }))
 ```
 
+The [pixels example](https://github.com/lrstanley/bloom/tree/master/_examples/pixels) draws moving backdrops and 3D
+scenes this way, blended where they overlap:
+
+![The pixels example: a planet thrown and zoomed in on over an aurora, then other scenes and backdrops, with a strip of events with fading tails, a sprite walking over text, and a dialog fading in over all of it](/demos/pixels.webp)
+
 `w` and `h` are the size of the whole grid in pixels, so one function fits any size. It's called only for pixels in
 sight.
 
@@ -312,5 +317,5 @@ To keep still frames cheap, leave a drawable out of the tree while it has nothin
 - [Custom effects](/motion/custom-effects), to change cells that something else drew
 - [Rendering and performance](/concepts/rendering), for what bloom keeps from frame to frame
 - The [`sandbox` example](https://github.com/lrstanley/bloom/tree/master/_examples/sandbox), a falling-sand toy with
-  two drawables, and the [`effects` example](https://github.com/lrstanley/bloom/tree/master/_examples/effects), with
-  a `Pixmap` in a transition
+  two drawables, and the [`pixels` example](https://github.com/lrstanley/bloom/tree/master/_examples/pixels), with
+  backdrops and 3D scenes
