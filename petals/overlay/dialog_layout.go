@@ -122,12 +122,11 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	// its last column. The scrollbar needs one even if the box has no padding.
 	padR := max(st.Box.GetPaddingRight(), 1)
 	w := max(ctx.Width()-padR, 1)
-	sc := ctx.Theme()
+	sc, method := ctx.Theme(), ctx.WidthMethod()
 	var rows []bloom.Child
 	fixed := 0 // the rows that always show
 	inset := func(c bloom.Child) bloom.Child { return bloom.Row(bloom.Fill(c), bloom.Fixed(padR, nil)) }
-	keep := func(c bloom.Child) {
-		h := fit.Size(sc, w, 0, c).H
+	keep := func(c bloom.Child, h int) {
 		fixed += h
 		rows = append(rows, bloom.Auto(inset(c)).Min(h))
 	}
@@ -135,7 +134,7 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 
 	// The title is on the box's edge, which gives it no room of its own. This
 	// row of no height makes the box wide enough for it and for the input.
-	least := ctx.WidthMethod().StringWidth(d.title) + 2
+	least := method.StringWidth(d.title) + 2
 	if d.input != nil {
 		least = max(least, minInput)
 	}
@@ -153,9 +152,10 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 			blank(1, dropGap)
 		}
 		if d.require != "" {
-			keep(bloom.Text(d.ask(st)))
+			ask := d.ask(st)
+			keep(bloom.Text(ask), fit.Rows(ansi.Strip(ask), lipgloss.NewStyle(), w, method))
 		}
-		keep(d.input)
+		keep(d.input, fit.Size(sc, w, 0, d.input).H)
 		if d.require != "" {
 			rows = append(rows, bloom.Fixed(1, inset(d.mismatch(st))).Collapsible(dropHint))
 		}
@@ -163,11 +163,12 @@ func (d *Dialog) rows(ctx bloom.Context, st *DialogStyles) bloom.Child {
 	if body != nil || d.input != nil {
 		blank(1, dropGap)
 	}
-	keep(d.buttonRow(sc, w, ctx.WidthMethod()))
+	buttons := d.buttonRow(sc, w, method)
+	keep(buttons, fit.Size(sc, w, 0, buttons).H)
 	blank(st.Box.GetPaddingBottom(), dropPadding)
 
 	if body != nil {
-		h := d.contentHeight(sc, st, w)
+		h := d.contentHeight(sc, st, w, method)
 		rows[bodyAt] = d.scroll.Layout(d.bodyID(), body, h, ctx.Height()-fixed, padR, st.Scrollbar, st.ScrollbarHover)
 	}
 	return bloom.Column(rows...)
@@ -227,18 +228,25 @@ func (d *Dialog) textRows(st *DialogStyles) []bloom.Child {
 type textHeight struct {
 	text, detail string
 	w            int
+	method       ansi.Method
 	pad          [4]int // the frame sizes of both styles
 	rows         int
 }
 
 // contentHeight returns how many rows content takes in w cells.
-func (d *Dialog) contentHeight(sc style.Scope, st *DialogStyles, w int) int {
-	now := textHeight{text: d.text, detail: d.detail, w: w}
+func (d *Dialog) contentHeight(sc style.Scope, st *DialogStyles, w int, method ansi.Method) int {
+	now := textHeight{text: d.text, detail: d.detail, w: w, method: method}
 	now.pad[0], now.pad[1] = st.Text.GetFrameSize()
 	now.pad[2], now.pad[3] = st.Detail.GetFrameSize()
 	now.rows = d.texts.rows
 	if now != d.texts {
-		now.rows = fit.Size(sc, w, 0, bloom.Column(d.textRows(st)...)).H
+		now.rows = 0
+		if d.text != "" {
+			now.rows += fit.Rows(d.text, st.Text, w, method)
+		}
+		if d.detail != "" {
+			now.rows += fit.Rows(d.detail, st.Detail, w, method)
+		}
 		d.texts = now
 	}
 	h := now.rows

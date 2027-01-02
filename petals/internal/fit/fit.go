@@ -25,6 +25,26 @@ func Size(sc style.Scope, w, h int, c bloom.Child) bloom.Size {
 	return bloom.Measure(w, h, bloom.Box(lipgloss.NewStyle(), c).Theme(sc))
 }
 
+// Rows returns how many rows text takes in st, wrapped at words to w cells, or not
+// wrapped if w is 0. Unlike [Size], it measures text with method.
+func Rows(text string, st lipgloss.Style, w int, method ansi.Method) int {
+	text = strings.ReplaceAll(text, "\t", "    ") // as Lip Gloss draws them
+	frame := st.GetVerticalFrameSize()
+	if w > 0 {
+		w = max(w-st.GetHorizontalFrameSize(), 1)
+	}
+	if w <= 0 || len(text) <= w { // a cell takes at least a byte
+		return strings.Count(text, "\n") + 1 + frame
+	}
+	var buf bloom.Buffer
+	buf.SetLines(strings.Split(text, "\n")...)
+	rows := frame
+	for i := range buf.Len() {
+		rows += buf.RowsOf(i, w, bloom.WrapWords, method)
+	}
+	return rows
+}
+
 // Lead returns the first parts of a row, which are glyph in st and a space, and
 // the cells they take. It returns none if glyph is "".
 func Lead(glyph string, st lipgloss.Style, method ansi.Method) (parts []bloom.Child, width int) {

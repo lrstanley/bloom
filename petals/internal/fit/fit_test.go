@@ -66,3 +66,31 @@ func TestClip(t *testing.T) {
 		}
 	}
 }
+
+// TestRows checks that the rows counted for a text are those that bloom draws it in.
+func TestRows(t *testing.T) {
+	t.Parallel()
+	for _, text := range []string{"a", "one two three", "one\ntwo  three four", "a\tb\tc", "❤️❤️❤️ ❤️❤️ and more", "well-known long-winded words"} {
+		for _, st := range []lipgloss.Style{lipgloss.NewStyle(), lipgloss.NewStyle().Padding(1, 2)} {
+			for w := range 20 {
+				if w > 0 && w <= st.GetHorizontalFrameSize() {
+					continue
+				}
+				want := bloom.Measure(w, 0, bloom.Text(text).Style(st)).H
+				if got := Rows(text, st, w, ansi.GraphemeWidth); got != want {
+					t.Errorf("%q takes %d rows in %d cells, want %d", text, got, w, want)
+				}
+			}
+		}
+	}
+}
+
+// TestRowsByMethod checks that a text that fits only as the terminal measures it isn't wrapped.
+func TestRowsByMethod(t *testing.T) {
+	t.Parallel()
+	for method, want := range map[ansi.Method]int{ansi.WcWidth: 1, ansi.GraphemeWidth: 2} {
+		if got := Rows("gone ❤️", lipgloss.NewStyle(), 6, method); got != want {
+			t.Errorf("by %v, it takes %d rows, want %d", method, got, want)
+		}
+	}
+}

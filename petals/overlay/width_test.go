@@ -28,6 +28,9 @@ func TestDialogWidth(t *testing.T) {
 		"buttons": func(d *Dialog, heart string) {
 			d.Action(heart+" Discard", key.Binding{}, nil).Action("Save as "+heart, key.Binding{}, nil).Cancel(heart + " No")
 		},
+		"widest": func(d *Dialog, heart string) {
+			d.Text(heart + " is all that makes it this wide " + heart).Detail(heart + " It's gone, and that makes it this wide " + heart)
+		},
 		"body":    func(d *Dialog, heart string) { d.Text("Text.").Body(bloom.Text(heart + " body")) },
 		"input":   func(d *Dialog, heart string) { d.Input(input.NewText().Suffix(heart).Placeholder(heart)) },
 		"require": func(d *Dialog, heart string) { d.Require(heart + "prod") },

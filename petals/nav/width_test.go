@@ -11,8 +11,6 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/widthtest"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // checkWidth checks what build returns at each of widths.
@@ -134,24 +132,6 @@ func TestStepperWidth(t *testing.T) {
 					Step{Label: "done", Detail: "sent to " + heart + heart + heart + " all"},
 				).SetID("steps").Styles(st).Select(1).Count(func(int, int) string { return heart + " of 3" })
 			})
-		}
-	}
-}
-
-// TestRowsOf checks that the rows counted for a text are those that bloom draws it in.
-func TestRowsOf(t *testing.T) {
-	t.Parallel()
-	for _, text := range []string{"a", "one two three", "one\ntwo  three four", "a\tb\tc", "❤️❤️❤️ ❤️❤️ and more", "well-known long-winded words"} {
-		for _, st := range []lipgloss.Style{lipgloss.NewStyle(), lipgloss.NewStyle().Padding(1, 2)} {
-			for w := range 20 {
-				if w > 0 && w <= st.GetHorizontalFrameSize() {
-					continue
-				}
-				want := bloom.Measure(w, 0, bloom.Text(text).Style(st)).H
-				if got := rowsOf(text, st, w, ansi.GraphemeWidth); got != want {
-					t.Errorf("%q takes %d rows in %d cells, want %d", text, got, w, want)
-				}
-			}
 		}
 	}
 }

@@ -14,9 +14,9 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/drawfocus"
+	textfit "bloomfx.dev/petals/internal/fit"
 	"bloomfx.dev/petals/internal/redraw"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -378,25 +378,6 @@ func (s *Stepper) dots(d *stepDraw, width int) bloom.Child {
 	return bloom.Row(row...)
 }
 
-// rowsOf returns how many rows text takes in st, wrapped to w cells, or not wrapped if w is 0.
-func rowsOf(text string, st lipgloss.Style, w int, method ansi.Method) int {
-	text = strings.ReplaceAll(text, "\t", "    ") // as Lip Gloss draws them
-	frame := st.GetVerticalFrameSize()
-	if w > 0 {
-		w = max(w-st.GetHorizontalFrameSize(), 1)
-	}
-	if w <= 0 || len(text) <= w { // a cell takes at least a byte
-		return strings.Count(text, "\n") + 1 + frame
-	}
-	var buf bloom.Buffer
-	buf.SetLines(strings.Split(text, "\n")...)
-	rows := frame
-	for i := range buf.Len() {
-		rows += buf.RowsOf(i, w, bloom.WrapWords, method)
-	}
-	return rows
-}
-
 // down lays out [StepperVertical] in width×height cells. If the steps don't fit,
 // only the current one keeps its detail. If that's still too tall, each step takes
 // a row, and as many show as fit around the current one, with how many more there
@@ -419,7 +400,7 @@ func (s *Stepper) down(d *stepDraw, width, height int) bloom.Child {
 	}
 	for i := range n {
 		if s.steps[i].Detail != "" {
-			under[i] = rowsOf(s.steps[i].Detail, d.st.look(s.StateOf(i), i == s.at).Detail, max(room, min(width, 1)), d.method)
+			under[i] = textfit.Rows(s.steps[i].Detail, d.st.look(s.StateOf(i), i == s.at).Detail, max(room, min(width, 1)), d.method)
 		}
 		if i < n-1 {
 			under[i] = max(under[i], 1)
