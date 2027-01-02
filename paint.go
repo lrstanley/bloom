@@ -93,12 +93,12 @@ func (o *op) equal(p *op) bool {
 	return true
 }
 
-// sameEffect reports whether a and b are known to do the same. The effects of
-// boxes in reverse video are compared without reflection, because a list can have
-// one for each row.
+// sameEffect reports whether a and b are known to do the same. The effects that
+// a frame can have many of, such as those of boxes in reverse video in a list,
+// are compared without reflection.
 func sameEffect(a, b fx.Effect) bool {
 	switch a := a.(type) {
-	case solid, unsolid, cutout:
+	case solid, unsolid, cutout, fx.Dim, fx.Desaturate:
 		return a == b
 	case keepCells:
 		return a == b // what it keeps is the same as long as what it's applied to is
@@ -1286,7 +1286,7 @@ func (r *renderer) executeIn(rows image.Rectangle, again bool) {
 			if rows.Empty() {
 				applyEffects(applied, o.effects, o.t, true)
 			} else {
-				applyRowwise(applied, o.effects, o.rect.Min.Y-r.ops[i].rect.Min.Y)
+				applyRowwise(applied, o.effects, o.t, o.rect.Min.Y-r.ops[i].rect.Min.Y)
 			}
 			parent.c.Composite(s, o.clip.Sub(parent.origin))
 			r.ops[i].offset = s.Offset

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"bloomfx.dev/bloom/anim"
+	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/bloom/fx"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -108,8 +109,16 @@ func TestChangedRowsMatch(t *testing.T) {
 		inverse = box.Reverse(true)
 		words   = []string{"", "a", "世界", "one two", "a 世 b", "three\nfour", "x\n\n  世"}
 		colors  = []color.Color{nil, lipgloss.Color("#803020"), lipgloss.Color("3")}
-		rows    int
-		partly  int
+		red     = lipgloss.Color("#c03030")
+
+		backdrops = [][]fx.Effect{
+			{fx.Dim{Amount: 0.3}},
+			{fx.Recolor{Fg: red, Bg: colors[2], Amount: 0.4}},
+			{fx.Desaturate{Amount: 0.7}, fx.Dim{Amount: 0.5}},
+			{fx.Recolor{Fg: red}},
+			{shifted{fx.Dim{Amount: 0.5}}},
+		}
+		rows, partly int
 	)
 	tree := func(s *[parts]int) Child {
 		word := func(i int) string { return words[s[i]%len(words)] }
@@ -140,8 +149,11 @@ func TestChangedRowsMatch(t *testing.T) {
 		if s[14]%7 == 0 {
 			layers = append(layers, Layer(Transition(0.5, Text("fading "+word(14)).Cursor(at(13)), fx.Wipe{From: fx.Left})).Anchor(Center, End))
 		}
-		if s[15]%5 == 0 {
-			layers = append(layers, Layer(Text("dialog")).Anchor(Center, Center).Backdrop(fx.Dim{Amount: 0.3}))
+		if s[14]%3 == 0 {
+			layers = append(layers, Layer(Transition(0.3, Text("tinted "+word(14)), backdrops[s[14]/3%3]...)).Anchor(End, Start).Offset(-2, 1))
+		}
+		if s[15]%3 == 0 {
+			layers = append(layers, Layer(Text("dialog")).Anchor(Center, Center).Backdrop(backdrops[s[15]/3%len(backdrops)]...))
 		}
 		return Overlay(base, layers...)
 	}
@@ -172,6 +184,58 @@ func TestChangedRowsMatch(t *testing.T) {
 	}
 	if partly < 500 {
 		t.Fatalf("only %d frames were drawn in part, so this tests little", partly)
+	}
+}
+
+// shifted applies an effect, and then moves each row down by one, so what's in a
+// row depends on the one above.
+type shifted struct{ fx.Effect }
+
+func (e shifted) Apply(s *canvas.Surface, t float64) {
+	e.Effect.Apply(s, t)
+	for y := s.Height() - 1; y > 0; y-- {
+		for x := range s.Width() {
+			s.Set(x, y, s.Cell(x, y-1))
+		}
+	}
+}
+
+// Only the rows that changed are drawn again under a backdrop that changes
+// colors, and all of them under one that bloom doesn't know.
+func TestChangedRowsBackdrop(t *testing.T) {
+	t.Parallel()
+
+	gray := lipgloss.Color("#808080")
+	tests := []struct {
+		name    string
+		effects []fx.Effect
+		want    []bool
+	}{
+		{"none", nil, []bool{false, true, false, false}},
+		{"dim", []fx.Effect{fx.Dim{Amount: 0.5}}, []bool{false, true, false, false}},
+		{"recolor", []fx.Effect{fx.Recolor{Fg: gray, Bg: gray, Amount: 0.5}}, []bool{false, true, false, false}},
+		{"desaturate and dim", []fx.Effect{fx.Desaturate{Amount: 1}, fx.Dim{Amount: 0.5}}, []bool{false, true, false, false}},
+		{"wrapped", []fx.Effect{shifted{fx.Dim{Amount: 0.5}}}, nil},
+		{"with another", []fx.Effect{fx.Dim{Amount: 0.5}, shifted{fx.Dim{}}}, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			view := func(r *Root, spinner string) string {
+				return r.Render(12, 4, Overlay(Column(Text("title"), Text(spinner), Text("more"), Text("end")),
+					Layer(Text("dialog")).Anchor(End, End).Backdrop(tt.effects...)))
+			}
+			r := New()
+			view(r, "-")
+			view(r, "-") // one before had nothing to compare with
+			if got, want := view(r, "+"), view(New(), "+"); got != want {
+				t.Errorf("drawn in part as\n%s\nwant\n%s", got, want)
+			}
+			if !slices.Equal(r.r.changed, tt.want) && (tt.want != nil || slices.Contains(r.r.changed, false)) {
+				t.Errorf("rows %v drawn again, want %v", r.r.changed, tt.want)
+			}
+		})
 	}
 }
 

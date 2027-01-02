@@ -200,13 +200,15 @@ func rowwiseOps(ops []op, size image.Rectangle) bool {
 }
 
 // rowwise reports whether effects are known to look at no other cell than the
-// one they change, so that they can be applied to some of the rows that they
-// are for. bloom's own are. What others do, such as those of package fx, can
-// depend on where a cell is, and on the cells around it.
+// one they change, nor at where it is, so that they can be applied to some of
+// the rows that they are for. bloom's own are, and so are those of package fx
+// that only change colors. What others do can depend on where a cell is, and on
+// the cells around it, also if they wrap one of these.
 func rowwise(effects []fx.Effect) bool {
 	for _, e := range effects {
 		switch e.(type) {
 		case solid, unsolid, cutout, reversed, keepCells:
+		case fx.Dim, fx.Recolor, fx.Desaturate:
 		default:
 			return false
 		}
@@ -222,14 +224,15 @@ func keepsAll(e fx.Effect, rect, size image.Rectangle) bool {
 	return ok && (!rect.In(size) || image.Pt(k.kept.Width(), k.kept.Height()) != rect.Size())
 }
 
-// applyRowwise applies effects, for which rowwise is true, to s. It holds the
-// rows from top on of what they are for.
-func applyRowwise(s *canvas.Surface, effects []fx.Effect, top int) {
+// applyRowwise applies effects, for which rowwise is true, to s for progress t.
+// s holds the rows from top on of what they are for. None of them move cells, so
+// unlike in [applyEffects], reduced motion doesn't matter.
+func applyRowwise(s *canvas.Surface, effects []fx.Effect, t float64, top int) {
 	for _, e := range effects {
 		if k, ok := e.(keepCells); ok {
 			k.keep(s, top)
 			continue
 		}
-		e.Apply(s, 1)
+		e.Apply(s, t)
 	}
 }

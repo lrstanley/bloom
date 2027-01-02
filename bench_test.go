@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"image/color"
 	"math/rand/v2"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -102,14 +103,16 @@ func benchTree(selected, frame int, dialog float64) Child {
 	if dialog < 0 {
 		return base
 	}
-	return Overlay(base,
-		Layer(Box(benchBorder.Padding(1, 2), Text("Deploy service-07?\n\n[ yes ]  [ no ]"))).
-			ID("dialog").
-			Modal().
-			Backdrop(fx.Dim{Amount: 0.6}).
-			Shadow(2, 1, fx.Dim{Amount: 0.8}).
-			Transition(dialog, fx.Fade{}, fx.Slide{From: fx.Bottom}),
-	)
+	return Overlay(base, benchDialog().Transition(dialog, fx.Fade{}, fx.Slide{From: fx.Bottom}))
+}
+
+// benchDialog is a dialog over a dimmed backdrop, with a shadow.
+func benchDialog() LayerNode {
+	return Layer(Box(benchBorder.Padding(1, 2), Text("Deploy service-07?\n\n[ yes ]  [ no ]"))).
+		ID("dialog").
+		Modal().
+		Backdrop(fx.Dim{Amount: 0.6}).
+		Shadow(2, 1, fx.Dim{Amount: 0.8})
 }
 
 // BenchmarkSolveNested lays out rows and columns nested 16 deep.
@@ -157,6 +160,28 @@ func BenchmarkRenderDialog(b *testing.B) {
 	b.ReportAllocs()
 	for i := 0; b.Loop(); i++ {
 		r.ViewSize(benchW, benchH, benchTree(3, 0, float64(i%60)/60))
+	}
+}
+
+// BenchmarkRenderSpinner changes one row of the screen on every frame, on its own
+// and under a dialog that's open.
+func BenchmarkRenderSpinner(b *testing.B) {
+	spin := [...]string{"⠋ working", "⠙ working", "⠹ working", "⠸ working"}
+	for _, dialog := range []bool{false, true} {
+		b.Run("dialog="+strconv.FormatBool(dialog), func(b *testing.B) {
+			r := New()
+			frame := 0
+			b.ReportAllocs()
+			for b.Loop() {
+				tree := Column(Fill(benchTree(3, 0, -1)), Text(spin[frame%len(spin)]))
+				if dialog {
+					r.Render(benchW, benchH, Overlay(tree, benchDialog()))
+				} else {
+					r.Render(benchW, benchH, tree)
+				}
+				frame++
+			}
+		})
 	}
 }
 

@@ -54,6 +54,10 @@ value. A few things can't be compared, so bloom assumes they change every frame:
 A few things can depend on cells in other rows, so while one is on screen, any change draws the whole frame again:
 a node's own effects, such as those of a transition, selected text, an open tooltip, and a picture that the terminal draws.
 
+`Dim`, `Recolor` and `Desaturate` are the exception among effects. They change each cell by its own colors alone, so
+with one as a dialog's backdrop, a spinner behind the dialog still draws only its own row. Any other backdrop,
+including one that wraps these, is drawn again in all of its rows.
+
 That only costs anything while they're on screen. Wrapping a node in a transition only while it animates, as in
 `if m.shake.Animating() { ... }`, keeps still frames free.
 
