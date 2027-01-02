@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"bloomfx.dev/bloom"
 	"bloomfx.dev/bloom/key"
-	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"getsteep.dev/steep/reel"
 	"getsteep.dev/steep/reel/vt"
@@ -343,22 +343,29 @@ func TestGridTree(t *testing.T) {
 
 func TestGridNoConflicts(t *testing.T) {
 	t.Parallel()
-	for _, c := range (&key.Map{}).Conflicts() {
-		for _, b := range c.Bindings {
-			if strings.HasPrefix(b.ID, "collection.") {
-				t.Errorf("%q is bound twice: %v", c.Key, c.Bindings)
-				break
-			}
+	// A Map leaves out the bindings that share a key by default, which are those
+	// that this looks for.
+	n := 0
+	for _, scope := range key.Scopes() {
+		if !slices.ContainsFunc(scope, func(b key.Binding) bool { return strings.HasPrefix(b.ID, "collection.") }) {
+			continue
 		}
+		n++
+		for _, c := range key.Conflicts(scope...) {
+			t.Errorf("%q is bound twice: %v", c.Key, c.Bindings)
+		}
+	}
+	if n == 0 {
+		t.Error("no scope has the keys of a collection")
 	}
 }
 
 func TestGridGlideIsAtOnce(t *testing.T) {
 	t.Parallel()
-	st := DefaultStyles(style.Default().Scope)
-	st.Glide = style.Default().Motion(style.MotionChange)
-	m := New(numbers(9)).Grid(Grid{MinWidth: 8}).Styles(st)
-	newGrid(t, m, 25, 5).keys("down")
+	// With one item to a line, nothing but the grid keeps the highlight from
+	// gliding.
+	m := New(numbers(9)).Grid(Grid{MinWidth: 20}).Styles(glideStyles())
+	newGrid(t, m, 25, 12).keys("down")
 	if m.glide.to != 0 {
 		t.Error("the highlight glides over the items between two lines")
 	}
@@ -656,7 +663,9 @@ func TestGridRenderLineMouse(t *testing.T) {
 	h.Locate(reel.Contains("n8")).LeftDrag(h.Locate(reel.Contains("n16")))
 	h.Wait("on n16 |").Wait("n8*").Wait("n9*").Wait("n15*").Wait("[n16]*").WaitNot("n6*").WaitNot("n17*")
 
-	h = drive(t, New(numbers(40)).Grid(g).RenderLine(inLines).ActivateOnDoubleClick(true), 36, 6)
+	// The clock stands still, so the clicks are a double click on a slow machine too.
+	still := bloom.WithClock(func() time.Time { return time.Unix(0, 0) })
+	h = driveIn(t, bloom.New(still), New(numbers(40)).Grid(g).RenderLine(inLines).ActivateOnDoubleClick(true), 36, 6)
 	h.Locate(reel.Contains("n7")).LeftClick()
 	h.Wait("on n7 | -")
 	h.Locate(reel.Contains("n7")).LeftClick()

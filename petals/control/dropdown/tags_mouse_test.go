@@ -49,14 +49,20 @@ func (a *tagsTerm) View() tea.View {
 	))
 }
 
-func driveTags(t *testing.T, m *Tags) *steep.Harness {
+func driveTags(t *testing.T, m *Tags, opts ...bloom.Option) *steep.Harness {
 	t.Helper()
 	fc := &bloom.Focus{}
 	m.SetID("topics").FocusFrom(fc).Look(Boxed)
-	h := steep.NewHarness(t, &tagsTerm{ui: bloom.New(bloom.WithFocus(fc)), focus: fc, m: m},
+	h := steep.NewHarness(t, &tagsTerm{ui: bloom.New(append(opts, bloom.WithFocus(fc))...), focus: fc, m: m},
 		steep.WithWindowSize(64, 16), steep.WithTimeout(5*time.Second))
 	t.Cleanup(func() { h.QuitProgram() })
 	return h
+}
+
+// stillClock stops the clock that tells a double click from two clicks, so that two
+// clicks are always quick, also on a slow machine.
+func stillClock() bloom.Option {
+	return bloom.WithClock(func() time.Time { return time.Unix(0, 0) })
 }
 
 func TestTagsMouse(t *testing.T) {
@@ -93,7 +99,7 @@ func TestTagsMouseEdits(t *testing.T) {
 
 	// A double click edits a tag in its place. A click on another tag makes a tag
 	// of the text first.
-	h := driveTags(t, NewTags().SetValue([]string{"one", "two", "three"}))
+	h := driveTags(t, NewTags().SetValue([]string{"one", "two", "three"}), stillClock())
 	two := h.Locate(reel.Contains("[two"))
 	two.Offset(1, 0).LeftClick()
 	two.Offset(1, 0).LeftClick()
@@ -107,7 +113,7 @@ func TestTagsMouseRemovesQuickly(t *testing.T) {
 	t.Parallel()
 
 	// Each click on the mark in the same place removes a tag, however quick.
-	h := driveTags(t, NewTags().SetValue([]string{"one", "two", "six"}))
+	h := driveTags(t, NewTags().SetValue([]string{"one", "two", "six"}), stillClock())
 	mark := h.Locate(reel.Contains("[one ×]")).Offset(5, 0)
 	mark.LeftClick()
 	h.Wait("tags two+six;")

@@ -675,6 +675,7 @@ func TestHeights(t *testing.T) {
 	}
 }
 
+// It draws at any width, down to none, without a panic.
 func TestNarrow(t *testing.T) {
 	t.Parallel()
 	for w := range 30 {

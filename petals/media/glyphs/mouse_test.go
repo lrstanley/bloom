@@ -46,10 +46,10 @@ func (a *term) View() tea.View {
 
 // drive runs m, with the model's focus on it, in a terminal. The program quits when
 // the test ends.
-func drive(t *testing.T, m *Model) *steep.Harness {
+func drive(t *testing.T, m *Model, opts ...bloom.Option) *steep.Harness {
 	t.Helper()
 	a := &term{m: m}
-	a.ui = bloom.New(bloom.WithFocus(&a.focus))
+	a.ui = bloom.New(append(opts, bloom.WithFocus(&a.focus))...)
 	m.FocusFrom(&a.focus).Focus()
 	h := steep.NewHarness(t, a, steep.WithWindowSize(80, 24), steep.WithTimeout(5*time.Second))
 	t.Cleanup(func() { h.QuitProgram() })
@@ -74,9 +74,14 @@ func TestMouse(t *testing.T) {
 
 func TestMouseDoubleClick(t *testing.T) {
 	t.Parallel()
-	h := drive(t, New(few()...).PickOnDoubleClick(true))
-	h.Locate(reel.Contains("→")).LeftClick()
+	// The clock stands still, so the clicks are a double click on a slow machine too.
+	still := bloom.WithClock(func() time.Time { return time.Unix(0, 0) })
+	h := drive(t, New(few()...).PickOnDoubleClick(true), still)
+	arrow := h.Locate(reel.Contains("→"))
+	arrow.LeftClick()
 	h.Wait("at RIGHT ARROW | picked .")
+	arrow.LeftClick()
+	h.Wait("at RIGHT ARROW | picked RIGHT ARROW.")
 }
 
 // A click on a glyph that the search doesn't match picks nothing.

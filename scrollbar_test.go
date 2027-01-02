@@ -119,9 +119,13 @@ func TestScrollbarOfLayouter(t *testing.T) {
 	// the one on screen.
 	lines := strings.TrimSuffix(strings.Repeat("line\n", 20), "\n")
 	box := Box(rounded, scrollLayout{lines: lines}).Edge(Right, Stretch, ScrollbarOf("body").Style(ScrollbarStyle{Thumb: "#"}))
-	if got := ansi.Strip(Render(12, 6, Row(box, Text("x")))); !strings.Contains(got, "#") {
-		t.Fatalf("no scrollbar for a scroll a layouter built:\n%s", got)
-	}
+	wantRender(t, 12, 6, Row(box, Text("x")),
+		"╭────╮x     ",
+		"│line│      ",
+		"│line│      ",
+		"│line#      ",
+		"│line│      ",
+		"╰────╯      ")
 }
 
 func TestScrollX(t *testing.T) {

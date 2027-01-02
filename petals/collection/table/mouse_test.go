@@ -60,14 +60,20 @@ func (a *term) View() tea.View {
 // drive runs m in a terminal w cells wide, with h lines for the table and
 // one more for the status line. The table has the model's focus. The program
 // quits when the test ends.
-func drive(t *testing.T, m *Model[*svc], w, h int) *steep.Harness {
+func drive(t *testing.T, m *Model[*svc], w, h int, opts ...bloom.Option) *steep.Harness {
 	t.Helper()
 	a := &term{table: m}
-	a.ui = bloom.New(bloom.WithFocus(&a.focus))
+	a.ui = bloom.New(append(opts, bloom.WithFocus(&a.focus))...)
 	m.SetID("table").FocusFrom(&a.focus).Focus()
 	hs := steep.NewHarness(t, a, steep.WithWindowSize(w, h+1), steep.WithTimeout(5*time.Second))
 	t.Cleanup(func() { hs.QuitProgram() })
 	return hs
+}
+
+// stillClock stops the clock that tells a double click from two clicks, so that two
+// clicks are a double click on a slow machine too.
+func stillClock() bloom.Option {
+	return bloom.WithClock(func() time.Time { return time.Unix(0, 0) })
 }
 
 func TestMouseSort(t *testing.T) {
@@ -95,7 +101,7 @@ func TestMouseResize(t *testing.T) {
 	// The NAME column's edge is in the padding after its title. Dragging it
 	// sets the column's width, and a double click returns the column to the
 	// width of its values.
-	h := drive(t, newTable(), 60, 8)
+	h := drive(t, newTable(), 60, 8, stillClock())
 	h.Wait("w 0 |")
 	name := h.Locate(reel.Contains("NAME"))
 	edge := name.Offset(len("billing-worker"), 0) // past the widest name
@@ -114,7 +120,7 @@ func TestMouseCells(t *testing.T) {
 
 	// With a cell cursor, a click moves the cursor to the cell. A double click
 	// on a cell that can be edited edits it, and enter commits the value typed.
-	h := drive(t, newTable().Cursor(CursorCell), 60, 8)
+	h := drive(t, newTable().Cursor(CursorCell), 60, 8, stillClock())
 	h.Wait("on api-gateway:0")
 	h.Locate(reel.Nth(2, reel.Contains("eu-west"))).LeftClick()
 	h.Wait("on billing-worker:3")

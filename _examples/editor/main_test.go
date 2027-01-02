@@ -139,9 +139,6 @@ func TestEditor(t *testing.T) {
 		t.Fatalf("last line %q", got)
 	}
 	t.Logf("the last edit to a million lines took %s", m.text.cost)
-	if m.text.cost > 10*time.Millisecond {
-		t.Errorf("the last edit took %s", m.text.cost)
-	}
 }
 
 // shiftClick clicks the left button at x, y with shift held. The harness

@@ -241,6 +241,7 @@ func TestTwice(t *testing.T) {
 	}
 }
 
+// A scene draws at any size and time without a panic, also where there are no cells.
 func TestSizes(t *testing.T) {
 	t.Parallel()
 	for _, s := range Scenes() {

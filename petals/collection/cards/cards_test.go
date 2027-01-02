@@ -356,6 +356,7 @@ func TestBoxesAreEven(t *testing.T) {
 	}
 }
 
+// It draws at any size, down to none, without a panic.
 func TestTinySizes(t *testing.T) {
 	t.Parallel()
 	m := New(services()).Actions(action("edit", "e")).Selection(SelectMultiple).Boxed(true).Title("Services")

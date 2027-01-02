@@ -744,6 +744,7 @@ func TestPointer(t *testing.T) {
 	}
 }
 
+// It draws at any size, down to none, without a panic.
 func TestSmall(t *testing.T) {
 	t.Parallel()
 	for _, look := range Looks() {

@@ -22,9 +22,12 @@ type term struct {
 }
 
 func newTerm() *term {
+	// The clock stands still, so two clicks are a double click on a slow machine
+	// too.
+	still := bloom.WithClock(func() time.Time { return time.Unix(0, 0) })
 	f := &bloom.Focus{}
 	return &term{
-		ui: bloom.New(bloom.WithFocus(f), bloom.WithTooltips(bloom.Tooltips{Delay: -1})),
+		ui: bloom.New(still, bloom.WithFocus(f), bloom.WithTooltips(bloom.Tooltips{Delay: -1})),
 		m:  New(tools()).SetValue([]string{"ruff", "shfmt"}).FocusFrom(f),
 	}
 }

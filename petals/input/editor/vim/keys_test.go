@@ -171,7 +171,7 @@ func TestMacrosEnd(t *testing.T) {
 func TestLargeCounts(t *testing.T) {
 	t.Parallel()
 	p := newPage(t, "‸"+strings.Repeat("x", 4000)).press("yy99999p")
-	if got := len(p.e.Text()); got > 2*maxPut {
+	if got := len(p.e.Text()); got < maxPut/2 || got > 2*maxPut {
 		t.Errorf("the text has %d bytes", got)
 	}
 }
