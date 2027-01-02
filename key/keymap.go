@@ -94,7 +94,8 @@ func Registered() []Binding {
 //		conflicts = append(conflicts, key.Conflicts(scope...)...)
 //	}
 //
-// An ID that more than one keymap has is in the scope of each.
+// That also lists the bindings that take turns, which share a key by default. An
+// ID that more than one keymap has is in the scope of each.
 func Scopes() [][]Binding {
 	registry.mu.RLock()
 	defer registry.mu.RUnlock()
@@ -208,6 +209,10 @@ func (m *Map) Bind(id string, keys ...string) error {
 // A sequence and a binding on the start of it, such as "g g" and "g", both
 // work, so they aren't listed. The [Conflicts] function does list them, for
 // each of the [Scopes].
+//
+// Two bindings that share a key by default aren't listed either, whatever keys
+// they have now. They take turns, such as enter to open a row and enter to keep
+// what's typed in it (see [Handler.When]).
 func (m *Map) Conflicts() []Conflict { return m.conflicts(nil) }
 
 // conflicts returns the conflicts of m. If of isn't nil, only conflicts with
@@ -224,7 +229,8 @@ func (m *Map) conflicts(of func(id string) bool) []Conflict {
 			if c.Prefix {
 				continue
 			}
-			if (of != nil && !slices.ContainsFunc(c.Bindings, func(b Binding) bool { return of(b.ID) })) {
+			c.Bindings = clashing(c.Bindings)
+			if len(c.Bindings) == 0 || (of != nil && !slices.ContainsFunc(c.Bindings, func(b Binding) bool { return of(b.ID) })) {
 				continue
 			}
 			k := c.Key + "\x00" + strings.Join(conflictIDs(c), " ")
@@ -235,6 +241,32 @@ func (m *Map) conflicts(of func(id string) bool) []Conflict {
 		}
 	}
 	return out
+}
+
+// clashing returns those of bs that can't share a key with each of the others. bs
+// have one in common now, and two of them can share it if they share one by default.
+func clashing(bs []Binding) []Binding {
+	var out []Binding
+	for _, b := range bs {
+		if slices.ContainsFunc(bs, func(o Binding) bool {
+			return o.ID != b.ID && !shareKey(b.ID, o.ID)
+		}) {
+			out = append(out, b)
+		}
+	}
+	return out
+}
+
+// shareKey reports whether the bindings with these IDs have a key in common by
+// default.
+func shareKey(id, other string) bool {
+	a, _ := Default(id)
+	b, _ := Default(other)
+	return slices.ContainsFunc(a.Keys, func(k string) bool {
+		return slices.ContainsFunc(b.Keys, func(o string) bool {
+			return slices.Equal(strings.Fields(k), strings.Fields(o))
+		})
+	})
 }
 
 // conflictErr returns an error that lists cs, or nil if cs is empty.

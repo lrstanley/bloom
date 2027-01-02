@@ -549,6 +549,37 @@ func TestMapConflicts(t *testing.T) {
 	}
 }
 
+// Bindings that share a key by default take turns, so they can share any. Another binding
+// can't have that key too.
+func TestMapConflictsByDefault(t *testing.T) {
+	t.Parallel()
+	Register([]Binding{
+		New("turns.open", "open", "enter", "o"), New("turns.keep", "keep", "enter"), New("turns.next", "next", "n"),
+	})
+	ours := func(m *Map) (out []string) {
+		for _, c := range m.Conflicts() {
+			if ids := strings.Join(conflictIDs(c), " "); strings.HasPrefix(ids, "turns.") {
+				out = append(out, c.Key+": "+ids)
+			}
+		}
+		return out
+	}
+
+	m := &Map{}
+	if got := ours(m); got != nil {
+		t.Errorf("the defaults conflict: %q", got)
+	}
+	if err := m.Set(map[string][]string{"turns.keep": {"enter", "f2"}, "turns.open": {"f2"}}); err != nil {
+		t.Errorf("sharing another key was reported: %v", err)
+	}
+	if err := m.Bind("turns.next", "f2"); err == nil {
+		t.Error("a third binding on the key wasn't reported")
+	}
+	if got := ours(m); !slices.Equal(got, []string{"f2: turns.open turns.keep turns.next"}) {
+		t.Errorf("conflicts = %q", got)
+	}
+}
+
 func TestScopes(t *testing.T) {
 	t.Parallel()
 	Register([]Binding{New("scoped.a", "a", "g"), New("scoped.b", "b", "g g")})
