@@ -371,7 +371,25 @@ func (d *deriver) toneOf(t Tone) toneSrc {
 	case n != nil:
 		return toneSrc{c: rgbOf(n).guard(d.bg, minColor)}
 	}
-	return toneSrc{c: reference[s.normal()], slot: ansi.BasicColor(s.normal()), other: ansi.BasicColor(s.bright())} //nolint:gosec // a slot is 0-15
+	return slotSrc(s.normal())
+}
+
+// slotSrc returns the source of a tone that is drawn in the terminal's own
+// color s.
+func slotSrc(s Slot) toneSrc {
+	return toneSrc{c: reference[s], slot: ansi.BasicColor(s), other: ansi.BasicColor(s ^ 8)} //nolint:gosec // a slot is 0-15
+}
+
+// slotOfColor returns the slot that c is, if it is one of the terminal's 16
+// colors.
+func slotOfColor(c color.Color) (Slot, bool) {
+	switch c := c.(type) {
+	case ansi.BasicColor:
+		return Slot(c & 15), true
+	case ansi.IndexedColor:
+		return Slot(c & 15), c < 16
+	}
+	return Black, false
 }
 
 // apart returns c, changed if needed so that it isn't drawn as the same
@@ -565,7 +583,7 @@ func (d *deriver) palette() Palette {
 			}
 		}
 	}
-	p.snap()
+	p.snap(p.inks())
 	return p
 }
 
@@ -634,24 +652,25 @@ func (d *deriver) dangerOn(inset rgb) Swatch {
 //
 // If no shade meets these conditions, it returns inset with bold text.
 func (d *deriver) insetFocus(inset rgb) Swatch {
-	// final returns c as the terminal draws it, either in the 256-color
-	// palette or rounded to 8 bits per channel.
-	final := func(c rgb) rgb {
+	// on returns c as the terminal draws it on under, either in the 256-color
+	// palette or rounded to 8 bits per channel. final does so for a fill.
+	on := func(c, under rgb, floor float64) rgb {
 		if d.depth == Depth256 {
-			return rgbOf(index256(c))
+			return rgbOf(index256On(c, under, floor))
 		}
 		return rgbOf(c.color())
 	}
+	final := func(c rgb) rgb { return on(c, black, 0) }
 	well := final(inset)
-	type ink struct {
+	type onWell struct {
 		c     rgb
 		floor float64
 	}
-	text := final(d.textOn(inset, minFg))
-	inks := []ink{{text, min(minFg, text.contrast(well))}}
+	text := on(d.textOn(inset, minFg), well, minFg)
+	inks := []onWell{{text, min(minFg, text.contrast(well))}}
 	if src := d.tones[Danger]; src.slot == nil {
-		danger := final(src.c.guard(inset, minColor))
-		inks = append(inks, ink{danger, min(minColor, danger.contrast(well))})
+		danger := on(src.c.guard(inset, minColor), well, minColor)
+		inks = append(inks, onWell{danger, min(minColor, danger.contrast(well))})
 	}
 	sel := d.selected(inset)
 	for k := 10; k > 0; k-- {

@@ -6,6 +6,7 @@ package style
 
 import (
 	"image/color"
+	"math"
 
 	"charm.land/lipgloss/v2"
 )
@@ -193,7 +194,8 @@ func (g *Ground) Tone(t Tone) *ToneSet {
 //
 // Each swatch's role tag has its name in bubbletint's roles. A source that
 // knows those roles can therefore fill in a palette by reflection, and
-// neither package has to import the other:
+// neither package has to import the other. [From] makes a theme from such a
+// source. The tags work like this:
 //
 //   - A tag of the form "@ground" on a struct field means that everything in
 //     the struct is drawn on that ground. For example, the Raised field has
@@ -256,6 +258,69 @@ func (g *Ground) swatches() []*Swatch {
 		ts := g.Tone(t)
 		out = append(out, &ts.Text, &ts.Fill, &ts.FillHover, &ts.FillActive, &ts.OnFill, &ts.OnFillHover, &ts.OnFillActive,
 			&ts.Soft, &ts.SoftHover, &ts.SoftActive, &ts.OnSoft)
+	}
+	return out
+}
+
+// ink is something drawn on a fill of a [Ground], and the contrast it must have
+// with that fill.
+type ink struct {
+	*Swatch
+
+	on    *Swatch
+	floor float64
+}
+
+// under returns the color that i is drawn on, or nil if it isn't known. page is
+// the palette's Page, which shows where the fill is the terminal's own.
+func (i ink) under(page color.Color) color.Color {
+	if i.on.Color == nil {
+		return page
+	}
+	return i.on.Color
+}
+
+// contrast returns the contrast of i with what it is drawn on. It is infinite if
+// either color isn't known, or is up to the terminal.
+func (i ink) contrast(page color.Color) float64 {
+	under := i.under(page)
+	if !mixable(i.Color) || !mixable(under) {
+		return math.Inf(1)
+	}
+	return rgbOf(i.Color).contrast(rgbOf(under))
+}
+
+// inks returns everything in g that is drawn on one of its fills, with the
+// minimum contrasts that [Derive] keeps.
+func (g *Ground) inks() []ink {
+	out := []ink{
+		{&g.Text, &g.Fill, minFg},
+		{&g.Muted, &g.Fill, minText},
+		{&g.Subtle, &g.Fill, minSubtle},
+		{&g.Line, &g.Fill, minLine},
+		{&g.OnControl, &g.Control, minFg},
+		{&g.OnControlHover, &g.ControlHover, minFg},
+		{&g.OnControlActive, &g.ControlActive, minFg},
+		{&g.OnInset, &g.Inset, minFg},
+		{&g.OnInsetDanger, &g.Inset, minColor},
+	}
+	for _, t := range Tones() {
+		ts := g.Tone(t)
+		out = append(out,
+			ink{&ts.Text, &g.Fill, minColor},
+			ink{&ts.OnFill, &ts.Fill, minColor},
+			ink{&ts.OnFillHover, &ts.FillHover, minColor},
+			ink{&ts.OnFillActive, &ts.FillActive, minColor},
+			ink{&ts.OnSoft, &ts.Soft, minColor},
+		)
+	}
+	return out
+}
+
+// inks returns those of every layer.
+func (p *Palette) inks() (out []ink) {
+	for _, l := range Layers() {
+		out = append(out, p.On(l).inks()...)
 	}
 	return out
 }

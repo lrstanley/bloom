@@ -53,8 +53,8 @@
 //
 // Any other source of colors can fill in a palette too, and neither package
 // has to import the other. Each swatch has a role tag with its name in
-// bubbletint's roles, for a source that maps them by reflection.
-// See [Palette].
+// bubbletint's roles, for a source that maps them by reflection. [From] makes
+// a theme from such a source. See [Palette].
 //
 // # Widgets
 //
@@ -78,6 +78,9 @@
 //
 //	bloom.Box(lipgloss.NewStyle(), server).Override(prod)
 //
+// [WithToneColor] draws a tone in a color that the theme doesn't have, such as
+// a team's or a brand's.
+//
 // [WithStyles] changes the Styles of one kind of widget, for every such
 // widget in the box. The closest change wins: an outer override, then an
 // inner one, then the styles a widget is given itself.
@@ -86,4 +89,7 @@
 //
 // A widget's motion comes from its styles too, as a [Transition] from
 // [Theme.Motion]. One setting can therefore reduce or turn off all motion.
+//
+// [Lerp] returns a theme between two others. The FadeTheme method of a
+// bloom.Root uses it to fade from one to the other.
 package style

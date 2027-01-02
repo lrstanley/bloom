@@ -5,6 +5,7 @@
 package style
 
 import (
+	"fmt"
 	"sync"
 
 	"bloomfx.dev/bloom/anim"
@@ -72,6 +73,59 @@ func newTheme(p Palette, set settings, opts []Option) *Theme {
 	}
 	t.Scope = Scope{t: t, l: Background}
 	return t
+}
+
+// Source is a source of colors that can fill a [Palette] by its role tags. It is
+// what *roles.Fitted is in bubbletint, so neither package has to import the
+// other. P is the source's own palette, which only has to say whether it is
+// dark.
+type Source[P interface{ Dark() bool }] interface {
+	// Scan fills the struct that dst points to. See [Palette] for the tags.
+	Scan(dst any) error
+	// Profile returns the color profile that the colors are fitted to.
+	Profile() colorprofile.Profile
+	Palette() P
+}
+
+// From returns a theme with the colors of src, such as a bubbletint tint fitted
+// to the terminal:
+//
+//	f := roles.Derive(tint.TintTokyoNight).Fit(roles.Target{Profile: profile})
+//	t, err := style.From(f)
+//
+// It returns an error if src can't fill the palette, for example because it is
+// a version that doesn't know one of its roles.
+//
+// Filling a palette can take longer than a frame. Make a theme when the colors
+// change, and keep it, rather than making it each time you draw.
+func From[P interface{ Dark() bool }](src Source[P], opts ...Option) (*Theme, error) {
+	p := Palette{Depth: DepthOf(src.Profile()), Dark: src.Palette().Dark()}
+	if err := src.Scan(&p); err != nil {
+		return nil, fmt.Errorf("style: fill the palette: %w", err)
+	}
+	return New(p, opts...), nil
+}
+
+// Lerp returns a theme t of the way from a to b, to fade from one to the other.
+// t is from 0, which returns a, to 1, which returns b. Everything but the colors
+// is b's. Text stays readable on its layer all the way, also from a dark theme to
+// a light one.
+//
+// At a depth below 256 colors there is nothing in between, so Lerp returns b. It
+// also does if a and b are fitted to different depths, or if only one of them
+// paints the page in a color of its own, because the other leaves that to the
+// terminal.
+//
+// In bloom, bloom.Root.FadeTheme fades the whole screen with it.
+func Lerp(a, b *Theme, t float64) *Theme {
+	switch {
+	case t <= 0:
+		return a
+	case t >= 1 || a.p.Depth != b.p.Depth || b.p.Depth >= Depth16,
+		mixable(a.p.Background.Fill.Color) != mixable(b.p.Background.Fill.Color):
+		return b
+	}
+	return newTheme(lerp(a.p, b.p, t), b.set, nil)
 }
 
 var defaultTheme = sync.OnceValue(func() *Theme { return New(Derive(Colors{}, Depth16)) })

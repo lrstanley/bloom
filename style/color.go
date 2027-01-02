@@ -17,8 +17,11 @@ import (
 // colors looks halfway between them.
 type rgb struct{ r, g, b float64 }
 
-// black is the dark end of the lightness scale.
-var black = rgb{}
+// black and white are the ends of the lightness scale.
+var (
+	black = rgb{}
+	white = rgb{1, 1, 1}
+)
 
 // rgbOf converts c, ignoring its alpha. A nil or fully transparent color
 // is black.
@@ -183,7 +186,7 @@ func Readable(fg, bg color.Color, ratio float64) color.Color {
 	if f.contrast(b) >= ratio {
 		return fg
 	}
-	to := rgb{1, 1, 1}
+	to := white
 	if black.contrast(b) > to.contrast(b) {
 		to = black
 	}
@@ -201,13 +204,8 @@ func Readable(fg, bg color.Color, ratio float64) color.Color {
 
 // basicColor reports whether c is one of the terminal's 16 colors.
 func basicColor(c color.Color) bool {
-	switch c := c.(type) {
-	case ansi.BasicColor:
-		return true
-	case ansi.IndexedColor:
-		return c < 16
-	}
-	return false
+	_, ok := slotOfColor(c)
+	return ok
 }
 
 // luminance returns c's relative luminance, as WCAG defines it.
@@ -217,7 +215,11 @@ func (c rgb) luminance() float64 {
 
 // contrast returns the WCAG contrast ratio between c and o, from 1 to 21.
 func (c rgb) contrast(o rgb) float64 {
-	x, y := c.luminance(), o.luminance()
+	return contrastOf(c.luminance(), o.luminance())
+}
+
+// contrastOf returns the WCAG contrast ratio between two relative luminances.
+func contrastOf(x, y float64) float64 {
 	if x < y {
 		x, y = y, x
 	}
@@ -231,7 +233,7 @@ func (c rgb) dark() bool { return c.luminance() < 0.18 }
 // is at least ratio. The hue is kept. The lightness moves away from under
 // first, and then the other way if there isn't enough room. A color that
 // already passes is returned as is. If neither way reaches ratio, the result
-// is the color with the most contrast.
+// is black or white, whichever has the most contrast.
 func (c rgb) guard(under rgb, ratio float64) rgb {
 	if ratio <= 0 || c.contrast(under) >= ratio {
 		return c
@@ -240,29 +242,31 @@ func (c rgb) guard(under rgb, ratio float64) rgb {
 	if !under.dark() {
 		dir = -1
 	}
-	best, ok := c.walk(under, ratio, dir)
-	if !ok {
-		if other, found := c.walk(under, ratio, -dir); found || other.contrast(under) > best.contrast(under) {
-			best = other
+	for _, dir := range [2]float64{dir, -dir} {
+		if out, ok := c.walk(under, ratio, dir); ok {
+			return out
 		}
 	}
-	return best
+	if black.contrast(under) > white.contrast(under) {
+		return black
+	}
+	return white
 }
 
+// walk returns c with its lightness moved in direction dir until its contrast
+// with under is at least ratio, or false if it never is.
 func (c rgb) walk(under rgb, ratio, dir float64) (rgb, bool) {
 	o := c.lab()
-	out := c
 	for range 100 {
 		o.l += dir * 0.01
 		if o.l < 0 || o.l > 1 {
-			return out, false
+			break
 		}
-		out = o.rgb()
-		if out.contrast(under) >= ratio {
+		if out := o.rgb(); out.contrast(under) >= ratio {
 			return out, true
 		}
 	}
-	return out, false
+	return rgb{}, false
 }
 
 // readable returns c mixed with the color toward, by a share of at most t.
@@ -299,7 +303,7 @@ func same(a, b color.Color) bool {
 func index256(c rgb) ansi.IndexedColor {
 	want := rgbOf(c.color()).lab()
 	best, bestD := 16, math.Inf(1)
-	for i, o := range lab256() {
+	for i, o := range colors256() {
 		d := (want.l-o.l)*(want.l-o.l) + (want.a-o.a)*(want.a-o.a) + (want.b-o.b)*(want.b-o.b)
 		if d < bestD {
 			best, bestD = i+16, d
@@ -308,11 +312,48 @@ func index256(c rgb) ansi.IndexedColor {
 	return ansi.IndexedColor(best) //nolint:gosec // 16-255
 }
 
-// lab256 holds colors 16 to 255 of the 256-color palette, in OKLab. They are
-// the 6×6×6 cube followed by the gray ramp.
-var lab256 = sync.OnceValue(func() (out [240]lab) {
-	for i := range out {
-		out[i] = rgbOf(ansi.IndexedColor(i + 16)).lab() //nolint:gosec // 16-255
+// index256On is index256 for something drawn on under. If the closest color has
+// less contrast with under than ratio, it returns the closest one that has
+// enough, or the one with the most contrast if none has.
+//
+// That one is chosen by its hue more than its lightness, as [rgb.guard] does.
+// Red text that has to be darker then becomes a dark red, and not the olive that
+// is as far from it.
+func index256On(c, under rgb, ratio float64) ansi.IndexedColor {
+	const lightness = 0.2 // how much a difference in lightness counts
+	best := index256(c)
+	lum := under.luminance()
+	if contrastOf(colors256()[best-16].lum, lum) >= ratio {
+		return best
 	}
-	return out
+	if most := max(contrastOf(0, lum), contrastOf(1, lum)); most < ratio {
+		ratio = most - 1e-9 // black's or white's, which are both in the palette
+	}
+	want, bestD := rgbOf(c.color()).lab(), math.Inf(1)
+	for i, o := range colors256() {
+		d := lightness*(want.l-o.l)*(want.l-o.l) + (want.a-o.a)*(want.a-o.a) + (want.b-o.b)*(want.b-o.b)
+		if d < bestD && contrastOf(o.lum, lum) >= ratio {
+			best, bestD = ansi.IndexedColor(i+16), d //nolint:gosec // 16-255
+		}
+	}
+	return best
+}
+
+// fixed256 is one of the fixed colors of the 256-color palette, in OKLab, with
+// its relative luminance.
+type fixed256 struct {
+	lab
+
+	lum float64
+}
+
+// colors256 holds colors 16 to 255 of the 256-color palette. They are the
+// 6×6×6 cube followed by the gray ramp.
+var colors256 = sync.OnceValue(func() *[240]fixed256 {
+	var out [240]fixed256
+	for i := range out {
+		c := rgbOf(ansi.IndexedColor(i + 16)) //nolint:gosec // 16-255
+		out[i] = fixed256{c.lab(), c.luminance()}
+	}
+	return &out
 })

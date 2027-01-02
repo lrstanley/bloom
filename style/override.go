@@ -5,6 +5,7 @@
 package style
 
 import (
+	"image/color"
 	"slices"
 	"sync"
 )
@@ -53,6 +54,20 @@ func (s Scope) With(o *Override) Scope {
 // that fills selected rows with one of the 16 keeps that color.
 func WithTone(t, as Tone) Option {
 	return func(th *Theme) { th.p = retone(th.p, t, as) }
+}
+
+// WithToneColor draws tone t in color c, such as a brand's color as the primary
+// tone, or a color that the user picked for a server. What is made from the tone
+// follows, such as its fills and, for [Primary], the tint of selected rows. c is
+// made lighter or darker where it would be hard to read:
+//
+//	brand := style.New(palette, style.WithToneColor(style.Primary, lipgloss.Color("#ff5f00")))
+//
+// With 16 colors, t is drawn as the tone with the closest hue, as [WithTone]
+// does, because the terminal decides what its colors look like. A gray is drawn
+// as [Neutral]. With no colors, or if c is nil, nothing changes.
+func WithToneColor(t Tone, c color.Color) Option {
+	return func(th *Theme) { th.p = recolor(th.p, t, c) }
 }
 
 // WithTint mixes the color of tone t into the background, and shades every

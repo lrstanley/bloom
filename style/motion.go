@@ -38,6 +38,9 @@ const (
 	// MotionFeedback is a response to something the user did, such as a
 	// shake for a key that can't run.
 	MotionFeedback
+	// MotionTheme is the whole screen changing its colors, from one theme to
+	// another. It only fades.
+	MotionTheme
 	// MotionClose is anything leaving. It is quick and only fades, because
 	// the user has no need to follow what is gone.
 	MotionClose
@@ -45,7 +48,7 @@ const (
 
 const numKinds = int(MotionClose) + 1
 
-var kindNames = [numKinds]string{"dialog", "menu", "popup", "toast", "change", "feedback", "close"}
+var kindNames = [numKinds]string{"dialog", "menu", "popup", "toast", "change", "feedback", "theme", "close"}
 
 // String returns the kind's name, such as "dialog".
 func (k Kind) String() string {
@@ -70,6 +73,7 @@ var kindMotion = [numKinds]struct {
 	MotionToast:    {180 * time.Millisecond, true, anim.OutCubic},
 	MotionChange:   {120 * time.Millisecond, true, anim.InOutQuad},
 	MotionFeedback: {260 * time.Millisecond, true, anim.Linear},
+	MotionTheme:    {240 * time.Millisecond, false, anim.OutCubic},
 	MotionClose:    {84 * time.Millisecond, false, anim.InQuad},
 }
 

@@ -104,16 +104,18 @@ func TestWithToneUnknownPage(t *testing.T) {
 func TestOverrideContrast(t *testing.T) {
 	t.Parallel()
 	for name, c := range samples {
-		p := Derive(c, DepthTrue)
-		for _, tn := range Tones() {
-			t.Run(name+"/"+tn.String(), func(t *testing.T) {
-				t.Parallel()
-				checkContrast(t, retone(p, Primary, tn))
-				checkContrast(t, retone(p, Danger, tn))
-				for _, amount := range []float64{0.05, 0.2, 0.35, 0.5} {
-					checkContrast(t, tint(p, tn, amount))
-				}
-			})
+		for _, d := range []Depth{DepthTrue, Depth256} {
+			p := Derive(c, d)
+			for _, tn := range Tones() {
+				t.Run(name+"/"+d.String()+"/"+tn.String(), func(t *testing.T) {
+					t.Parallel()
+					checkContrast(t, retone(p, Primary, tn))
+					checkContrast(t, retone(p, Danger, tn))
+					for _, amount := range []float64{0.05, 0.2, 0.35, 0.5} {
+						checkContrast(t, tint(p, tn, amount))
+					}
+				})
+			}
 		}
 	}
 }

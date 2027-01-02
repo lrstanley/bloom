@@ -126,10 +126,14 @@ type Root struct {
 	size Size // the window's size, as last reported to Update
 
 	// The colors of a cell that sets none of its own. fg and bg are set by
-	// the model with SetColors, and win over the theme's colors. termFg and
-	// termBg are the terminal's, used when neither of those is set.
-	fg, bg         color.Color
-	termFg, termBg color.Color
+	// the model with SetColors, and win over the theme's colors. term has the
+	// terminal's, used when neither of those is set.
+	fg, bg color.Color
+	term   TerminalColors
+	// themeFunc makes the theme from term, or is nil if the model set it. fade
+	// is the change to another theme that is under way.
+	themeFunc func(TerminalColors) *style.Theme
+	fade      themeFade
 	// after returns a command that sends what fn returns after d, like
 	// tea.Tick. Tests replace it to send at once.
 	after func(d time.Duration, fn func(time.Time) tea.Msg) tea.Cmd
@@ -146,6 +150,7 @@ type Option func(*config)
 
 type config struct {
 	theme        *style.Theme
+	themeFunc    func(TerminalColors) *style.Theme
 	method       ansi.Method
 	fg, bg       color.Color
 	fps          int
@@ -223,10 +228,6 @@ func WithClock(now func() time.Time) Option { return func(c *config) { c.now = n
 // pointer.
 func WithFocus(f *Focus) Option { return func(c *config) { c.focus = f } }
 
-// WithTheme sets the theme components draw with. See [Root.SetTheme], which
-// changes it later.
-func WithTheme(t *style.Theme) Option { return func(c *config) { c.theme = t } }
-
 // New returns a Root configured by opts.
 func New(opts ...Option) *Root {
 	c := config{method: ansi.GraphemeWidth, fps: 60, unfocusedFPS: 20, now: time.Now, keyTimeout: time.Second}
@@ -268,7 +269,11 @@ func New(opts ...Option) *Root {
 		r.r.words.Chars = *c.wordChars
 	}
 	r.SetColors(c.fg, c.bg)
-	r.SetTheme(c.theme)
+	if c.themeFunc != nil {
+		r.SetThemeFunc(c.themeFunc)
+	} else {
+		r.SetTheme(c.theme)
+	}
 	r.tip.configure(c.tips)
 	if c.tipsOn {
 		r.EnableTooltips(true)
@@ -276,45 +281,12 @@ func New(opts ...Option) *Root {
 	return r
 }
 
-// Init asks the terminal for its default colors, which effects that blend
-// colors use. It asks nothing when both colors were already set by
-// [WithColors] or by a theme that paints its background. Return its command
-// from the model's Init.
+// Init asks the terminal for its default colors, for [Root.SetThemeFunc] and for
+// effects that blend colors. It asks even if the program paints the screen now,
+// because the terminal reports the painted colors from then on. Return its
+// command from the model's Init.
 func (r *Root) Init() tea.Cmd {
-	fg, bg := r.painted()
-	if cmp.Or(r.fg, fg) != nil && cmp.Or(r.bg, bg) != nil {
-		return nil
-	}
 	return tea.Batch(tea.RequestBackgroundColor, tea.RequestForegroundColor)
-}
-
-// Theme returns the theme components draw with. It is [style.Default] until
-// one is set.
-func (r *Root) Theme() *style.Theme { return r.r.theme.Theme() }
-
-// SetTheme sets the theme components draw with, from the next frame on.
-// [Context.Theme] returns its styles to them. Every petal takes its styles
-// from the theme, unless it is given others with its Styles or StylesFunc. A
-// nil t sets [style.Default], which uses the terminal's own 16 colors.
-//
-// A theme that paints its background also sets the colors that effects blend
-// with, where [Root.SetColors] sets none, and the colors of the view from
-// [Root.View].
-func (r *Root) SetTheme(t *style.Theme) {
-	if t == nil {
-		t = style.Default()
-	}
-	r.r.theme = t.Scope
-}
-
-// painted returns the colors the theme paints the screen with. A nil color
-// is left to the terminal.
-func (r *Root) painted() (fg, bg color.Color) {
-	g := r.Theme().Palette().Background
-	if !style.HasColor(g.Fill.Color) {
-		return nil, nil
-	}
-	return g.Text.Color, g.Fill.Color
 }
 
 // Size returns the size of the window as last reported to [Root.Update]. It
@@ -374,9 +346,15 @@ func (r *Root) Update(msg tea.Msg) tea.Cmd {
 	case tea.WindowSizeMsg:
 		r.size = Size{W: msg.Width, H: msg.Height}
 	case tea.BackgroundColorMsg:
-		r.termBg = msg.Color
+		if _, bg := r.painted(); !echoes(msg.Color, r.term.Bg, bg) {
+			r.term.Bg = msg.Color
+			r.retheme()
+		}
 	case tea.ForegroundColorMsg:
-		r.termFg = msg.Color
+		if fg, _ := r.painted(); !echoes(msg.Color, r.term.Fg, fg) {
+			r.term.Fg = msg.Color
+			r.retheme()
+		}
 	case tea.ImageSupportMsg:
 		s := &r.images
 		s.Protocol = msg.Protocol
@@ -385,6 +363,8 @@ func (r *Root) Update(msg tea.Msg) tea.Cmd {
 		}
 	case tea.ColorProfileMsg:
 		r.images.Depth = style.DepthOf(msg.Profile)
+		r.term.Profile = msg.Profile
+		r.retheme()
 	case tea.FocusMsg:
 		r.blurred = false
 	case tea.BlurMsg:
@@ -427,16 +407,19 @@ func (r *Root) tick(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		r.pending = false
+		// Only a frame moves a fade along. Other messages, such as those of a
+		// moving pointer, can come many times more often.
+		r.stepFade()
 	}
 	// A quiet message doesn't start an animation, so it only keeps one going.
-	if _, quiet := msg.(QuietMsg); quiet && !r.r.motion.Running() && !r.r.presence.running {
+	if _, quiet := msg.(QuietMsg); quiet && !r.r.motion.Running() && !r.r.presence.running && !r.fade.at.Animating() {
 		return nil
 	}
 	// With motion off, boxes reach their targets as they are laid out, so no
 	// frames are needed. Otherwise, any message schedules a frame while a
 	// box could animate or a layer could enter or exit, because the frame
 	// drawn for the message may start an animation.
-	if r.pending || (r.r.motion.Len() == 0 && !r.r.presence.armed()) || !anim.Animates() {
+	if r.pending || (r.r.motion.Len() == 0 && !r.r.presence.armed() && !r.fade.at.Animating()) || !anim.Animates() {
 		return nil
 	}
 	r.pending = true
@@ -509,8 +492,8 @@ func (r *Root) draw(w, h int, c Child) string {
 	}
 	r.r.sel, r.r.dragged, r.r.selLost = *shown, r.mouse.drag, false
 	fg, bg := r.painted()
-	r.r.env.Fg = cmp.Or(r.fg, fg, r.termFg, canvas.DefaultEnv.Fg)
-	r.r.env.Bg = cmp.Or(r.bg, bg, r.termBg, canvas.DefaultEnv.Bg)
+	r.r.env.Fg = cmp.Or(r.fg, fg, r.term.Fg, canvas.DefaultEnv.Fg)
+	r.r.env.Bg = cmp.Or(r.bg, bg, r.term.Bg, canvas.DefaultEnv.Bg)
 	r.noteFocus()
 	// A layer can start entering or exiting only on a frame that another
 	// frame follows.

@@ -7,6 +7,7 @@ package style
 import (
 	"fmt"
 	"image/color"
+	"math"
 	"reflect"
 	"regexp"
 	"testing"
@@ -76,10 +77,34 @@ func isRGB(c color.Color) bool {
 func TestDeriveContrast(t *testing.T) {
 	t.Parallel()
 	for name, c := range samples {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			checkContrast(t, Derive(c, DepthTrue))
-		})
+		for _, d := range []Depth{DepthTrue, Depth256} {
+			t.Run(name+"/"+d.String(), func(t *testing.T) {
+				t.Parallel()
+				checkContrast(t, Derive(c, d))
+			})
+		}
+	}
+}
+
+// TestIndex256On checks that a color which has to change to be readable keeps
+// its hue, and that one that is readable already stays as it is.
+func TestIndex256On(t *testing.T) {
+	t.Parallel()
+	page := rgbOf(hex("#d0d0d0"))
+	red := rgbOf(hex("#d7005f"))
+	got := rgbOf(index256On(red, page, minColor))
+	if c := got.contrast(page); c < minColor {
+		t.Errorf("%v has a contrast of %.2f", got.color(), c)
+	}
+	if o := got.lab(); o.a < 2*math.Abs(o.b) {
+		t.Errorf("red became %v", got.color())
+	}
+	if got, want := index256On(red, white, minColor), index256(red); got != want {
+		t.Errorf("readable red changed from %v to %v", want, got)
+	}
+	// Nothing has that much contrast with a light gray, and black has the most.
+	if got, want := index256On(red, page, 21), index256(black); got != want {
+		t.Errorf("got %v, want black, %v", got, want)
 	}
 }
 
@@ -835,6 +860,19 @@ func TestHasColor(t *testing.T) {
 		if got := HasColor(c.c); got != c.want {
 			t.Errorf("HasColor(%#v) = %v, want %v", c.c, got, c.want)
 		}
+	}
+}
+
+func TestGuard(t *testing.T) {
+	t.Parallel()
+	under := rgbOf(hex("#b542c7"))
+	green := rgbOf(hex("#00c040"))
+	// It can't be light enough, but it can be dark enough and still be green.
+	if got := green.guard(under, 4.5); got == black || got == white || got.contrast(under) < 4.5 {
+		t.Errorf("got %v, with a contrast of %.2f", got, got.contrast(under))
+	}
+	if got := green.guard(under, 21); got != white {
+		t.Errorf("got %v, and not the one with the most contrast", got)
 	}
 }
 
