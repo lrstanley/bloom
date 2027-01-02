@@ -6,8 +6,8 @@ require (
 	bloomfx.dev/bloom v0.0.0-alpha.20
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1
-	getsteep.dev/steep v0.0.0-alpha.25
-	getsteep.dev/steep/reel v0.0.0-alpha.25
+	getsteep.dev/steep v0.0.0-alpha.26
+	getsteep.dev/steep/reel v0.0.0-alpha.26
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/ultraviolet v0.0.0-20261229042049-775574d8bb62
 	github.com/charmbracelet/x/ansi v0.12.3

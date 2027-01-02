@@ -23,8 +23,8 @@ require (
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1
-	getsteep.dev/steep v0.0.0-alpha.25
-	getsteep.dev/steep/reel v0.0.0-alpha.25
+	getsteep.dev/steep v0.0.0-alpha.26
+	getsteep.dev/steep/reel v0.0.0-alpha.26
 	github.com/alecthomas/chroma/v2 v2.27.0
 	github.com/atotto/clipboard v0.1.4
 	github.com/charmbracelet/colorprofile v0.4.3
