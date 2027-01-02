@@ -364,7 +364,7 @@ func (m *Model) roomy(p *part) bool {
 	case m.opts.Diffs >= Preview && (p.tool.Kind == Edit || len(p.tool.Diff) > 0):
 		return true
 	case !m.returns(p):
-		return false
+		return len(p.tool.Images) > 0 && m.opts.detail(p.tool) >= Preview
 	}
 	return m.opts.detail(p.tool) >= Preview
 }
@@ -510,7 +510,10 @@ func (m *Model) goTo(at place) bool {
 // ends reports whether the end is in sight from where the conversation is, once everything
 // has unfolded.
 func (m *Model) ends() bool {
-	at := -m.at.row
+	at := 0
+	if u := m.at.unit; u < len(m.units) {
+		at = -min(m.at.row, max(m.measured(u)-1, 0)) // as in [Model.settle]
+	}
 	for u := m.at.unit; u < len(m.units); u++ {
 		if at += m.measured(u); at > m.laid.h {
 			return false
@@ -592,6 +595,9 @@ func (m *Model) bring(u, row, n, lead int) {
 		}
 		// The button that goes to the end can be on the last row.
 		if (at+n < l.h || at+n == l.h && m.ends()) && (at > 0 || m.pin() == nil) {
+			if !m.follow {
+				m.at = place{l.first, l.cut} // and not where it was before something got shorter
+			}
 			return
 		}
 	}
@@ -657,13 +663,27 @@ func (m *Model) pace(now time.Time) time.Duration {
 		return textFrame
 	case m.open == 0 && len(m.live) == 0:
 		return 0
-	case m.turns() && m.laid.st != nil:
+	case m.turns() && m.laid.st != nil && m.goesOn():
 		if m.opts.Effects == Lively && m.motion() == anim.Full {
 			return textFrame
 		}
 		return max(m.laid.st.Spin.Every, textFrame)
 	}
-	return slowFrame // for how long it's been
+	// For how long it's been. What goes on can also have come in sight since, such as when the
+	// terminal got larger.
+	return slowFrame
+}
+
+// goesOn reports whether anything that's in sight is still going on.
+func (m *Model) goesOn() bool {
+	l := &m.laid
+	for u := l.first; !m.follow && u <= min(l.last, len(m.units)-1); u++ {
+		x := &m.units[u]
+		if p := x.of(); p != nil && p.tail || x.part == endUnit && x.e.open {
+			return true
+		}
+	}
+	return m.follow
 }
 
 // Tick returns the command that has the conversation drawn again once something in it has

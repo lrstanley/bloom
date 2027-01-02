@@ -7,6 +7,7 @@ package chat
 import (
 	"encoding/json"
 	"fmt"
+	"image"
 	"reflect"
 	"slices"
 	"strconv"
@@ -18,8 +19,12 @@ import (
 	"bloomfx.dev/bloom/anim"
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/content/code"
+	"bloomfx.dev/petals/content/code/lang"
+	"bloomfx.dev/petals/content/code/syntax"
 	"bloomfx.dev/petals/content/diff"
+	"bloomfx.dev/petals/media/picture"
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // TestFollow checks that the end stays in sight as more comes in, but not once the user
@@ -712,4 +717,180 @@ func TestEarlier(t *testing.T) {
 	}
 	a.h, b.h = 400, 400
 	eq(t, "all of it", a.draw(), b.draw())
+}
+
+// TestStreamedColors has the output of a program come in cut at any place, also within what
+// sets its colors.
+func TestStreamedColors(t *testing.T) {
+	t.Parallel()
+	const out = "ok \x1b[31mred\x1b[0m done\nok \x1b[32mgreen\x1b[0m"
+	draw := func(parts ...string) string {
+		a := newApp(t, 60, 8)
+		c := a.m.Start(Message{Role: Assistant}).Call(Tool{Kind: Run, Name: "Bash", Arg: "make", Status: Running})
+		for _, s := range parts {
+			c.Write(s)
+			a.rows()
+		}
+		return a.ui.Render(60, 8, a.m)
+	}
+	want := draw(out)
+	for i := range len(out) {
+		if got := draw(out[:i], out[i:]); got != want {
+			t.Fatalf("cut after %q:\n%s\nwant:\n%s", out[:i], ansi.Strip(got), ansi.Strip(want))
+		}
+	}
+}
+
+// TestAfterDone adds to messages that are complete, and to those that were loaded while
+// something was going on. Done ends that as well.
+func TestAfterDone(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 60, 20)
+	a.m.SetMessages(Message{Role: Assistant, Parts: []Part{Tool{Kind: Run, Name: "Bash", Arg: "make", Status: Running}}})
+	eq(t, "calls going on", len(a.m.live), 1)
+	e := a.m.Entry(0)
+	e.Done()
+	eq(t, "calls going on once it's done", len(a.m.live), 0)
+	e.Think("hm")
+	a.has("Thinking")
+	e.Done()
+	a.has("Thought")
+	a.hasNot("Thinking")
+	e.Write("one")
+	e.Done()
+	e.Write("two")
+	eq(t, "how many parts there are", len(e.parts), 4)
+	if a.m.open != 0 || a.m.Tick() != nil {
+		t.Errorf("%d messages are open, and something still moves", a.m.open)
+	}
+}
+
+// TestLateDiff gives a call in a group something to show once it's over. It's on its own then.
+func TestLateDiff(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 70, 30)
+	e := a.m.Start(Message{Role: Assistant})
+	var last *Call
+	for _, s := range []string{"one", "two", "three"} {
+		last = e.Call(Tool{Kind: Read, Name: "Read", Arg: s})
+	}
+	a.hasNot("Read three")
+	last.Diff(patched()...)
+	a.has("Read three", "workers.Wait")
+	last.Diff()
+	a.hasNot("Read three", "workers.Wait")
+}
+
+// TestHighlighter sets what colors code from a function that returns a type of its own, and
+// none.
+func TestHighlighter(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 90, 60)
+	a.ui.SetTheme(style.New(truecolor()))
+	a.m.SetMessages(session()...)
+	colored := a.ui.Render(90, 60, a.m)
+	a.m.Highlighter[syntax.Highlighter](nil).Format(nil)
+	plain := a.ui.Render(90, 60, a.m)
+	if plain == colored || ansi.Strip(plain) != ansi.Strip(colored) {
+		t.Error("the code still has its colors, or has another text")
+	}
+	a.m.Highlighter(lang.For)
+	if a.ui.Render(90, 60, a.m) != colored {
+		t.Error("it's not what it was with the default")
+	}
+}
+
+// TestDiffClick clicks on the lines of a diff that fold in a [diff.View].
+func TestDiffClick(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 80, 40)
+	a.m.SetMessages(Message{Role: Assistant, Parts: []Part{Tool{Kind: Edit, Name: "Edit", Arg: "x.go", Diff: patched()}, Text("That's it.")}})
+	at := a.at("unchanged lines")
+	a.send(tea.MouseMotionMsg{X: at.X, Y: at.Y})
+	want := a.draw()
+	a.send(tea.MouseClickMsg(at))
+	if cmd := a.ui.Update(tea.MouseReleaseMsg(at)); cmd != nil {
+		a.send(cmd()) // a click on a text waits for whether there's another one
+	}
+	eq(t, "what's there after a click", a.draw(), want)
+}
+
+// TestPace checks that nothing is drawn often while what's going on is out of sight.
+func TestPace(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 60, 12)
+	a.ui.SetTheme(style.New(truecolor()))
+	o := plainOptions()
+	o.Effects = Lively
+	a.m.SetOptions(o).SetMessages(session()...)
+	e := a.m.Start(Message{Role: Assistant})
+	c := e.Call(Tool{Kind: Run, Name: "Bash", Arg: "make", Status: Running})
+	a.rows()
+	a.now = a.now.Add(time.Minute)
+	eq(t, "at the end", a.m.pace(a.now), textFrame)
+	a.m.ScrollToTop()
+	a.rows()
+	eq(t, "at the top", a.m.pace(a.now), slowFrame)
+	c.Write("more")
+	eq(t, "at the top, with more output", a.m.pace(a.now), slowFrame)
+	a.m.Scroll(1 << 20)
+	a.m.Scroll(-1)
+	eq(t, "near the end", a.m.pace(a.now), textFrame)
+	e.Done()
+	a.m.ScrollToTop()
+	a.now = a.now.Add(time.Minute)
+	eq(t, "once it's done", a.m.pace(a.now), 0)
+}
+
+// TestPictureGap checks that a call with pictures has room around it where only the sizes of
+// diffs show, as it has without a diff.
+func TestPictureGap(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 80, 60)
+	o := plainOptions()
+	o.Diffs = Brief
+	shot := []*picture.Picture{picture.New(image.NewRGBA(image.Rect(0, 0, 90, 54)))}
+	a.m.SetOptions(o).SetMessages(Message{Role: Assistant, Parts: []Part{
+		Tool{Kind: Edit, Name: "Edit", Arg: "x.go", Diff: patched(), Images: shot}, Tool{Kind: Edit, Name: "Edit", Arg: "y.go", Diff: patched()},
+	}})
+	a.rows()
+	eq(t, "rows over the next call", a.m.gap(2), a.m.laid.st.PartGap)
+}
+
+// TestFoldedAbove scrolls far into an output, and folds it. What's clicked after that is still
+// where it was, and not at the end.
+func TestFoldedAbove(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 80, 14)
+	a.m.SetMessages(Message{Role: Assistant, Parts: []Part{
+		Tool{Kind: Run, Name: "Bash", Arg: "make", Output: lines("out", 400)},
+		Tool{Kind: Run, Name: "Again", Arg: "make test", Output: lines("again", 30)},
+		Text(lines("text", 100)),
+	}})
+	a.rows()
+	a.m.ToggleAll()
+	a.rows()
+	a.m.goTo(place{1, 300})
+	a.m.ToggleAll()
+	a.click("Again")
+	a.has("Again")
+	eq(t, "it's at the end", a.m.AtEnd(), false)
+}
+
+// TestClearGoingOn takes out a message with a great many calls that go on.
+func TestClearGoingOn(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 80, 14)
+	ps := make([]Part, 20_000)
+	for i := range ps {
+		ps[i] = Tool{Kind: Read, Name: "Read", Status: Running}
+	}
+	a.m.SetMessages(Message{Role: Assistant, Parts: ps})
+	a.rows()
+	start := time.Now()
+	a.m.Clear()
+	if d := time.Since(start); d > 500*time.Millisecond {
+		t.Errorf("it took %v", d)
+	}
+	eq(t, "calls going on", len(a.m.live), 0)
 }

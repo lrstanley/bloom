@@ -29,7 +29,7 @@
 //     and N go through the matches, and esc comes back.
 //
 //   - Page up and page down scroll the conversation. Alt+t goes there, for its own keys, and
-//     esc or typing comes back.
+//     esc comes back.
 //
 //   - Alt+s goes through a few looks, the last of which is the program's own.
 //

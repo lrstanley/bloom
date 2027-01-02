@@ -599,3 +599,24 @@ func TestFindSides(t *testing.T) {
 		eq(t, "which one it's at", at, 1)
 	}
 }
+
+// TestFindGrows goes to a match that's in sight since the part at the top got shorter. Once that's
+// longer again, the match stays there.
+func TestFindGrows(t *testing.T) {
+	t.Parallel()
+	a := newApp(t, 80, 12)
+	o := plainOptions()
+	o.Pin = false
+	a.m.SetOptions(o).SetMessages(Message{Role: Assistant, Parts: []Part{Tool{Name: "Get", Output: lines("line", 40)}, Text(lines("more", 60))}})
+	c := &Call{e: a.m.Entry(0), p: a.m.Entry(0).parts[0]}
+	a.m.ToggleAll()
+	a.rows()
+	a.m.goTo(place{1, 30})
+	a.rows()
+	c.Set(func(t *Tool) { t.Output = "one\ntwo\na needle" })
+	a.has("needle")
+	a.find(code.Query{Text: "needle"})
+	a.has("needle")
+	c.Write("\n" + lines("line", 40))
+	a.has("needle")
+}

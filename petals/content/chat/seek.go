@@ -20,6 +20,9 @@ import (
 
 // Finder is a [Prose] in which [Model.Find] can find something. In one that isn't, it goes to
 // the text that has the match, and marks nothing in it.
+//
+// What's found has to be in the text as it was written too. Count isn't called for one that
+// doesn't have the longest word of what's looked for.
 type Finder interface {
 	Prose
 	// Count returns how many matches of re there are in text once it's shown, and all of it

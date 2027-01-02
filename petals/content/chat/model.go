@@ -189,7 +189,12 @@ func (m *Model) StylesFunc(fn func(sc style.Scope) Styles) *Model { m.styles.Fun
 //		}
 //		return md.Prose()
 //	})
+//
+// A fn of nil goes back to the default.
 func (m *Model) Format(fn func(r Role) Prose) *Model {
+	if fn == nil {
+		fn = func(Role) Prose { return nil }
+	}
 	m.format = fn
 	m.forget(0)
 	m.remeasure()
@@ -198,10 +203,13 @@ func (m *Model) Format(fn func(r Role) Prose) *Model {
 }
 
 // Highlighter sets what colors commands, files and diffs. fn gets the name of the file, such
-// as "main.go", and for a command "x.sh". It returns nil to leave it in one color. The
+// as "main.go", and for a command "x.sh". With a fn of nil, all of it is in one color. The
 // default is [lang.For].
-func (m *Model) Highlighter(fn func(name string) syntax.Highlighter) *Model {
-	m.highlight = fn
+func (m *Model) Highlighter[H syntax.Highlighter](fn func(name string) H) *Model {
+	m.highlight = func(string) syntax.Highlighter { return nil }
+	if fn != nil {
+		m.highlight = func(name string) syntax.Highlighter { return fn(name) }
+	}
 	m.forget(0)
 	m.undiff()
 	m.remeasure()

@@ -63,11 +63,12 @@ func (e *Entry) Text() string {
 func (e *Entry) Open() bool { return e.open }
 
 // Write adds to the text of the message. If its last part isn't a text, or if something else
-// was added since, this starts another one.
+// was added since, this starts another one. After [Entry.Done], the message isn't being written
+// again, and it takes another Done to end what's added.
 func (e *Entry) Write(text string) { e.write(textPart, text) }
 
 // Think adds to what the agent thinks. Anything else that's added to the message ends that
-// thought.
+// thought, as does [Entry.Done].
 func (e *Entry) Think(text string) { e.write(reasoningPart, text) }
 
 func (e *Entry) write(kind partKind, text string) {
@@ -135,14 +136,14 @@ func (e *Entry) Call(t Tool) *Call {
 
 // Done says that the message is complete. Calls that are still going on are canceled.
 func (e *Entry) Done() {
-	if !e.open {
-		return
-	}
 	e.settle()
 	for i, p := range e.parts {
 		if p.kind == toolPart && !p.tool.Status.Ended() {
 			(&Call{e: e, p: p, at: i}).end(Canceled, "")
 		}
+	}
+	if !e.open {
+		return
 	}
 	e.open = false
 	e.m.open--
@@ -169,11 +170,11 @@ func (e *Entry) track(p *part) {
 
 // leave ends the message and has it know that it's no longer in the conversation.
 func (e *Entry) leave() {
-	e.Done()
+	e.index = -1
 	for _, p := range e.parts {
 		delete(e.m.live, p)
 	}
-	e.index = -1
+	e.Done()
 }
 
 // end returns the unit after the last part.
@@ -212,7 +213,8 @@ func (c *Call) Write(output string) {
 	c.e.m.unseen(c.e.unit(c.at))
 }
 
-// Set changes the call. fn gets it without its output, and can set that to replace it.
+// Set changes the call. fn gets it without its output, and can set that to replace it. If fn
+// leaves it empty, the output stays as it was.
 //
 //	call.Set(func(t *chat.Tool) { t.Status, t.Note = chat.Waiting, "allow this?" })
 func (c *Call) Set(fn func(t *Tool)) {
@@ -242,6 +244,9 @@ func (c *Call) Set(fn func(t *Tool)) {
 	c.e.m.unseen(c.e.unit(c.at))
 	if t.Status.Ended() != was.Ended() {
 		c.e.m.glideFrom(c.e.unit(c.at))
+	}
+	// It can also leave a group because it has a diff or pictures now.
+	if c.e.index >= 0 && (t.Status.Ended() || was.Ended()) {
 		c.e.regroup(c.at)
 	}
 }
