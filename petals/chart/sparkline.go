@@ -5,10 +5,12 @@
 package chart
 
 import (
+	"image/color"
 	"strconv"
 	"strings"
 
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/limit"
 	"bloomfx.dev/petals/internal/styled"
 	"charm.land/lipgloss/v2"
@@ -27,12 +29,30 @@ const (
 	SparkLine
 	// SparkArea fills what's under that line: ⣠⣾⣷⣤.
 	SparkArea
+	// SparkHorizon folds high values over, so that a single row shows as much as three
+	// would. A value that's a third of the highest one fills its cell. Higher ones start
+	// over at the bottom in a stronger shade, and the next third in the strongest. Those
+	// below zero hang from the top, in another tone. Without colors to mix, nothing is
+	// folded. It suits many of them below each other.
+	SparkHorizon
+	// SparkWins says only which side of zero each value is on: ▀▀▄▀─▄. Those above it are
+	// in the upper half, and those below in the lower one, in another tone. It suits what's
+	// won or lost, up or down, or passed or failed.
+	SparkWins
 )
 
-var sparkLooks = [...]string{"blocks", "line", "area"}
+var sparkLooks = [...]string{"blocks", "line", "area", "horizon", "wins"}
 
 // SparklineLooks returns every look of a [Sparkline].
-func SparklineLooks() []SparklineLook { return []SparklineLook{SparkBlocks, SparkLine, SparkArea} }
+func SparklineLooks() []SparklineLook {
+	return []SparklineLook{SparkBlocks, SparkLine, SparkArea, SparkHorizon, SparkWins}
+}
+
+// cells reports whether the look has one value in each cell, rather than dots.
+func (l SparklineLook) cells() bool { return l != SparkLine && l != SparkArea }
+
+// signed reports whether the look starts at zero, and goes both ways from it.
+func (l SparklineLook) signed() bool { return l == SparkHorizon || l == SparkWins }
 
 // String returns the look's name, such as "blocks".
 func (l SparklineLook) String() string {
@@ -88,6 +108,9 @@ func (l SparkLabel) String() string {
 // highest of them, so no peak is lost. With more, it's stretched. [Sparkline.Width] sets
 // how wide it is.
 //
+// For values on both sides of zero, there are [SparkHorizon] and [SparkWins]. Where several
+// share a place, they show the one that's the farthest from zero.
+//
 // The scale goes from zero, or the lowest value if that's less, to the highest value.
 // [Sparkline.FromLowest] starts it at the lowest value, and [Sparkline.Y] sets another
 // scale. A value that isn't a number leaves a gap.
@@ -117,7 +140,9 @@ func NewSparkline(values ...float64) *Sparkline {
 	s := &Sparkline{tone: style.Primary, height: 1}
 	s.styles = styled.New(func(sc style.Scope) SparklineStyles {
 		st := SparklineStylesFor(sc, s.look, s.tone)
-		st.Marker = s.marker
+		if st.Marker = s.marker; s.marker == ASCII {
+			st.HighGlyph, st.LowGlyph = typed.high, typed.low
+		}
 		return st
 	})
 	return s.SetValues(values...)
@@ -145,7 +170,8 @@ func (s *Sparkline) Last() (v float64, ok bool) { return s.data.last() }
 func (s *Sparkline) Look(l SparklineLook) *Sparkline { s.look = l; return s.restyle() }
 
 // Marker sets the dots of a [SparkLine] and a [SparkArea], for example to [Quadrant] for
-// a font without braille. The default is [Braille].
+// a font without braille. The default is [Braille]. With [ASCII], the other looks are in
+// ASCII too.
 func (s *Sparkline) Marker(m Marker) *Sparkline { s.marker = m; return s.restyle() }
 
 // Tone sets the color. The default is [style.Primary].
@@ -170,6 +196,8 @@ func (s *Sparkline) FromLowest(enabled bool) *Sparkline { s.lowest = enabled; re
 // [SparkHigh] and [SparkLow] are written in too. Where several values share a place, it
 // shows the lowest one rather than the highest of them, unless that's the highest of all.
 // With [Sparkline.Thresholds], the values keep the colors of those, and this does nothing.
+// In a [SparkHorizon] and [SparkWins], where the colors say how far a value is from zero,
+// only the labels have it, and so it is with the thresholds.
 func (s *Sparkline) Extremes(enabled bool) *Sparkline { s.extremes = enabled; return s }
 
 // Thresholds colors each cell by its value: in the success tone at first, in the warning
@@ -223,7 +251,7 @@ func Spark(values ...float64) string {
 		if at := y.at(v); finite(at) {
 			n = sparkLevel(at, eighths)
 		}
-		b.WriteString(rising[n])
+		b.WriteString(usual.rising[n])
 	}
 	return b.String()
 }
@@ -236,6 +264,12 @@ type SparklineStyles struct {
 	// Pen has the color, and the Fill of what's under the top of an area with more than
 	// one row.
 	Pen Pen
+	// Below has the color of the values below zero in [SparkHorizon] and [SparkWins].
+	Below Pen
+	// Bands are the colors of a [SparkHorizon], for the lowest values first, and BelowBands
+	// those for values below zero, for the nearest to it first. With a single one, nothing
+	// is folded.
+	Bands, BelowBands []color.Color
 	// Calm, Warn and Danger are the pens of a sparkline with thresholds, in place of
 	// Pen: before the first of them, from warn, and from danger. WarnMark and DangerMark
 	// go after a label at that level, for where there are no colors.
@@ -269,8 +303,13 @@ func SparklineStylesFor(sc style.Scope, look SparklineLook, tone style.Tone) Spa
 	if tone == low {
 		low = style.Info
 	}
+	below := style.Danger
+	if tone == below {
+		below = style.Warning
+	}
 	st := SparklineStyles{
 		Look:      look,
+		Below:     PenFor(sc, below),
 		Marker:    Braille,
 		Pen:       PenFor(sc, tone),
 		Calm:      PenFor(sc, style.Success),
@@ -278,15 +317,25 @@ func SparklineStylesFor(sc style.Scope, look SparklineLook, tone style.Tone) Spa
 		Danger:    PenFor(sc, style.Danger),
 		High:      sc.ToneText(high),
 		Low:       sc.ToneText(low),
-		HighGlyph: "▲",
-		LowGlyph:  "▼",
+		HighGlyph: usual.high,
+		LowGlyph:  usual.low,
 		Value:     sc.Text().Bold(true),
 		Gap:       1,
 	}
+	st.Bands, st.BelowBands = bandsOf(st.Pen), bandsOf(st.Below)
 	if sc.Theme().Depth() == style.DepthNone {
 		st.WarnMark, st.DangerMark = "!", "!!"
 	}
 	return st
+}
+
+// bandsOf returns the shades of a pen for a [SparkHorizon], or only its color if it can't
+// be mixed.
+func bandsOf(pen Pen) []color.Color {
+	if !blend.Mixable(pen.Fill, pen.Color) {
+		return []color.Color{pen.Color}
+	}
+	return []color.Color{blend.Mix(pen.Fill, pen.Color, 0.15), blend.Mix(pen.Fill, pen.Color, 0.5), pen.Color}
 }
 
 // level returns the pen of value v, and the mark that goes after it.

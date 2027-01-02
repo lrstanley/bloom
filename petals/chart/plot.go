@@ -125,6 +125,8 @@ type Plot struct {
 	part  Part // what's under the pointer
 
 	aim   aim
+	cross *Crosshair // or nil if it's the plot's own
+	notes []Note
 	front int // the series that the keys brought to the front, or -1
 	over  int // the series whose name is under the pointer, or -1
 
@@ -153,6 +155,7 @@ const (
 	aimNone aimBy = iota
 	aimPointer
 	aimKeys
+	aimShared // it's where that of another plot is
 )
 
 // NewPlot returns a plot of series, with the default styles and keys. Its scales
@@ -253,6 +256,18 @@ func (m *Plot) BarSize(width, gap int) *Plot { m.bars.width, m.bars.gap = width,
 // Values writes the value of each of the [Bars] at its end, or the sum of
 // a stack. If there isn't room for all of them, none show.
 func (m *Plot) Values(show bool) *Plot { m.bars.values = show; return m }
+
+// Notes sets what's pointed out in the plot: limits, parts of an axis, and things that
+// happened:
+//
+//	m.latency.Notes(
+//		chart.RuleY(0.2).Label("SLO 200ms").Tone(style.Warning),
+//		chart.SpanX(from, to).Label("outage").Tone(style.Danger),
+//		chart.RuleX(at).Label("v2.3"),
+//	)
+//
+// The scales don't make room for them, as [Scale.Include] does.
+func (m *Plot) Notes(notes ...Note) *Plot { m.notes = notes; return m }
 
 // Legend sets where the legend goes. It shows once there are two series with
 // names. The default is [LegendTop].

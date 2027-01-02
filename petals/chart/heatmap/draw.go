@@ -192,7 +192,11 @@ func (p *painter) heads(every int) (out []head, all bool) {
 func (p *painter) ink(t float64) *ink {
 	k := &p.inks[int(math.Round(t*inkSteps))]
 	if !k.ready {
-		k.ready, k.shade = true, shades[int(math.Round(t*float64(len(shades)-1)))]
+		strong := t
+		if p.m.fit.halved && p.st.Ramp != nil && style.HasColor(p.st.Ramp(0)) {
+			strong = math.Abs(2*t - 1) // the color says which side of the middle it's on
+		}
+		k.ready, k.shade = true, shades[int(math.Round(strong*float64(len(shades)-1)))]
 		if p.st.Ramp != nil {
 			if c := p.st.Ramp(t); style.HasColor(c) {
 				k.color = c

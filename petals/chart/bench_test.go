@@ -115,6 +115,29 @@ func BenchmarkBars(b *testing.B) {
 	}
 }
 
+// BenchmarkCandles measures drawing candles that move on with each frame, and what's between
+// two lines.
+func BenchmarkCandles(b *testing.B) {
+	for _, n := range []int{100, 100_000} {
+		c, r := NewCandles(market(n)...).Keep(n), bloom.New()
+		p := NewPlot(NewSeries("", c))
+		b.Run("push/"+strconv.Itoa(n), func(b *testing.B) {
+			b.ReportAllocs()
+			for i := n; b.Loop(); i++ {
+				c.Push(float64(i), Candle{100, 104, 98, 102})
+				r.Render(120, 30, p)
+			}
+		})
+		between := NewPlot(NewSeries("", NewBetween(NewLine(wave(n, 940, 0).ys...), NewLine(wave(n, 410, 2).ys...))))
+		b.Run("between/"+strconv.Itoa(n), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				r.Render(120, 30, between)
+			}
+		})
+	}
+}
+
 // BenchmarkSparkline measures drawing sparklines that move on with each frame, one in
 // each row of a table.
 func BenchmarkSparkline(b *testing.B) {

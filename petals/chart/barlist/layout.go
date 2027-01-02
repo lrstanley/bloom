@@ -5,7 +5,6 @@
 package barlist
 
 import (
-	"math"
 	"strconv"
 	"strings"
 
@@ -38,6 +37,7 @@ type drawn struct {
 	styles Styles
 	dims   dims
 	t      float64 // how far the glide is
+	sides  sides   // at that time
 	marks  int     // how wide the marks of the tones are, with a space
 }
 
@@ -61,6 +61,7 @@ func (m *Model) Layout(ctx bloom.Context) bloom.Child {
 	m.drawn.styles = m.styles.In(ctx)
 	st := &m.drawn.styles
 	m.drawn.t = redraw.Progress(st.Glide, m.since, m.now())
+	m.drawn.sides = m.wasSides.at(m.sides, m.drawn.t)
 	m.drawn.marks = 0
 	for t, used := range m.tones {
 		if mark := st.bar(style.Tone(t)).Mark; used && mark != "" { //nolint:gosec // few of them
@@ -173,25 +174,27 @@ func (m *Model) row(r collection.Row) bloom.Child {
 	}
 	e := &m.entries[r.Index]
 	bar := st.bar(e.Tone)
+	if e.Tone == style.Neutral && e.Value < 0 && m.below != style.Neutral {
+		bar = st.bar(m.below)
+		bar.Mark = "" // the value has a sign
+	}
 
 	var b strings.Builder
 	label := ansi.Truncate(e.label, d.label, "…")
 	if d.rank > 0 {
 		b.WriteString(r.Ink.Muted.Render(right(strconv.Itoa(r.Index+1), d.rank-gap) + spaces(gap)))
 	}
-	long := e.length(m.drawn.t)
+	long, parts := e.length(m.drawn.t), eighths
+	if d.look == Thin {
+		parts = 1
+	}
+	from, to := m.drawn.sides.span(long, d.bar, parts)
 	switch {
 	case d.look == Inside && d.bar > 0:
-		bar.inside(&b, label, d.bar, long, &r)
+		bar.inside(&b, label, d.bar, from, to, &r)
 	case d.look == Columns && d.bar > 0:
 		b.WriteString(r.Ink.Text.Render(left(label, d.label) + spaces(gap)))
-		full, part := cells(long, d.bar)
-		blocks := strings.Repeat(feedback.BlockBar.Full, full)
-		if part > 0 {
-			blocks += feedback.BlockBar.Partial[part-1]
-			full++
-		}
-		b.WriteString(bar.on(r.Fill).Render(blocks + spaces(d.bar-full)))
+		bar.beside(&b, d.bar, from, to, r.Fill)
 	default:
 		b.WriteString(r.Ink.Text.Render(left(label, d.label)))
 	}
@@ -204,7 +207,7 @@ func (m *Model) row(r collection.Row) bloom.Child {
 	}
 	if d.lines() == 2 {
 		b.WriteString("\n" + r.Ink.Muted.Render(spaces(d.rank)))
-		bar.thin(&b, st, d.bar, long, r.Fill)
+		bar.thin(&b, st, d.bar, from, to, r.Fill)
 	}
 
 	text := bloom.Text(b.String()).NoWrap()
@@ -217,54 +220,82 @@ func (m *Model) row(r collection.Row) bloom.Child {
 	return text
 }
 
-// inside draws the bar in w cells, with the label on it.
-func (b *Bar) inside(out *strings.Builder, label string, w int, long float64, r *collection.Row) {
+// eighths is how many parts of a cell a bar can end at.
+const eighths = 8
+
+// beside draws a bar from one eighth to another in w cells.
+func (b *Bar) beside(out *strings.Builder, w, from, to int, fill lipgloss.Style) {
+	look := b.on(fill)
+	first, last := (from+eighths-1)/eighths, to/eighths // which it fills
+	before := first
+	if part := from % eighths; part > 0 {
+		// No glyphs fill a cell from the right, so this one fills what the bar doesn't.
+		before--
+		out.WriteString(look.Render(spaces(before)))
+		out.WriteString(look.Reverse(!look.GetReverse()).Render(feedback.BlockBar.Partial[part-1]))
+		before = 0
+	}
+	blocks := spaces(before) + strings.Repeat(feedback.BlockBar.Full, last-first)
+	if part := to % eighths; part > 0 {
+		blocks += feedback.BlockBar.Partial[part-1]
+		last++
+	}
+	out.WriteString(look.Render(blocks + spaces(w-last)))
+}
+
+// inside draws the bar from one eighth to another in w cells, with the label on it.
+func (b *Bar) inside(out *strings.Builder, label string, w, from, to int, r *collection.Row) {
 	over, edge := b.over(r.Cursor && r.Focused, r.Fill)
 	text := left(" "+label, w)
-	full, part := cells(long, w)
-	covered := ansi.Truncate(text, full, "")
-	off := text[len(covered):]
-	if part > 0 && !strings.HasPrefix(off, " ") {
-		// There's a letter where the bar ends, so it ends beside that.
-		if part >= 4 {
-			covered = ansi.Truncate(text, full+1, "")
-			off = text[len(covered):]
+	// cut returns what's before the end of the bar that's at an eighth, and how many more
+	// eighths there are in the next cell. Where there's a letter, the bar ends beside that.
+	cut := func(at int) (before string, part int) {
+		before, part = ansi.Truncate(text, at/eighths, ""), at%eighths
+		if part > 0 && !strings.HasPrefix(text[len(before):], " ") {
+			if part >= eighths/2 {
+				before = ansi.Truncate(text, at/eighths+1, "")
+			}
+			part = 0
 		}
-		part = 0
+		return before, part
 	}
-	out.WriteString(over.Render(covered))
+	ground := r.Ink.Text
+	write := func(st lipgloss.Style, from, to int) {
+		if from < to {
+			out.WriteString(st.Render(text[from:to]))
+		}
+	}
+	before, off := cut(from)
+	upTo, part := cut(to)
+	start, end := len(before), len(upTo)
+	write(ground, 0, start)
+	if off > 0 {
+		out.WriteString(edge.Reverse(!edge.GetReverse()).Render(feedback.BlockBar.Partial[off-1]))
+		start++ // which is a space
+	}
+	write(over, start, end)
 	if part > 0 {
 		out.WriteString(edge.Render(feedback.BlockBar.Partial[part-1]))
-		off = off[1:]
+		end++
 	}
-	if off != "" {
-		out.WriteString(r.Ink.Text.Render(off))
-	}
+	write(ground, end, len(text))
 }
 
-// thin draws a thin bar in w cells, on the rest of its track.
-func (b *Bar) thin(out *strings.Builder, st *Styles, w int, long float64, fill lipgloss.Style) {
+// thin draws a thin bar from one cell to another in w cells, on the rest of its track.
+func (b *Bar) thin(out *strings.Builder, st *Styles, w, from, to int, fill lipgloss.Style) {
 	const glyph = "▔"
-	n := int(math.Round(long * float64(w)))
-	if n == 0 && long > 0 {
-		n = 1
+	track := ink(st.Track.GetForeground(), fill)
+	rest := func(n int) string {
+		if style.HasColor(st.Track.GetForeground()) {
+			return track.Render(strings.Repeat(glyph, n))
+		}
+		return track.Render(spaces(n))
 	}
-	out.WriteString(b.on(fill).Render(strings.Repeat(glyph, n)))
-	rest := spaces(w - n)
-	if style.HasColor(st.Track.GetForeground()) {
-		rest = strings.Repeat(glyph, w-n)
+	if from > 0 {
+		out.WriteString(rest(from))
 	}
-	out.WriteString(ink(st.Track.GetForeground(), fill).Render(rest))
-}
-
-// cells returns how many of w cells a bar fills, and how many eighths of the one after them.
-// A bar that isn't zero shows, however short.
-func cells(long float64, w int) (full, eighths int) {
-	n := int(math.Round(long * float64(w*8)))
-	if n == 0 && long > 0 {
-		n = 1
-	}
-	return n / 8, n % 8
+	out.WriteString(b.on(fill).Render(strings.Repeat(glyph, to-from)))
+	out.WriteString(rest(w - to))
 }
 
 func spaces(n int) string { return strings.Repeat(" ", max(n, 0)) }

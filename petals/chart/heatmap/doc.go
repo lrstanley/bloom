@@ -49,6 +49,11 @@
 //	quantiles   a few colors, each for about as many cells, and one for zero
 //	breaks      a few colors, from values that the program chooses
 //
+// Around a middle, [Scale.Around] says which value that is, so that a change of nothing has
+// no color, however far the others go to one side:
+//
+//	m.changes.Ramp(ups).Scale(heatmap.Continuous().Around(0))
+//
 // The legend under the cells has the colors in order. Where the colors of a ramp can't be
 // mixed, as with 16 colors or none, the cells are in shades of ·░▒▓█ as well.
 //

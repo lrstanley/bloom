@@ -10,7 +10,7 @@ import "strconv"
 // cell, and how many colors a cell can show.
 type Marker uint8
 
-// Markers, finest first.
+// Markers.
 const (
 	// Braille has 2×4 dots to a cell, in one color: ⡠⠔⠊. It's the finest, and
 	// suits lines. The last color drawn in a cell is the one it shows. It needs
@@ -35,12 +35,24 @@ const (
 	HalfBlock
 	// Block has one dot to a cell: █. It works with any font.
 	Block
+	// Box has one dot to a cell, and draws lines with the characters that borders are made
+	// of: ╭─╯. They go through the middle of their cells without gaps, and are as thin and
+	// as sharp as the axes. It suits a few lines, each with a cell of its own. Areas and bars
+	// are solid, as with [Block], and a dot is a •.
+	Box
+	// ASCII draws everything with the characters of a keyboard, for a serial console, a log
+	// or an email: _.-'/. It has 2×4 dots to a cell, and picks the character that looks the
+	// most like those in it, so a line keeps its slope. The axes, the grid, the bars, the
+	// shapes and the legend are in ASCII too. Text and styles of yours stay as they are.
+	ASCII
 )
 
-var markerNames = [...]string{"braille", "octant", "sextant", "quadrant", "half-block", "block"}
+var markerNames = [...]string{"braille", "octant", "sextant", "quadrant", "half-block", "block", "box", "ascii"}
 
-// Markers returns every marker, finest first.
-func Markers() []Marker { return []Marker{Braille, Octant, Sextant, Quadrant, HalfBlock, Block} }
+// Markers returns every marker, finest first, and then [Box] and [ASCII].
+func Markers() []Marker {
+	return []Marker{Braille, Octant, Sextant, Quadrant, HalfBlock, Block, Box, ASCII}
+}
 
 // String returns the marker's name, such as "half-block".
 func (m Marker) String() string {
@@ -59,9 +71,9 @@ func (m Marker) Dots() (across, down int) {
 		return 2, 2
 	case HalfBlock:
 		return 1, 2
-	case Block:
+	case Block, Box:
 		return 1, 1
-	case Braille, Octant:
+	case Braille, Octant, ASCII:
 	}
 	return 2, 4
 }
@@ -86,12 +98,18 @@ func (m Marker) glyphs() []string {
 		return quadrants
 	case HalfBlock:
 		return halves
-	case Block:
+	case Block, Box:
 		return blocks
+	case ASCII:
+		return typedDots()
 	case Braille:
 	}
 	return brailles
 }
+
+// solid reports whether the dots have no gaps between them, so that a cell full of them can
+// have a second color behind some.
+func (m Marker) solid() bool { return m != Braille && m != ASCII }
 
 var (
 	blocks    = []string{" ", "█"}

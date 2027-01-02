@@ -8,6 +8,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"math/bits"
 	"reflect"
 	"slices"
 
@@ -50,6 +51,15 @@ type Canvas struct {
 	// points has the shape in each cell, if there is one.
 	points []point
 
+	// arms has the sides that the line in each cell goes on to, with its dash, for [Box].
+	arms []uint8
+
+	// stems are the thin and thick lines in each cell, for candles and the like.
+	stems []stem
+
+	// tints has what's behind all else in each cell.
+	tints []tint
+
 	// owners has the series that last drew in each cell, plus one, or 0 for none.
 	// A fill only counts once it's claimed. series is the one that draws now.
 	owners []uint16
@@ -57,6 +67,36 @@ type Canvas struct {
 
 	bars barLayer
 }
+
+// The sides of a cell that a line of [Box] goes on to. Above them in a byte is its dash.
+const (
+	armUp uint8 = 1 << iota
+	armRight
+	armDown
+	armLeft
+	armed     // there's a line, or a single dot
+	dashShift = 5
+	allArms   = armUp | armRight | armDown | armLeft
+)
+
+// stem is what a line that's thin or thick fills of a cell, in halves: the upper and the
+// lower one, or the left and the right one if it goes across. Without a stem, its ink is 0.
+type stem struct {
+	ink    uint16
+	halves [2]stemSize
+	across bool
+	level  uint8 // of a line across: 1 if it's high in the cell, 2 in the middle, 3 low
+	cut    bool  // it's cut out of a bar of the same color
+}
+
+type stemSize uint8
+
+const (
+	noStem stemSize = iota
+	thinStem
+	thickStem
+	wideStem // as wide as the cell
+)
 
 // point is the shape in a cell. Without one, its ink is 0.
 type point struct {
@@ -66,10 +106,6 @@ type point struct {
 
 // behind marks the ink of dots that are behind the others.
 const behind = 1 << 15
-
-// shade is a cell of a fill that has the color of a line. Braille has gaps
-// between its dots, so it doesn't need one.
-const shade = "░"
 
 // maxCells is the most cells a canvas has on a side, which is more than any
 // screen.
@@ -96,6 +132,8 @@ func (c *Canvas) Reset(cols, rows int, m Marker) {
 	clear(c.points)
 	clear(c.owners)
 	c.series = 0
+	// Few charts have these, so they're empty until they're used.
+	c.arms, c.stems, c.tints = c.arms[:0], c.stems[:0], c.tints[:0]
 	clear(c.dots)
 	clear(c.inks)
 	clear(c.known)
@@ -148,6 +186,9 @@ func (c *Canvas) set(x, y int, ink uint16) {
 	if p := &c.points[cell]; p.ink != 0 && p.ink != ink && ink&behind == 0 {
 		*p = point{}
 	}
+	if len(c.arms) > 0 && ink&behind == 0 {
+		c.arms[cell] = 0
+	}
 	dot := &c.dots[cell*c.across*c.down+y%c.down*c.across+x%c.across]
 	if ink&behind == 0 || *dot == 0 || *dot&behind != 0 {
 		*dot = ink
@@ -158,7 +199,208 @@ func (c *Canvas) set(x, y int, ink uint16) {
 }
 
 // Dot draws the dot at x, y in col.
-func (c *Canvas) Dot(x, y float64, col color.Color) { c.Rect(x, y, x, y, col) }
+func (c *Canvas) Dot(x, y float64, col color.Color) {
+	c.Rect(x, y, x, y, col)
+	if c.marker == Box {
+		if i, ok := c.cellAt(x, y); ok {
+			c.arm(i, c.ink(col), armed)
+		}
+	}
+}
+
+// cellAt returns the cell of a place in dots. It reports false if it's off the canvas.
+func (c *Canvas) cellAt(x, y float64) (i int, ok bool) {
+	w, h := c.Size()
+	col, _, ok := span(x, x, w)
+	row, _, ok2 := span(y, y, h)
+	return row/c.down*c.cols + col/c.across, ok && ok2
+}
+
+// room returns s with one for each of the canvas's cells. They're empty if they're new.
+func room[T any](c *Canvas, s []T) []T {
+	n := c.cols * c.rows
+	if len(s) == n {
+		return s
+	}
+	s = slices.Grow(s[:0], n)[:n]
+	clear(s)
+	return s
+}
+
+// arm adds sides to the line in cell i, or starts another one there in place of that of
+// another series or color.
+func (c *Canvas) arm(i int, ink uint16, arms uint8) {
+	c.arms = room(c, c.arms)
+	was := c.arms[i]
+	if c.top[i] != ink || c.owners[i] != c.series {
+		was = 0
+	}
+	c.set(i%c.cols, i/c.cols, ink) // a cell is a dot, and this clears its arms
+	c.arms[i] = was | arms
+}
+
+// box draws a line with the characters of [Box]: across to each next column, and then up
+// or down to where the line is there.
+func (c *Canvas) box(x0, y0, x1, y1 float64, pen Pen) {
+	ink := c.ink(pen.Color)
+	dash := uint8(int(pen.Dash)%numDashes)<<dashShift | armed //nolint:gosec // there are few
+	if x0 > x1 {
+		x0, y0, x1, y1 = x1, y1, x0, y0
+	}
+	round := func(v float64, n int) int { return min(max(int(math.Round(v)), 0), n-1) }
+	first, last := round(x0, c.cols), round(x1, c.cols)
+	x, y := first, round(y0, c.rows)
+	c.arm(y*c.cols+x, ink, dash)
+	for x <= last {
+		to := round(y1, c.rows)
+		if x < last {
+			to = round(y0+(y1-y0)*(float64(x)-x0)/(x1-x0), c.rows)
+		}
+		if x == first && first != last {
+			to = y
+		}
+		for y != to {
+			step, out, in := 1, armDown, armUp
+			if to < y {
+				step, out, in = -1, armUp, armDown
+			}
+			c.arm(y*c.cols+x, ink, dash|out)
+			y += step
+			c.arm(y*c.cols+x, ink, dash|in)
+		}
+		if x == last {
+			return
+		}
+		c.arm(y*c.cols+x, ink, dash|armRight)
+		x++
+		c.arm(y*c.cols+x, ink, dash|armLeft)
+	}
+}
+
+// boxed returns the glyph of arms in cell i.
+func (c *Canvas) boxed(i int, arms uint8) string {
+	s, dash := c.marker.signs(), int(arms>>dashShift)
+	x, y := i%c.cols, i/c.cols
+	switch arms & allArms {
+	case armLeft, armRight, armLeft | armRight:
+		if Dash(dash) == DashDot && x%2 == 1 {
+			dash = int(Dotted)
+		}
+		return s.boxAcross[dash]
+	case armUp | armDown:
+		if Dash(dash) == DashDot && y%2 == 1 {
+			dash = int(Dotted)
+		}
+		return s.boxDown[dash]
+	}
+	return s.box[arms&allArms]
+}
+
+// stem draws a thin or a thick line in one color from one half of a cell to another, in a
+// column of cells, or in a row if it goes across. Where there are both, the thick one is
+// over the thin one.
+func (c *Canvas) stem(lane, from, to int, across bool, size stemSize, col color.Color) {
+	lanes, long := c.cols, c.rows*2
+	if across {
+		lanes, long = c.rows, c.cols*2
+	}
+	from, to = max(min(from, to), 0), min(max(from, to), long-1)
+	if lane < 0 || lane >= lanes || from > to {
+		return
+	}
+	c.stems = room(c, c.stems)
+	ink := c.ink(col)
+	for at := from; at <= to; at++ {
+		i := at/2*c.cols + lane
+		if across {
+			i = lane*c.cols + at/2
+		}
+		s := &c.stems[i]
+		if s.ink != ink || s.across != across {
+			*s = stem{ink: ink, across: across}
+		}
+		s.halves[at%2] = max(s.halves[at%2], size)
+		c.points[i] = point{}
+		c.owners[i] = c.series
+	}
+}
+
+// glyph returns the glyph of s.
+func (s *stem) glyph(set *signs) string {
+	a, b := s.halves[0], s.halves[1]
+	switch {
+	case s.level > 0:
+		return set.levels[s.level-1]
+	case a == wideStem && b == wideStem:
+		return set.full
+	case a == wideStem:
+		return set.wideUpper
+	case b == wideStem:
+		return set.wideLower
+	case s.across:
+		return set.stemsAcross[a][b]
+	}
+	return set.stemsUp[a][b]
+}
+
+// tint is what's behind all else in a cell. Without it, its ink is 0.
+type tint struct {
+	ink   uint16
+	shade shading
+}
+
+// shading is how a tint shows.
+type shading uint8
+
+const (
+	// tinted is the background of the cell. The others are glyphs, for where the color would
+	// be too strong for that, or there's none. They only show if there's nothing else.
+	tinted shading = iota
+	lightShade
+	darkShade
+)
+
+// shadingOf returns how the fill of a pen shows as a tint.
+func shadingOf(pen Pen) shading {
+	if blend.Apart(pen.Fill, pen.Color) {
+		return tinted
+	}
+	return lightShade
+}
+
+// tint puts the fill of pen behind what's in a cell.
+func (c *Canvas) tint(i int, pen Pen, shade shading) {
+	c.tints = room(c, c.tints)
+	c.tints[i] = tint{ink: c.ink(pen.Fill), shade: shade}
+}
+
+// tinted returns cell i with its tint. was is what the screen has there, which can be seen
+// through it.
+func (c *Canvas) tinted(i int, glyph string, st uv.Style, was *uv.Cell) (string, uv.Style) {
+	t := &c.tints[i]
+	if t.ink == 0 {
+		return glyph, st
+	}
+	back := c.color(t.ink)
+	switch {
+	case glyph == "" && t.shade == tinted:
+		if glyph = " "; was != nil && was.Width == 1 {
+			glyph, st = was.Content, was.Style
+		}
+	case glyph == "":
+		set := c.marker.signs()
+		if glyph = set.shade; t.shade == darkShade {
+			glyph = set.textures[Dashed]
+		}
+		return glyph, uv.Style{Fg: back}
+	case t.shade != tinted:
+		return glyph, st
+	}
+	if st.Bg == nil && !blend.Same(st.Fg, back) { // or the glyph would be gone
+		st.Bg = back
+	}
+	return glyph, st
+}
 
 // Point draws the shape of pen in its color, in the whole cell that x, y is in.
 // It's how to show single values that aren't joined by a line, since the shape
@@ -168,11 +410,7 @@ func (c *Canvas) Dot(x, y float64, col color.Color) { c.Rect(x, y, x, y, col) }
 // there, except for those drawn later in another color, unless by
 // [Canvas.Fill].
 func (c *Canvas) Point(x, y float64, pen Pen) {
-	w, h := c.Size()
-	col, _, ok := span(x, x, w)
-	row, _, ok2 := span(y, y, h)
-	if ok && ok2 {
-		cell := row/c.down*c.cols + col/c.across
+	if cell, ok := c.cellAt(x, y); ok {
 		c.points[cell] = point{ink: c.ink(pen.Color), shape: pen.Shape}
 		c.owners[cell] = c.series
 	}
@@ -266,6 +504,10 @@ func (c *Canvas) Line(x0, y0, x1, y1 float64, pen Pen) {
 	if !ok {
 		return
 	}
+	if c.marker == Box {
+		c.box(x0, y0, x1, y1, pen)
+		return
+	}
 	ink := c.ink(pen.Color)
 	dx, dy := x1-x0, y1-y0
 	steep := math.Abs(dy) > math.Abs(dx)
@@ -316,13 +558,17 @@ func clip(x0, y0, x1, y1, w, h float64) (cx0, cy0, cx1, cy1 float64, ok bool) {
 func (c *Canvas) look(i int) (glyph string, st uv.Style) {
 	glyph, fg, bg := c.cell(i)
 	if glyph == "" {
-		return c.bars.cell(i)
+		return c.bars.cell(i, c.marker.signs())
 	}
 	// A bar goes on behind the dots.
 	if back := c.bars.behind(i); bg == nil && blend.Apart(fg, back) {
 		bg = back
 	}
-	return glyph, uv.Style{Fg: fg, Bg: bg}
+	st = uv.Style{Fg: fg, Bg: bg}
+	if len(c.stems) > 0 && c.stems[i].cut {
+		st.Attrs = uv.AttrReverse
+	}
+	return glyph, st
 }
 
 // cell returns the glyph of cell i and its colors, without the bars in it, or
@@ -330,18 +576,25 @@ func (c *Canvas) look(i int) (glyph string, st uv.Style) {
 func (c *Canvas) cell(i int) (glyph string, fg, bg color.Color) {
 	glyph, fg, bg = c.dotted(i)
 	p := c.points[i]
+	if len(c.stems) > 0 && c.stems[i].ink != 0 && p.ink == 0 {
+		s := &c.stems[i]
+		if glyph == c.marker.signs().full && blend.Apart(c.color(s.ink), fg) {
+			bg = fg
+		}
+		return s.glyph(c.marker.signs()), c.color(s.ink), bg
+	}
 	if p.ink == 0 {
 		return glyph, fg, bg
 	}
 	// What fills the cell goes on behind the shape.
 	shape := c.color(p.ink)
-	if glyph == fullBlock {
+	if glyph == c.marker.signs().full {
 		bg = fg
 	}
 	if !blend.Apart(shape, bg) {
 		bg = nil
 	}
-	return p.shape.Glyph(), shape, bg
+	return c.marker.signs().shapes[int(p.shape)%numShapes], shape, bg
 }
 
 // dotted is cell without the shape in it.
@@ -349,6 +602,9 @@ func (c *Canvas) dotted(i int) (glyph string, fg, bg color.Color) {
 	top := c.top[i]
 	if top == 0 {
 		return "", nil, nil
+	}
+	if len(c.arms) > 0 && c.arms[i]&armed != 0 {
+		return c.boxed(i, c.arms[i]), c.color(top), nil
 	}
 	n := c.across * c.down
 	dots := c.dots[i*n : (i+1)*n]
@@ -371,7 +627,7 @@ func (c *Canvas) dotted(i int) (glyph string, fg, bg color.Color) {
 	}
 	// A cell that's full can show a second color as its background. Any other
 	// one would fill in the dots that aren't there.
-	if c.marker != Braille && other != 0 && set == 1<<n-1 {
+	if c.marker.solid() && other != 0 && set == 1<<n-1 {
 		if back := c.color(other); blend.Apart(fg, back) {
 			return c.marker.glyphs()[mine], fg, back
 		}
@@ -379,8 +635,10 @@ func (c *Canvas) dotted(i int) (glyph string, fg, bg color.Color) {
 	switch {
 	case front != 0:
 		set = front
-	case c.marker != Braille && set == 1<<n-1 && c.lines[top&^behind-1]:
-		return shade, fg, nil
+	case c.marker == ASCII && c.owners[i] == 0 && bits.OnesCount(uint(set)) >= n/2:
+		return c.marker.signs().shade, fg, nil // under a line, which should stand out
+	case c.marker.solid() && set == 1<<n-1 && c.lines[top&^behind-1]:
+		return c.marker.signs().shade, fg, nil
 	}
 	return c.marker.glyphs()[set], fg, nil
 }
@@ -398,6 +656,9 @@ func (c *Canvas) Draw(scr uv.Screen, area image.Rectangle) {
 				glyph, st = c.look(i)
 			} else { // which is a good deal faster
 				glyph, st.Fg, st.Bg = c.cell(i)
+			}
+			if len(c.tints) > 0 {
+				glyph, st = c.tinted(y*c.cols+x, glyph, st, scr.CellAt(area.Min.X+x, area.Min.Y+y))
 			}
 			if glyph == "" {
 				continue

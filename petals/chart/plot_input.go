@@ -19,16 +19,18 @@ const near = 4
 
 // find returns the hits that the plot's aim is on, one for each series at most.
 // It reuses out.
-func (m *Plot) find(out []hit) []hit {
+func (m *Plot) find(out []hit) []hit { return m.hitsAt(m.aimed(), out[:0]) }
+
+// hitsAt is find for another aim. It adds them to out.
+func (m *Plot) hitsAt(aim aim, out []hit) []hit {
 	d := &m.drawn
-	out = out[:0]
-	if m.aim.by == aimNone || m.aim.by == aimKeys && d.away || m.reach >= ReachNone {
+	if aim.by == aimNone || aim.by == aimKeys && d.away || m.reach >= ReachNone {
 		return out
 	}
 	var at [2]float64
-	if m.aim.by == aimPointer {
+	if aim.by == aimPointer {
 		var ok bool
-		if at, ok = d.dotAt(m.aim.cell); !ok {
+		if at, ok = d.dotAt(aim.cell); !ok {
 			return out
 		}
 		// Later series are over earlier ones.
@@ -38,13 +40,13 @@ func (m *Plot) find(out []hit) []hit {
 			}
 		}
 	}
-	best, least := d.nearest(func(h *hit) float64 { return m.distance(h, at) })
+	best, least := d.nearest(func(h *hit) float64 { return m.distance(&aim, h, at) })
 	if best == nil {
 		return out
 	}
 	first, main := *best, d.main
 	if m.reach == ReachNear {
-		if m.aim.by == aimPointer && least > near {
+		if aim.by == aimPointer && least > near {
 			return out
 		}
 		return append(out, first)
@@ -101,19 +103,19 @@ func (h *hit) place(axis int) float64 {
 	return h.x
 }
 
-// distance returns how far h is from the plot's aim, which is at in dots if
+// distance returns how far h is from aim, which is at in dots if
 // it's the pointer. It's in columns, unless the aim is a value on the axis that
 // the data go along.
-func (m *Plot) distance(h *hit, at [2]float64) float64 {
+func (m *Plot) distance(aim *aim, h *hit, at [2]float64) float64 {
 	d := &m.drawn
 	switch {
-	case m.reach == ReachColumn && m.aim.by == aimKeys:
-		return math.Abs(h.place(d.main) - m.aim.at.place(d.main))
-	case m.reach == ReachNear && m.aim.by == aimKeys:
-		if a := &m.aim.at; h.series == a.series && h.index == a.index {
+	case m.reach == ReachColumn && aim.by != aimPointer:
+		return math.Abs(h.place(d.main) - aim.at.place(d.main))
+	case m.reach == ReachNear && aim.by == aimKeys:
+		if a := &aim.at; h.series == a.series && h.index == a.index {
 			return -1 // the same datum, wherever it is now
 		}
-		at = m.aim.at.at
+		at = aim.at.at
 	}
 	return d.distance(h, at, m.reach == ReachColumn)
 }
@@ -177,7 +179,7 @@ func (m *Plot) step(back, far bool) tea.Cmd {
 		}
 	}
 	if to != nil {
-		m.aim = aim{by: aimKeys, at: *to}
+		m.aimAt(aim{by: aimKeys, at: *to})
 		how := slide
 		if far {
 			how = fly
@@ -211,7 +213,7 @@ func (m *Plot) pick(hits []hit) tea.Cmd {
 // onMouse moves the crosshair with the pointer.
 func (m *Plot) onMouse(e on.Event) tea.Cmd {
 	if _, ok := e.Msg.(tea.MouseMotionMsg); ok && e.Inside {
-		m.aim = aim{by: aimPointer, cell: [2]int{e.X, e.Y}}
+		m.aimAt(aim{by: aimPointer, cell: [2]int{e.X, e.Y}})
 		if m.onHoverPart != nil {
 			if cmd := m.hover(m.partAt(e.X, e.Y)); cmd != nil {
 				return cmd
@@ -255,7 +257,7 @@ func (m *Plot) toggle(i int) tea.Cmd {
 // onClick picks the data under the pointer. A tap has no motion before it, so
 // it moves the crosshair there first.
 func (m *Plot) onClick(e on.Event) tea.Cmd {
-	m.aim = aim{by: aimPointer, cell: [2]int{e.X, e.Y}}
+	m.aimAt(aim{by: aimPointer, cell: [2]int{e.X, e.Y}})
 	if m.focus == nil {
 		m.focused = true
 	}

@@ -42,10 +42,22 @@
 // one in the corners of the plot, and [History.Last] and [History.Peak] return them for
 // a title.
 //
+// # Between two lines
+//
+// [NewBetween] fills what's between two lines, in one tone where the first is above the
+// other, and in another where it's below, such as the sales and the plan for them:
+//
+//	sales, plan := chart.NewLine(sold...), chart.NewLine(planned...)
+//	chart.NewPlot(
+//		chart.NewSeries("", chart.NewBetween(sales, plan).Tones(style.Success, style.Danger)),
+//		chart.NewSeries("plan", plan).Tone(style.Neutral),
+//		chart.NewSeries("sales", sales),
+//	)
+//
 // # Live data
 //
 // [Line.Push] adds a value to the end of a line, and [Line.Keep] limits how many
-// there are. A [History] and [Points] have both too. With [Scale.Last], the plot shows only the last of the data, which
+// there are. A [History], [Points] and [Candles] have both too. With [Scale.Last], the plot shows only the last of the data, which
 // move on to the left as more come in:
 //
 //	m.cpu = chart.NewLine().Keep(10_000)
@@ -92,6 +104,25 @@
 // [Bars.At] puts them elsewhere than at 0, 1, 2 and so on, for example at times,
 // and [Bars.Color] gives each a color of its own.
 //
+// # Candles, ranges and boxes
+//
+// These show more than one value at each place. [Candles] are for prices: the thick part
+// goes from the first to the last one of a period, in the success tone if it went up, and
+// the thin one from the lowest to the highest. [Candles.Push] goes on with live ones.
+//
+//	chart.NewPlot(chart.NewSeries("ACME", chart.NewCandles(days...).At(dates...))).X(chart.Time())
+//
+// [Ranges] go from a low to a high value, such as the error bars behind some [Points].
+// [Boxes] show how values are spread, with the middle half of them as a box, and the median
+// as a line across it. [QuartilesOf] finds those in the values:
+//
+//	before, after := chart.NewBoxes(chart.QuartilesOf(a...)), chart.NewBoxes(chart.QuartilesOf(b...))
+//	chart.NewPlot(chart.NewSeries("before", before), chart.NewSeries("after", after)).
+//		X(chart.Categories("orders"))
+//
+// Boxes are laid out as bars are: side by side, and across with [Categories] on the y-axis.
+// Each of these marks has all of its values in the box beside the pointer (see [Detailed]).
+//
 // # Histograms
 //
 // A [Histogram] counts how many of a lot of values are in each of a number of bins, along a
@@ -116,7 +147,10 @@
 //
 //	m.cpu.Push(msg.load) // in Update
 //
-// [Sparkline.Look] draws it as blocks, a line or an area. [Sparkline.Thresholds] colors
+// [Sparkline.Look] draws it as blocks, a line or an area. [SparkHorizon] folds high values
+// over themselves in stronger colors, so that one row shows as much as several do, and
+// those below zero hang from the top in another color. [SparkWins] only says which side
+// of zero each is on. [Sparkline.Thresholds] colors
 // each cell by its value, and [Sparkline.Extremes] the highest and the lowest one. In a
 // table, keep one for each row, and return it from the column's Render. [Spark] is one
 // for text, such as a sentence.
@@ -156,6 +190,8 @@
 //	quadrant    2×2 dots  ▗▄▞▀▘  solid, with two colors to a cell
 //	half-block  1×2 dots  ▄▄▀▀   square dots, with two colors to a cell
 //	block       1×1 dot   ████   works in every font
+//	box         1×1 dot   ╭─╯    lines of box drawing, with the rest as block
+//	ascii       2×4 dots  _.-'"  only ASCII, also for the axes, bars and points
 //
 // Octants and sextants are recent, and only show in terminals that draw them
 // (see [Octant] and [Sextant]). Some fonts have no braille either, or draw it
@@ -273,6 +309,30 @@
 //
 // [Plot.OnHover] and [Plot.OnClick] are for the parts of the plot: an axis, with the
 // value there, a line or a bar, with its nearest datum, or a name in the legend.
+//
+// # Notes
+//
+// [Plot.Notes] marks what the data should be read against: a limit, a target, when a
+// version went out, or how long something was down.
+//
+//	plot.Notes(
+//		chart.RuleY(0.2).Label("SLO").Tone(style.Warning),
+//		chart.RuleX(chart.Unix(deployed)).Label("v2.3"),
+//		chart.SpanX(chart.Unix(down), chart.Unix(up)).Label("outage").Tone(style.Danger),
+//	)
+//
+// They don't change the scales. [Scale.Include] makes room for one.
+//
+// # A crosshair for several plots
+//
+// Plots of the same time can share a [Crosshair]. Pointing at one of them then shows the
+// values of that moment in all of them:
+//
+//	cpu.CrosshairFrom(&m.cross)
+//	memory.CrosshairFrom(&m.cross)
+//
+// [Crosshair.At] returns where it is, for what isn't a plot, and [Crosshair.Set] moves it.
+// Together with [Plot.ZoomWith], they act as one.
 //
 // # Keys
 //

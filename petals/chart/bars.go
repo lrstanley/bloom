@@ -28,7 +28,7 @@ import (
 // across if the plot's y-axis has [Categories], and up otherwise.
 //
 // Bars end at an eighth of a cell, whatever the plot's [Marker], except for
-// [Block], which only has whole cells. They're behind lines and points.
+// [Block] and [ASCII], which only have whole cells. They're behind lines and points.
 //
 // A mark of yours can have bars inside. They don't share their room with other
 // series then, and have no values at their ends.
@@ -57,7 +57,7 @@ func (b *Bars) Key(pen Pen) string {
 	if pen.Dash == Solid {
 		return Square.Glyph()
 	}
-	return textures[int(pen.Dash)%numDashes]
+	return usual.textures[int(pen.Dash)%numDashes]
 }
 
 // Extent implements [Mark].
@@ -275,40 +275,60 @@ func (s slot) start(mid float64, lane int) int {
 	return roundCell(mid-float64(s.size())/2) + lane*(s.width+s.gap)
 }
 
+// ruler turns values into cells for the bars of an area.
+type ruler struct {
+	places, ends *Scale // of where the bars are, and of their values
+	lanes, long  int    // the cells across the bars, and along them
+	sideways     bool
+}
+
+func (g *barGroup) ruler(a *Area) ruler {
+	cols, rows := a.Canvas.Cells()
+	if g.sideways {
+		return ruler{places: &a.YScale, ends: &a.XScale, lanes: rows, long: cols, sideways: true}
+	}
+	return ruler{places: &a.XScale, ends: &a.YScale, lanes: cols, long: rows}
+}
+
+// mid returns where a value is in the cells across the bars.
+func (r *ruler) mid(v float64) float64 {
+	at := r.places.At(v)
+	if r.sideways {
+		at = 1 - at
+	}
+	return at * float64(r.lanes)
+}
+
+// end returns where a value is along the bars, in eighths, to the nearest of so many.
+func (r *ruler) end(v float64, whole int) int {
+	at := r.ends.At(v)
+	if math.IsNaN(at) {
+		return 0
+	}
+	return int(math.Round(min(max(at, 0), 1)*float64(r.long*eighths/whole))) * whole
+}
+
+// cells returns how many cells a step from one place to the next has.
+func (r *ruler) cells(step float64) float64 {
+	cells := math.Abs(r.mid(step) - r.mid(0))
+	if !finite(cells) { // the places are on a log scale
+		return 1
+	}
+	return cells
+}
+
 // draw draws the bars of b, which is a.series.
 func (g *barGroup) draw(a *Area, b *Bars) {
 	c, lane := a.Canvas, g.lane(a.series)
 	c.bars.sideways = g.sideways
-	cols, rows := c.Cells()
-	places, ends, lanes, long := &a.XScale, &a.YScale, cols, rows
-	if g.sideways {
-		places, ends, lanes, long = ends, places, rows, cols
-	}
-	// mid returns where a value is in the cells across the bars.
-	mid := func(v float64) float64 {
-		at := places.At(v)
-		if g.sideways {
-			at = 1 - at
-		}
-		return at * float64(lanes)
-	}
+	r := g.ruler(a)
+	ends, lanes := r.ends, r.lanes
 	whole := 1 // the least that a bar can grow by, in eighths
-	if c.marker == Block {
+	if c.marker == Block || c.marker == ASCII {
 		whole = eighths
 	}
-	// end returns where a value is along the bars, in eighths.
-	end := func(v float64) int {
-		at := ends.At(v)
-		if math.IsNaN(at) {
-			return 0
-		}
-		return int(math.Round(min(max(at, 0), 1)*float64(long*eighths/whole))) * whole
-	}
-	cells := math.Abs(mid(g.step) - mid(0))
-	if !finite(cells) { // the places are on a log scale
-		cells = 1
-	}
-	s := g.slot(cells)
+	mid, end := r.mid, func(v float64) int { return r.end(v, whole) }
+	s := g.slot(r.cells(g.step))
 
 	for i, p := range g.pieces[lane] {
 		at := mid(p.at)

@@ -46,6 +46,7 @@ func TestStateSnapshots(t *testing.T) {
 		"no legend":  func(p *page) { p.m.Legend(false) },
 		"no readout": func(p *page) { p.m.Readout(false) },
 		"diverging":  func(p *page) { p.m.Look(Filled).Ramp(profit).Scale(Continuous().Range(0, 1000)) },
+		"around":     func(p *page) { p.m.Look(Filled).Ramp(profit).Scale(Continuous().Around(200)) },
 		"heat":       func(p *page) { p.m.Look(Filled).Ramp(chart.Heat).Scale(Even(6)) },
 		"filling":    func(p *page) { p.m.Look(Filled).CellSize(0, 0).SetData(large(6, 3)) },
 		"large":      func(p *page) { p.m.SetData(large(200, 90)).SetCursor(40, 100) },

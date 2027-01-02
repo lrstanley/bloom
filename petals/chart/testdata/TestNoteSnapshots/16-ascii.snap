@@ -1,0 +1,14 @@
+\x1b[2m300\x1b[m \x1b[34m+\x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m|\x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[31m:outage\x1b[m \x1b[31m:\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m
+    \x1b[34m|\x1b[m     \x1b[34m._-.\x1b[m      |              \x1b[31m:\x1b[m  \x1b[34m./-_\x1b[m \x1b[31m:\x1b[m                    
+    \x1b[34m|\x1b[m    \x1b[34m-'\x1b[m  \x1b[34m'\,\x1b[m    |              \x1b[31m:\x1b[m \x1b[34m-"\x1b[m  \x1b[34m'-,\x1b[m                    
+    \x1b[34m|\x1b[m  \x1b[34m./\x1b[m      \x1b[34m'\\x1b[m   |              \x1b[34m.-\x1b[m      \x1b[34m',\x1b[m                  \x1b[34m.\x1b[m
+\x1b[2m200\x1b[m \x1b[34m+\x1b[33m=\x1b[34m./\x1b[33m========\x1b[34m'|\x1b[33m================\x1b[34m./\x1b[33m========\x1b[34m',\x1b[33m========SLO 200ms\x1b[34m/\x1b[m
+    \x1b[34m|./\x1b[m          \x1b[34m'|\x1b[m | \x1b[90m+----------+\x1b[34m-\x1b[31m:\x1b[m       \x1b[31m:\x1b[m \x1b[34m',\x1b[m              \x1b[34m.|\x1b[m 
+    \x1b[34m|/\x1b[m            \x1b[34m',\x1b[m| \x1b[90m|\x1b[m \x1b[2m20\x1b[m       \x1b[90m|\x1b[m \x1b[31m:\x1b[m       \x1b[31m:\x1b[m  \x1b[34m|,\x1b[m            \x1b[34m.-\x1b[m  
+\x1b[2m100\x1b[m \x1b[34m+\x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[34m|@\x1b[90m.|\x1b[m p95  \x1b[1m105\x1b[m \x1b[90m|\x1b[m \x1b[31m:\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[31m:\x1b[m \x1b[90m.\x1b[m \x1b[34m\.\x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[m \x1b[90m.\x1b[34m/\x1b[90m.\x1b[m \x1b[90m.\x1b[m
+    \x1b[34m|\x1b[m               \x1b[34m\.\x1b[90m+----------+\x1b[m \x1b[31m:\x1b[m       \x1b[31m:\x1b[m    \x1b[34m\\x1b[m          \x1b[34m/\x1b[m    
+    \x1b[34m|\x1b[m               |\x1b[34m\.\x1b[m       \x1b[34m/'\x1b[m   \x1b[31m:\x1b[m       \x1b[31m:\x1b[m     \x1b[34m\\x1b[m        \x1b[34m-'\x1b[m    
+    \x1b[34m|\x1b[m               | \x1b[34m"_\x1b[m    \x1b[34m./\x1b[m     \x1b[31m:\x1b[m       \x1b[31m:\x1b[m      \x1b[34m\.\x1b[m     \x1b[34m/\x1b[m      
+  \x1b[2m0\x1b[m \x1b[34m+\x1b[m               |  \x1b[34m'\__-/\x1b[m      \x1b[31m:\x1b[m       \x1b[31m:\x1b[m       \x1b[34m'\__-"\x1b[m       
+    \x1b[34m++------+-------+------+------+-------+------+-------+------\x1b[m
+     \x1b[2m0\x1b[m      \x1b[2m10\x1b[m      \x1b[2m20\x1b[m     \x1b[2m30\x1b[m     \x1b[2m40\x1b[m      \x1b[2m50\x1b[m     \x1b[2m60\x1b[m      \x1b[2m70\x1b[m     

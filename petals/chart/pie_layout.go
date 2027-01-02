@@ -288,13 +288,13 @@ func (st *PieStyles) key(pen Pen) string {
 				set |= 1 << j
 			}
 		}
-		if st.Marker == Block { // one dot can't show it
-			glyph = textures[int(pen.Dash)%numDashes]
+		if across*down == 1 { // one dot can't show it
+			glyph = usual.textures[int(pen.Dash)%numDashes]
 		} else {
 			glyph = st.Marker.glyphs()[set]
 		}
 	}
-	return lipgloss.NewStyle().Foreground(pen.Color).Render(glyph)
+	return lipgloss.NewStyle().Foreground(pen.Color).Render(st.Marker.keyOf(glyph))
 }
 
 // pens returns the pen of each slice as it's drawn now.

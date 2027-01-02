@@ -32,6 +32,8 @@ type Scale struct {
 	lo, hi float64
 	ranged bool      // Range set lo and hi
 	keep   []float64 // values from Include
+	mid    float64   // the value of the color in the middle
+	halved bool      // Around set mid
 	empty  bool      // it was fitted to no data at all
 }
 
@@ -72,6 +74,24 @@ func (s Scale) Include(vs ...float64) Scale {
 	return s
 }
 
+// Around gives v, such as zero, the color in the middle. It's for a ramp that goes two ways
+// from there, such as [chart.Diverging], so that the color says which side of v a value is
+// on:
+//
+//	m.Scale(heatmap.Continuous().Around(0)).Ramp(changes)
+//
+// The scale then goes as far on one side of v as on the other, so values that are as far
+// from it are as strong. With a [Scale.Range], each side goes to its own end instead. With
+// [Even], an odd number of colors has one for what's near v. It's for [Continuous] and [Even].
+//
+// [chart.Diverging]: https://pkg.go.dev/bloomfx.dev/petals/chart#Diverging
+func (s Scale) Around(v float64) Scale {
+	if finite(v) {
+		s.mid, s.halved = v, true
+	}
+	return s
+}
+
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
 // fit returns s for the values of d.
@@ -103,7 +123,11 @@ func (s Scale) fit(d Data) Scale {
 	}
 	if !s.ranged {
 		if lo > hi {
-			lo, hi = 0, 0
+			lo, hi = s.mid, s.mid
+		}
+		if s.halved {
+			far := max(hi-s.mid, s.mid-lo)
+			lo, hi = s.mid-far, s.mid+far
 		}
 		s.lo, s.hi = lo, hi
 	}
@@ -111,7 +135,7 @@ func (s Scale) fit(d Data) Scale {
 	case even:
 		s.breaks = make([]float64, 0, s.n-1)
 		for i := 1; i < s.n && s.hi > s.lo; i++ {
-			s.breaks = append(s.breaks, s.lo+(s.hi-s.lo)*float64(i)/float64(s.n))
+			s.breaks = append(s.breaks, s.value(float64(i)/float64(s.n)))
 		}
 	case quantiles:
 		s.breaks = split(above, s.n-1)
@@ -150,10 +174,33 @@ func (s Scale) place(v float64) float64 {
 		return float64(n) / float64(max(s.n-1, 1))
 	}
 	switch {
+	case s.halved && v > s.mid:
+		return 0.5 + part(v-s.mid, s.hi-s.mid)/2
+	case s.halved:
+		return 0.5 - part(s.mid-v, s.mid-s.lo)/2
 	case s.hi > s.lo:
 		return min(max((v-s.lo)/(s.hi-s.lo), 0), 1)
 	case v > 0:
 		return 1
 	}
 	return 0
+}
+
+// part returns v as a part of most, from 0 to 1.
+func part(v, most float64) float64 {
+	if v <= 0 || most <= 0 {
+		return 0
+	}
+	return min(v/most, 1)
+}
+
+// value returns the value at t, which is from 0 to 1. It's the opposite of place.
+func (s Scale) value(t float64) float64 {
+	switch {
+	case s.halved && t >= 0.5:
+		return s.mid + max(s.hi-s.mid, 0)*(2*t-1)
+	case s.halved:
+		return s.mid - max(s.mid-s.lo, 0)*(1-2*t)
+	}
+	return s.lo + (s.hi-s.lo)*t
 }

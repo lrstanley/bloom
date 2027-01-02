@@ -41,6 +41,13 @@ func TestScales(t *testing.T) {
 		"quantiles alike": {Quantiles(5), []float64{0, 1, 1, 1, 1, 1, 9}, []float64{0, 0.25, 0.25, 0.25, 0.25, 0.25, 1}},
 		"quantiles none":  {Quantiles(5), []float64{0, 0}, []float64{0, 0}},
 		"breaks":          {Breaks(10, 1, 5), []float64{0, 1, 4, 5, 10, 99}, []float64{0, 1. / 3, 1. / 3, 2. / 3, 1, 1}},
+		"around":          {Continuous().Around(0), []float64{-3, 0, 7, 14}, []float64{0.5 - 3./28, 0.5, 0.75, 1}},
+		"around one side": {Continuous().Around(10), []float64{10, 15, 20}, []float64{0.5, 0.75, 1}},
+		"around same":     {Continuous().Around(3), []float64{3, 3}, []float64{0.5, 0.5}},
+		"around ranged":   {Continuous().Around(0).Range(-10, 50), []float64{-20, -5, 0, 25, 99}, []float64{0, 0.25, 0.5, 0.75, 1}},
+		"around outside":  {Continuous().Around(9).Range(0, 5), []float64{0, 5, 9}, []float64{0, 0.5 - 2./9, 0.5}},
+		"around nothing":  {Continuous().Around(nan), []float64{0, 1}, []float64{0, 1}},
+		"around even":     {Even(3).Around(0), []float64{-9, -2, 0, 2, 9}, []float64{0, 0.5, 0.5, 0.5, 1}},
 		"no breaks":       {Breaks(), []float64{0, 1}, []float64{0, 0}},
 	}
 	for name, tt := range tests {

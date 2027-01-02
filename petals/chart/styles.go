@@ -6,6 +6,7 @@ package chart
 
 import (
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/camera"
 	"charm.land/lipgloss/v2"
 )
@@ -46,6 +47,9 @@ type PlotStyles struct {
 	// Value draws the values at the ends of bars (see [Plot.Values]).
 	Value lipgloss.Style
 
+	// Notes are how the notes look, by tone (see [Plot.Notes]).
+	Notes []NoteStyle
+
 	// Legend draws the names in the legend. LegendFront is for the one brought
 	// to the front, and LegendHidden for those of hidden series. LegendGap is
 	// how many cells are between them.
@@ -73,15 +77,25 @@ func DefaultPlotStyles(sc style.Scope) PlotStyles { return PlotStylesFor(sc, Bra
 // PlotStylesFor returns the styles of a plot whose marks are drawn with
 // marker, for drawing on sc. See [SeriesPens] for the colors of the series.
 func PlotStylesFor(sc style.Scope, marker Marker) PlotStyles {
-	tones := make([]Pen, 0, len(style.Tones()))
+	tones, notes := make([]Pen, 0, len(style.Tones())), make([]NoteStyle, 0, len(style.Tones()))
+	page := blend.PageOf(sc)
 	for _, t := range style.Tones() {
-		tones = append(tones, PenFor(sc, t))
+		pen := PenFor(sc, t)
+		note := NoteStyle{Line: lipgloss.NewStyle().Foreground(pen.Color), Label: sc.ToneText(t)}
+		if blend.Mixable(page, pen.Color) {
+			note.Band = note.Band.Background(blend.Mix(page, pen.Color, 0.14))
+		}
+		tones, notes = append(tones, pen), append(notes, note)
 	}
 	faded := sc.Line().GetForeground()
 	if !style.HasColor(faded) {
 		faded = nil
 	}
 	tip := sc.On(style.Overlay)
+	box := tip.Box(style.Idle).Padding(0, 1)
+	if marker == ASCII && box.GetHorizontalBorderSize() > 0 {
+		box = box.BorderStyle(lipgloss.ASCIIBorder())
+	}
 	zoom, fly, coast := camera.Motions(sc.Theme())
 	return PlotStyles{
 		Marker:       marker,
@@ -94,15 +108,16 @@ func PlotStylesFor(sc style.Scope, marker Marker) PlotStyles {
 		Title:        sc.Muted(),
 		Grid:         sc.Line(),
 		Cross:        sc.LineStrong(),
-		Point:        "●",
+		Point:        marker.signs().point,
 		Band:         sc.Row(style.Hover),
 		LabelPointed: sc.Heading(),
 		Value:        sc.Text(),
+		Notes:        notes,
 		Legend:       sc.Text(),
 		LegendFront:  style.Focused(sc.Text()),
 		LegendHidden: sc.Subtle().Strikethrough(true),
 		LegendGap:    2,
-		Tip:          tip.Box(style.Idle).Padding(0, 1),
+		Tip:          box,
 		TipTitle:     tip.Muted(),
 		TipName:      tip.Text(),
 		TipValue:     tip.Text().Bold(true),

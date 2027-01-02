@@ -15,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/limit"
 	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -91,12 +92,12 @@ func sparkLevel(at float64, n int) int {
 // room returns how many values there's room for.
 func (s *Sparkline) room() int { return max(s.data.keep, s.data.len()) }
 
-// dots returns the dots it's drawn with. Blocks have one for each cell.
+// dots returns the dots it's drawn with.
 func (st *SparklineStyles) dots() Marker {
-	if st.Look == SparkBlocks {
-		return Block
+	if !st.Look.cells() {
+		return st.Marker
 	}
-	return st.Marker
+	return Block
 }
 
 // natural returns how many cells the values need.
@@ -218,16 +219,26 @@ func (t *sparkTrace) draw(w, h int) string {
 	d := &t.s.drawn
 	d.dots.Reset(w, h, t.st.dots())
 	t.arrange(w * d.dots.across)
-	if t.st.Look == SparkBlocks {
+	if t.st.Look.cells() && t.st.Marker == ASCII {
+		d.dots.marker = ASCII // for its glyphs, as there are no dots
+	}
+	switch t.st.Look {
+	case SparkBlocks:
 		t.blocks(h)
-	} else {
+	case SparkHorizon:
+		t.horizon(h)
+	case SparkLine, SparkArea:
 		t.trace(h)
+	case SparkWins:
 	}
 	if d.cells == nil {
 		d.cells = canvas.New(w, h, ansi.GraphemeWidth)
 	}
 	d.cells.Resize(w, h)
 	d.dots.Draw(d.cells, d.cells.Bounds())
+	if t.st.Look == SparkWins {
+		t.wins(h)
+	}
 	return d.cells.Render()
 }
 
@@ -243,7 +254,7 @@ func (t *sparkTrace) arrange(n int) {
 	s.drawn.columns = cols
 	ys, gone, room := s.data.ys, s.data.gone, s.room()
 	// A line with more columns than values goes from one to the next. Blocks are wider.
-	joined := t.st.Look != SparkBlocks && room > 1 && room < n
+	joined := !t.st.Look.cells() && room > 1 && room < n
 	place := func(i int) (from, to int) {
 		if joined {
 			at := (gone + i) * (n - 1) / (room - 1)
@@ -254,7 +265,8 @@ func (t *sparkTrace) arrange(n int) {
 	}
 	_, end := place(len(ys) - 1)
 	before := end - (n - 1)
-	marks := s.extremes && s.limits == (limit.Limits{}) && ys[t.sp.high] > ys[t.sp.low]
+	signed := t.st.Look.signed()
+	marks := s.extremes && !signed && s.limits == (limit.Limits{}) && ys[t.sp.high] > ys[t.sp.low]
 
 	on, px, pat, pv := false, 0, 0.0, 0.0 // the value before
 	for i, v := range ys {
@@ -276,7 +288,12 @@ func (t *sparkTrace) arrange(n int) {
 			rank = sparkLowest
 		}
 		for c := from; c <= to; c++ {
-			if o := &cols[c]; !o.any || rank > o.rank || rank == o.rank && v >= o.v {
+			o := &cols[c]
+			higher := v >= o.v
+			if signed {
+				higher = math.Abs(v) >= math.Abs(o.v)
+			}
+			if !o.any || rank > o.rank || rank == o.rank && higher {
 				*o = sparkColumn{any: true, at: at, v: v, rank: rank}
 			}
 		}
@@ -324,8 +341,103 @@ func (t *sparkTrace) blocks(h int) {
 	}
 }
 
+// horizon draws the columns as bars that are folded over at each of the bands.
+func (t *sparkTrace) horizon(h int) {
+	d, n := &t.s.drawn, h*eighths
+	zero := t.sp.y.at(0)
+	if !finite(zero) {
+		zero = 0
+	}
+	zero = min(max(zero, 0), 1)
+	most := max(zero, 1-zero)
+	for x := range d.columns {
+		c := &d.columns[x]
+		far := min(math.Abs(c.at-zero)/most, 1)
+		if !c.any || far == 0 {
+			continue
+		}
+		bands := t.st.Bands
+		if c.at < zero {
+			bands = t.st.BelowBands
+		}
+		if len(bands) == 0 {
+			continue
+		}
+		band := min(int(far*float64(len(bands))), len(bands)-1)
+		long := int(math.Round((far*float64(len(bands)) - float64(band)) * float64(n)))
+		fill := func(from, to, band int) {
+			if c.at < zero { // they hang from the top
+				from, to = n-to, n-from
+			}
+			d.dots.bar(x, 1, from, to, paint{color: bands[band]})
+		}
+		if band > 0 {
+			fill(0, n, band-1)
+		} else {
+			long = max(long, 1) // however small it is, it isn't zero
+		}
+		fill(0, long, band)
+	}
+}
+
+// wins draws on which side of zero the columns are, right on the cells.
+func (t *sparkTrace) wins(h int) {
+	d := &t.s.drawn
+	up, down, draw, full := "▀", "▄", "─", fullBlock
+	if t.st.Marker == ASCII {
+		up, down, draw, full = "+", "-", ".", "#"
+	}
+	cell := uv.Cell{Width: 1}
+	for x := range d.columns {
+		c := &d.columns[x]
+		if !c.any {
+			continue
+		}
+		// The rows that are all its own, and the glyph of the one that both sides share.
+		first, last, half := 0, h/2, up
+		cell.Style.Fg = t.st.Pen.Color
+		switch {
+		case c.v < 0:
+			first, last, half = h-h/2, h, down
+			cell.Style.Fg = t.st.Below.Color
+		case c.v == 0:
+			last, half = 0, draw
+			cell.Style.Fg = t.st.Pen.Fill
+		}
+		cell.Content = full
+		for y := first; y < last; y++ {
+			d.cells.SetCell(x, y, &cell)
+		}
+		if h%2 == 1 || c.v == 0 {
+			cell.Content = half
+			d.cells.SetCell(x, (h-1)/2, &cell)
+		}
+	}
+}
+
+// boxes draws the columns as a line of [Box], each part in the color of where it goes to.
+func (t *sparkTrace) boxes(h int) {
+	c, cols := &t.s.drawn.dots, t.s.drawn.columns
+	row := func(x int) float64 { return float64(h - sparkLevel(cols[x].at, h)) }
+	for x := range cols {
+		if !cols[x].any {
+			continue
+		}
+		col, _ := t.colors(cols[x : x+1])
+		from := x
+		if x > 0 && cols[x-1].any {
+			from = x - 1
+		}
+		c.Line(float64(from), row(from), float64(x), row(x), Pen{Color: col})
+	}
+}
+
 // trace draws the columns as a line, and fills what's under it for an area.
 func (t *sparkTrace) trace(h int) {
+	if t.st.Look == SparkLine && t.st.Marker == Box {
+		t.boxes(h)
+		return
+	}
 	c, cols := &t.s.drawn.dots, t.s.drawn.columns
 	dots := h * c.down
 	row := func(x int) int { return dots - sparkLevel(cols[x].at, dots) }

@@ -41,10 +41,14 @@ func TestStateSnapshots(t *testing.T) {
 		"percentages": func(p *page) {
 			p.m.Set(shares()...).Max(100).Format(func(v float64) string { return fmt.Sprintf("%.0f%%", v) })
 		},
-		"toned":    func(p *page) { p.m.Tone(style.Success).Look(Inside) },
-		"no ranks": func(p *page) { p.m.Ranks(false) },
-		"empty":    func(p *page) { p.m.Set().EmptyText("No requests") },
-		"tiny":     func(p *page) { p.w = 12 },
+		"toned":             func(p *page) { p.m.Tone(style.Success).Look(Inside) },
+		"no ranks":          func(p *page) { p.m.Ranks(false) },
+		"empty":             func(p *page) { p.m.Set().EmptyText("No requests") },
+		"below zero":        func(p *page) { p.m.Set(accounts()...).Below(style.Danger) },
+		"below zero inside": func(p *page) { p.m.Set(accounts()...).Below(style.Danger).Look(Inside) },
+		"below zero thin":   func(p *page) { p.m.Set(accounts()[:4]...).Look(Thin) },
+		"all below zero":    func(p *page) { p.m.Set(accounts()[4:]...).Order(Ascending) },
+		"tiny":              func(p *page) { p.w = 12 },
 	}
 	for name, set := range tests {
 		for _, term := range []string{"truecolor", "16", "nocolor"} {
@@ -60,4 +64,16 @@ func TestStateSnapshots(t *testing.T) {
 
 func shares() []Item {
 	return []Item{{Text: "Chrome", Value: 62}, {Text: "Safari", Value: 21}, {Text: "Firefox", Value: 9}, {Text: "Other", Value: 8}}
+}
+
+// accounts are how much each of some customers pays more than last month, or less.
+func accounts() []Item {
+	return []Item{
+		{Text: "Acme", Value: 7500},
+		{Text: "Umbrella", Value: -3120},
+		{Text: "Globex", Value: 2250},
+		{Text: "Hooli"},
+		{Text: "Initech", Value: -1980, Tone: style.Warning},
+		{Text: "Stark", Value: -40},
+	}
 }

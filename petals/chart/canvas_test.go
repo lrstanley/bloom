@@ -33,6 +33,8 @@ func TestCanvasLines(t *testing.T) {
 		Quadrant:  "  ▄▀\n▄▀  ",
 		HalfBlock: "  ▄▀\n▄▀  ",
 		Block:     "  ██\n██  ",
+		Box:       "  ╭─\n──╯ ",
+		ASCII:     "  //\n//  ",
 	} {
 		c := NewCanvas(4, 2, m)
 		w, h := c.Size()
@@ -57,7 +59,7 @@ func TestGlyphs(t *testing.T) {
 			if ansi.StringWidth(glyph) != 1 {
 				t.Errorf("%v: %q isn't a cell wide", m, glyph)
 			}
-			if old, ok := seen[glyph]; ok && m != Octant {
+			if old, ok := seen[glyph]; ok && m != Octant && m != ASCII {
 				t.Errorf("%v: %q is both %b and %b", m, glyph, old, set)
 			}
 			seen[glyph] = set

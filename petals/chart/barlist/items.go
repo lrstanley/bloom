@@ -27,8 +27,8 @@ type Item struct {
 	Key string
 	// Text is the item's label.
 	Text string
-	// Value is how long the bar is. Below zero, there's none. An item whose value isn't a
-	// number has none either, and is the last.
+	// Value is how long the bar is. Below zero, it goes the other way. An item whose value
+	// isn't a number has none, and is the last.
 	Value float64
 	// Tone gives the bar a color that means something. Zero, which is [style.Neutral], is
 	// the tone of [Model.Tone].
@@ -92,8 +92,52 @@ type entry struct {
 	// label and value are what's written, if the item shows.
 	label, value string
 	// to is the length of the bar as a part of the longest one, and from what it was before
-	// the glide.
+	// the glide. They're below zero for a value that is.
 	from, to float64
+}
+
+// sides is how far the bars go below zero and above it, as parts of the longest one.
+type sides struct{ below, above float64 }
+
+// at returns s on the way to next, once t of it has passed.
+func (s sides) at(next sides, t float64) sides {
+	if t >= 1 {
+		return next
+	}
+	return sides{s.below + (next.below-s.below)*t, s.above + (next.above-s.above)*t}
+}
+
+// zero returns the cell that the bars above zero start at, of w cells.
+func (s sides) zero(w int) int {
+	if s.below <= 0 {
+		return 0
+	}
+	z := max(int(math.Round(float64(w)*s.below/(s.below+s.above))), 1)
+	if s.above > 0 {
+		z = min(z, w-1)
+	}
+	return z
+}
+
+// span returns where a bar starts and ends in w cells, each of n parts. It starts or
+// ends at the side of a cell, at zero. A bar that isn't zero shows, however short.
+func (s sides) span(long float64, w, n int) (from, to int) {
+	zero := s.zero(w) * n
+	unit := math.Inf(1) // the parts of the longest bar, so that both sides have the same scale
+	if s.below > 0 {
+		unit = float64(zero) / s.below
+	}
+	if s.above > 0 {
+		unit = min(unit, float64(w*n-zero)/s.above)
+	}
+	if long == 0 || w <= 0 || math.IsInf(unit, 1) {
+		return zero, zero
+	}
+	parts := max(int(math.Round(math.Abs(long)*unit)), 1)
+	if long < 0 {
+		return max(zero-parts, 0), zero
+	}
+	return zero, min(zero+parts, w*n)
 }
 
 // allKey is the key of the row that shows all of the items. No label has it, as it isn't
@@ -162,12 +206,14 @@ func (m *Model) To(items ...Item) tea.Cmd {
 		return nil
 	}
 	t := redraw.Progress(tr, m.since, now)
+	wasSides := m.wasSides.at(m.sides, t)
 	was := make(map[string]float64, len(m.entries))
 	for i := range m.entries {
 		was[m.entries[i].key()] = m.entries[i].length(t)
 	}
 	left := m.since.Add(tr.Duration).Sub(now) // of the glide it takes over from
-	if !m.replace(items, was) {
+	moves := m.replace(items, was)
+	if m.wasSides = wasSides; !moves {
 		return nil
 	}
 	m.since = now
@@ -210,25 +256,33 @@ func (m *Model) replace(items []Item, was map[string]float64) (moves bool) {
 
 // measure works out the lengths of the bars.
 func (m *Model) measure() {
-	most := m.most
-	if most == 0 {
-		for i := range m.entries {
-			if v := m.entries[i].Value; v > most && !math.IsInf(v, 1) {
-				most = v
-			}
+	high, low := 0.0, 0.0
+	for i := range m.entries {
+		if v := m.entries[i].Value; !math.IsInf(v, 0) && !math.IsNaN(v) {
+			high, low = max(high, v), max(low, -v)
 		}
+	}
+	most := max(high, low)
+	if m.most > 0 {
+		most, high, low = m.most, m.most, min(low, m.most)
 	}
 	for i := range m.entries {
 		e := &m.entries[i]
 		switch v := e.Value; {
 		case math.IsInf(v, 1):
-			e.to = 1
-		case v > 0 && most > 0:
-			e.to = min(v/most, 1)
+			e.to, high = 1, most
+		case math.IsInf(v, -1):
+			e.to, low = -1, most
+		case most > 0 && !math.IsNaN(v):
+			e.to = min(max(v/most, -1), 1)
 		default:
 			e.to = 0
 		}
 	}
+	if most > 0 {
+		high, low = high/most, low/most
+	}
+	m.sides = sides{below: low, above: high}
 }
 
 // sort puts the items in order. Those in places stay in the order of that, with the others

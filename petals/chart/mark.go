@@ -53,6 +53,20 @@ type Keyed interface {
 	Key(pen Pen) string
 }
 
+// Detailed is a [Mark] whose data have more values than the one of a [Datum], such as the
+// highest and the lowest price of a day. The box at the crosshair shows them.
+type Detailed interface {
+	Mark
+	// Details returns the values of a datum, by the index that it has in [Area.Hit].
+	Details(index int) []Detail
+}
+
+// Detail is a value of a [Detailed] mark, on the axis of the values.
+type Detail struct {
+	Name  string
+	Value float64
+}
+
 // Series is a mark with a name for the legend. Make one with [NewSeries]. Its
 // methods return the changed series, and leave the original as it is.
 type Series struct {
@@ -63,13 +77,14 @@ type Series struct {
 	hidden bool
 }
 
-// key returns the piece of the series that a legend shows, in the color of pen.
-func (s Series) key(pen Pen) string {
+// key returns the piece of the series that a legend shows, in the color of pen and as
+// marker draws it.
+func (s Series) key(pen Pen, marker Marker) string {
 	text := pen.Dash.Key()
 	if k, ok := s.mark.(Keyed); ok {
 		text = k.Key(pen)
 	}
-	return lipgloss.NewStyle().Foreground(pen.Color).Render(text)
+	return lipgloss.NewStyle().Foreground(pen.Color).Render(marker.keyOf(text))
 }
 
 // NewSeries returns a series that draws m. A series without a name isn't in

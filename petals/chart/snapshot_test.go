@@ -5,6 +5,7 @@
 package chart
 
 import (
+	"math"
 	"testing"
 
 	"bloomfx.dev/bloom"
@@ -121,6 +122,64 @@ func TestLineSnapshots(t *testing.T) {
 	}
 }
 
+func TestRangeSnapshots(t *testing.T) {
+	t.Parallel()
+	rs, mid := make([]Range, 12), make([]float64, 12)
+	for i := range rs {
+		mid[i] = 50 + 20*math.Sin(float64(i)/2)
+		rs[i] = Range{mid[i] - 6 - float64(i%5)*2, mid[i] + 5 + float64(i%4)*4}
+	}
+	routes := Categories("orders", "search", "login")
+	before := []Quartiles{{20, 60, 95, 140, 320}, {70, 130, 160, 190, 380}, {10, 40, 62, 75, 130}}
+	after := []Quartiles{{10, 50, 70, 90, 140}, {40, 90, 110, 140, 220}, {12, 41, 60, 76, 120}}
+	for depth, tm := range terminals() {
+		sales, plan := NewLine(wave(60, 90, 0).ys...), NewLine(wave(60, 60, 0.6).ys...)
+		for name, p := range map[string]*Plot{
+			"candles": NewPlot(NewSeries("ACME", NewCandles(market(56)...))),
+			"ranges": NewPlot(NewSeries("", NewRanges(rs...)).Tone(style.Neutral), NewSeries("mean", NewPoints(mid...)),
+				NewSeries("", NewRanges(rs[6:]...).Thick(true)).Tone(style.Info)),
+			"boxes":          NewPlot(NewSeries("before", NewBoxes(before...)), NewSeries("after", NewBoxes(after...))).X(routes),
+			"boxes-sideways": NewPlot(NewSeries("", NewBoxes(before...))).Y(routes),
+			"between": NewPlot(NewSeries("", NewBetween(sales, plan).Tones(style.Success, style.Danger)),
+				NewSeries("plan", plan).Tone(style.Neutral), NewSeries("sales", sales)),
+		} {
+			t.Run(depth+"-"+name, func(t *testing.T) {
+				t.Parallel()
+				p.focused, p.aim = true, aim{by: aimKeys, at: hit{x: 1, y: 1}}
+				snapshot.RequireEqual(t, tm.render(60, 14, p), snapshot.WithSpinners(true))
+			})
+		}
+	}
+}
+
+func TestNoteSnapshots(t *testing.T) {
+	t.Parallel()
+	for depth, tm := range terminals() {
+		for name, p := range map[string]*Plot{
+			"lines": NewPlot(NewSeries("p95", NewLine(wave(80, 260, 0).ys...))).Titles("", "ms").Notes(
+				SpanY(60, 120).Label("normal").Tone(style.Success),
+				SpanX(41, 52).Label("outage").Tone(style.Danger),
+				RuleY(200).Label("SLO 200ms").Tone(style.Warning),
+				RuleX(20).Label("v2.3").Tone(style.Info),
+				RuleX(54).Label("rolled back").Tone(style.Info),
+			),
+			"bars": NewPlot(NewSeries("used", NewBars(420, 610, 910, 560, 340))).
+				Notes(RuleY(500).Label("quota").Tone(style.Danger), SpanY(0, 200)),
+			"ascii": NewPlot(NewSeries("p95", NewLine(wave(80, 260, 0).ys...))).Marker(ASCII).
+				Notes(SpanX(41, 52).Label("outage").Tone(style.Danger), RuleY(200).Label("SLO 200ms").Tone(style.Warning)),
+		} {
+			t.Run(depth+"-"+name, func(t *testing.T) {
+				t.Parallel()
+				p.focused, p.aim = true, aim{by: aimKeys, at: hit{x: 20}}
+				if name == "bars" {
+					p.aim.at.x = 1
+				}
+				snapshot.RequireEqual(t, tm.render(64, 14, p), snapshot.WithSpinners(true))
+			})
+		}
+	}
+}
+
 func TestHistorySnapshots(t *testing.T) {
 	t.Parallel()
 	load := func(size, phase float64) *History { return NewHistory(wave(90, size, phase).ys...) }
@@ -173,6 +232,28 @@ func TestSparklineSnapshots(t *testing.T) {
 				t.Run(depth+"-"+look.String()+"-"+size, func(t *testing.T) {
 					t.Parallel()
 					snapshot.RequireEqual(t, tm.render(w, 13, sparks(look)), snapshot.WithSpinners(true))
+				})
+			}
+		}
+	}
+}
+
+func TestSignedSparklineSnapshots(t *testing.T) {
+	t.Parallel()
+	change := wave(48, 200, 0).ys
+	for i := range change {
+		change[i] -= 80
+	}
+	rows := func(look SparklineLook, marker Marker) bloom.Child {
+		of := func() *Sparkline { return NewSparkline(change...).Look(look).Marker(marker).Labels(SparkLast) }
+		return bloom.Column(of(), of().Tone(style.Success), bloom.Fixed(1, nil), of().Height(3))
+	}
+	for depth, tm := range terminals() {
+		for _, look := range []SparklineLook{SparkHorizon, SparkWins} {
+			for _, marker := range []Marker{Braille, ASCII} {
+				t.Run(depth+"-"+look.String()+"-"+marker.String(), func(t *testing.T) {
+					t.Parallel()
+					snapshot.RequireEqual(t, tm.render(54, 6, rows(look, marker)), snapshot.WithSpinners(true))
 				})
 			}
 		}

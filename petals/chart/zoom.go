@@ -384,7 +384,7 @@ func (m *Plot) onDrag(e on.Event) tea.Cmd {
 		return on.Pass // it's a click
 	}
 	if e.Inside {
-		m.aim = aim{by: aimPointer, cell: [2]int{e.X, e.Y}}
+		m.aimAt(aim{by: aimPointer, cell: [2]int{e.X, e.Y}})
 	}
 	changed, how := false, jump
 	var cmds [2]tea.Cmd

@@ -17,16 +17,6 @@ import (
 // eighths is how many parts a cell has along a bar.
 const eighths = 8
 
-var (
-	// rising and across are cells with their first eighths filled, from the
-	// bottom and from the left.
-	rising = [eighths + 1]string{" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", fullBlock}
-	across = [eighths + 1]string{" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉", fullBlock}
-	// textures fill the cells of a bar for each [Dash], to tell apart series
-	// that share a color.
-	textures = [numDashes]string{fullBlock, "▒", "░", "▓"}
-)
-
 // barLayer holds the bars on a [Canvas]. They're behind its dots, and finer:
 // a cell has eight parts along a bar, whatever the marker. Across a bar, it's
 // always whole cells.
@@ -155,18 +145,18 @@ func most(parts []uint16) (ink uint16, n int) {
 }
 
 // cell returns the glyph of cell i and its style, or "" if no bar is in it.
-func (l *barLayer) cell(i int) (glyph string, st uv.Style) {
+func (l *barLayer) cell(i int, set *signs) (glyph string, st uv.Style) {
 	first, rest, n := l.split(i)
-	glyphs := &rising
+	glyphs := set.rising
 	if l.sideways {
-		glyphs = &across
+		glyphs = set.across
 	}
 	switch {
 	case first == 0 && rest == 0:
 		return "", uv.Style{}
 	case n == eighths:
 		p := l.paints[first-1]
-		return textures[int(p.dash)%numDashes], uv.Style{Fg: p.color}
+		return set.textures[int(p.dash)%numDashes], uv.Style{Fg: p.color}
 	case rest == 0:
 		return glyphs[n], uv.Style{Fg: l.paints[first-1].color}
 	case first == 0:
@@ -182,7 +172,7 @@ func (l *barLayer) cell(i int) (glyph string, st uv.Style) {
 	if n*2 < eighths {
 		a = b
 	}
-	return textures[int(a.dash)%numDashes], uv.Style{Fg: a.color}
+	return set.textures[int(a.dash)%numDashes], uv.Style{Fg: a.color}
 }
 
 // behind returns the color of the bar that fills most of cell i, or nil.

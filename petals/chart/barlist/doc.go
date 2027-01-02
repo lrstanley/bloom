@@ -42,7 +42,14 @@
 //
 // The largest value has the longest bar. [Model.Max] sets what that stands for instead, such
 // as 100 for percentages, and [Model.Format] writes the values. A bar ends at an eighth of a
-// cell, and one that isn't zero always shows. A value below zero has no bar.
+// cell, and one that isn't zero always shows.
+//
+// If there are values below zero, such as losses, their bars go the other way from the ones
+// above it, on the same scale. [Model.Below] gives them a tone of their own:
+//
+//	Acme       ███████▌  +7,500
+//	Globex     ██▎       +2,250
+//	Initech  ██          −1,980
 //
 // [Model.Order] sorts the smallest value first, or keeps the order the items are given in.
 //

@@ -118,8 +118,13 @@ func TestHistoryMirrored(t *testing.T) {
 	for h := 7; h < 20; h++ {
 		for _, marker := range Markers() {
 			got := plain(p.Marker(marker), 40, h)
-			mustNotContain(t, got, "-")
-			mustContain(t, got, "100 ┤", "  0 ┤", "▄▄ rx", "▀▀ tx")
+			if marker == ASCII {
+				mustNotContain(t, got, "-100")
+				mustContain(t, got, "100 +", "  0 +", "__ rx", "\"\" tx")
+			} else {
+				mustNotContain(t, got, "-")
+				mustContain(t, got, "100 ┤", "  0 ┤", "▄▄ rx", "▀▀ tx")
+			}
 			// No cell has both, so each keeps its color.
 			c := p.drawn.area.Canvas
 			up, down := p.drawn.area.Y(0)-0.5, p.drawn.area.Y(0)+0.5
@@ -181,10 +186,11 @@ func TestHistoryZeroLine(t *testing.T) {
 					Marker(marker).Legend(NoLegend).Axes(ZeroLine)
 				lines := strings.Split(plain(p, 20, h), "\n")
 				var at []int
+				across := marker.signs().axisAcross
 				for i, line := range lines {
-					if line == strings.Repeat("─", 20) {
+					if line == strings.Repeat(across, 20) {
 						at = append(at, i)
-					} else if strings.Contains(line, "─") {
+					} else if strings.Contains(line, across) {
 						t.Errorf("%s, %d high: a history is in the row of the line:\n%s", marker, h, strings.Join(lines, "\n"))
 					}
 				}

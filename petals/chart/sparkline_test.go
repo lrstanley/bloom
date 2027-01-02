@@ -5,6 +5,7 @@
 package chart
 
 import (
+	"fmt"
 	"image/color"
 	"math"
 	"slices"
@@ -16,6 +17,8 @@ import (
 	"bloomfx.dev/bloom/style"
 	"bloomfx.dev/petals/internal/blend"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -85,6 +88,86 @@ func TestSparklineShapes(t *testing.T) {
 }
 
 // A line has no holes, however steep it is.
+func TestSparklineHorizon(t *testing.T) {
+	t.Parallel()
+	nan := math.NaN()
+	tm := terminals()["truecolor"]
+	s := NewSparkline(0, 2, 4, 6, 8, 12, -1, -8, nan, 1e-9).Look(SparkHorizon)
+	s.Styles(SparklineStyles{
+		Look: SparkHorizon, Bands: []color.Color{lipgloss.Color("#111111"), lipgloss.Color("#222222"), lipgloss.Color("#333333")},
+		BelowBands: []color.Color{lipgloss.Color("#aaaaaa"), lipgloss.Color("#bbbbbb")},
+	})
+	tm.render(10, 1, s)
+	for x, want := range []string{
+		" ", "▄ #111111", "█ #111111", "▄ #222222 on #111111", "█ #222222", "█ #333333",
+		"▇ reversed #aaaaaa", "▆ reversed #bbbbbb on #aaaaaa", " ", "▁ #111111",
+	} {
+		c := s.drawn.cells.CellAt(x, 0)
+		got := c.Content
+		if c.Style.Attrs&uv.AttrReverse != 0 {
+			got += " reversed"
+		}
+		if style.HasColor(c.Style.Fg) {
+			got += " " + hex(c.Style.Fg)
+		}
+		if style.HasColor(c.Style.Bg) {
+			got += " on " + hex(c.Style.Bg)
+		}
+		if x == 7 { // no glyph hangs from the top, so the colors are the other way around
+			want = "▅ #aaaaaa on #bbbbbb"
+		}
+		if got != want {
+			t.Errorf("value %d is %q, want %q", x, got, want)
+		}
+	}
+
+	// Without colors to mix, a value is as high as it is.
+	none := NewSparkline(3, 6, 12, -6).Look(SparkHorizon)
+	if got := plainText(terminals()["nocolor"].render(4, 1, none)); got != "▂▄█▄" {
+		t.Errorf("without colors: %q", got)
+	}
+	// The same scale for all of them makes them compare.
+	if got := plain(NewSparkline(50).Look(SparkHorizon).Y(Linear().Range(-100, 100)).Height(2), 1, 2); got != "\n█" {
+		t.Errorf("half of the scale is %q", got)
+	}
+	// The one the farthest from zero shows.
+	if got := plainText(terminals()["nocolor"].render(1, 1, NewSparkline(1, -8, 2).Look(SparkHorizon).Width(1))); got != "█" {
+		t.Errorf("three in a cell are %q", got)
+	}
+}
+
+func hex(c color.Color) string {
+	r, g, b, _ := c.RGBA()
+	return fmt.Sprintf("#%02x%02x%02x", r>>8, g>>8, b>>8)
+}
+
+func TestSparklineWins(t *testing.T) {
+	t.Parallel()
+	wins := func() *Sparkline { return NewSparkline(3, -1, 0, math.NaN(), 9, -20).Look(SparkWins) }
+	for h, want := range map[int]string{
+		1: "▀▄─ ▀▄",
+		2: "█ ─ █\n █   █",
+		3: "█   █\n▀▄─ ▀▄\n █   █",
+		4: "█   █\n█ ─ █\n █   █\n █   █",
+	} {
+		if got := plain(wins().Height(h), 6, h); got != want {
+			t.Errorf("%d high: got\n%s\nwant\n%s", h, got, want)
+		}
+	}
+	tm := terminals()["truecolor"]
+	s := wins().Tone(style.Success)
+	tm.render(6, 1, s)
+	for x, tone := range map[int]style.Tone{0: style.Success, 1: style.Danger, 5: style.Danger} {
+		if got := s.drawn.cells.CellAt(x, 0).Style.Fg; !blend.Same(got, PenFor(tm.theme.Scope, tone).Color) {
+			t.Errorf("value %d is %v, want that of %v", x, got, tone)
+		}
+	}
+	// If that's the tone of what's above zero, what's below has another.
+	if st := SparklineStylesFor(tm.theme.Scope, SparkWins, style.Danger); blend.Same(st.Pen.Color, st.Below.Color) {
+		t.Error("both sides are the same")
+	}
+}
+
 func TestSparklineLineIsJoined(t *testing.T) {
 	t.Parallel()
 	s := NewSparkline(0, 9, 1, 8, 8, 0, 5).Look(SparkLine).Height(4)

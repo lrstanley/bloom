@@ -1,0 +1,14 @@
+\x1b[34m■\x1b[m before  \x1b[33m■\x1b[m after                        \x1b[90m╭───────────────╮\x1b[m  
+\x1b[2m400\x1b[m \x1b[34m┤\x1b[90m┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\x1b[34m╷\x1b[90m┈┈┈┈┈┈┈┈┈┈┈┈│\x1b[m \x1b[2msearch\x1b[m        \x1b[90m│┈┈\x1b[m
+    \x1b[34m│\x1b[m                       \x1b[34m│\x1b[m            \x1b[90m│\x1b[m \x1b[34m■\x1b[m before  \x1b[1m160\x1b[m \x1b[90m│\x1b[m  
+    \x1b[34m│\x1b[m     \x1b[34m│\x1b[m                 \x1b[34m│\x1b[m            \x1b[90m│\x1b[m   max     \x1b[1m380\x1b[m \x1b[90m│\x1b[m  
+    \x1b[34m│\x1b[m     \x1b[34m│\x1b[m                 \x1b[34m│\x1b[m            \x1b[90m│\x1b[m   q3      \x1b[1m190\x1b[m \x1b[90m│\x1b[m  
+    \x1b[34m│\x1b[m     \x1b[34m│\x1b[m                 \x1b[34m│\x1b[m            \x1b[90m│\x1b[m   median  \x1b[1m160\x1b[m \x1b[90m│\x1b[m  
+\x1b[2m200\x1b[m \x1b[34m┤\x1b[90m┈┈┈┈┈\x1b[34m│\x1b[90m┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\x1b[34m│\x1b[90m┈┈┈┈┈\x1b[33m│\x1b[90m┈┈┈┈┈┈│\x1b[m   q1      \x1b[1m130\x1b[m \x1b[90m│┈┈\x1b[m
+    \x1b[34m│\x1b[m     \x1b[34m│\x1b[m               \x1b[34;7m━━━━━\x1b[m   \x1b[33m│\x1b[m      \x1b[90m│\x1b[m   min      \x1b[1m70\x1b[m \x1b[90m│\x1b[m  
+    \x1b[34m│\x1b[m   \x1b[34m█████\x1b[m   \x1b[33m│\x1b[m           \x1b[34m│\x1b[m   \x1b[33;7m▁▁▁▁▁\x1b[m    \x1b[90m│\x1b[m \x1b[33m■\x1b[m after   \x1b[1m110\x1b[m \x1b[90m│\x1b[m  
+    \x1b[34m│\x1b[m   \x1b[34;7m▔▔▔▔▔\x1b[m   \x1b[33m│\x1b[m           \x1b[34m│\x1b[m   \x1b[33m█████\x1b[m    \x1b[90m│\x1b[m   max     \x1b[1m220\x1b[m \x1b[90m│\x1b[m  
+    \x1b[34m│\x1b[m     \x1b[34m│\x1b[m   \x1b[33;7m▔▔▔▔▔\x1b[m         \x1b[34m╵\x1b[m     \x1b[33m│\x1b[m      \x1b[90m│\x1b[m   q3      \x1b[1m140\x1b[m \x1b[90m│\x1b[m  
+  \x1b[2m0\x1b[m \x1b[34m┤\x1b[m     \x1b[34m╵\x1b[m     \x1b[33m│\x1b[m                        \x1b[90m│\x1b[m   median  \x1b[1m110\x1b[m \x1b[90m│\x1b[m  
+    \x1b[34m└─────────┬─────────────────┬────────\x1b[90m│\x1b[m   q1       \x1b[1m90\x1b[m \x1b[90m│\x1b[34m──\x1b[m
+           \x1b[2morders\x1b[m            \x1b[1msearch\x1b[m      \x1b[90m╰───────────────╯\x1b[m  

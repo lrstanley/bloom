@@ -53,9 +53,9 @@ func TestLengths(t *testing.T) {
 		{Text: "nan", Value: math.NaN()},
 	}
 	for most, want := range map[float64][]float64{
-		0:  {1, 1, 0.25, 0, 0, 0},
-		16: {1, 0.5, 0.125, 0, 0, 0},
-		4:  {1, 1, 0.5, 0, 0, 0},
+		0:  {1, 1, 0.25, 0, -1, 0},
+		16: {1, 0.5, 0.125, 0, -0.5, 0},
+		4:  {1, 1, 0.5, 0, -1, 0},
 	} {
 		m := New(items...).Max(most)
 		for i, e := range m.entries {
@@ -64,13 +64,32 @@ func TestLengths(t *testing.T) {
 			}
 		}
 	}
+	up := sides{above: 1}
 	for _, tt := range []struct {
-		long          float64
-		w             int
-		full, eighths int
-	}{{0, 10, 0, 0}, {1e-9, 10, 0, 1}, {0.5, 10, 5, 0}, {0.55, 10, 5, 4}, {0.98, 10, 9, 6}, {1, 10, 10, 0}} {
-		if full, eighths := cells(tt.long, tt.w); full != tt.full || eighths != tt.eighths {
-			t.Errorf("%v of %d cells is %d and %d/8, want %d and %d/8", tt.long, tt.w, full, eighths, tt.full, tt.eighths)
+		sides    sides
+		long     float64
+		w        int
+		from, to int // in eighths
+	}{
+		{up, 0, 10, 0, 0},
+		{up, 1e-9, 10, 0, 1},
+		{up, 0.5, 10, 0, 40},
+		{up, 0.55, 10, 0, 44},
+		{up, 0.98, 10, 0, 78},
+		{up, 1, 10, 0, 80},
+		{sides{1, 1}, 1, 10, 40, 80},
+		{sides{1, 1}, -0.5, 10, 20, 40},
+		{sides{1, 1}, 0, 10, 40, 40},
+		{sides{0.25, 1}, 1, 10, 16, 80},
+		{sides{0.25, 1}, -0.25, 10, 0, 16},
+		{sides{1e-3, 1}, 1, 10, 8, 80}, // however small, the other side has a cell
+		{sides{1e-3, 1}, -1e-3, 10, 7, 8},
+		{sides{below: 1}, -1, 10, 0, 80},
+		{sides{}, 0, 10, 0, 0},
+		{up, 1, 0, 0, 0},
+	} {
+		if from, to := tt.sides.span(tt.long, tt.w, eighths); from != tt.from || to != tt.to {
+			t.Errorf("%v of %d cells with %v is from %d to %d, want %d and %d", tt.long, tt.w, tt.sides, from, to, tt.from, tt.to)
 		}
 	}
 }
@@ -358,6 +377,18 @@ func TestGlide(t *testing.T) {
 	}
 	if cmd := p.m.To(Item{Text: "b", Value: 10}, Item{Text: "c", Value: 100}); cmd != nil {
 		t.Error("there are frames for no change")
+	}
+
+	// Zero moves along too.
+	p.m.To(Item{Text: "b", Value: -100}, Item{Text: "c", Value: 100})
+	p.draw()
+	if got := p.m.drawn.sides; got != (sides{above: 1}) {
+		t.Errorf("zero jumped to %v", got)
+	}
+	at = at.Add(tr.Duration)
+	p.draw()
+	if got := p.m.drawn.sides; got != (sides{1, 1}) {
+		t.Errorf("zero ends at %v", got)
 	}
 
 	th := style.New(style.Derive(style.Colors{}, style.DepthTrue), style.WithMotion(anim.Off))

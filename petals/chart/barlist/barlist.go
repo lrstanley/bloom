@@ -53,13 +53,16 @@ type Model struct {
 	look   Look
 	tone   style.Tone
 
-	entries  []entry // in the order they're shown in
-	order    Order
-	top      int // how many show at first, or 0 for all
-	all      bool
-	most     float64 // the value of the longest bar, or 0 for the largest one
-	format   func(float64) string
-	unranked bool
+	entries []entry // in the order they're shown in
+	order   Order
+	top     int // how many show at first, or 0 for all
+	all     bool
+	most    float64    // the value of the longest bar, or 0 for the largest one
+	below   style.Tone // of items below zero
+	// sides is how far the bars go each way, and wasSides what it was before the glide.
+	sides, wasSides sides
+	format          func(float64) string
+	unranked        bool
 
 	// labels and values are how wide those that show are, and tones which tones they have.
 	labels, values int
@@ -112,6 +115,11 @@ func (m *Model) Look(l Look) *Model { m.look = l; m.styles.Reset(); return m }
 // Tone sets the tone of the bars of items without one. The default is [style.Primary].
 func (m *Model) Tone(t style.Tone) *Model { m.tone = t; m.styles.Reset(); return m }
 
+// Below sets the tone of the bars below zero, such as [style.Danger] for losses. Items with
+// a tone of their own keep that. The default is [style.Neutral], which is the same one as
+// those above it.
+func (m *Model) Below(t style.Tone) *Model { m.below = t; return m }
+
 // Order sets how the items are sorted. The default is [Descending].
 func (m *Model) Order(o Order) *Model { m.order = o; m.sort(nil); return m }
 
@@ -133,7 +141,8 @@ func (m *Model) SetExpanded(all bool) *Model {
 func (m *Model) Expanded() bool { return m.all || !m.folds() }
 
 // Max sets the value whose bar is as long as there's room for, such as 100 for percentages.
-// With zero, the default, that's the largest value there is.
+// With zero, the default, that's the largest value there is, or the one the farthest below
+// zero if that's farther.
 func (m *Model) Max(v float64) *Model {
 	m.most, m.since = max(v, 0), time.Time{}
 	m.measure()

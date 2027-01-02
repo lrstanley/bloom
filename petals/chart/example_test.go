@@ -245,6 +245,171 @@ func ExampleNewCanvas() {
 	//   ███
 	// ██   ███
 	//         ████
+	// box
+	//   •••
+	// ••   •••
+	//         ••••
+	// ascii
+	//  //"\.
+	// /    '\    .
+	//        \\_/'
+}
+
+// Lines made of what borders are made of, or of what's on a keyboard.
+func ExamplePlot_Marker() {
+	var load []float64
+	for i := range 40 {
+		load = append(load, 50+40*math.Sin(float64(i)/6))
+	}
+	for _, m := range []chart.Marker{chart.Box, chart.ASCII} {
+		p := chart.NewPlot(chart.NewSeries("", chart.NewLine(load...))).Marker(m).Axes(chart.AxisX | chart.AxisY)
+		fmt.Println(show(p, 46, 9))
+	}
+	// Output:
+	// 100 ┤
+	//     │     ╭─────────╮
+	//     │  ╭──╯         ╰──╮                     ╷
+	//  50 ┤──╯               ╰───╮               ╭─╯
+	//     │                      ╰─╮          ╭──╯
+	//     │                        ╰──────────╯
+	//   0 ┤
+	//     └┬────┬────┬────┬─────┬────┬────┬────┬────
+	//      0    5    10   15    20   25   30   35
+	// 100 +       .____.
+	//     |    //""    '\\_
+	//     | ./"            "\_                     .
+	//  50 +/'                '-\                 _/'
+	//     |                     \-.           ./-
+	//     |                       '--_     _-/"
+	//   0 +                           """""
+	//     ++----+----+----+-----+----+----+----+----
+	//      0    5    10   15    20   25   30   35
+}
+
+// What's expected of a plot, and what happened in it.
+func ExamplePlot_Notes() {
+	var ms []float64
+	for i := range 60 {
+		ms = append(ms, 120+20*math.Sin(float64(i)/4)+140*math.Exp(-math.Pow(float64(i-36)/4, 2)))
+	}
+	p := chart.NewPlot(chart.NewSeries("p95", chart.NewLine(ms...))).Titles("", "ms").Axes(chart.AxisX|chart.AxisY).Notes(
+		chart.RuleY(200).Label("SLO 200ms").Tone(style.Warning),
+		chart.SpanX(30, 42).Label("outage").Tone(style.Danger),
+		chart.RuleX(12).Label("v2.3"),
+	)
+	fmt.Println(show(p, 66, 12))
+	// Output:
+	// ms
+	// 300 ┤            ╎ v2.3             ╎  outage   ╎
+	//     │            ╎                  ╎   ⢀⠤⢤     ╎
+	//     │            ╎                  ╎  ⢀⠎  ⢣    ╎
+	//     │            ╎                  ╎ ⢀⠇    ⢇   ╎
+	// 200 ┤╌╌╌╌╌╌╌╌╌╌╌╌╎╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌⡎╌╌╌╌╌⠘⡄╌╌╌╌╌╌╌╌╌╌SLO 200ms╌
+	//     │            ╎                  ╎⡜       ⠱⡀ ╎
+	//     │            ╎                ⢀⡠⠎         ⢣ ╎
+	//     │⢀⡠⠴⠒⠊⠉⠉⠉⠉⠒⠲⠤⣀             ⣀⠤⠒⠉ ╎          ⠣⡀       ⢀⣀⠤⠔⠒⠉⠉⠉⠉⠓
+	// 100 ┤⠁           ╎⠉⠑⠢⠤⢄⣀⣀⣀⣀⠤⠔⠚⠉     ╎           ⠑⠦⣄⣀⡠⠤⠖⠊⠉
+	//     └┬────┬────┬────┬────┬────┬─────┬────┬────┬────┬────┬────┬────
+	//      0    5    10   15   20   25    30   35   40   45   50   55
+}
+
+// What was sold, and how far that is from what was planned.
+func ExampleBetween() {
+	plan, sales := chart.NewLine(0, 10, 20, 30, 40, 50), chart.NewLine(0, 16, 30, 34, 32, 30)
+	p := chart.NewPlot(
+		chart.NewSeries("", chart.NewBetween(sales, plan).Tones(style.Success, style.Danger)),
+		chart.NewSeries("plan", plan).Tone(style.Neutral),
+		chart.NewSeries("sales", sales),
+	).Marker(chart.Box)
+	fmt.Println(show(p, 50, 11))
+	// Output:
+	// ── plan  ── sales
+	//    │                                          ╭───
+	// 40 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╭─────╯░░░
+	//    │                       ╭────────────╮░░░░░░░░░
+	//    │               ╭───────╯─────╯      ╰─────────
+	// 20 ┤┈┈┈┈┈┈┈┈┈┈┈╭───╯░╭─────╯┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+	//    │       ╭───╯─────╯
+	//    │   ╭───╯──╯
+	//  0 ┤───╯╯
+	//    └┬────┬───┬────┬───┬────┬───┬───┬────┬────┬───┬
+	//     0   0.5  1   1.5  2   2.5  3  3.5   4   4.5  5
+}
+
+// A price by day.
+func ExampleCandles() {
+	var days []chart.Candle
+	price := 100.0
+	for i := range 44 {
+		open := price
+		price += 7 * math.Sin(float64(i)*2.1) * math.Cos(float64(i)/6)
+		days = append(days, chart.Candle{
+			Open: open, Close: price, High: max(open, price) + 1 + float64(i%3), Low: min(open, price) - 1 - float64(i%4),
+		})
+	}
+	p := chart.NewPlot(chart.NewSeries("ACME", chart.NewCandles(days...))).Axes(chart.AxisX | chart.AxisY)
+	fmt.Println(show(p, 50, 12))
+	// Output:
+	// 110 ┤  ╷                                 ╷  ╷  ╷
+	//     │ ││ ╷│        ╷  ╷  ╷   ╷        ╷ ││ ││ ││
+	//     │ ┃┃ ╽╽ ││  │ ╷│╷│╽╽│╽╽ ││╷╷│ ╷╷ ││ ┃┃ ┃┃ ┃┃ ╽
+	//     │ ┃┃ ┃┃ ┃┃╷│╽╽╽┃╿┃┃╿┃┃╿ ┃┃┃╽╽╽╽╽╷┃┃╷┃┃ ┃┃ ┃┃ ┃
+	//     │╷┃┃╽┃┃╽┃╿╿╿╿╵┃┃│┃┃│┃┃╵ ┃┃╵┃┃│╵╿╿╿┃┃╿┃╽┃┃╽┃┃┃╿
+	// 100 ┤╹╿││╵│││ ╵││ ╿╿╵┃┃ ┃┃  ┃┃ │││ ╵││╵││╿╿│╿╿╵╿╿│
+	//     │  ╵│  ╵╵   ╵ ╵│ ╵│ │╵  ││  ╵    ╵   │  ││ ╵╵╵
+	//     │                   │   ╵│           ╵   ╵
+	//     │
+	//  90 ┤
+	//     └┬────┬────┬────┬────┬─────┬────┬────┬────┬───
+	//      0    5    10   15   20    25   30   35   40
+}
+
+// How long most requests take, and how long the others do.
+func ExampleBoxes() {
+	p := chart.NewPlot(chart.NewSeries("", chart.NewBoxes(
+		chart.Quartiles{Min: 12, Q1: 40, Median: 62, Q3: 95, Max: 210},
+		chart.QuartilesOf(20, 31, 35, 44, 52, 61, 70, 140),
+	))).Y(chart.Categories("orders", "search"))
+	fmt.Println(show(p, 50, 6))
+	// Output:
+	//        │              ┊            ┊             ┊
+	// orders ┤ ╶────██┃████────────────────╴           ┊
+	//        │              ┊            ┊             ┊
+	// search ┤  ╶──█┃██──────────╴       ┊             ┊
+	//        └┬─────────────┬────────────┬─────────────┬
+	//         0            100          200          300
+}
+
+// How sure a measurement is.
+func ExampleRanges() {
+	p := chart.NewPlot(
+		chart.NewSeries("", chart.NewRanges(chart.Range{Low: 2, High: 6}, chart.Range{Low: 3, High: 9}, chart.Range{Low: 7, High: 8})),
+		chart.NewSeries("", chart.NewPoints(4, 5, 7.5)),
+	)
+	fmt.Println(show(p, 30, 10))
+	// Output:
+	// 10 ┤┈┈┈┈┈┈┈┈┈┈┈┈┈╷┈┈┈┈┈┈┈┈┈┈┈┈
+	//    │             │           ╷
+	//    │             │           ▲
+	//    ││            │
+	//  5 ┤▲┈┈┈┈┈┈┈┈┈┈┈┈▲┈┈┈┈┈┈┈┈┈┈┈┈
+	//    ││            │
+	//    │╵
+	//  0 ┤
+	//    └┬─────┬──────┬─────┬─────┬
+	//     0    0.5     1    1.5    2
+}
+
+// Two plots of the same time with one crosshair.
+func ExampleCrosshair() {
+	var cross chart.Crosshair
+	cpu := chart.NewPlot(chart.NewSeries("cpu", chart.NewLine(20, 60, 90, 40))).CrosshairFrom(&cross)
+	memory := chart.NewPlot(chart.NewSeries("memory", chart.NewLine(3, 4, 7, 6))).CrosshairFrom(&cross)
+	// The pointer or the keys move it in both. So can the program:
+	cross.Set(2)
+	bloom.Render(60, 20, bloom.Column(bloom.Fill(cpu), bloom.Fill(memory)))
+	fmt.Println(cpu.Pointed()[0].Y, memory.Pointed()[0].Y)
+	// Output: 90 7
 }
 
 // A scale picks round values for its ticks, up to as many as asked for.
@@ -294,6 +459,8 @@ func ExampleSparkline_Look() {
 	// ▄▄▅█▆▄▃▂▂▃▅▄ ▲ 94ms ▼ 12ms
 	// ⠤⠤⠒⠉⠒⠤⠤⣀⠤⠤⠢⠤ ▲ 94ms ▼ 12ms
 	// ⣤⣤⣶⣿⣶⣤⣤⣀⣤⣤⣦⣤ ▲ 94ms ▼ 12ms
+	// ▄▃▄█▆▄▂▁▂▃▄▄ ▲ 94ms ▼ 12ms
+	// ▀▀▀▀▀▀▀▀▀▀▀▀ ▲ 94ms ▼ 12ms
 }
 
 // Live values come in at the right. There's room for eight from the start.
