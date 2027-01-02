@@ -7,13 +7,13 @@ require (
 	bloomfx.dev/petals v0.0.0-alpha.20
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.1
-	getsteep.dev/steep v0.0.0-alpha.24
+	getsteep.dev/steep v0.0.0-alpha.25
 	github.com/charmbracelet/x/ansi v0.12.3
 	github.com/yuin/goldmark v1.8.8
 )
 
 require (
-	getsteep.dev/steep/reel v0.0.0-alpha.24 // indirect
+	getsteep.dev/steep/reel v0.0.0-alpha.25 // indirect
 	github.com/aymanbagabas/go-udiff v0.4.2 // indirect
 	github.com/bits-and-blooms/bitset v1.30.3 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
