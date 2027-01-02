@@ -102,6 +102,26 @@ bloom checks for `Measurer` on the component inside a `bloom.View` too.
 Return the size the component needs, not the space it's offered: when a layout is drawn at its natural size, the
 space offered is unbounded. The result is clamped to the space there is.
 
+## Measure a child
+
+To arrange children by how big they are, ask for their sizes in `Layout` with
+[`ctx.Measure`](https://pkg.go.dev/bloomfx.dev/bloom#Context.Measure). This component puts its buttons under each
+other where a row of them doesn't fit:
+
+```go
+func (b *Buttons) Layout(ctx bloom.Context) bloom.Child {
+	row := bloom.Row(b.all...).Gap(2)
+	if ctx.Measure(0, 1, row).W > ctx.Width() {
+		return bloom.Column(b.all...)
+	}
+	return row
+}
+```
+
+The first two arguments are the most space the child can take, where zero is for no limit. The child is measured with
+the theme, the focus, and the [text widths](/concepts/rendering#text-widths) that it's drawn with. Outside of `Layout`
+there's only `bloom.Measure`, which knows none of those.
+
 ## Handle the mouse inside the component
 
 A component can put [mouse handlers](/input/mouse) on the nodes it returns, so the parent doesn't need to know

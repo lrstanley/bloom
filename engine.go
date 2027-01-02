@@ -120,8 +120,10 @@ type engine struct {
 	lastFrame  func() *Frame     // returns the last frame the Root drew, which may not be on screen yet; nil outside a Root
 	wheel      int               // rows scrolled by one step of the mouse wheel; 0 means DefaultWheelStep
 	focus      *Focus            // the Root's focus, set by WithFocus; nil without one
-	theme      style.Scope       // the Root's theme; zero outside a Root
-	images     ImageSupport      // how the terminal draws pictures; zero outside a Root
+	focused    bool              // how the focus reaches the component that measures with Context.Measure
+	focusOK    bool
+	theme      style.Scope  // the Root's theme; zero outside a Root
+	images     ImageSupport // how the terminal draws pictures; zero outside a Root
 	// seeds counts the boxes that this layout looked up in the last frame,
 	// to start their animations from where they were drawn then. Once more
 	// than scanSeeds are looked up, seedAt indexes where the last frame drew
@@ -397,7 +399,7 @@ func (e *engine) expand(i int, c Child, avail Size) int {
 	s := new(laidSpace)
 	s.w.Store(int64(avail.W))
 	s.h.Store(int64(avail.H))
-	ctx := Context{space: s, wc: e.method == ansi.WcWidth, screen: e.screen, side: e.side, wheel: e.wheel, theme: cmp.Or(e.boxes[i].meta.theme, e.theme), images: e.images}
+	ctx := Context{space: s, wc: e.method == ansi.WcWidth, screen: e.screen, side: e.side, wheel: e.wheel, theme: cmp.Or(e.boxes[i].meta.theme, e.theme), images: e.images, focus: e.focus}
 	ctx.focused, ctx.focusOK = e.focusAt(i)
 	child := c.Layout(ctx)
 	root := -1
@@ -413,7 +415,8 @@ func (e *engine) expand(i int, c Child, avail Size) int {
 // follow the same rule (see [renderer.rankCursor]). ok is set when the box
 // or a node around it can take the focus. focused is set when the nearest
 // such node with an ID has it. A box animating out takes no input, so it is
-// never focused.
+// never focused. In [Context.Measure], the nodes around the component that
+// measures count too.
 func (e *engine) focusAt(i int) (focused, ok bool) {
 	if e.focus == nil {
 		return false, false
@@ -426,7 +429,7 @@ func (e *engine) focusAt(i int) (focused, ok bool) {
 			return e.focus.Is(m.id), true
 		}
 	}
-	return false, false
+	return e.focused, e.focusOK
 }
 
 // viewOf returns the View string of box i, a [ViewNode]. It calls View once

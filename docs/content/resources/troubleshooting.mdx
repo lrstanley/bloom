@@ -191,7 +191,7 @@ is made before the program starts. For a root made later, set the method with `b
 [Text widths](/concepts/rendering#text-widths).
 
 Text you measure yourself, for example with `lipgloss.Width`, can differ from both. In a component, measure with
-`ctx.WidthMethod()`.
+`ctx.WidthMethod()`, and its children with `ctx.Measure` rather than `bloom.Measure`.
 
 ## Still stuck?
 

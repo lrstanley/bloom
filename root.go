@@ -726,11 +726,19 @@ func Render(w, h int, c Child) string {
 // less is unbounded on that axis.
 //
 // Use it in a [Measurer] that falls back to the size of another child, or in
-// a component that sizes children it is given. Like [Render], Measure keeps
-// no state between calls, and measures text with [ansi.GraphemeWidth].
+// a component that sizes children outside of its Layout. In Layout, use
+// [Context.Measure], which measures text as the terminal does. Like [Render],
+// Measure keeps no state between calls, and measures text with
+// [ansi.GraphemeWidth].
 func Measure(w, h int, c Child) Size {
-	e, _ := engines.Get().(*engine)
-	defer engines.Put(e)
+	pool := &engines[poolMethod]
+	e, _ := pool.Get().(*engine)
+	defer pool.Put(e)
+	return e.sizeOf(w, h, c)
+}
+
+// sizeOf returns the size c takes in a w×h space, for an engine of [engines].
+func (e *engine) sizeOf(w, h int, c Child) Size {
 	defer e.frameMemos.Retire()
 	defer e.textMemos.Retire()
 	s := e.measure(e.tree(c), space(w, h))
@@ -738,11 +746,17 @@ func Measure(w, h int, c Child) Size {
 	return s
 }
 
-// engines are for [Measure]. They are kept apart from renderers, so that
-// measuring doesn't drop what a renderer keeps for its next frame.
-var engines = sync.Pool{New: func() any {
-	return &engine{method: poolMethod, cache: canvas.NewCache(poolMethod)}
-}}
+// engines are for [Measure] and [Context.Measure], by the [ansi.Method] they
+// measure with. They are kept apart from renderers, so that measuring doesn't
+// drop what a renderer keeps for its next frame.
+var engines = [...]sync.Pool{
+	ansi.WcWidth:       {New: func() any { return newEngine(ansi.WcWidth) }},
+	ansi.GraphemeWidth: {New: func() any { return newEngine(ansi.GraphemeWidth) }},
+}
+
+func newEngine(method ansi.Method) *engine {
+	return &engine{method: method, cache: canvas.NewCache(method)}
+}
 
 // Solve lays out c in a w×h frame without drawing it, and returns the
 // frame's geometry. Use it in Update for a component that needs its size

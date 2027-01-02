@@ -283,6 +283,7 @@ Options for one tooltip, for `Tooltip(text, opts...)`:
 | [`Solve(w, h, tree)`](https://pkg.go.dev/bloomfx.dev/bloom#Solve) | lay out without drawing, and return the `*Frame` |
 | [`Render(w, h, tree)`](https://pkg.go.dev/bloomfx.dev/bloom#Render) | lay out and draw to a string, without a root |
 | [`Measure(w, h, tree)`](https://pkg.go.dev/bloomfx.dev/bloom#Measure) | the size a tree takes in `w`×`h`: its natural size, cut to fit; zero or less is unbounded |
+| [`ctx.Measure(w, h, child)`](https://pkg.go.dev/bloomfx.dev/bloom#Context.Measure) | the same in a component's `Layout`, with its theme and focus, and with text as wide as in the terminal |
 | [`Debug(w, h, tree)`](https://pkg.go.dev/bloomfx.dev/bloom#Debug) | the laid-out tree as text, with each node's ID, rectangle, and whether it's hidden |
 | `frame.Rect(id)` | where a node went, and whether it's in the frame |
 | `frame.Hit(x, y)` | the IDs of the nodes at a point, outermost first |

@@ -98,6 +98,8 @@ Tea does from the next frame on, so nothing after an emoji is drawn out of place
 - **If a component measures or cuts text itself**, use
   [`ctx.WidthMethod()`](https://pkg.go.dev/bloomfx.dev/bloom#Context.WidthMethod), as in
   `ctx.WidthMethod().StringWidth(s)`.
+- **If a component measures its children**, use
+  [`ctx.Measure(w, h, child)`](https://pkg.go.dev/bloomfx.dev/bloom#Context.Measure) rather than `bloom.Measure`.
 
 `bloom.Render`, `bloom.Measure`, and `bloom.Solve` have no terminal to hear from. They always measure grapheme
 clusters, as Lip Gloss does.

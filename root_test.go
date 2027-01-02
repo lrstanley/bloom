@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -25,6 +26,7 @@ import (
 	"bloomfx.dev/bloom/canvas"
 	"bloomfx.dev/bloom/fx"
 	"bloomfx.dev/bloom/on"
+	"bloomfx.dev/bloom/style"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -59,6 +61,64 @@ func TestMeasure(t *testing.T) {
 		if got := Measure(tt.w, tt.h, tt.c); got != tt.want {
 			t.Errorf("%s: Measure(%d, %d) = %v, want %v", tt.name, tt.w, tt.h, got, tt.want)
 		}
+	}
+}
+
+// What a component measures in its Layout is as big as it is when it's drawn there.
+func TestContextMeasure(t *testing.T) {
+	t.Parallel()
+
+	var f Focus
+	f.Set("pane")
+	theme := paintedTheme()
+	themed := LayoutFunc(func(ctx Context) Child {
+		if ctx.Theme() == theme.On(style.Raised) {
+			return Text("raised")
+		}
+		return Text("not")
+	})
+	focused := LayoutFunc(func(ctx Context) Child {
+		if on, _ := ctx.Focus(); on {
+			return Text("focused")
+		}
+		return Text("not")
+	})
+	tests := []struct {
+		name string
+		w, h int
+		c    Child
+		want [2]Size // by ansi.Method
+	}{
+		{"text", 0, 0, Text("a\n❤️ b"), [...]Size{{3, 2}, {4, 2}}},
+		{"cut", 2, 1, Text("a\n❤️ b"), [...]Size{{1, 1}, {2, 1}}},
+		{"wrapped", 3, 0, Text("❤️ b"), [...]Size{{3, 1}, {2, 2}}},
+		{"theme", 0, 0, themed, [...]Size{{6, 1}, {6, 1}}},
+		{"focus", 0, 0, focused, [...]Size{{7, 1}, {7, 1}}},
+		{"focus inside", 0, 0, Box(lipgloss.NewStyle(), focused).ID("other").Focusable(), [...]Size{{3, 1}, {3, 1}}},
+		{"measures too", 0, 0, LayoutFunc(func(ctx Context) Child {
+			return Text(strings.Repeat("x", ctx.Measure(0, 0, Text("❤️❤️")).W))
+		}), [...]Size{{2, 1}, {4, 1}}},
+		{"nil", 10, 10, nil, [2]Size{}},
+	}
+	for _, method := range []ansi.Method{ansi.WcWidth, ansi.GraphemeWidth} {
+		for _, tt := range tests {
+			var got Size
+			r := New(WithWidthMethod(method), WithFocus(&f), WithTheme(theme))
+			r.Render(20, 5, Box(lipgloss.NewStyle(), LayoutFunc(func(ctx Context) Child {
+				got = ctx.Measure(tt.w, tt.h, tt.c)
+				return nil
+			})).ID("pane").Focusable().Theme(theme.On(style.Raised)))
+			if got != tt.want[method] {
+				t.Errorf("%s, by %d: %v, want %v", tt.name, method, got, tt.want[method])
+			}
+		}
+	}
+	// Nothing of the root is left for who measures next.
+	if got := Measure(0, 0, focused).W; got != 3 {
+		t.Errorf("Measure found a focus")
+	}
+	if got := (Context{}).Measure(0, 0, Text("❤️")).W; got != 2 {
+		t.Errorf("a Context of no root measures ❤️ as %d cells, want 2", got)
 	}
 }
 

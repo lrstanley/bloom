@@ -160,7 +160,8 @@ type Context struct {
 	theme  style.Scope   // the styles the component draws with; see Theme
 	images ImageSupport  // how the terminal draws pictures; see ImageSupport
 
-	focused, focusOK bool // how the focus reaches the component; see Focus
+	focused, focusOK bool   // how the focus reaches the component; see Focus
+	focus            *Focus // the Root's focus, for Measure; nil without one
 }
 
 // laidSpace is the space a component is laid out in, read through the
@@ -205,6 +206,35 @@ func (c Context) Height() int {
 // Size returns the space available, its width and height together.
 func (c Context) Size() Size {
 	return Size{W: c.Width(), H: c.Height()}
+}
+
+// Measure returns the size c takes in a w×h space. This is its natural size,
+// cut to w×h, as in a slot that is sized to its content. A w or h of zero or
+// less is unbounded on that axis. Use it in a component that arranges its
+// children by their sizes.
+//
+// It measures c as it would be laid out in this component's place: with its
+// [Context.WidthMethod], its [Context.Theme], and its [Context.Focus]. The
+// function [Measure] knows none of those.
+//
+//	func (b buttons) Layout(ctx bloom.Context) bloom.Child {
+//		row := bloom.Row(b.all...).Gap(2)
+//		if ctx.Measure(0, 1, row).W > ctx.Width() {
+//			return bloom.Column(b.all...)
+//		}
+//		return row
+//	}
+func (c Context) Measure(w, h int, child Child) Size {
+	pool := &engines[c.WidthMethod()]
+	e, _ := pool.Get().(*engine)
+	defer pool.Put(e)
+	e.screen, e.side, e.wheel, e.theme, e.images = c.screen, c.side, c.wheel, c.theme, c.images
+	e.focus, e.focused, e.focusOK = c.focus, c.focused, c.focusOK
+	defer func() {
+		e.screen, e.side, e.wheel, e.theme, e.images = nil, 0, 0, style.Scope{}, ImageSupport{}
+		e.focus, e.focused, e.focusOK = nil, false, false
+	}()
+	return e.sizeOf(w, h, child)
 }
 
 // WheelStep returns how many rows, or columns when scrolling sideways, one
