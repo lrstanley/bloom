@@ -17,6 +17,7 @@ import (
 	"bloomfx.dev/petals/chart"
 	"bloomfx.dev/petals/internal/blend"
 	"bloomfx.dev/petals/internal/cells"
+	"bloomfx.dev/petals/internal/fit"
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
@@ -280,14 +281,14 @@ func (p *painter) drawLegend(scr uv.Screen, area uv.Rectangle) {
 	low, high := p.m.write(lo), p.m.write(hi)
 	x := 0
 	if c := p.m.caption; c != "" {
-		if room := p.w - ansi.StringWidth(low) - ansi.StringWidth(high) - legendBar - 4; room > 2 {
-			c = ansi.Truncate(c, room, "…")
+		if room := p.w - p.Method.StringWidth(low) - p.Method.StringWidth(high) - legendBar - 4; room > 2 {
+			c = fit.Clip(c, room, "…", p.Method)
 			text(x, c, &p.st.Caption)
-			x += ansi.StringWidth(c) + 2
+			x += p.Method.StringWidth(c) + 2
 		}
 	}
 	text(x, low, &p.st.Legend)
-	x += ansi.StringWidth(low) + 1
+	x += p.Method.StringWidth(low) + 1
 	for i := range legendBar {
 		t, glyph := float64(i)/(legendBar-1), "▄"
 		if !p.mixes {

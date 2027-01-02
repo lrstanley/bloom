@@ -51,6 +51,16 @@ func TestWidthPlot(t *testing.T) {
 		"history": func(heart string) *Plot {
 			return NewPlot(NewSeries(heart, NewHistory(1, 5, 30, 8, 7).Labels(true))).Y(Linear().Format(unit(heart)))
 		},
+		"notes": func(heart string) *Plot {
+			return NewPlot(NewSeries("a", NewLine(0, 10, 20, 30, 40))).Notes(
+				RuleX(1).Label(heart+" deployed "+heart), RuleY(30).Label("the limit "+heart+heart),
+				SpanX(2, 3).Label(heart+" a label too long for most plots "+heart),
+			)
+		},
+		"candles": func(heart string) *Plot {
+			return NewPlot(NewSeries(heart+" price", NewCandles(Candle{Open: 1, High: 4, Low: 1, Close: 3}, Candle{Open: 3, High: 5, Low: 1, Close: 2}))).
+				Y(Linear().Format(unit(heart)))
+		},
 		"empty": func(heart string) *Plot { return NewPlot().EmptyText("no " + heart + " data " + heart) },
 	}
 	for name, plot := range plots {

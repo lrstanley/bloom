@@ -10,8 +10,8 @@ import (
 	"slices"
 
 	"bloomfx.dev/bloom/style"
+	"bloomfx.dev/petals/internal/fit"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 // Note says what a value on an axis of a [Plot] means, such as a limit, or when something
@@ -173,8 +173,8 @@ const leastNote = 6
 // noteLabel writes the label of a note, where it's in the way of the least.
 func (d *drawn) noteLabel(n *Note, at image.Rectangle, look lipgloss.Style) {
 	p := d.plot
-	text := ansi.Truncate(n.text, p.Dx(), d.signs.ellipsis)
-	w := ansi.StringWidth(text)
+	text := fit.Clip(n.text, p.Dx(), d.signs.ellipsis, d.area.method)
+	w := d.area.method.StringWidth(text)
 	best, least := image.Rectangle{}, math.MaxInt
 	try := func(x, y, cost int) {
 		cells := image.Rect(x, y, x+w, y+1)
@@ -221,8 +221,8 @@ func (d *drawn) noteLabel(n *Note, at image.Rectangle, look lipgloss.Style) {
 		// least, none of the longer ones have to be tried.
 		whole := text
 		cut := func(left int) bool {
-			text, least = ansi.Truncate(whole, left, d.signs.ellipsis), math.MaxInt
-			w = ansi.StringWidth(text)
+			text, least = fit.Clip(whole, left, d.signs.ellipsis, d.area.method), math.MaxInt
+			w = d.area.method.StringWidth(text)
 			places()
 			return least < math.MaxInt
 		}
