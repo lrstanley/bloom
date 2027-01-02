@@ -515,7 +515,7 @@ func TestStart(t *testing.T) {
 	t.Parallel()
 	m := newModel()
 	m.pace = time.Millisecond
-	h := steep.NewHarness(t, m, steep.WithWindowSize(60, 24))
+	h := steep.NewHarness(t, m, steep.WithWindowSize(60, 24), steep.WithTimeout(time.Minute)) // the race detector is slow
 	h.Wait("Ask for a change").Locate(reel.Contains("How fast")).LeftClick()
 	h.Wait("Nothing is allocated").WaitNot("Working on")
 	h.Type("/clear").Key("enter").Wait("one of these").WaitNot("Nothing is")
