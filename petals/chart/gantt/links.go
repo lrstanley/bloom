@@ -4,6 +4,8 @@
 
 package gantt
 
+import "bloomfx.dev/petals/internal/wires"
+
 // link is a line from the end of one task to the start of another, which waits for it.
 type link struct{ from, to int }
 
@@ -40,21 +42,6 @@ func (m *Model) late(l link) bool {
 	return b.from < end
 }
 
-// The ways that a line goes from a cell.
-const (
-	up uint8 = 1 << iota
-	down
-	left
-	right
-)
-
-var lineGlyphs = [...]string{
-	0: " ", up: "│", down: "│", up | down: "│", left: "─", right: "─", left | right: "─",
-	up | left: "╯", up | right: "╰", down | left: "╮", down | right: "╭",
-	up | down | left: "┤", up | down | right: "├", left | right | up: "┴", left | right | down: "┬",
-	up | down | left | right: "┼",
-}
-
 // rank is which of two lines in a cell is on top.
 type rank uint8
 
@@ -66,7 +53,7 @@ const (
 
 // joint is a cell of the lines between tasks.
 type joint struct {
-	ways  uint8
+	ways  wires.Ways
 	rank  rank
 	arrow string // in place of the line
 }
@@ -103,28 +90,28 @@ func (p *painter) route(y, a, b, out, in, end int, r rank) {
 		}
 		return
 	}
-	on, back, head, last := down, up, "▾", b-1-p.look.half()
+	on, back, head, last := wires.Down, wires.Up, "▾", b-1-p.look.half()
 	if b < a {
-		on, back, head, last = up, down, "▴", b+1+p.look.half()
+		on, back, head, last = wires.Up, wires.Down, "▴", b+1+p.look.half()
 	}
 	switch {
 	case y == a:
-		p.join(out, left|on, "", r)
+		p.join(out, wires.Left|on, "", r)
 	case y != b:
 		// It goes into the bar from above or from below if it's in its way.
 		arrow := ""
 		if y == last && in <= out && out < end {
 			arrow = head
 		}
-		p.join(out, up|down, arrow, r)
+		p.join(out, wires.Along, arrow, r)
 	case in > out:
-		p.join(out, back|right, "", r)
+		p.join(out, back|wires.Right, "", r)
 		if in-1 > out {
 			p.across(out+1, in-1, r)
 			p.join(in-1, 0, "▸", r)
 		}
 	case end <= out:
-		p.join(out, back|left, "", r)
+		p.join(out, back|wires.Left, "", r)
 		if end < out {
 			p.across(end+1, out, r)
 			p.join(end, 0, "◂", r)
@@ -135,11 +122,11 @@ func (p *painter) route(y, a, b, out, in, end int, r rank) {
 // across adds a line from cell x to the one before end.
 func (p *painter) across(x, end int, r rank) {
 	for x = max(x, 0); x < min(end, len(p.joints)); x++ {
-		p.join(x, left|right, "", r)
+		p.join(x, wires.Across, "", r)
 	}
 }
 
-func (p *painter) join(x int, ways uint8, arrow string, r rank) {
+func (p *painter) join(x int, ways wires.Ways, arrow string, r rank) {
 	if x < 0 || x >= len(p.joints) {
 		return
 	}

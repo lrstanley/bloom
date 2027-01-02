@@ -229,7 +229,7 @@ func (s strip) Draw(scr uv.Screen, in uv.Rectangle) {
 				if j.ways == 0 {
 					continue
 				}
-				glyph = lineGlyphs[j.ways]
+				glyph = j.ways.Glyph()
 			}
 			p.Put(scr, in, x, y, glyph, 1, cells.Onto(p.inkLink[j.rank], s.fill))
 		}
