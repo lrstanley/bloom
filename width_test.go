@@ -5,6 +5,7 @@
 package bloom
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"bloomfx.dev/bloom/fx"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"getsteep.dev/steep"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -214,5 +216,61 @@ func TestWidthSwitchRemeasures(t *testing.T) {
 	}
 	if len(drain(r.Update(unicodeCore(ansi.ModeReset)))) > 0 {
 		t.Error("a report that changes nothing asked for another frame")
+	}
+}
+
+// boxed draws text in a box as wide as the terminal, over a row that changes on
+// a key. Bubble Tea turns grapheme clustering on along with the next frame that
+// differs, so there has to be one after the terminal's report.
+type boxed struct {
+	ui    *Root
+	text  string
+	ready bool
+	w, h  int
+}
+
+func (boxed) Init() tea.Cmd { return nil }
+
+func (m boxed) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.w, m.h = msg.Width, msg.Height
+	case tea.KeyPressMsg:
+		m.ready = true
+	}
+	return m, m.ui.Update(msg)
+}
+
+func (m boxed) View() tea.View {
+	state := "press a key"
+	if m.ready {
+		state = "ready"
+	}
+	v := m.ui.ViewSize(m.w, m.h, Box(lipgloss.NewStyle().Border(lipgloss.NormalBorder()), Column(Text(m.text), Text(state))))
+	v.AltScreen = true
+	return v
+}
+
+// TestWidthInTerminal checks that borders are straight in a terminal that has
+// grapheme clustering, and in one that doesn't.
+func TestWidthInTerminal(t *testing.T) {
+	t.Parallel()
+
+	for _, clusters := range []bool{false, true} {
+		for name, text := range map[string]string{"gear": "⚙️ gear", "family": family + " all"} {
+			t.Run(name+" "+strconv.FormatBool(clusters), func(t *testing.T) {
+				t.Parallel()
+
+				h := steep.NewHarness(t, boxed{ui: New(), text: text}, steep.WithWindowSize(18, 4),
+					steep.WithTimeout(10*time.Second), steep.WithGraphemeClusters(clusters))
+				h.Wait("press a key").Key("enter").Wait("ready").WaitSettle()
+				screen := h.Session().Terminal().Screen()
+				for y, want := range []string{"┐", "│", "│", "┘"} {
+					if got := screen.CellAt(17, y).Content; got != want {
+						t.Errorf("row %d ends in %q, want %q:\n%s", y, got, want, h.View())
+					}
+				}
+			})
+		}
 	}
 }
