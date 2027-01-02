@@ -1,0 +1,24 @@
+╭─\x1b[1m Settings \x1b[m───────────────────────────────────────────────────────────────╮
+│ \x1b[7m \x1b[2;3m/ \x1b[22ms e                                                   \x1b[23m \x1b[m  \x1b[2m● 2 modified\x1b[m │
+│                                                                          │
+│ \x1b[2m▾ \x1b[22;1mEditor\x1b[m  \x1b[2m4 found\x1b[m                                                        │
+│▎\x1b[7m● \x1b[1mTab \x1b[4ms\x1b[24miz\x1b[4me\x1b[22;24m               tab      \x1b[m \x1b[4m \x1b[1m−\x1b[22m  2  \x1b[1m+\x1b[22m \x1b[m                    \x1b[2m↺ 4\x1b[m      │
+│   In\x1b[1;4mse\x1b[mrt spaces restart  \x1b[2;3mspaces\x1b[m    \x1b[1m━━━●\x1b[m                                  │
+│ \x1b[1m○\x1b[m Word wrap              \x1b[2;3mwrap\x1b[m      \x1b[1m‹\x1b[m  \x1b[1moff\x1b[m   \x1b[1m›\x1b[m                   \x1b[2m↺ off\x1b[m    │
+│                                                                          │
+│   \x1b[1;2mLanguage\x1b[m ────────────────────────────────────────────────────────────  │
+│   \x1b[1;4mSe\x1b[mrver                 \x1b[2;3mlang\x1b[m       \x1b[4m                        \x1b[m             │
+│                                                                          │
+│ \x1b[2m▾ \x1b[22;1mFiles\x1b[m  \x1b[2m2 found\x1b[m                                                         │
+│ ◆ Auto \x1b[1;4ms\x1b[mav\x1b[1;4me\x1b[m              \x1b[2;3msave\x1b[m       \x1b[4moff\x1b[m          \x1b[4m \x1b[2m▾\x1b[m                      │
+│   \x1b[1;4mE\x1b[mxclude                \x1b[2;3mexclude\x1b[m    \x1b[4mdist                    \x1b[m             │
+│                                                                          │
+│ \x1b[2m▾ \x1b[22;1mLooks\x1b[m  \x1b[2m2 found\x1b[m                                                         │
+│   \x1b[2;3mContra\x1b[22;23;1;4ms\x1b[22;24;2;3mt\x1b[m               \x1b[2;3mcontrast\x1b[m  \x1b[2;3m━━━━━━━━━━━━━●\x1b[m────────────            │
+│   Font \x1b[1;4ms\x1b[miz\x1b[1;4me\x1b[m              \x1b[2;3msize\x1b[m      \x1b[4m \x1b[1m−\x1b[22m  12  \x1b[1m+\x1b[22m \x1b[m                            │
+│                                                                          │
+│──────────────────────────────────────────────────────────────────────────│
+│ \x1b[1mTab size\x1b[m \x1b[2;3mtab\x1b[m                                                   \x1b[2mdefault 4\x1b[m │
+│ \x1b[2mHow many columns a tab takes.\x1b[m                                            │
+│                                                                          │
+╰──────────────────────────────────────────────────────────────────────────╯

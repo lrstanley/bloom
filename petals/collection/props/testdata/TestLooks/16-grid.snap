@@ -1,0 +1,26 @@
+\x1b[34m╭─\x1b[39;1m Settings \x1b[34;22m───────────────────────────────────────────────────────────────╮\x1b[m
+\x1b[34m│\x1b[m \x1b[2;4m/\x1b[22m \x1b[90;3msearch\x1b[23m \x1b[3msettings\x1b[39;23m                                         \x1b[m   \x1b[2m● 2 modified\x1b[34;22m│\x1b[m
+\x1b[34m│\x1b[m \x1b[2m▾ \x1b[22;1mEditor\x1b[m  \x1b[33m2 modified\x1b[m                                                     \x1b[34m│\x1b[m
+\x1b[34m│▎\x1b[39;7m● \x1b[1mTab size\x1b[22m              \x1b[90;27m│\x1b[m − 2 +                                       \x1b[2m↺\x1b[m  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m   Insert spaces \x1b[36mrestart\x1b[m \x1b[90m│\x1b[m \x1b[34m━━━\x1b[1m●\x1b[m                                           \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[33;4m○\x1b[m \x1b[4mWord wrap\x1b[m             \x1b[90m│\x1b[m \x1b[34m‹\x1b[m  \x1b[1moff\x1b[m   \x1b[34m›\x1b[m                                  \x1b[2;4m↺\x1b[m  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m   \x1b[1;2mLanguage\x1b[m                                                               \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m   Server                \x1b[90m│\x1b[m                                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[2m▾ \x1b[22;1mFiles\x1b[m                                                                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[36m◆\x1b[m Auto save             \x1b[90m│\x1b[m off          \x1b[2m ▾\x1b[m                                \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m   Exclude               \x1b[90m│\x1b[m dist                                           \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[2m▾ \x1b[22;1mLooks\x1b[m                                                                  \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m   \x1b[90mContrast\x1b[m              \x1b[90m│\x1b[m \x1b[90m━━━━━━━━━━━━━━━━━━━━━●─────────────────────\x1b[m    \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m   Font size             \x1b[90m│\x1b[m − 12 +                                         \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                          \x1b[34m│\x1b[m
+\x1b[34m│\x1b[90m──────────────────────────────────────────────────────────────────────────\x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[1mTab size\x1b[m \x1b[90mtab\x1b[m                                                   \x1b[2mdefault 4\x1b[m \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m \x1b[2mHow many columns a tab takes.\x1b[m                                            \x1b[34m│\x1b[m
+\x1b[34m│\x1b[m                                                                          \x1b[34m│\x1b[m
+\x1b[34m╰──────────────────────────────────────────────────────────────────────────╯\x1b[m

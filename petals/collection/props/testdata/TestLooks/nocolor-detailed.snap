@@ -1,0 +1,26 @@
+╭─\x1b[1m Settings \x1b[m───────────────────────────────────────────────────────────────╮
+│  \x1b[2;4m/\x1b[22m \x1b[2;3msearch\x1b[22;23m \x1b[2;3msettings\x1b[22;23m                                       \x1b[m   \x1b[2m● 2 modified\x1b[m │
+│                                                                          │
+│ \x1b[2m▾ \x1b[22;1mEditor\x1b[m  \x1b[1m2 modified\x1b[m                                                    ┃│
+│▎\x1b[7m● \x1b[1mTab size\x1b[22m  ↺ 4                                            \x1b[m  \x1b[4m \x1b[1m−\x1b[22m  2  \x1b[1m+\x1b[22m \x1b[m  ┃│
+│▎  \x1b[2mHow many columns a tab takes.\x1b[m                                         ┃│
+│                                                                         ┃│
+│   Insert spaces restart                                           \x1b[1m━━━●\x1b[m  ┃│
+│   \x1b[2mInsert spaces when tab is pressed.\x1b[m                                    ┃│
+│                                                                         ┃│
+│ \x1b[1;4m○\x1b[m \x1b[4mWord wrap\x1b[m  \x1b[2;4m↺\x1b[22m \x1b[2moff\x1b[m                                          \x1b[1m‹\x1b[m  \x1b[1moff\x1b[m   \x1b[1m›\x1b[m  ┃│
+│   \x1b[2;4mWhere\x1b[22m \x1b[2ma\x1b[22m \x1b[2mlong\x1b[22m \x1b[2mline\x1b[22m \x1b[2mgoes\x1b[22m \x1b[2mon.\x1b[m                                            ┃│
+│                                                                         ┃│
+│   \x1b[1;2mLanguage\x1b[m ──────────────────────────────────────────────────────────── ┃│
+│   Server                                     \x1b[4m                        \x1b[m   ┃│
+│   \x1b[2mThe command that starts it.\x1b[m                                           ┃│
+│                                                                         ┃│
+│ \x1b[2m▾ \x1b[22;1mFiles\x1b[m                                                                 ┃│
+│ ◆ Auto save                                           \x1b[4moff\x1b[m          \x1b[4m \x1b[2m▾\x1b[m   ┃│
+│   \x1b[2mWhen a file is saved by itself.\x1b[m                                       ┃│
+│   ◆ Set by $SAVE for now.                                                │
+│                                                                          │
+│   Exclude                                    \x1b[4mdist                    \x1b[m    │
+│   \x1b[2mWhat's left out of the tree.\x1b[m                                           │
+│                                                                          │
+╰──────────────────────────────────────────────────────────────────────────╯

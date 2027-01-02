@@ -1,0 +1,24 @@
+╭─\x1b[1m Settings \x1b[m───────────────────────────────────────────────────────────────╮
+│  \x1b[2;4m/\x1b[22m \x1b[2;3msearch\x1b[22;23m \x1b[2;3msettings\x1b[22;23m                        \x1b[m   \x1b[1mContrast is managed by ACME\x1b[m │
+│                                                                          │
+│ \x1b[2m▾ \x1b[22;1mEditor\x1b[m  \x1b[1m2 modified\x1b[m                                                     │
+│ \x1b[1m●\x1b[m Tab size               \x1b[2;3mtab\x1b[m       \x1b[4m \x1b[1m−\x1b[22m  2  \x1b[1m+\x1b[22m \x1b[m                    \x1b[2m↺ 4\x1b[m      │
+│   Insert spaces restart  \x1b[2;3mspaces\x1b[m    \x1b[1m━━━●\x1b[m                                  │
+│ \x1b[1m○\x1b[m Word wrap              \x1b[2;3mwrap\x1b[m      \x1b[1m‹\x1b[m  \x1b[1moff\x1b[m   \x1b[1m›\x1b[m                   \x1b[2m↺ off\x1b[m    │
+│                                                                          │
+│   \x1b[1;2mLanguage\x1b[m ────────────────────────────────────────────────────────────  │
+│   Server                 \x1b[2;3mlang\x1b[m       \x1b[4m                        \x1b[m             │
+│                                                                          │
+│ \x1b[2m▾ \x1b[22;1mFiles\x1b[m                                                                  │
+│ ◆ Auto save              \x1b[2;3msave\x1b[m       \x1b[4moff\x1b[m          \x1b[4m \x1b[2m▾\x1b[m                      │
+│   Exclude                \x1b[2;3mexclude\x1b[m    \x1b[4mdist                    \x1b[m             │
+│                                                                          │
+│ \x1b[2m▾ \x1b[22;1mLooks\x1b[m                                                                  │
+│▎\x1b[7m  Contrast               contrast \x1b[m \x1b[2;3m━━━━━━━━━━━━━●\x1b[m────────────            │
+│   Font size              \x1b[2;3msize\x1b[m      \x1b[4m \x1b[1m−\x1b[22m  12  \x1b[1m+\x1b[22m \x1b[m                            │
+│                                                                          │
+│──────────────────────────────────────────────────────────────────────────│
+│ \x1b[1mContrast\x1b[m \x1b[2;3mcontrast\x1b[m                                      \x1b[2m⊘ managed by ACME\x1b[m │
+│ \x1b[2mHow much the text stands out.\x1b[m                                            │
+│                                                                          │
+╰──────────────────────────────────────────────────────────────────────────╯

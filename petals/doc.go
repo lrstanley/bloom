@@ -26,6 +26,8 @@
 //     leave out what .gitignore ignores, and what a program generated.
 //   - [bloomfx.dev/petals/collection/kv] lists labels with their values, such
 //     as the details of something. Values can be copied, and secrets revealed.
+//   - [bloomfx.dev/petals/collection/props] changes the settings of a program in
+//     place, and resets them, which takes them out of its config file again.
 //   - [bloomfx.dev/petals/content/chat] shows a conversation with an agent, with the tools
 //     it calls and text as it's being written, however long it is.
 //   - [bloomfx.dev/petals/content/code] shows source code or any other file,

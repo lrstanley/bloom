@@ -28,6 +28,7 @@ import (
 	"bloomfx.dev/petals/collection/finder"
 	"bloomfx.dev/petals/collection/kv"
 	"bloomfx.dev/petals/collection/list"
+	"bloomfx.dev/petals/collection/props"
 	"bloomfx.dev/petals/collection/table"
 	"bloomfx.dev/petals/collection/tree"
 	"bloomfx.dev/petals/content/chat"
@@ -97,6 +98,10 @@ func openMenu() *menu.Model {
 func newMap() *minimap.Map {
 	return minimap.New(bloom.NewBuffer("one\n\ttwo\nthree"), "text", &bloom.ViewportPos{}).
 		SetMarks(minimap.Marks{Tone: style.Danger, Lines: []int{1}})
+}
+
+func newSettings() props.Item {
+	return props.Category("Editor", props.Setting("wrap", "Wrap", control.NewSwitch(""))).Folded(true)
 }
 
 func looks() map[string]look {
@@ -672,6 +677,13 @@ func looks() map[string]look {
 				return kv.New(kv.Item{Label: "a", Badges: kv.Tags("b")}).Styles(kv.StylesFor(sc, kv.LabelsRight))
 			},
 		},
+		// Its controls follow the theme by themselves, so they're folded away.
+		"settings": {
+			func() bloom.Child { return props.New(newSettings()).Look(props.Detailed) },
+			func(sc style.Scope) bloom.Child {
+				return props.New(newSettings()).Styles(props.StylesFor(sc, props.Detailed))
+			},
+		},
 		"list": {
 			func() bloom.Child {
 				return list.New(list.Strings(services...)).Look(list.Inverted).Density(list.Comfortable)
@@ -987,6 +999,7 @@ func TestEmptyViews(t *testing.T) {
 		"table":    func(q string) bloom.Child { return table.New[int]().EmptyView(view).Filter(q) },
 		"data":     func(q string) bloom.Child { return data.New().EmptyView(view).Filter(q) },
 		"timeline": func(q string) bloom.Child { return timeline.New().EmptyView(view).Filter(q) },
+		"settings": func(q string) bloom.Child { return props.New().EmptyView(view).Search(q) },
 	} {
 		for _, q := range []string{"", "zz"} {
 			if got := bloom.Render(40, 6, draw(q)); !strings.Contains(got, "none for <"+q+">") {
